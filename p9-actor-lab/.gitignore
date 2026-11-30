@@ -1,0 +1,21 @@
+
+# Build
+/bin/
+/dist/
+/tmp/
+
+# Go
+*.test
+*.out
+*.prof
+*.pprof
+coverage.html
+coverage.out
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
