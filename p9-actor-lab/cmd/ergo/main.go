@@ -72,7 +72,7 @@ func run() error {
 		}
 	}
 
-	// 查询 Actor 状态，确认前面的消息已经处理
+	// 查询 Actor 状态, 确认前面的消息已经处理
 	result, err := node.Call(pid, getCountRequest{})
 	if err != nil {
 		return fmt.Errorf("get counter: %w", err)
