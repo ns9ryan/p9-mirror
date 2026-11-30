@@ -93,7 +93,7 @@ func TestCounterConcurrentSendPreservesState(t *testing.T) {
 		return
 	}
 
-	// 同步查询，确认之前的消息已经处理
+	// 同步查询, 确认之前的消息已经处理
 	result, err := node.Call(pid, getCountRequest{})
 	if err != nil {
 		t.Fatalf("get counter: %v", err)
@@ -169,19 +169,19 @@ func TestMailboxCapacity(t *testing.T) {
 		t.Fatalf("spawn blocking Actor: %v", err)
 	}
 
-	// 第一条消息进入 Handler，并阻塞处理
+	// 第一条消息进入 Handler, 并阻塞处理
 	if err := node.Send(pid, blockingMessage{}); err != nil {
 		t.Fatalf("send first message: %v", err)
 	}
 
 	waitActorStarted(t, started)
 
-	// Handler 正在处理第一条消息，Mailbox 可以容纳一条待处理消息
+	// Handler 正在处理第一条消息, Mailbox 可以容纳一条待处理消息
 	if err := node.Send(pid, blockingMessage{}); err != nil {
 		t.Fatalf("send second message: %v", err)
 	}
 
-	// Mailbox 已满，第三条消息应该被拒绝
+	// Mailbox 已满, 第三条消息应该被拒绝
 	err = node.Send(pid, blockingMessage{})
 	if !errors.Is(err, gen.ErrProcessMailboxFull) {
 		t.Fatalf("expected ErrProcessMailboxFull, got %v", err)
