@@ -156,6 +156,7 @@ func toLedgerItem(item *ent.MemberWalletLedger) *ledgerpb.MemberWalletLedgerItem
 	return &ledgerpb.MemberWalletLedgerItem{
 		GlobalId:       item.GlobalID.String(),     // 流水全局唯一标识
 		OperatorCode:   item.OperatorCode,          // 所属厅业务编码
+		WalletId:       item.WalletID,              // 所属钱包ID
 		MemberId:       item.MemberID,              // CRM会员ID
 		BalanceType:    item.BalanceType,           // 余额类型
 		ChangeAmount:   item.ChangeAmount,          // 变动金额

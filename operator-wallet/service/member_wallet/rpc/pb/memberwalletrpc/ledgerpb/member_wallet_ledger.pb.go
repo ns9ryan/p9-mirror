@@ -173,26 +173,28 @@ type MemberWalletLedgerItem struct {
 	GlobalId string `protobuf:"bytes,1,opt,name=global_id,json=globalId,proto3" json:"global_id,omitempty"`
 	// 所属厅业务编码
 	OperatorCode string `protobuf:"bytes,2,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"`
+	// 所属钱包ID
+	WalletId int64 `protobuf:"varint,3,opt,name=wallet_id,json=walletId,proto3" json:"wallet_id,omitempty"`
 	// CRM会员ID
-	MemberId int64 `protobuf:"varint,3,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	MemberId int64 `protobuf:"varint,4,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
 	// 余额类型
-	BalanceType int64 `protobuf:"varint,4,opt,name=balance_type,json=balanceType,proto3" json:"balance_type,omitempty"`
+	BalanceType int64 `protobuf:"varint,5,opt,name=balance_type,json=balanceType,proto3" json:"balance_type,omitempty"`
 	// 变动金额, 正数增加, 负数减少
-	ChangeAmount int64 `protobuf:"varint,5,opt,name=change_amount,json=changeAmount,proto3" json:"change_amount,omitempty"`
+	ChangeAmount int64 `protobuf:"varint,6,opt,name=change_amount,json=changeAmount,proto3" json:"change_amount,omitempty"`
 	// 变动前余额
-	BalanceBefore int64 `protobuf:"varint,6,opt,name=balance_before,json=balanceBefore,proto3" json:"balance_before,omitempty"`
+	BalanceBefore int64 `protobuf:"varint,7,opt,name=balance_before,json=balanceBefore,proto3" json:"balance_before,omitempty"`
 	// 变动后余额
-	BalanceAfter int64 `protobuf:"varint,7,opt,name=balance_after,json=balanceAfter,proto3" json:"balance_after,omitempty"`
+	BalanceAfter int64 `protobuf:"varint,8,opt,name=balance_after,json=balanceAfter,proto3" json:"balance_after,omitempty"`
 	// 钱包操作唯一标识
-	OperationId string `protobuf:"bytes,8,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
+	OperationId string `protobuf:"bytes,9,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
 	// 一级业务类型
-	BusinessType int64 `protobuf:"varint,9,opt,name=business_type,json=businessType,proto3" json:"business_type,omitempty"`
+	BusinessType int64 `protobuf:"varint,10,opt,name=business_type,json=businessType,proto3" json:"business_type,omitempty"`
 	// 具体资金操作类型
-	BusinessAction int64 `protobuf:"varint,10,opt,name=business_action,json=businessAction,proto3" json:"business_action,omitempty"`
+	BusinessAction int64 `protobuf:"varint,11,opt,name=business_action,json=businessAction,proto3" json:"business_action,omitempty"`
 	// 原始业务单号
-	BusinessNo string `protobuf:"bytes,11,opt,name=business_no,json=businessNo,proto3" json:"business_no,omitempty"`
+	BusinessNo string `protobuf:"bytes,12,opt,name=business_no,json=businessNo,proto3" json:"business_no,omitempty"`
 	// 流水创建时间, Unix毫秒时间戳
-	CreatedAt     int64 `protobuf:"varint,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	CreatedAt     int64 `protobuf:"varint,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -239,6 +241,13 @@ func (x *MemberWalletLedgerItem) GetOperatorCode() string {
 		return x.OperatorCode
 	}
 	return ""
+}
+
+func (x *MemberWalletLedgerItem) GetWalletId() int64 {
+	if x != nil {
+		return x.WalletId
+	}
+	return 0
 }
 
 func (x *MemberWalletLedgerItem) GetMemberId() int64 {
@@ -388,23 +397,24 @@ const file_types_member_wallet_ledger_proto_rawDesc = "" +
 	"\n" +
 	"sort_order\x18\f \x01(\x05R\tsortOrderB\v\n" +
 	"\t_start_atB\t\n" +
-	"\a_end_at\"\xbc\x03\n" +
+	"\a_end_at\"\xd9\x03\n" +
 	"\x16MemberWalletLedgerItem\x12\x1b\n" +
 	"\tglobal_id\x18\x01 \x01(\tR\bglobalId\x12#\n" +
 	"\roperator_code\x18\x02 \x01(\tR\foperatorCode\x12\x1b\n" +
-	"\tmember_id\x18\x03 \x01(\x03R\bmemberId\x12!\n" +
-	"\fbalance_type\x18\x04 \x01(\x03R\vbalanceType\x12#\n" +
-	"\rchange_amount\x18\x05 \x01(\x03R\fchangeAmount\x12%\n" +
-	"\x0ebalance_before\x18\x06 \x01(\x03R\rbalanceBefore\x12#\n" +
-	"\rbalance_after\x18\a \x01(\x03R\fbalanceAfter\x12!\n" +
-	"\foperation_id\x18\b \x01(\tR\voperationId\x12#\n" +
-	"\rbusiness_type\x18\t \x01(\x03R\fbusinessType\x12'\n" +
-	"\x0fbusiness_action\x18\n" +
-	" \x01(\x03R\x0ebusinessAction\x12\x1f\n" +
-	"\vbusiness_no\x18\v \x01(\tR\n" +
+	"\twallet_id\x18\x03 \x01(\x03R\bwalletId\x12\x1b\n" +
+	"\tmember_id\x18\x04 \x01(\x03R\bmemberId\x12!\n" +
+	"\fbalance_type\x18\x05 \x01(\x03R\vbalanceType\x12#\n" +
+	"\rchange_amount\x18\x06 \x01(\x03R\fchangeAmount\x12%\n" +
+	"\x0ebalance_before\x18\a \x01(\x03R\rbalanceBefore\x12#\n" +
+	"\rbalance_after\x18\b \x01(\x03R\fbalanceAfter\x12!\n" +
+	"\foperation_id\x18\t \x01(\tR\voperationId\x12#\n" +
+	"\rbusiness_type\x18\n" +
+	" \x01(\x03R\fbusinessType\x12'\n" +
+	"\x0fbusiness_action\x18\v \x01(\x03R\x0ebusinessAction\x12\x1f\n" +
+	"\vbusiness_no\x18\f \x01(\tR\n" +
 	"businessNo\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\f \x01(\x03R\tcreatedAt\"s\n" +
+	"created_at\x18\r \x01(\x03R\tcreatedAt\"s\n" +
 	"\x13ListLedgersResponse\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12F\n" +
 	"\aledgers\x18\x02 \x03(\v2,.member_wallet_ledger.MemberWalletLedgerItemR\aledgersBWZUoa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpbb\x06proto3"

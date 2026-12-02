@@ -52,35 +52,37 @@ message MemberWalletLedgerItem {
   string global_id = 1;
   // 所属厅业务编码
   string operator_code = 2;
+  // 所属钱包ID
+  int64 wallet_id = 3;
   // CRM会员ID
-  int64 member_id = 3;
+  int64 member_id = 4;
 
   // ==================== 余额变动 ====================
 
   // 余额类型
-  int64 balance_type = 4;
+  int64 balance_type = 5;
   // 变动金额, 正数增加, 负数减少
-  int64 change_amount = 5;
+  int64 change_amount = 6;
   // 变动前余额
-  int64 balance_before = 6;
+  int64 balance_before = 7;
   // 变动后余额
-  int64 balance_after = 7;
+  int64 balance_after = 8;
 
   // ==================== 操作与业务来源 ====================
 
   // 钱包操作唯一标识
-  string operation_id = 8;
+  string operation_id = 9;
   // 一级业务类型
-  int64 business_type = 9;
+  int64 business_type = 10;
   // 具体资金操作类型
-  int64 business_action = 10;
+  int64 business_action = 11;
   // 原始业务单号
-  string business_no = 11;
+  string business_no = 12;
 
   // ==================== 时间 ====================
 
   // 流水创建时间, Unix毫秒时间戳
-  int64 created_at = 12;
+  int64 created_at = 13;
 }
 
 // 会员钱包资金流水列表响应
