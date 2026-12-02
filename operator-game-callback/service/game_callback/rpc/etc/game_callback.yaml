@@ -1,6 +1,6 @@
-Name: gamecallback.rpc
-ListenOn: 0.0.0.0:8080
+Name: game-callback-rpc
+ListenOn: 0.0.0.0:39010
 Etcd:
   Hosts:
   - 127.0.0.1:2379
-  Key: gamecallback.rpc
+  Key: game-callback-rpc
