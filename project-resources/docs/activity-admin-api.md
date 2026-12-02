@@ -1,8 +1,8 @@
 # 分站后台活动管理 API 对接文档
 
 - **适用服务：** `operator-admin-api`
-- **对接范围：** 创建活动、编辑活动、活动详情、活动列表、关闭活动、发布活动、活动枚举参数、活动订单列表、活动订单审核列表、活动订单审核
-- **更新日期：** 2026-11-19
+- **对接范围：** 创建活动、编辑活动、修改活动自动审核配置、活动详情、活动列表、活动统计列表、关闭活动、发布活动、活动枚举参数、活动订单列表、活动订单审核列表、活动订单审核、领取活动奖励、活动订单详情
+- **更新日期：** 2026-12-01
 - **代码依据：** `operator-admin-api/desc/activity/manage.api`、`operator-admin-api/desc/activity/order.api`，RPC 透传 `operator-activity` ActivityService
 
 ## 目录索引
@@ -16,31 +16,37 @@
   - [1. 创建活动请求参数](#1-创建活动请求参数)
   - [2. 创建活动响应](#2-创建活动响应)
 - [四、编辑活动](#四编辑活动)
-- [五、活动详情](#五活动详情)
+- [五、修改活动自动审核配置](#五修改活动自动审核配置)
+- [六、活动详情](#六活动详情)
   - [1. 活动详情请求参数](#1-活动详情请求参数)
   - [2. 活动详情响应](#2-活动详情响应)
-- [六、活动列表](#六活动列表)
+- [七、活动列表](#七活动列表)
   - [1. 活动列表查询参数](#1-活动列表查询参数)
   - [2. 活动列表响应](#2-活动列表响应)
-- [七、关闭活动](#七关闭活动)
-- [八、发布活动](#八发布活动)
-- [九、活动枚举参数](#九活动枚举参数)
-- [十、活动订单列表](#十活动订单列表)
+- [八、活动统计列表](#八活动统计列表)
+  - [1. 活动统计列表查询参数](#1-活动统计列表查询参数)
+  - [2. 活动统计列表响应](#2-活动统计列表响应)
+- [九、关闭活动](#九关闭活动)
+- [十、发布活动](#十发布活动)
+- [十一、活动枚举参数](#十一活动枚举参数)
+- [十二、活动订单列表](#十二活动订单列表)
   - [1. 活动订单列表查询参数](#1-活动订单列表查询参数)
   - [2. 活动订单列表响应](#2-活动订单列表响应)
-- [十一、活动订单审核列表](#十一活动订单审核列表)
+- [十三、活动订单审核列表](#十三活动订单审核列表)
   - [1. 活动订单审核列表查询参数](#1-活动订单审核列表查询参数)
   - [2. 活动订单审核列表响应](#2-活动订单审核列表响应)
-- [十二、活动订单审核](#十二活动订单审核)
-- [十三、公共数据结构](#十三公共数据结构)
+- [十四、活动订单审核](#十四活动订单审核)
+- [十五、领取活动奖励](#十五领取活动奖励)
+- [十六、活动订单详情](#十六活动订单详情)
+- [十七、公共数据结构](#十七公共数据结构)
   - [1. ActivitySettings](#1-activitysettings)
   - [2. ActivityRewardSchema](#2-activityrewardschema)
   - [3. ActivityReferConfig](#3-activityreferconfig)
   - [4. ActivityLuckWheelConfig](#4-activityluckwheelconfig)
   - [5. ActivityI18nItem](#5-activityi18nitem)
-- [十四、枚举说明](#十四枚举说明)
-- [十五、业务错误](#十五业务错误)
-- [十六、前端对接注意事项](#十六前端对接注意事项)
+- [十八、枚举说明](#十八枚举说明)
+- [十九、业务错误](#十九业务错误)
+- [二十、前端对接注意事项](#二十前端对接注意事项)
 
 ---
 
@@ -54,14 +60,18 @@
 |---|---|---|
 | 创建活动 | POST | `/activity/create` |
 | 编辑活动 | POST | `/activity/update` |
+| 修改活动自动审核配置 | POST | `/activity/update-auto-audit` |
 | 活动详情 | GET | `/activity/detail` |
 | 活动列表 | GET | `/activity/list` |
+| 活动统计列表 | GET | `/activity/stats/list` |
 | 关闭活动 | POST | `/activity/close` |
 | 发布活动 | POST | `/activity/publish` |
 | 活动枚举参数 | GET | `/activity/enum-params` |
 | 活动订单列表 | GET | `/activity/order/list` |
 | 活动订单审核列表 | GET | `/activity/order/audit/list` |
 | 活动订单审核 | POST | `/activity/order/audit` |
+| 领取活动奖励 | POST | `/activity/order/claim` |
+| 活动订单详情 | GET | `/activity/order/detail` |
 
 直接访问开发服务时，例如：
 
@@ -142,14 +152,18 @@ Content-Type: application/json
 |---|---|---|---|
 | 创建活动 | POST | `/activity/create` | 新建活动（默认可为草稿） |
 | 编辑活动 | POST | `/activity/update` | 仅草稿可编辑，编辑后仍为草稿 |
+| 修改活动自动审核配置 | POST | `/activity/update-auto-audit` | 草稿/进行中可改，已结束不可改 |
 | 活动详情 | GET | `/activity/detail` | 按 ID 查询完整活动 |
 | 活动列表 | GET | `/activity/list` | 分页筛选活动 |
+| 活动统计列表 | GET | `/activity/stats/list` | 分页筛选活动并挂统计金额，不含币种 |
 | 关闭活动 | POST | `/activity/close` | 将活动置为已结束 |
 | 发布活动 | POST | `/activity/publish` | 仅草稿可发布为进行中 |
 | 活动枚举参数 | GET | `/activity/enum-params` | 表单枚举选项，`label` 随 `X-Lang` |
 | 活动订单列表 | GET | `/activity/order/list` | 分页筛选活动订单，不下发订单自增 ID |
 | 活动订单审核列表 | GET | `/activity/order/audit/list` | 只查待审核订单 |
 | 活动订单审核 | POST | `/activity/order/audit` | 按订单号通过或拒绝 |
+| 领取活动奖励 | POST | `/activity/order/claim` | 按订单号 + 会员编码手动领取 |
+| 活动订单详情 | GET | `/activity/order/detail` | 按订单号查详情与明细项，活动名随 `X-Lang` |
 
 ---
 
@@ -347,7 +361,55 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 五、活动详情
+## 五、修改活动自动审核配置
+
+**POST /activity/update-auto-audit**
+
+单独修改活动的自动审核开关与金额上限。**草稿**（`status = 1`）与**进行中**（`status = 2`）可改；**已结束**（`status = 3`）返回 `activity.closed`。`operator_code` / `update_uid` 由服务端从登录上下文写入，请求体无需传。
+
+**请求示例：**
+
+```http
+POST /activity/update-auto-audit
+Content-Type: application/json
+Authorization: Bearer <access_token>
+```
+
+```json
+{
+  "id": 10001,
+  "auto_audit": true,
+  "auto_audit_max_amt": 100000
+}
+```
+
+**请求字段：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `id` | int64 | 是 | 活动 ID，必须大于 0 |
+| `auto_audit` | bool | 是 | 是否开启自动审核发奖 |
+| `auto_audit_max_amt` | int64 | 是 | 自动审核金额上限（最小货币单位），必须 `>= 0` |
+
+**成功响应示例：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 10001
+  }
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.id` | int64 | 已更新的活动 ID |
+
+---
+
+## 六、活动详情
 
 ### 1. 活动详情请求参数
 
@@ -472,7 +534,7 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 六、活动列表
+## 七、活动列表
 
 ### 1. 活动列表查询参数
 
@@ -575,7 +637,94 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 七、关闭活动
+## 八、活动统计列表
+
+### 1. 活动统计列表查询参数
+
+**GET /activity/stats/list**
+
+分页筛选活动，并批量挂载 `activity_stats` 金额字段。响应**不含**结算币种（币种请用 `GET /activity/enum-params` 的 `currency`）。名称模糊匹配与展示语言跟随请求头 `X-Lang`。
+
+**请求示例：**
+
+```http
+GET /activity/stats/list?page=1&page_size=20&id=10001&name=首充&type=1&status=2
+Authorization: Bearer <access_token>
+X-Lang: zh-CN
+```
+
+**Query 参数：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `page` | int64 | 是 | 当前页码，从 1 开始 |
+| `page_size` | int64 | 是 | 每页数量，1～100 |
+| `id` | int64 | 否 | 活动 ID 精确筛选（大于 0 时生效） |
+| `name` | string | 否 | 活动名称模糊匹配（按 `X-Lang` 对应 i18n.name） |
+| `type` | int32 | 否 | 活动类型筛选 |
+| `status` | int32 | 否 | 活动状态筛选 |
+
+### 2. 活动统计列表响应
+
+**成功响应示例：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1,
+    "list": [
+      {
+        "id": 10001,
+        "name": "首充送彩金",
+        "type": 1,
+        "open_at_sec": 1731283200,
+        "close_at_sec": 1733961600,
+        "status": 2,
+        "claim_member_count": 128,
+        "claimed_amount": 2560000,
+        "unclaimed_amount": 0,
+        "expired_amount": 120000,
+        "rejected_amount": 0,
+        "pending_audit_amount": 0,
+        "risk_blocked_amount": 0
+      }
+    ]
+  }
+}
+```
+
+**响应字段：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.total` | int64 | 符合条件的总数 |
+| `data.list` | object[] | 列表项，见下表 |
+
+**列表项字段：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | int64 | 活动 ID |
+| `name` | string | 按 `X-Lang` 解析出的活动名称 |
+| `type` | int32 | 活动类型 |
+| `open_at_sec` | int64 / null | 开始时间（秒） |
+| `close_at_sec` | int64 / null | 结束时间（秒） |
+| `status` | int32 | 活动状态 |
+| `claim_member_count` | int64 | 领取人数 |
+| `claimed_amount` | int64 | 已领取金额（最小单位） |
+| `unclaimed_amount` | int64 | 未领取金额（最小单位；当前业务侧多为 0） |
+| `expired_amount` | int64 | 已过期金额（最小单位） |
+| `rejected_amount` | int64 | 已拒绝金额（最小单位；当前业务侧多为 0） |
+| `pending_audit_amount` | int64 | 待审核金额（最小单位；当前业务侧多为 0） |
+| `risk_blocked_amount` | int64 | 风控拦截金额（最小单位；当前业务侧多为 0） |
+
+无统计行时金额与人数字段均为 `0`。
+
+---
+
+## 九、关闭活动
 
 **POST /activity/close**
 
@@ -619,7 +768,7 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 八、发布活动
+## 十、发布活动
 
 **POST /activity/publish**
 
@@ -663,7 +812,7 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 九、活动枚举参数
+## 十一、活动枚举参数
 
 **GET /activity/enum-params**
 
@@ -719,6 +868,10 @@ X-Lang: zh-CN
     "client_type": [],
     "apply_limit_type": [],
     "claim_limit_type": [],
+    "claim_type": [
+      { "value": 1, "label": "用户手动领取" },
+      { "value": 2, "label": "系统自动领取" }
+    ],
     "currency": "USDT",
     "timezone": "Asia/Tokyo"
   }
@@ -742,6 +895,7 @@ X-Lang: zh-CN
 | `client_type` | object[] | 客户端类型（对应 `allowed_clients`） |
 | `apply_limit_type` | object[] | 参与限制类型（对应 `apply_limit`） |
 | `claim_limit_type` | object[] | 领取限制类型（对应 `claim_limit`） |
+| `claim_type` | object[] | 实际领取方式（订单到账时写入；不含 `0` 未设置） |
 | `currency` | string | 货币 |
 | `timezone` | string | 时区  |
 
@@ -752,11 +906,11 @@ X-Lang: zh-CN
 | `value` | int32 | 枚举值 |
 | `label` | string | 当前语言文案（`i18n.TG` 翻译 front 词条） |
 
-完整取值见 [十四、枚举说明](#十四枚举说明)。
+完整取值见 [十八、枚举说明](#十八枚举说明)。
 
 ---
 
-## 十、活动订单列表
+## 十二、活动订单列表
 
 活动名称按请求头 `X-Lang` 查询，没有对应语言时为空字符串。列表不下发订单自增 ID，用 `order_no` 标识订单。时间为 Unix 秒，空时间不返回。
 
@@ -767,7 +921,7 @@ X-Lang: zh-CN
 **请求示例：**
 
 ```http
-GET /activity/order/list?page=1&page_size=20&order_no=AO123&activity_id=10001&member_id=20001&type=1&status=1&time_field=2&start_sec=1731283200&end_sec=1733961600
+GET /activity/order/list?page=1&page_size=20&order_no=AO123&activity_id=10001&member_code=200010000001&type=1&status=1&time_field=2&start_sec=1731283200&end_sec=1733961600
 Authorization: Bearer <access_token>
 X-Lang: zh-CN
 ```
@@ -780,7 +934,7 @@ X-Lang: zh-CN
 | `page_size` | int64 | 是 | 每页数量，1～100 |
 | `order_no` | string | 否 | 订单号，精确匹配 |
 | `activity_id` | int64 | 否 | 活动 ID |
-| `member_id` | int64 | 否 | 会员 ID |
+| `member_code` | string | 否 | 会员编码，12 位数字 |
 | `type` | int32 | 否 | 活动类型 |
 | `status` | int32 | 否 | 订单状态，见枚举 |
 | `time_field` | int32 | 条件 | `1` 领取时间（`payout_at`），`2` 申请时间（`applied_at`） |
@@ -805,16 +959,17 @@ X-Lang: zh-CN
         "activity_id": 10001,
         "activity_name": "首充送彩金",
         "type": 1,
-        "member_id": 20001,
+        "member_code": "200010000001",
         "rewards_total": 100000,
         "channel_source": 1,
         "payout_mode": 3,
-        "status": 1,
+        "status": 5,
         "claim_expire_at_sec": 1731369600,
         "payout_at_sec": 1731283200,
         "applied_at_sec": 1731280000,
         "approved_at_sec": 1731281000,
-        "approver_uid": 9
+        "approver_uid": 9,
+        "claim_type": 1
       }
     ]
   }
@@ -836,20 +991,21 @@ X-Lang: zh-CN
 | `activity_id` | int64 | 活动 ID |
 | `activity_name` | string | 当前语言的活动名称，没有则为空 |
 | `type` | int32 | 活动类型 |
-| `member_id` | int64 | 会员 ID |
+| `member_code` | string | 会员编码 |
 | `rewards_total` | int64 | 赠送金额，最小单位 |
 | `channel_source` | int32 | 渠道来源，同客户端类型 |
-| `payout_mode` | int32 | 领取方式 |
+| `payout_mode` | int32 | 奖励派发模式（配置策略） |
 | `status` | int32 | 订单状态 |
 | `claim_expire_at_sec` | int64 / 不返回 | 奖励过期时间 |
 | `payout_at_sec` | int64 / 不返回 | 领取时间，对应计划或实际发放时间 |
 | `applied_at_sec` | int64 / 不返回 | 申请时间 |
 | `approved_at_sec` | int64 / 不返回 | 审批时间 |
 | `approver_uid` | int64 | 审批人后台用户 ID，没有审批人为 `0` |
+| `claim_type` | int32 | 实际领取方式：`0` 未设置，`1` 用户手动领取，`2` 系统自动领取 |
 
 ---
 
-## 十一、活动订单审核列表
+## 十三、活动订单审核列表
 
 只返回 `status = 1`（待审核）的订单。活动名称同样按 `X-Lang` 查询。不下发订单自增 ID。
 
@@ -860,7 +1016,7 @@ X-Lang: zh-CN
 **请求示例：**
 
 ```http
-GET /activity/order/audit/list?page=1&page_size=20&activity_id=10001&member_id=20001&type=1&audit_status=1&time_field=2&start_sec=1731283200&end_sec=1733961600
+GET /activity/order/audit/list?page=1&page_size=20&activity_id=10001&member_code=200010000001&type=1&audit_status=1&time_field=2&start_sec=1731283200&end_sec=1733961600
 Authorization: Bearer <access_token>
 X-Lang: zh-CN
 ```
@@ -873,7 +1029,7 @@ X-Lang: zh-CN
 | `page_size` | int64 | 是 | 每页数量，1～100 |
 | `order_no` | string | 否 | 订单号，精确匹配 |
 | `activity_id` | int64 | 否 | 活动 ID |
-| `member_id` | int64 | 否 | 会员 ID |
+| `member_code` | string | 否 | 会员编码，12 位数字 |
 | `type` | int32 | 否 | 活动类型 |
 | `audit_status` | int32 | 否 | `1` 人工审核，`2` 风控拦截；不传不限 |
 | `time_field` | int32 | 条件 | `1` 领取时间，`2` 申请时间。规则与订单列表相同 |
@@ -898,7 +1054,7 @@ X-Lang: zh-CN
         "activity_id": 10001,
         "activity_name": "首充送彩金",
         "type": 1,
-        "member_id": 20001,
+        "member_code": "200010000001",
         "rewards_total": 100000,
         "channel_source": 1,
         "payout_mode": 1,
@@ -918,7 +1074,7 @@ X-Lang: zh-CN
 | `activity_id` | int64 | 活动 ID |
 | `activity_name` | string | 当前语言的活动名称，没有则为空 |
 | `type` | int32 | 活动类型 |
-| `member_id` | int64 | 会员 ID |
+| `member_code` | string | 会员编码 |
 | `rewards_total` | int64 | 赠送金额，最小单位 |
 | `channel_source` | int32 | 渠道来源 |
 | `payout_mode` | int32 | 领取方式 |
@@ -927,7 +1083,7 @@ X-Lang: zh-CN
 
 ---
 
-## 十二、活动订单审核
+## 十四、活动订单审核
 
 **POST /activity/order/audit**
 
@@ -975,7 +1131,153 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 十三、公共数据结构
+## 十五、领取活动奖励
+
+**POST /activity/order/claim**
+
+后台代会员手动领取待领取订单。订单须为待领取状态且未过期；活动引擎未启动时返回 `activity.engineDisabled`。领取成功后订单实际领取方式记为用户手动领取（`claim_type = 1`）。
+
+**请求示例：**
+
+```http
+POST /activity/order/claim
+Content-Type: application/json
+Authorization: Bearer <access_token>
+```
+
+```json
+{
+  "order_no": "AO123",
+  "member_code": "200010000001"
+}
+```
+
+**请求参数：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `order_no` | string | 是 | 订单号 |
+| `member_code` | string | 是 | 会员编码，须与订单一致 |
+
+**成功响应示例：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_no": "AO123"
+  }
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.order_no` | string | 已提交领取的订单号 |
+
+---
+
+## 十六、活动订单详情
+
+**GET /activity/order/detail**
+
+按订单号查询订单详情及奖励明细项。活动名称语言取请求头 `X-Lang`（无对应语言时为空字符串）。不下发订单自增 ID。
+
+**请求示例：**
+
+```http
+GET /activity/order/detail?order_no=AO123
+Authorization: Bearer <access_token>
+X-Lang: zh-CN
+```
+
+**Query 参数：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `order_no` | string | 是 | 订单号 |
+
+**成功响应示例：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order": {
+      "order_no": "AO123",
+      "activity_id": 10001,
+      "activity_name": "首充送彩金",
+      "cycle_mode": 1,
+      "type": 1,
+      "currency_code": "USDT",
+      "rewards_total": 100000,
+      "wagering_multiplier": 1,
+      "wagering_base": 1,
+      "applied_at_sec": 1731280000,
+      "created_at_sec": 1731280000,
+      "payout_at_sec": 1731283200,
+      "member_id": 1001,
+      "member_code": "200010000001",
+      "status": 5,
+      "claim_type": 1,
+      "payout_mode": 1,
+      "payout_timing": 1,
+      "remark": "",
+      "items": [
+        {
+          "id": 1,
+          "reward_amount": 100000,
+          "activity_type": 1,
+          "activity_round": 1,
+          "idempotency_key": "deposit:10001:1",
+          "created_at_sec": 1731280000
+        }
+      ]
+    }
+  }
+}
+```
+
+**`order` 字段：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `order_no` | string | 订单号 |
+| `activity_id` | int64 | 活动 ID |
+| `activity_name` | string | 当前语言的活动名称，没有则为空 |
+| `cycle_mode` | int32 | 循环模式 |
+| `type` | int32 | 活动类型 |
+| `currency_code` | string | 币种 |
+| `rewards_total` | int64 | 赠送金额，最小单位 |
+| `wagering_multiplier` | int32 | 流水倍数 |
+| `wagering_base` | int32 | 洗码计算基数 |
+| `applied_at_sec` | int64 / 不返回 | 申请时间 |
+| `created_at_sec` | int64 / 不返回 | 创建时间 |
+| `payout_at_sec` | int64 / 不返回 | 领取/派发时间 |
+| `member_id` | int64 | 会员 ID |
+| `member_code` | string | 会员编码 |
+| `status` | int32 | 订单状态 |
+| `claim_type` | int32 | 实际领取方式：`0` 未设置，`1` 用户手动领取，`2` 系统自动领取 |
+| `payout_mode` | int32 | 奖励派发模式 |
+| `payout_timing` | int32 | 奖励派发时间 |
+| `remark` | string | 备注 |
+| `items` | object[] | 奖励明细，见下表 |
+
+**`items` 元素：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | int64 | 明细 ID |
+| `reward_amount` | int64 | 奖励金额，最小单位 |
+| `activity_type` | int32 | 活动类型 |
+| `activity_round` | int32 | 活动轮次 |
+| `idempotency_key` | string | 幂等键 |
+| `created_at_sec` | int64 | 创建时间 |
+
+---
+
+## 十七、公共数据结构
 
 ### 1. ActivitySettings
 
@@ -1029,7 +1331,7 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 十四、枚举说明
+## 十八、枚举说明
 
 | 字段                            | 取值                    | 说明                                   |
 | ----------------------------- | --------------------- | ------------------------------------ |
@@ -1047,6 +1349,7 @@ Authorization: Bearer <access_token>
 | `wagering_base`               | 0 / 1 / 2             | 未指定 / 本金+赠送 / 仅赠送                    |
 | `allowed_clients` / `channel_source` | 1 / 2 / 3 / 4    | PC Web / 移动 Web / Android / iOS      |
 | `status`（订单）                    | 1～8                  | 待审核 / 审核通过 / 审核拒绝 / 待领取 / 已领取 / 已过期 / 待派发 / 已派发 |
+| `claim_type(实际领取方式)`          | 0 / 1 / 2             | 未设置 / 用户手动领取 / 系统自动领取（枚举下发不含 `0`） |
 | `audit_status`                  | 1 / 2                 | 人工审核 / 风控拦截                        |
 | `time_field`                    | 1 / 2                 | 领取时间 / 申请时间                        |
 | `action`（订单审核）                 | 1 / 2                 | 通过 / 拒绝                             |
@@ -1055,7 +1358,7 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 十五、业务错误
+## 十九、业务错误
 
 错误文案由 `X-Lang` 翻译，以下为 i18n key：
 
@@ -1065,24 +1368,29 @@ Authorization: Bearer <access_token>
 | `activity.invalidApplyMode` | 参与模式无效 |
 | `activity.invalidSection` | 活动所属无效 |
 | `activity.luckWheelSettingsRequired` | 幸运转盘配置不能为空 |
-| `activity.notDraft` | 仅草稿活动可发布 |
+| `activity.notDraft` | 仅草稿活动可编辑/发布 |
+| `activity.closed` | 已结束活动不可修改自动审核配置 |
 | `activity.notFound` | 活动或订单不存在 |
+| `activity.orderNotFound` | 订单不存在 |
 | `activity.invalidId` | 活动 ID 无效 |
 | `activity.orderNotPending` | 订单不在待审核状态 |
-| `activity.engineDisabled` | 活动引擎未启动，无法通过审核 |
+| `activity.orderNotPendingClaim` | 订单不在待领取状态 |
+| `activity.orderClaimExpired` | 订单领取已过期 |
+| `activity.engineDisabled` | 活动引擎未启动，无法通过审核/领取 |
 
 另可能返回通用错误如 `common.invalidParam`、`common.unauthorized` 等。
 
 ---
 
-## 十六、前端对接注意事项
+## 二十、前端对接注意事项
 
-1. 全部活动接口需要登录 Token，并具备 catalog 中对应 API 权限。活动管理在「活动管理」分组，订单三个接口在「活动订单」分组：`/activity/order/list`、`/activity/order/audit/list`、`/activity/order/audit`。
+1. 全部活动接口需要登录 Token，并具备 catalog 中对应 API 权限。活动管理在「活动管理」分组；订单相关接口在「活动订单」分组：`/activity/order/list`、`/activity/order/audit/list`、`/activity/order/audit`、`/activity/order/claim`、`/activity/order/detail`。
 2. 菜单路径为「优惠中心 → 活动中心」；前端路由组件约定为 `activity/index`。
-3. 列表 `lang` 同时影响名称模糊检索与列表项 `name` 展示语言；未传默认 `zh-CN`。
+3. 活动列表 / 统计列表的名称模糊检索与 `name` 展示语言跟随 `X-Lang`，未传默认 `zh-CN`。订单详情活动名同样跟随请求头 `X-Lang`，无 `lang` 查询参数。
 4. 时间字段均为 **Unix 秒**，不要按会员模块的毫秒时间戳处理。
 5. `type = 4`（幸运转盘）创建时必须提供 `settings.luck_wheel`，否则返回 `activity.luckWheelSettingsRequired`。
-6. 发布接口仅对草稿生效；已进行中或已结束活动调用会失败。
-7. 金额、阈值类字段使用 int64 最小单位，前端展示时再按币种精度换算。
-8. 表单下拉选项请调用 `GET /activity/enum-params`，不要前端硬编码枚举文案；`label` 依赖 Core front 词典与 catalog 注册，切换语言时带上 `X-Lang` 重新拉取。
-9. 订单列表和审核列表不下发订单自增 ID，审核请传 `order_no`。活动名称跟随 `X-Lang`，这两个列表没有 `lang` 查询参数。
+6. 发布接口仅对草稿生效；已进行中或已结束活动调用会失败。修改自动审核配置仅对草稿/进行中生效，已结束返回 `activity.closed`。
+7. 金额、次数类字段使用 int64 最小单位，前端展示时再按币种精度换算；统计列表不返回 `currency`，结算币种取自 `GET /activity/enum-params`。
+8. 表单下拉选项请调用 `GET /activity/enum-params`，不要前端硬编码枚举文案；`label` 依赖 Core front 词典与 catalog 注册，切换语言时带上 `X-Lang` 重新拉取。`claim_type` 文案 key 为 `activity.claimType.1` / `activity.claimType.2`。
+9. 订单列表、审核列表、详情不下发订单自增 ID；审核/领取/详情均传 `order_no`。`payout_mode` 是活动配置的派发策略，`claim_type` 是到账时实际领取方式，展示时勿混用。
+10. `unclaimed_amount` / `rejected_amount` / `pending_audit_amount` / `risk_blocked_amount` 当前业务侧多为 0，接口仍返回表字段，前端按金额展示即可。

@@ -52,6 +52,8 @@ curl -X GET "http://localhost:38010/task/config/list?page=1&page_size=20&categor
       "completion_amount": 0,
       "reward_amount": 100000,
       "payout_mode": "MANUAL",
+      "claimed_count": 0,
+      "claimed_amount": 0,
       "sort": 1,
       "created_at": 1700000000,
       "updated_at": 1700000000
@@ -78,6 +80,8 @@ curl -X GET "http://localhost:38010/task/config/list?page=1&page_size=20&categor
 | reward_amount | int64 | 奖励金额（最小货币单位） |
 | payout_mode | string | 派发方式（MANUAL/AUTO） |
 | sort | int64 | 任务排序 |
+| claimed_count | int64 | 已领取人数 |
+| claimed_amount | int64 | 已领取金额 |
 | created_at | int64 | 创建时间（unix秒） |
 | updated_at | int64 | 更新时间（unix秒） |
 
@@ -216,7 +220,7 @@ curl -X GET "http://192.168.10.220:38010/task/reward/list?page=1&page_size=20&me
 | period_key | string | 周期键（ALL/日期/周/月） |
 | payout_mode | string | 派发方式（MANUAL/AUTO） |
 | amount | int64 | 奖励金额（最小货币单位） |
-| status | int32 | 订单状态（1=待领取\|2=待派发\|11=任务已拒绝\|12=派发被拒绝\|99=已派发） |
+| status | int32 | 订单状态（1=待领取\|2=待派发\|11=任务已拒绝\|12=派发被拒绝\|13=任务拦截\|99=已派发） |
 | order_no | string | 订单号 |
 | wallet_transaction_id | string | 钱包交易ID |
 | device_id | string | 领取设备ID |
@@ -299,6 +303,185 @@ curl -X POST "http://192.168.10.220:38010/task/reward/update-status" \
 | 订单状态不是1 | 400 | only_allow_from_status_1 - 只有状态为1的订单才能更新 |
 | 新状态不是2 | 400 | only_allow_status_2 - 只允许更新为状态2 |
 | 权限不足 | 403 | 分站代码不匹配或无权限操作 |
+| 无效的Token | 401 | 认证失败 |
+
+---
+
+### 5. 获取全局任务限制配置列表
+
+**请求方法:** `GET`
+
+**请求路径:** `/task/global-config/list`
+
+**请求参数:**
+
+| 参数名 | 类型 | 必需 | 描述 |
+|--------|------|------|------|
+| operator_code | string | 是 | 分站代码 |
+
+**说明:**
+- 返回当前生效的全局配置和待生效的全局配置
+- 使用 `active` 字段区分：`true` 表示当前生效，`false` 表示待生效
+
+**请求示例:**
+
+```bash
+curl -X GET "http://localhost:38010/task/global-config/list?operator_code=op001" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+**响应示例:**
+
+```json
+{
+  "list": [
+    {
+      "id": 1,
+      "operator_code": "op001",
+      "auto_level_ids": [1, 2, 3],
+      "fixed_level_ids": [4, 5],
+      "turnover_multiple": 2,
+      "client_types": [1, 2, 3, 4, 5],
+      "limit_device": true,
+      "effect_time": 0,
+      "status": true,
+      "currency_code": "USD",
+      "created_at": 1700000000,
+      "updated_at": 1700000000,
+      "active": true
+    },
+    {
+      "id": 2,
+      "operator_code": "op001",
+      "auto_level_ids": [1, 2],
+      "fixed_level_ids": [4],
+      "turnover_multiple": 3,
+      "client_types": [1, 2, 3, 4, 5],
+      "limit_device": false,
+      "effect_time": 1700086400,
+      "status": true,
+      "currency_code": "USD",
+      "created_at": 1700000000,
+      "updated_at": 1700000000,
+      "active": false
+    }
+  ]
+}
+```
+
+**响应字段说明:**
+
+| 字段名 | 类型 | 描述 |
+|--------|------|------|
+| id | int64 | 配置ID |
+| operator_code | string | 分站代码 |
+| auto_level_ids | []int64 | 会员自动层级过滤条件，使用自动层级ID列表 |
+| fixed_level_ids | []int64 | 会员固定层级过滤条件，使用固定层级ID列表 |
+| turnover_multiple | int32 | 完成任务需要的洗码倍数要求 |
+| client_types | []int64 | 支持的客户端类型ID列表,1=PC网页，2=移动网页，3=Android-APP，4=IOS-APP，99=其它 |
+| limit_device | bool | 是否同设备限制领取一次 |
+| effect_time | int64 | 任务生效时间（unix秒），0表示已生效 |
+| status | bool | 任务开关，是否启用会员任务系统 |
+| currency_code | string | 货币代码 |
+| created_at | int64 | 创建时间（unix秒） |
+| updated_at | int64 | 更新时间（unix秒） |
+| active | bool | 是否为已生效配置：true=当前生效，false=待生效 |
+
+---
+
+### 6. 更新任务全局配置
+
+**请求方法:** `POST`
+
+**请求路径:** `/task/global-config/update`
+
+**请求体参数:**
+
+| 参数名 | 类型 | 必需 | 描述 |
+|--------|------|------|------|
+| operator_code | string | 是 | 分站代码 |
+| auto_level_ids | string | 否 | 会员自动层级过滤条件，JSON数组字符串格式，如 `"[1,2,3]"` |
+| fixed_level_ids | string | 否 | 会员固定层级过滤条件，JSON数组字符串格式，如 `"[4,5]"` |
+| turnover_multiple | int32 | 否 | 完成任务需要的洗码倍数要求 |
+| client_types | string | 否 | 支持的客户端类型ID列表，JSON数组字符串格式，如 `"[1, 2, 3, 4, 5]"` |
+| limit_device | bool | 否 | 终端限制，是否限制领取 |
+| effect_time | int64 | 否 | 任务生效时间（unix秒）。若小于等于当前时间则立即生效；若大于当前时间则延迟生效 |
+| status | bool | 否 | 任务开关 |
+
+**说明:**
+- 若 `effect_time` ≤ 当前时间（整秒判断），则立即更新数据库
+- 若 `effect_time` > 当前时间，则只更新 `effect_time` 字段，待定时任务在生效时间达到时自动更新其他字段
+- 定时任务每分钟检查一次待生效的配置，时间到自动生效
+
+**请求示例:**
+
+```bash
+curl -X POST "http://localhost:38010/task/global-config/update" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operator_code": "op001",
+    "turnover_multiple": 3,
+    "client_types": "[1,2,3,4,5]",
+    "limit_device": true,
+    "effect_time": 1700086400,
+    "status": true,
+    "auto_level_ids": "[1,2,3]",
+    "fixed_level_ids": "[4,5]"
+  }'
+```
+
+**响应示例（立即生效）:**
+
+```json
+{
+  "task_global_config": {
+    "id": 1,
+    "operator_code": "op001",
+    "auto_level_ids": [1, 2, 3],
+    "fixed_level_ids": [4, 5],
+    "turnover_multiple": 3,
+    "client_types": [1, 2, 3, 4, 5],
+    "limit_device": true,
+    "effect_time": 0,
+    "status": true,
+    "currency_code": "USD",
+    "created_at": 1700000000,
+    "updated_at": 1700000000,
+    "active": true
+  }
+}
+```
+
+**响应示例（延迟生效）:**
+
+```json
+{
+  "task_global_config": {
+    "id": 2,
+    "operator_code": "op001",
+    "auto_level_ids": [1, 2],
+    "fixed_level_ids": [4],
+    "turnover_multiple": 3,
+    "client_types": [1, 2, 3, 4, 5],
+    "limit_device": false,
+    "effect_time": 1700086400,
+    "status": true,
+    "currency_code": "USD",
+    "created_at": 1700000000,
+    "updated_at": 1700000000,
+    "active": false
+  }
+}
+```
+
+**错误情况:**
+
+| 错误情况 | 错误码 | 说明 |
+|---------|--------|------|
+| 分站代码不存在 | 404 | 指定的分站不存在 |
+| 权限不足 | 403 | 分站代码不匹配或无权限操作 |
+| 参数错误 | 400 | 请求参数格式错误 |
 | 无效的Token | 401 | 认证失败 |
 
 ---

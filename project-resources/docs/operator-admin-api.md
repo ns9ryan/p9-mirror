@@ -2,7 +2,7 @@
 
 ## 一、HTTP API
 
-`operator-admin-api` 为分站后台 CRM HTTP 网关，转发 `operator-crm` 的 `AgentService` 等业务 RPC。  
+`operator-admin-api` 为分站后台 CRM HTTP 网关，转发 `operator-crm` 的 `AgentService` 等业务 RPC。
 默认开发地址 `http://127.0.0.1:38010`，**无**统一 `/admin` 前缀。JSON 字段以 `[operator-admin-api/desc](../../operator-admin-api/desc)` 为准。
 
 登录鉴权、Token 刷新、过期处理见同目录 [core-api.md](./core-api.md)。本服务 JWT / 权限由分站 Core 校验；请求上下文中的 `operator_code` 会透传到 CRM。
@@ -37,6 +37,7 @@
   - [代理申请](#代理申请)
     - [POST /agent/apply/list](#post-agentapplylist)
     - [POST /agent/apply/review](#post-agentapplyreview)
+    - [POST /agent/apply/add](#post-agentapplyadd)
   - [代理资料](#代理资料)
     - [GET /agent/profile](#get-agentprofile)
     - [POST /agent/password/reset](#post-agentpasswordreset)
@@ -47,6 +48,21 @@
     - [POST /agent/remark/update](#post-agentremarkupdate)
     - [POST /agent/profile/update](#post-agentprofileupdate)
     - [GET /agent/op-logs](#get-agentop-logs)
+  - [会员管理](#会员管理)
+    - [GET /member/search/code](#get-membersearchcode)
+  - [代理人工存款订单](#代理人工存款订单)
+    - [POST /finance/deposit-order/add](#post-agentdeposit-orderadd)
+    - [POST /finance/deposit-order/list](#post-agentdeposit-orderlist)
+    - [POST /finance/deposit-order/claim](#post-agentdeposit-orderclaim)
+    - [POST /finance/deposit-order/release](#post-agentdeposit-orderrelease)
+    - [POST /finance/deposit-order/approve](#post-agentdeposit-orderapprove)
+    - [POST /finance/deposit-order/reject](#post-agentdeposit-orderreject)
+    - [POST /finance/deposit-order/freeze](#post-agentdeposit-orderfreeze)
+    - [POST /finance/deposit-order/unfreeze](#post-agentdeposit-orderunfreeze)
+    - [POST /finance/deposit-order/export](#post-agentdeposit-orderexport)
+  - [代理流水](#代理流水)
+    - [POST /finance/turnover/add](#post-agentturnoveradd)
+    - [POST /finance/turnover/list](#post-agentturnoverlist)
 
 ---
 
@@ -955,6 +971,60 @@ GET /agent/tree/ancestors?keyword=agent01
 }
 ```
 
+### POST /agent/apply/add
+
+申请添加代理。向管理员提交新代理申请，待审批后自动开户。
+
+**请求**
+
+| 字段                | 位置   | 必填  | 类型     | 说明           |
+| ----------------- | ---- | --- | ------ | ------------ |
+| `account`         | json | 是   | string | 代理账号       |
+| `realname`        | json | 是   | string | 真实姓名       |
+| `mobile`          | json | 是   | string | 手机号         |
+| `apply_share_rate` | json | 是   | int32  | 申请占成比例（百分比 0~100） |
+| `member_account`  | json | 是   | string | 使用会员账号   |
+| `member_code`     | json | 是   | string | 使用会员编码   |
+| `apply_remark`    | json | 否   | string | 申请备注       |
+
+```json
+{
+  "account": "newagent01",
+  "realname": "李四",
+  "mobile": "13900000000",
+  "apply_share_rate": 45,
+  "member_account": "member01",
+  "member_code": "200000000002",
+  "apply_remark": "推荐人为admin"
+}
+```
+
+**响应**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 2,
+    "account": "newagent01",
+    "realname": "李四",
+    "mobile": "13900000000",
+    "register_source": 3,
+    "apply_share_rate": 45,
+    "member_account": "member01",
+    "member_code": "200000000002",
+    "audit_status": 1,
+    "reject_reason": "",
+    "apply_remark": "推荐人为admin",
+    "register_at": 1710001500,
+    "audited_at": 0,
+    "auditor": "",
+    "agent_id": 0
+  }
+}
+```
+
 ---
 
 ## 代理资料
@@ -1216,6 +1286,548 @@ GET /agent/op-logs?target_id=1001&target_type=1&page=1&page_size=20&result=0
 | `agent.opAction.profile.avatar` / `…realname` / `…mobile` / … | 单字段资料更新 |
 
 密码类变更的 `before_value` / `after_value` 为 `***`，不落明文。
+
+---
+
+## 代理人工存款订单
+
+对应 RPC 的人工存款订单管理。订单状态 `status`：`1` 待审核、`2` 冻结、`3` 解冻、`4` 通过、`5` 拒绝、`6` 支付成功、`7` 支付失败、`8` 支付拒绝、`11` 待一审、`12` 待二审。存款方式 `deposit_type`：`1` 加密货币、`2` 人工入账、`3` 第三方代收。货币固定 USDT。
+
+### POST /finance/deposit-order/add
+
+新增一条人工存款订单。
+
+**请求**
+
+| 字段                    | 位置   | 必填  | 类型      | 说明                          |
+| --------------------- | ---- | --- | ------- | ----------------------------- |
+| `member_id`           | json | 是   | int64   | 会员 ID，须 > 0                 |
+| `deposit_amount`      | json | 是   | float64 | 存款金额（主币单位，如 USDT），须 ≥ 0.01 |
+| `rollover_multiplier` | json | 是   | float64 | 流水倍数，须 ≥ 0                  |
+| `bonus_rate`          | json | 是   | float64 | 红利比例（百分比），范围 0–100          |
+
+```json
+{
+  "member_id": 10001,
+  "deposit_amount": 1000.00,
+  "rollover_multiplier": 1.5,
+  "bonus_rate": 10.0
+}
+```
+
+**响应**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 5001
+  }
+}
+```
+
+### POST /finance/deposit-order/list
+
+分页查询人工存款订单列表。同时服务于"存款审核"和"存款订单管理"两个页面，通过 `mode` 参数区分。
+
+**请求**
+
+| 字段                     | 位置   | 必填  | 类型      | 说明                                                                                              |
+| ---------------------- | ---- | --- | ------- | ------------------------------------------------------------------------------------------------- |
+| `page`                 | json | 否   | int32   | 页码，默认 1，须 ≥ 1                                                                                   |
+| `page_size`            | json | 否   | int32   | 每页条数，默认 20，范围 1–100                                                                             |
+| `mode`                 | json | 否   | int32   | 页面模式：`1` 审核列表（默认，兼容现有）、`2` 存款订单管理；控制有效状态集合（见下方说明），`0` 或不传不限                                     |
+| `statuses`             | json | 否   | []int32 | 多状态筛选，空不限；非空时优先于 `status`；值范围与 `status` 相同                                                     |
+| `time_type`            | json | 否   | int32   | 时间筛选类型：`1` 存款时间（默认）、`2` 最终审核时间                                                                 |
+| `member_id`            | json | 否   | int64   | 会员 ID，`0` 不限                                                                                    |
+| `deposit_type`         | json | 否   | int32   | 存款方式，`0` 不限；`1` 加密货币、`2` 人工入账、`3` 第三方代收                                                       |
+| `time_start`           | json | 否   | int64   | 时间范围起始 Unix 秒，`0` 不限；字段含义随 `time_type` 变化                                                      |
+| `time_end`             | json | 否   | int64   | 时间范围结束 Unix 秒，`0` 不限；字段含义随 `time_type` 变化                                                      |
+| `order_no`             | json | 否   | string  | 订单号，不传不限                                                                                       |
+| `member_account`       | json | 否   | string  | 会员账号，不传不限                                                                                       |
+| `third_party_order_no` | json | 否   | string  | 第三方订单号，不传不限                                                                                     |
+| `reviewer_id`          | json | 否   | int64   | 领取人 ID，`0` 不限；传当前 uid 可查"我的待审核"                                                                |
+| `claim_status`         | json | 否   | int32   | 领取状态，`0` 不限；`1` 未领取、`2` 已领取                                                                   |
+
+> **mode 状态集合说明**（API 层过滤，不报错）
+>
+> | mode | 名称 | 允许的状态值 |
+> | --- | --- | --- |
+> | `1`（默认） | 审核列表 | `1` 待审核、`2` 冻结、`11` 待一审、`12` 待二审 |
+> | `2` | 存款订单管理 | `4` 通过、`5` 拒绝、`6` 支付成功、`7` 支付失败、`8` 支付拒绝 |
+>
+> `statuses`/`status` 中不属于当前 mode 允许集合的值会被静默剔除（不报错）。mode=0 或不传时不过滤。
+
+```json
+{
+  "page": 1,
+  "page_size": 20,
+  "mode": 2,
+  "statuses": [4, 6],
+  "time_type": 2
+}
+```
+
+**响应**
+
+`AgentDepositOrderListItem`：
+
+| 字段                       | 类型      | 说明                                                                                    |
+|--------------------------| ------- |---------------------------------------------------------------------------------------|
+| `id`                     | int64   | 订单 ID                                                                                 |
+| `order_no`               | string  | 订单号                                                                                   |
+| `member_id`              | int64   | 会员 ID                                                                                 |
+| `member_code`            | int64   | 会员 编号                                                                                 |
+| `member_account`         | string  | 会员账号                                                                                  |
+| `member_level_name`      | string  | 会员层级名称（自动层级）                                                                          |
+| `create_at`              | int64   | 存款时间 Unix 秒                                                                           |
+| `deposit_currency`       | string  | 存款货币，如 USDT                                                                           |
+| `deposit_amount`         | float64 | 存款数量（主币单位，如 USDT）                                                                     |
+| `deposit_type`           | int32   | 存款方式：`1` 加密货币、`2` 人工入账                                                                |
+| `received_amount`        | float64 | 到账金额（主币单位）                                                                            |
+| `fee_amount`             | float64 | 手续费（主币单位）                                                                             |
+| `actual_received_amount` | float64 | 实际到账金额（主币单位）= 到账金额 - 手续费                                                              |
+| `third_party_order_no`   | string  | 三方订单号                                                                                 |
+| `payment_receive_info`   | string  | 存款信息（收款方）                                                                             |
+| `payment_send_info`      | string  | 存款信息（付款方）                                                                             |
+| `status`                 | int32   | 订单状态：`1` 待审核、`2` 冻结、`3` 解冻、`4` 通过、`5` 拒绝、`6` 支付成功、`7` 支付失败、`8` 支付拒绝、`11` 待一审、`12` 待二审 |
+| `reviewer_id`            | int64   | 当前领取审核人用户 ID，`0` 表示未被领取                                                               |
+| `reviewer_utype`         | int32   | 领取人类型，`1` 分站管理员、`2` 代理                                                                |
+| `claimed_at`             | int64   | 领取时间 Unix 秒，`0` 表示未领取                                                                 |
+| `auditor_uid`            | int64   | 最终审核人用户 ID，仅 `status=4/5` 时有值，其余为 `0`                                                 |
+| `auditor_username`       | string  | 最终审核人用户名，仅 `status=4/5` 时有值，其余为空串                                                     |
+| `audited_at`             | int64   | 最终审核时间 Unix 秒，仅 `status=4/5` 时有值，其余为 `0`                                              |
+| `create_ip`              | string  | 创建时客户端 IP                                                                             |
+| `bonus_ratio`            | int64   | 奖励比例（万分比）                                                                             |
+| `bonus_amount`           | float64 | 奖励金额（主币单位）                                                                            |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 5001,
+        "order_no": "DEP20261119001",
+        "member_id": 10001,
+        "member_code": 10001,
+        "member_account": "user001",
+        "member_level_name": "普通会员",
+        "create_at": 1760262518,
+        "deposit_currency": "USDT",
+        "deposit_amount": 1000.00,
+        "deposit_type": 1,
+        "received_amount": 1000.00,
+        "fee_amount": 0.00,
+        "actual_received_amount": 1000.00,
+        "third_party_order_no": "",
+        "payment_receive_info": "",
+        "payment_send_info": "",
+        "status": 4,
+        "reviewer_id": 0,
+        "reviewer_utype": 0,
+        "claimed_at": 0,
+        "claimed_by_self": false,
+        "auditor_id": 101,
+        "auditor_username": "admin01",
+        "audited_at": 1760262600,
+        "create_ip": "192.168.1.100"
+      }
+    ],
+    "total": 1
+  }
+}
+```
+
+### POST /finance/deposit-order/claim
+
+领取审核订单。订单须处于待一审（`11`）或待二审（`12`）状态且未被领取；并发抢领时后到者返回 `alreadyClaimed` 错误。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `order_id` | json | 是 | int64 | 订单 ID，须 > 0 |
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `order_id` | int64 | 订单 ID |
+| `status` | int32 | 领取后订单状态（`11` 待一审或 `12` 待二审） |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_id": 5001,
+    "status": 11
+  }
+}
+```
+
+### POST /finance/deposit-order/release
+
+释放审核订单。仅当前领取人可操作，释放后订单回到公共队列（`reviewer_id` 清零）。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `order_id` | json | 是 | int64 | 订单 ID，须 > 0 |
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `order_id` | int64 | 订单 ID |
+| `status` | int32 | 订单状态（释放后不变） |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_id": 5001,
+    "status": 11
+  }
+}
+```
+
+### POST /finance/deposit-order/approve
+
+审核通过。仅当前领取人可操作，审核通过后：若配置为两阶段审核且当前为第一阶段，状态流转至待二审（`12`）；否则终态通过（`4`），并异步触发活动事件投递。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `order_id` | json | 是 | int64 | 订单 ID，须 > 0 |
+| `notes` | json | 否 | string | 审核备注 |
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `order_id` | int64 | 订单 ID |
+| `status` | int32 | 新状态：`4` 通过（终态）或 `12` 待二审 |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_id": 5001,
+    "status": 4
+  }
+}
+```
+
+### POST /finance/deposit-order/reject
+
+审核拒绝。仅当前领取人可操作，`notes` 必填，拒绝后订单终态为 `5`。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `order_id` | json | 是 | int64 | 订单 ID，须 > 0 |
+| `notes` | json | 是 | string | 拒绝原因，不可为空 |
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `order_id` | int64 | 订单 ID |
+| `status` | int32 | 订单状态，固定 `5`（拒绝终态） |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_id": 5001,
+    "status": 5
+  }
+}
+```
+
+### POST /finance/deposit-order/freeze
+
+冻结订单。仅当前领取人可操作，冻结后订单状态变为 `2`，`reviewer_id` 清零，退回公共队列。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `order_id` | json | 是 | int64 | 订单 ID，须 > 0 |
+| `notes` | json | 否 | string | 冻结备注 |
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `order_id` | int64 | 订单 ID |
+| `status` | int32 | 订单状态，固定 `2`（冻结） |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_id": 5001,
+    "status": 2
+  }
+}
+```
+
+### POST /finance/deposit-order/unfreeze
+
+解冻订单。订单须处于冻结状态（`2`）。解冻目标状态由历史审核记录推断：若存在 stage=1 的通过记录且配置为两阶段审核，则恢复至待二审（`12`）；否则恢复至待一审（`11`）。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `order_id` | json | 是 | int64 | 订单 ID，须 > 0 |
+| `notes` | json | 否 | string | 解冻备注 |
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `order_id` | int64 | 订单 ID |
+| `status` | int32 | 解冻后状态：`11` 待一审或 `12` 待二审 |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "order_id": 5001,
+    "status": 11
+  }
+}
+```
+
+---
+
+### POST /finance/deposit-order/export
+
+导出存款订单为 CSV 文件并返回 OSS 预签名下载链接。导出内容跟随列表筛选条件（状态由调用方传入），API 层硬编码使用 mode=2 允许集合（`4` 通过、`5` 拒绝、`6` 支付成功、`7` 支付失败、`8` 支付拒绝）对 `statuses`/`status` 进行静默过滤。最多导出 5000 条，超出返回错误。需要按钮权限 `agent:deposit-order:export`。
+
+**请求**
+
+| 字段                     | 位置   | 必填  | 类型      | 说明                                             |
+| ---------------------- | ---- | --- | ------- | ------------------------------------------------ |
+| `time_type`            | json | 否   | int32   | 时间筛选类型：`1` 存款时间（默认）、`2` 最终审核时间            |
+| `time_start`           | json | 否   | int64   | 时间范围起始 Unix 秒，`0` 不限                          |
+| `time_end`             | json | 否   | int64   | 时间范围结束 Unix 秒，`0` 不限                          |
+| `member_id`            | json | 否   | int64   | 会员 ID，`0` 不限                                   |
+| `deposit_type`         | json | 否   | int32   | 存款方式，`0` 不限；`1` 加密货币、`2` 人工入账、`3` 第三方代收  |
+| `order_no`             | json | 否   | string  | 订单号精确匹配，不传不限                                  |
+| `member_account`       | json | 否   | string  | 会员账号精确匹配，不传不限                                 |
+| `third_party_order_no` | json | 否   | string  | 第三方订单号精确匹配，不传不限                               |
+| `statuses`             | json | 否   | []int32 | 多状态筛选，非空时优先于 `status`；仅 `{4,5,6,7,8}` 内的值有效   |
+
+**响应**
+
+| 字段           | 类型     | 说明                                           |
+| ------------ | ------ | ---------------------------------------------- |
+| `task_id`    | string | 本次导出任务 UUID                                  |
+| `status`     | string | 任务状态：`completed` 已完成可下载（Phase 1 固定返回此值） |
+| `url`        | string | OSS 预签名下载地址                                  |
+| `key`        | string | OSS 对象 Key                                    |
+| `rows`       | int64  | 导出数据行数（不含表头）                               |
+| `expires_at` | int64  | 下载链接过期时间 Unix 毫秒                             |
+| `visibility` | string | 固定 `private`                                  |
+
+> **CSV 固定 15 列顺序**：`order_no`、`member_account`、`member_level_name`、`created_at`（RFC3339）、`deposit_currency`、`deposit_amount`（小数，÷100）、`deposit_type`（文字）、`received_amount`（小数，÷100）、`fee_amount`（小数，÷100）、`actual_received_amount`（小数，÷100）、`third_party_order_no`、`auditor_username`、`final_audited_at`（RFC3339）、`create_ip`、`status`（文字）。
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "task_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "status": "completed",
+    "url": "https://oss.example.com/op01/deposit_order_export/20261124/abcdef1234567890abcdef1234567890.csv?signature=...",
+    "key": "op01/deposit_order_export/20261124/abcdef1234567890abcdef1234567890.csv",
+    "rows": 128,
+    "expires_at": 1760266200000,
+    "visibility": "private"
+  }
+}
+```
+
+---
+
+## 代理流水
+
+对应 RPC 的流水管理。流水类型 `consume_type`：`1` 游戏、`2` 其他。货币固定 USDT。
+
+### POST /finance/turnover/add
+
+新增一条流水记录。
+
+**请求**
+
+| 字段               | 位置   | 必填  | 类型      | 说明                                        |
+| ---------------- | ---- | --- | ------- |-------------------------------------------|
+| `member_id`      | json | 是   | int64   | 会员 ID，须 > 0                               |
+| `consume_amount` | json | 是   | float64 | 消耗金额（主币单位，如 USDT），正数表示赢（余额增加），负数表示输（余额减少） |
+| `balance_before` | json | 是   | float64 | 变动前余额（主币单位），须 ≥ 0                         |
+| `notes`          | json | 否   | string  | 备注                                        |
+| `game_id`        | json | 否   | int64   | 关联游戏 ID，选填                                |
+
+> 消耗币种固定 USDT，消耗类型固定游戏，消耗时间取服务端当前时间，变动后余额由服务端自动计算。
+
+```json
+{
+  "member_id": 10001,
+  "consume_amount": 500.00,
+  "balance_before": 2000.00,
+  "notes": "游戏下注",
+  "game_id": 301
+}
+```
+
+**响应**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 9001
+  }
+}
+```
+
+### POST /finance/turnover/list
+
+分页查询流水列表。
+
+**请求**
+
+| 字段           | 位置   | 必填  | 类型    | 说明                      |
+| ------------ | ---- | --- | ----- | ------------------------- |
+| `page`       | json | 否   | int32 | 页码，默认 1，须 ≥ 1           |
+| `page_size`  | json | 否   | int32 | 每页条数，默认 20，范围 1–100     |
+| `member_id`  | json | 否   | int64 | 会员 ID，`0` 不限            |
+| `time_start` | json | 否   | int64 | 消耗时间起始 Unix 秒，`0` 不限   |
+| `time_end`   | json | 否   | int64 | 消耗时间结束 Unix 秒，`0` 不限   |
+
+```json
+{
+  "page": 1,
+  "page_size": 20,
+  "member_id": 10001
+}
+```
+
+**响应**
+
+`TurnoverListItem`：
+
+| 字段                  | 类型      | 说明               |
+| ------------------- | ------- | ------------------ |
+| `id`                | int64   | 流水 ID             |
+| `member_id`         | int64   | 会员 ID             |
+| `member_account`    | string  | 会员账号            |
+| `member_level_name` | string  | 会员等级名称         |
+| `consume_amount`    | float64 | 消耗金额（主币单位）   |
+| `consume_currency`  | string  | 消耗币种            |
+| `consume_type`      | int32   | 消耗类型            |
+| `consume_at`        | int64   | 消耗发生时间 Unix 秒 |
+| `balance_before`    | float64 | 变动前余额（主币单位） |
+| `balance_after`     | float64 | 变动后余额（主币单位） |
+| `balance_currency`  | string  | 余额币种            |
+| `agent_id`          | int64   | 代理 ID             |
+| `wallet_id`         | int64   | 钱包 ID             |
+| `notes`             | string  | 备注               |
+| `created_at`        | int64   | 记录创建时间 Unix 秒 |
+| `game_id`           | int64   | 关联游戏 ID         |
+| `order_no`          | string  | 关联订单号          |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 9001,
+        "member_id": 10001,
+        "member_account": "user001",
+        "member_level_name": "普通会员",
+        "consume_amount": 500.00,
+        "consume_currency": "USDT",
+        "consume_type": 1,
+        "consume_at": 1760262518,
+        "balance_before": 2000.00,
+        "balance_after": 1500.00,
+        "balance_currency": "USDT",
+        "agent_id": 1002,
+        "wallet_id": 20001,
+        "notes": "游戏下注",
+        "created_at": 1760262520,
+        "game_id": 301,
+        "order_no": "BET20261119001"
+      }
+    ],
+    "total": 1
+  }
+}
+```
+
+---
+
+## 会员管理
+
+### GET /member/search/code
+
+按会员编号、账号或昵称模糊搜索会员，用于弹出选择框等场景，只返回基础标识字段。需按钮权限 `member:search:code`。
+
+**请求**
+
+| 字段        | 位置    | 必填 | 类型    | 说明                        |
+| --------- | ----- | -- | ----- | ------------------------- |
+| `keyword` | query | 否  | string | 搜索关键字，同时匹配编号、账号、昵称（大小写不敏感） |
+| `limit`   | query | 否  | int32 | 返回条数上限，默认 20，最大 50        |
+
+```http
+GET /member/search/code?keyword=user001&limit=10
+```
+
+**响应**
+
+| 字段         | 类型     | 说明          |
+| ---------- | ------ | ----------- |
+| `id`       | int64  | 会员 ID       |
+| `code`     | string | 12 位会员对外编号  |
+| `account`  | string | 会员登录账号      |
+| `nickname` | string | 会员昵称        |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 10001,
+        "code": "100000010001",
+        "account": "user001",
+        "nickname": "用户001"
+      }
+    ]
+  }
+}
+```
 
 ---
 

@@ -17,6 +17,7 @@ project-resources
 ### 项目架构
 
 - [厅侧仓库与服务划分](docs/operator-repositories.md)
+- [会员 CSV 导出 V2 设计与本地联调](docs/member-export-v2-design.md)
 
 ### 开发规范与配置
 
@@ -40,6 +41,7 @@ project-resources
 - [会员 VIP API 对接文档](docs/operator-vip-api.md)
 - [分站后台活动管理 API 对接文档](docs/activity-admin-api.md)
 - [Operator Game API 文档](docs/operator-game-api.md)
+- [分站后台会员钱包 API 对接文档](docs/operator-member-wallet-api.md)
 
 ## 说明
 

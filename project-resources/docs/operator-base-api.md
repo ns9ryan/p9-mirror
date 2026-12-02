@@ -243,6 +243,7 @@ X-Lang: zh-CN
       "sms_login_limit": 0,
       "member_password_error_limit": 0,
       "ip_member_register_limit": 0,
+      "agent_member_limit": 0,
       "register_captcha_mode": 0,
       "login_captcha_mode": 0,
       "updated_by": 0,
@@ -351,6 +352,7 @@ X-Lang: zh-CN
 | `sms_login_limit` | int64 | `0` | 短信登录阈值；`0` 不限制，允许范围 `0`～`100` |
 | `member_password_error_limit` | int64 | `0` | 会员密码错误次数上限；`0` 不限制，允许范围 `0`～`100` |
 | `ip_member_register_limit` | int64 | `0` | 同一 IP 最多注册会员数；`0` 不限制，允许范围 `0`～`100` |
+| `agent_member_limit` | int64 | `0` | 代理会员上限；`0` 不限制，允许范围 `0`～`100` |
 | `register_captcha_mode` | int64 | `0` | 注册页验证码：`0` 不验证，`1` 拖拽，`2` 图形 |
 | `login_captcha_mode` | int64 | `0` | 登录页验证码：`0` 不验证，`1` 拖拽，`2` 图形 |
 | `updated_by` | int64 | `0` | 最后修改人的用户 ID；例如 `21` 为用户 21 修改，`0` 为初始化或尚未保存 |
@@ -419,6 +421,7 @@ Content-Type: application/json
   "sms_login_limit": 5,
   "member_password_error_limit": 10,
   "ip_member_register_limit": 3,
+  "agent_member_limit": 1,
   "register_captcha_mode": 1,
   "login_captcha_mode": 2
 }
@@ -434,6 +437,7 @@ Body 参数：
 | `sms_login_limit` | int64 | 是 | 短信登录阈值，`0`～`100`；`0` 不限制 |
 | `member_password_error_limit` | int64 | 是 | 会员密码错误次数上限，`0`～`100`；`0` 不限制 |
 | `ip_member_register_limit` | int64 | 是 | 同一 IP 最多注册会员数，`0`～`100`；`0` 不限制 |
+| `agent_member_limit` | int64 | 是 | 代理会员上限；`0` 不限制，允许范围 `0`～`100` |
 | `register_captcha_mode` | int64 | 是 | 注册页验证模式：`0` 不验证，`1` 拖拽，`2` 图形 |
 | `login_captcha_mode` | int64 | 是 | 登录页验证模式：`0` 不验证，`1` 拖拽，`2` 图形 |
 
@@ -457,6 +461,7 @@ Body 参数：
     "sms_login_limit": 5,
     "member_password_error_limit": 10,
     "ip_member_register_limit": 3,
+    "agent_member_limit": 1,
     "register_captcha_mode": 1,
     "login_captcha_mode": 2,
     "updated_by": 21,
@@ -479,6 +484,7 @@ Body 参数：
 | `sms_login_limit` | int64 | `5` | 保存后的短信登录阈值为 `5`；`0` 不限制 |
 | `member_password_error_limit` | int64 | `10` | 保存后的会员密码错误次数上限为 `10`；`0` 不限制 |
 | `ip_member_register_limit` | int64 | `3` | 保存后的同一 IP 最多注册会员数为 `3`；`0` 不限制 |
+| `agent_member_limit` | int64 | `1` | 代理会员上限；`0` 不限制，允许范围 `0`～`100` |
 | `register_captcha_mode` | int64 | `1` | 注册页使用拖拽验证；`0` 不验证，`2` 图形验证 |
 | `login_captcha_mode` | int64 | `2` | 登录页使用图形验证；`0` 不验证，`1` 拖拽验证 |
 | `updated_by` | int64 | `21` | 本次修改的登录用户 ID，客户端不用传 |
