@@ -20,14 +20,15 @@ import (
 	"oa.98ent.com/p9/integration/rpc/integrationclient"
 	"oa.98ent.com/p9/operator-activity/client/activityservice"
 	"oa.98ent.com/p9/operator-activity/client/taskservice"
+	reportactivitysvc "oa.98ent.com/p9/operator-report/rpc/client/activityservice"
 	"oa.98ent.com/p9/operator-admin-api/internal/config"
 	"oa.98ent.com/p9/operator-admin-api/internal/kafka"
 	"oa.98ent.com/p9/operator-admin-api/internal/locales"
 	"oa.98ent.com/p9/operator-base/rpc/client/operatorservice"
-	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/agentdepositorderservice"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/agentservice"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/member"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/memberautolevel"
+	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/memberdepositorderservice"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/memberfixedlevel"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/turnoverservice"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/vip"
@@ -51,19 +52,22 @@ type ServiceContext struct {
 	OperatorBaseRpc operatorservice.OperatorService // 分站基础RPC
 
 	// CRM业务RPC
-	AgentRpc             agentservice.AgentService                         // 分层代理RPC
-	AgentDepositOrderRpc agentdepositorderservice.AgentDepositOrderService // 代理人工存款订单RPC
-	TurnoverRpc          turnoverservice.TurnoverService                   // 代理流水RPC
-	MemberRpc            member.Member                                     // 会员管理RPC
-	MemberAutoLevelRpc   memberautolevel.MemberAutoLevel                   // 会员自动层级RPC
-	MemberFixedLevelRpc  memberfixedlevel.MemberFixedLevel                 // 会员固定层级RPC
-	MemberVipRpc         vip.Vip                                           // 会员VIP配置、等级和图标RPC
+	AgentRpc              agentservice.AgentService                           // 分层代理RPC
+	MemberDepositOrderRpc memberdepositorderservice.MemberDepositOrderService // 代理人工存款订单RPC
+	TurnoverRpc           turnoverservice.TurnoverService                     // 代理流水RPC
+	MemberRpc             member.Member                                       // 会员管理RPC
+	MemberAutoLevelRpc    memberautolevel.MemberAutoLevel                     // 会员自动层级RPC
+	MemberFixedLevelRpc   memberfixedlevel.MemberFixedLevel                   // 会员固定层级RPC
+	MemberVipRpc          vip.Vip                                             // 会员VIP配置、等级和图标RPC
 
 	// 钱包业务RPC
 	MemberWalletRpc memberwallet.MemberWallet // 会员钱包RPC
 
 	// 活动服务 RPC
 	ActivityRpc activityservice.ActivityService // 活动管理RPC
+
+	// 报表服务 RPC（operator-report，Doris 活动统计）
+	ReportActivityRpc reportactivitysvc.ActivityService
 
 	// 任务服务 RPC
 	TaskServiceRpc taskservice.TaskService // 任务配置RPC
@@ -74,6 +78,9 @@ type ServiceContext struct {
 
 	// Kafka事件处理器
 	KafkaEventHandler *kafka.EventHandler
+
+	// Kafka 消费者
+	//depositCreditConsumers []queue.MessageQueue
 
 	// 第三方服务集成 RPC
 	IntegrationRpc integrationclient.Integration
@@ -111,6 +118,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	crmClient := zrpc.MustNewClient(c.CrmRpc)
 	walletClient := zrpc.MustNewClient(c.MemberWalletRpc)
 	activityClient := zrpc.MustNewClient(c.ActivityRpc)
+	reportClient := zrpc.MustNewClient(c.OperatorReportRpc)
 
 	// 创建第三方服务集成客户端
 	integrationClient := zrpc.MustNewClient(c.IntegrationRpc)
@@ -127,9 +135,17 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	eventHandler := kafka.NewEventHandler(
 		kafkaProducer,
 		member.NewMember(crmClient),
-		agentdepositorderservice.NewAgentDepositOrderService(crmClient),
+		memberdepositorderservice.NewMemberDepositOrderService(crmClient),
 		taskservice.NewTaskService(activityClient),
 	)
+
+	// 启动存款入账 Kafka 消费者（主消费者 + DLQ 消费者），进程退出时自动优雅停止
+	walletRpc := memberwallet.NewMemberWallet(walletClient)
+	//depositCreditQs := kafka.StartAndWatchDepositCreditConsumers(
+	//	c.Kafka.Brokers,
+	//	c.Kafka.DepositCreditGroup,
+	//	walletRpc,
+	//)
 
 	// 创建可选的总站基础 RPC 客户端（VIP默认图标、货币倍率共用同一连接）
 	platformBaseClient := newPlatformBaseClient(c.PlatformBaseRpc)
@@ -147,24 +163,27 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ExportRedis:       exportRedis,
 		Config:            c,
 		Trans:             trans,
+		//depositCreditConsumers: depositCreditQs,
 
 		OperatorCoreRpc: coreRpc,
 		OperatorBaseRpc: operatorservice.NewOperatorService(baseClient),
 
-		AgentRpc:             agentservice.NewAgentService(crmClient),
-		AgentDepositOrderRpc: agentdepositorderservice.NewAgentDepositOrderService(crmClient),
-		TurnoverRpc:          turnoverservice.NewTurnoverService(crmClient),
-		MemberRpc:            member.NewMember(crmClient),
-		MemberAutoLevelRpc:   memberautolevel.NewMemberAutoLevel(crmClient),
-		MemberFixedLevelRpc:  memberfixedlevel.NewMemberFixedLevel(crmClient),
-		MemberVipRpc:         vip.NewVip(crmClient),
+		AgentRpc:              agentservice.NewAgentService(crmClient),
+		MemberDepositOrderRpc: memberdepositorderservice.NewMemberDepositOrderService(crmClient),
+		TurnoverRpc:           turnoverservice.NewTurnoverService(crmClient),
+		MemberRpc:             member.NewMember(crmClient),
+		MemberAutoLevelRpc:    memberautolevel.NewMemberAutoLevel(crmClient),
+		MemberFixedLevelRpc:   memberfixedlevel.NewMemberFixedLevel(crmClient),
+		MemberVipRpc:          vip.NewVip(crmClient),
 
-		MemberWalletRpc: memberwallet.NewMemberWallet(walletClient),
+		MemberWalletRpc: walletRpc,
 
-		ActivityRpc:    activityservice.NewActivityService(activityClient),
-		TaskServiceRpc: taskservice.NewTaskService(activityClient),
-		VipDefaultIconRpc: vipIconRpc, // 可选直连，不查询总站。
-		CurrencyRpc:       currencyRpc, // 可选直连，查询货币换算倍率。
+		ActivityRpc:       activityservice.NewActivityService(activityClient),
+		TaskServiceRpc:    taskservice.NewTaskService(activityClient),
+		VipDefaultIconRpc: vipIconRpc,
+		CurrencyRpc:       currencyRpc,
+
+		ReportActivityRpc: reportactivitysvc.NewActivityService(reportClient),
 
 		IntegrationRpc: integrationclient.NewIntegration(integrationClient),
 

@@ -152,6 +152,27 @@ func toActivityListItem(in *activitypb.ActivityListItem) types.ActivityListItem 
 	}
 }
 
+func toActivityStatsListItem(in *activitypb.ActivityStatsListItem) types.ActivityStatsListItem {
+	if in == nil {
+		return types.ActivityStatsListItem{}
+	}
+	return types.ActivityStatsListItem{
+		Id:                 in.GetId(),
+		Name:               in.GetName(),
+		Type:               in.GetType(),
+		OpenAtSec:          in.OpenAtSec,
+		CloseAtSec:         in.CloseAtSec,
+		Status:             in.GetStatus(),
+		ClaimMemberCount:   in.GetClaimMemberCount(),
+		ClaimedAmount:      in.GetClaimedAmount(),
+		UnclaimedAmount:    in.GetUnclaimedAmount(),
+		ExpiredAmount:      in.GetExpiredAmount(),
+		RejectedAmount:     in.GetRejectedAmount(),
+		PendingAuditAmount: in.GetPendingAuditAmount(),
+		RiskBlockedAmount:  in.GetRiskBlockedAmount(),
+	}
+}
+
 func toPBActivitySettings(in *types.ActivitySettings) *activitypb.ActivitySettings {
 	if in == nil {
 		return nil

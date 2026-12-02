@@ -28,3 +28,5 @@ operator-admin-api
 operator_admin_api
 
 ryan_operator_admin_api.yaml
+
+etc/operator_admin_api_local.yaml

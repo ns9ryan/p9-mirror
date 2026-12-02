@@ -1,0 +1,56 @@
+Name: operator_admin_api
+Host: 0.0.0.0
+Port: 38010
+Mode: dev
+
+# 国际化配置
+I18n:
+  DefaultLanguage: zh-CN    # 默认语言
+  
+# 分站Core RPC配置
+OperatorCoreRpc:
+  Timeout: 120000
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: operator-core-rpc
+
+# 后台基础服务 RPC配置
+OperatorBaseRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: operator-base-rpc
+
+# 后台CRM RPC配置
+CrmRpc:
+  Timeout: 40000
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: crm-rpc
+
+MemberWalletRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: member-wallet-rpc
+
+# 第三方服务集成 RPC配置
+ActivityRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: operator-activity-rpc
+
+IntegrationRpc:
+  Target: 192.168.10.220:19005
+
+
+  
+OssApiBaseURL: "http://127.0.0.1:8020"
+
+MemberExport:
+  RedisAddr: "127.0.0.1:16379"
+  RedisPassword: ""
+  RedisDB: 0

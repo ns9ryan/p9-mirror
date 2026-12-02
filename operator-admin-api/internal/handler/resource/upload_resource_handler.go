@@ -10,10 +10,10 @@ import (
 	"oa.98ent.com/p9/platform-base/pkg/resourceupload"
 )
 
-// UploadResourceHandler 解析唯一文件和场景，身份、站点及图片检查在 Logic 完成。
+// UploadResourceHandler 解析唯一文件和可选场景，Logic核对站点，图片尺寸由OSS统一校验。
 func UploadResourceHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		form, err := resourceupload.ReadForm(w, r, resourceupload.LogoLimit+(1<<20))
+		form, err := resourceupload.ReadForm(w, r, resourceupload.UploadLimit+resourceupload.FormOverhead)
 		// 大文件可能落临时磁盘；仅清理本次表单文件，不删除 OSS 对象。
 		if r.MultipartForm != nil {
 			defer r.MultipartForm.RemoveAll()

@@ -7,6 +7,7 @@ import (
 	"oa.98ent.com/p9/operator-activity/pb/operatoractivityrpc/taskpb"
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
+	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -30,6 +31,15 @@ func (l *ListMemberTaskRewardLogic) ListMemberTaskReward(req *types.ListMemberTa
 	// 获取操作员信息
 	claims := ctxdata.ClaimsFromCtx(l.ctx)
 	operatorCode := claims.OperatorCode
+
+	if req.MemberCode != nil && *req.MemberCode != "" {
+		ctx := ctxdata.WithOperatorCode(l.ctx, operatorCode)
+		memberResp, _ := l.svcCtx.MemberRpc.GetDetail(ctx, &memberpb.GetMemberDetailRequest{
+			MemberCode: req.MemberCode,
+		})
+		req.MemberId = &memberResp.Id
+		l.Infof("resolved member ID: %d, member code: %s", memberResp.Id, *req.MemberCode)
+	}
 
 	// 构建 RPC 请求
 	rpcReq := &taskpb.ListMemberTaskRewardReq{
@@ -55,11 +65,17 @@ func (l *ListMemberTaskRewardLogic) ListMemberTaskReward(req *types.ListMemberTa
 	// 转换响应
 	list := make([]types.MemberTaskReward, 0, len(rpcResp.GetList()))
 	for _, item := range rpcResp.GetList() {
+		// 调用crmRPC获取会员信息
+		memberResp, _ := l.svcCtx.MemberRpc.GetDetail(l.ctx, &memberpb.GetMemberDetailRequest{
+			MemberId: item.MemberId,
+		})
+
 		list = append(list, types.MemberTaskReward{
 			Id:                  item.Id,
 			OperatorCode:        item.OperatorCode,
 			MemberGlobalId:      item.MemberGlobalId,
 			MemberId:            item.MemberId,
+			MemberCode:          memberResp.GetCode(),
 			TaskCode:            item.TaskCode,
 			KafkaId:             item.KafkaId,
 			Category:            item.Category,

@@ -34,6 +34,7 @@ MemberWalletRpc:
     Hosts:
       - 127.0.0.1:12379
     Key: member-wallet-rpc
+    Timeout: 30000
 
 # 活动服务 RPC配置
 ActivityRpc:
@@ -41,6 +42,13 @@ ActivityRpc:
     Hosts:
       - 127.0.0.1:12379
     Key: operator-activity-rpc
+
+# 报表服务 RPC配置（operator-report，Doris 活动统计）
+OperatorReportRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: operator-report-rpc
 
 # 总站基础 RPC 配置（货币倍率、VIP默认图标等）
 PlatformBaseRpc:

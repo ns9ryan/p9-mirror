@@ -51,6 +51,16 @@ type ReviewAgentApplyResp {
 	Password string         `json:"password"`
 }
 
+type AddAgentApplyReq {
+	Account        string `json:"account"`
+	Realname       string `json:"realname"`
+	Mobile         string `json:"mobile"`
+	ApplyShareRate int32  `json:"apply_share_rate"`
+	MemberAccount  string `json:"member_account"`
+	MemberCode     string `json:"member_code"`
+	ApplyRemark    string `json:"apply_remark,optional"`
+}
+
 @server (
 	group:      agent/apply
 	middleware: Jwt,ActionLog,Authority
@@ -63,5 +73,9 @@ service operator_admin_api {
 	@doc "代理申请审批"
 	@handler reviewAgentApply
 	post /agent/apply/review (ReviewAgentApplyReq) returns (ReviewAgentApplyResp)
+
+	@doc "申请代理添加"
+	@handler addAgentApply
+	post /agent/apply/add (AddAgentApplyReq) returns (AgentApplyItem)
 }
 

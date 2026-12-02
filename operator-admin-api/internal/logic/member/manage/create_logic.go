@@ -46,7 +46,6 @@ func (l *CreateLogic) Create(req *types.CreateMemberRequest) (resp *types.Create
 	if currencyCode == "" {
 		return nil, status.Error(codes.FailedPrecondition, "当前厅未配置结算币种")
 	}
-
 	// 创建CRM会员
 	memberResp, err := l.svcCtx.MemberRpc.Create(l.ctx, &memberpb.CreateMemberRequest{
 		Account:  req.Account,  // 会员登录账号

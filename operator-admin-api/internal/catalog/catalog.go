@@ -103,6 +103,7 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/agent/tree/ancestors", Method: http.MethodGet, Description: "api.agentTreeAncestors", ApiGroup: "api.group.agent", ServiceName: serviceName},
 			{Path: "/agent/apply/list", Method: http.MethodPost, Description: "api.agentApplyList", ApiGroup: "api.group.agent", ServiceName: serviceName},
 			{Path: "/agent/apply/review", Method: http.MethodPost, Description: "api.agentApplyReview", ApiGroup: "api.group.agent", ServiceName: serviceName},
+			{Path: "/agent/apply/add", Method: http.MethodPost, Description: "api.agentApplyAdd", ApiGroup: "api.group.agent", ServiceName: serviceName},
 			{Path: "/agent/profile", Method: http.MethodGet, Description: "api.agentProfileGet", ApiGroup: "api.group.agent", ServiceName: serviceName},
 			{Path: "/agent/password/reset", Method: http.MethodPost, Description: "api.agentPasswordReset", ApiGroup: "api.group.agent", ServiceName: serviceName},
 			{Path: "/agent/withdraw-password/reset", Method: http.MethodPost, Description: "api.agentWithdrawPasswordReset", ApiGroup: "api.group.agent", ServiceName: serviceName},
@@ -116,17 +117,17 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/agent/login-log/associations", Method: http.MethodPost, Description: "api.agentLoginAssociations", ApiGroup: "api.group.agent", ServiceName: serviceName},
 
 			//财务中心
-			{Path: "/agent/deposit-order/add", Method: http.MethodPost, Description: "api.financeDepositOrderAdd", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/list", Method: http.MethodPost, Description: "api.financeDepositOrderList", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/claim", Method: http.MethodPost, Description: "api.financeDepositOrderClaim", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/release", Method: http.MethodPost, Description: "api.financeDepositOrderRelease", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/approve", Method: http.MethodPost, Description: "api.financeDepositOrderApprove", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/reject", Method: http.MethodPost, Description: "api.financeDepositOrderReject", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/freeze", Method: http.MethodPost, Description: "api.financeDepositOrderFreeze", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/unfreeze", Method: http.MethodPost, Description: "api.financeDepositOrderUnfreeze", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/deposit-order/export", Method: http.MethodPost, Description: "api.financeDepositOrderExport", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/turnover/add", Method: http.MethodPost, Description: "api.financeTurnoverAdd", ApiGroup: "api.group.finance", ServiceName: serviceName},
-			{Path: "/agent/turnover/list", Method: http.MethodPost, Description: "api.financeTurnoverList", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/add", Method: http.MethodPost, Description: "api.financeDepositOrderAdd", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/list", Method: http.MethodPost, Description: "api.financeDepositOrderList", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/claim", Method: http.MethodPost, Description: "api.financeDepositOrderClaim", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/release", Method: http.MethodPost, Description: "api.financeDepositOrderRelease", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/approve", Method: http.MethodPost, Description: "api.financeDepositOrderApprove", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/reject", Method: http.MethodPost, Description: "api.financeDepositOrderReject", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/freeze", Method: http.MethodPost, Description: "api.financeDepositOrderFreeze", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/unfreeze", Method: http.MethodPost, Description: "api.financeDepositOrderUnfreeze", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/deposit-order/export", Method: http.MethodPost, Description: "api.financeDepositOrderExport", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/turnover/add", Method: http.MethodPost, Description: "api.financeTurnoverAdd", ApiGroup: "api.group.finance", ServiceName: serviceName},
+			{Path: "/finance/turnover/list", Method: http.MethodPost, Description: "api.financeTurnoverList", ApiGroup: "api.group.finance", ServiceName: serviceName},
 
 			// Independent member CSV export permission.
 			{Path: "/member/export/v2", Method: http.MethodPost, Description: "api.memberExport", ApiGroup: "api.group.member", ServiceName: serviceName},
@@ -188,8 +189,10 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			// 活动管理 API
 			{Path: "/activity/create", Method: http.MethodPost, Description: "api.activityCreate", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/update", Method: http.MethodPost, Description: "api.activityUpdate", ApiGroup: "api.group.activity", ServiceName: serviceName},
+			{Path: "/activity/update-auto-audit", Method: http.MethodPost, Description: "api.activityUpdateAutoAudit", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/detail", Method: http.MethodGet, Description: "api.activityDetail", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/list", Method: http.MethodGet, Description: "api.activityList", ApiGroup: "api.group.activity", ServiceName: serviceName},
+			{Path: "/activity/stats/list", Method: http.MethodGet, Description: "api.activityStatsList", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/close", Method: http.MethodPost, Description: "api.activityClose", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/publish", Method: http.MethodPost, Description: "api.activityPublish", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/enum-params", Method: http.MethodGet, Description: "api.activityEnumParams", ApiGroup: "api.group.activity", ServiceName: serviceName},
@@ -198,6 +201,8 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/activity/order/list", Method: http.MethodGet, Description: "api.activityOrderList", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
 			{Path: "/activity/order/audit/list", Method: http.MethodGet, Description: "api.activityOrderAuditList", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
 			{Path: "/activity/order/audit", Method: http.MethodPost, Description: "api.activityOrderAudit", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
+			{Path: "/activity/order/claim", Method: http.MethodPost, Description: "api.activityOrderClaim", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
+			{Path: "/activity/order/detail", Method: http.MethodGet, Description: "api.activityOrderDetail", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
 
 			// 任务管理 API
 			{Path: "/task/config/list", Method: http.MethodGet, Description: "api.taskConfigList", ApiGroup: "api.group.task", ServiceName: serviceName},

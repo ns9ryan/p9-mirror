@@ -236,6 +236,51 @@ type (
 		Total int64              `json:"total"`
 		List  []ActivityListItem `json:"list"`
 	}
+	// 活动统计列表请求
+	ListActivityStatsReq {
+		PageRequest
+		// 活动 ID
+		Id *int64 `form:"id,optional"`
+		// 活动名称
+		Name string `form:"name,optional"`
+		// 活动类型
+		Type *int32 `form:"type,optional"`
+		// 活动状态
+		Status *int32 `form:"status,optional"`
+	}
+	// 活动统计列表项
+	ActivityStatsListItem {
+		Id                 int64  `json:"id"`
+		Name               string `json:"name"`
+		Type               int32  `json:"type"`
+		OpenAtSec          *int64 `json:"open_at_sec,optional"`
+		CloseAtSec         *int64 `json:"close_at_sec,optional"`
+		Status             int32  `json:"status"`
+		ClaimMemberCount   int64  `json:"claim_member_count"`
+		ClaimedAmount      int64  `json:"claimed_amount"`
+		UnclaimedAmount    int64  `json:"unclaimed_amount"`
+		ExpiredAmount      int64  `json:"expired_amount"`
+		RejectedAmount     int64  `json:"rejected_amount"`
+		PendingAuditAmount int64  `json:"pending_audit_amount"`
+		RiskBlockedAmount  int64  `json:"risk_blocked_amount"`
+	}
+	// 活动统计列表响应
+	ListActivityStatsResp {
+		Total int64                   `json:"total"`
+		List  []ActivityStatsListItem `json:"list"`
+	}
+	// 修改活动自动审核配置请求
+	UpdateAutoAuditReq {
+		Id int64 `json:"id" validate:"required,gt=0"`
+		// 是否开启自动审核发奖
+		AutoAudit bool `json:"auto_audit"`
+		// 自动审核金额上限（最小货币单位）
+		AutoAuditMaxAmt int64 `json:"auto_audit_max_amt" validate:"gte=0"`
+	}
+	// 修改活动自动审核配置响应
+	UpdateAutoAuditResp {
+		Id int64 `json:"id"`
+	}
 	// 关闭活动请求
 	CloseActivityReq {
 		Id int64 `json:"id" validate:"required,gt=0"`
@@ -275,6 +320,7 @@ type (
 		ApplyLimitType    []ActivityEnumItem `json:"apply_limit_type"`
 		ClaimLimitType    []ActivityEnumItem `json:"claim_limit_type"`
 		Section           []ActivityEnumItem `json:"section"`
+		ClaimType         []ActivityEnumItem `json:"claim_type"`
 		Currency          string             `json:"currency"`
 		Timezone          string             `json:"timezone"`
 	}
@@ -294,6 +340,10 @@ service operator_admin_api {
 	@handler Update
 	post /update (UpdateActivityReq) returns (UpdateActivityResp)
 
+	@doc "修改活动自动审核配置"
+	@handler UpdateAutoAudit
+	post /update-auto-audit (UpdateAutoAuditReq) returns (UpdateAutoAuditResp)
+
 	@doc "活动详情"
 	@handler Get
 	get /detail (GetActivityReq) returns (GetActivityResp)
@@ -301,6 +351,10 @@ service operator_admin_api {
 	@doc "活动列表"
 	@handler List
 	get /list (ListActivitiesReq) returns (ListActivitiesResp)
+
+	@doc "活动统计列表"
+	@handler ListActivityStats
+	get /stats/list (ListActivityStatsReq) returns (ListActivityStatsResp)
 
 	@doc "关闭活动"
 	@handler Close

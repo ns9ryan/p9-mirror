@@ -1,0 +1,87 @@
+syntax = "v1"
+
+import "../common.api"
+
+type (
+	// 会员钱包资金流水记录
+	MemberWalletLedgerItem {
+		// ==================== 基础信息 ====================
+		// 流水全局唯一标识
+		GlobalId string `json:"global_id"`
+		// 所属厅业务编码
+		OperatorCode string `json:"operator_code"`
+		// 所属钱包ID
+		WalletId int64 `json:"wallet_id"`
+		// CRM会员ID
+		MemberId int64 `json:"member_id"`
+		// ==================== 余额变动 ====================
+		// 余额类型
+		BalanceType int64 `json:"balance_type"`
+		// 变动金额, 正数增加, 负数减少
+		ChangeAmount int64 `json:"change_amount"`
+		// 变动前余额
+		BalanceBefore int64 `json:"balance_before"`
+		// 变动后余额
+		BalanceAfter int64 `json:"balance_after"`
+		// ==================== 操作与业务来源 ====================
+		// 钱包操作唯一标识
+		OperationId string `json:"operation_id"`
+		// 一级业务类型
+		BusinessType int64 `json:"business_type"`
+		// 具体资金操作类型
+		BusinessAction int64 `json:"business_action"`
+		// 原始业务单号
+		BusinessNo string `json:"business_no"`
+		// ==================== 时间 ====================
+		// 流水创建时间, Unix毫秒时间戳
+		CreatedAt int64 `json:"created_at"`
+	}
+	// 会员钱包资金流水列表请求
+	ListMemberWalletLedgersRequest {
+		// ==================== 筛选条件 ====================
+		// CRM会员ID, 0表示不限制
+		MemberId int64 `form:"member_id,optional" validate:"omitempty,gte=0"`
+		// 余额类型, 0表示不限制
+		BalanceType int64 `form:"balance_type,optional" validate:"omitempty,gte=0"`
+		// 一级业务类型, 0表示不限制
+		BusinessType int64 `form:"business_type,optional" validate:"omitempty,gte=0"`
+		// 具体资金操作类型, 0表示不限制
+		BusinessAction int64 `form:"business_action,optional" validate:"omitempty,gte=0"`
+		// 原始业务单号
+		BusinessNo string `form:"business_no,optional"`
+		// 钱包操作唯一标识
+		OperationId string `form:"operation_id,optional"`
+		// ==================== 时间范围 ====================
+		// 开始时间, Unix毫秒时间戳, 包含
+		StartAt *int64 `form:"start_at,optional" validate:"omitempty,gte=0"`
+		// 结束时间, Unix毫秒时间戳, 不包含
+		EndAt *int64 `form:"end_at,optional" validate:"omitempty,gte=0"`
+		// ==================== 排序 ====================
+		// 排序字段: 0创建时间, 1变动金额
+		SortBy int32 `form:"sort_by,optional" validate:"omitempty,oneof=0 1"`
+		// 排序方向: 0默认降序, 1升序, 2降序
+		SortOrder int32 `form:"sort_order,optional" validate:"omitempty,oneof=0 1 2"`
+		// ==================== 分页 ====================
+		// 公共分页参数
+		PageRequest
+	}
+	// 会员钱包资金流水列表响应
+	ListMemberWalletLedgersResponse {
+		// 符合条件的流水总数
+		Total int64 `json:"total"`
+		// 当前页资金流水列表
+		List []MemberWalletLedgerItem `json:"list"`
+	}
+)
+
+@server (
+	group:      member/wallet_ledger
+	prefix:     /member/wallet/ledger
+	middleware: Jwt,ActionLog,Authority
+)
+service operator_admin_api {
+	// 查询会员钱包资金流水列表
+	@handler List
+	get /list (ListMemberWalletLedgersRequest) returns (ListMemberWalletLedgersResponse)
+}
+

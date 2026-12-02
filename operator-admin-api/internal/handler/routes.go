@@ -11,17 +11,18 @@ import (
 	activityorder "oa.98ent.com/p9/operator-admin-api/internal/handler/activity/order"
 	agentapply "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/apply"
 	agentconfig "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/config"
-	agentdeposit_order "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/deposit_order"
 	agentlevel "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/level"
 	agentloginlog "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/loginlog"
 	agentmanage "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/manage"
 	agentprofile "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/profile"
 	agenttree "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/tree"
-	agentturnover "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/turnover"
+	financedeposit_order "oa.98ent.com/p9/operator-admin-api/internal/handler/finance/deposit_order"
+	financeturnover "oa.98ent.com/p9/operator-admin-api/internal/handler/finance/turnover"
 	memberauto_level "oa.98ent.com/p9/operator-admin-api/internal/handler/member/auto_level"
 	memberfixed_level "oa.98ent.com/p9/operator-admin-api/internal/handler/member/fixed_level"
 	membermanage "oa.98ent.com/p9/operator-admin-api/internal/handler/member/manage"
 	membervip "oa.98ent.com/p9/operator-admin-api/internal/handler/member/vip"
+	memberwallet_ledger "oa.98ent.com/p9/operator-admin-api/internal/handler/member/wallet_ledger"
 	publicinitialize "oa.98ent.com/p9/operator-admin-api/internal/handler/public/initialize"
 	publicphone "oa.98ent.com/p9/operator-admin-api/internal/handler/public/phone"
 	publicping "oa.98ent.com/p9/operator-admin-api/internal/handler/public/ping"
@@ -74,10 +75,22 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: activitymanage.PublishHandler(serverCtx),
 				},
 				{
+					// 活动统计列表
+					Method:  http.MethodGet,
+					Path:    "/stats/list",
+					Handler: activitymanage.ListActivityStatsHandler(serverCtx),
+				},
+				{
 					// 编辑活动（仅草稿）
 					Method:  http.MethodPost,
 					Path:    "/update",
 					Handler: activitymanage.UpdateHandler(serverCtx),
+				},
+				{
+					// 修改活动自动审核配置
+					Method:  http.MethodPost,
+					Path:    "/update-auto-audit",
+					Handler: activitymanage.UpdateAutoAuditHandler(serverCtx),
 				},
 			}...,
 		),
@@ -101,6 +114,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: activityorder.ListAuditOrdersHandler(serverCtx),
 				},
 				{
+					// 领取活动奖励
+					Method:  http.MethodPost,
+					Path:    "/order/claim",
+					Handler: activityorder.ClaimOrderHandler(serverCtx),
+				},
+				{
+					// 活动订单详情
+					Method:  http.MethodGet,
+					Path:    "/order/detail",
+					Handler: activityorder.GetOrderHandler(serverCtx),
+				},
+				{
 					// 活动订单列表
 					Method:  http.MethodGet,
 					Path:    "/order/list",
@@ -115,6 +140,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		rest.WithMiddlewares(
 			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
 			[]rest.Route{
+				{
+					// 申请代理添加
+					Method:  http.MethodPost,
+					Path:    "/agent/apply/add",
+					Handler: agentapply.AddAgentApplyHandler(serverCtx),
+				},
 				{
 					// 代理申请列表
 					Method:  http.MethodPost,
@@ -152,68 +183,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodGet,
 					Path:    "/agent/line/defaults",
 					Handler: agentconfig.GetLineDefaultAgentsHandler(serverCtx),
-				},
-			}...,
-		),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
-			[]rest.Route{
-				{
-					// 添加人工存款订单
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/add",
-					Handler: agentdeposit_order.AddAgentDepositOrderHandler(serverCtx),
-				},
-				{
-					// 审核通过
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/approve",
-					Handler: agentdeposit_order.ApproveAgentDepositOrderHandler(serverCtx),
-				},
-				{
-					// 领取审核
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/claim",
-					Handler: agentdeposit_order.ClaimAgentDepositOrderHandler(serverCtx),
-				},
-				{
-					// 导出存款订单
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/export",
-					Handler: agentdeposit_order.ExportAgentDepositOrdersHandler(serverCtx),
-				},
-				{
-					// 冻结订单
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/freeze",
-					Handler: agentdeposit_order.FreezeAgentDepositOrderHandler(serverCtx),
-				},
-				{
-					// 人工存款订单列表
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/list",
-					Handler: agentdeposit_order.ListAgentDepositOrdersHandler(serverCtx),
-				},
-				{
-					// 审核拒绝
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/reject",
-					Handler: agentdeposit_order.RejectAgentDepositOrderHandler(serverCtx),
-				},
-				{
-					// 释放审核
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/release",
-					Handler: agentdeposit_order.ReleaseAgentDepositOrderHandler(serverCtx),
-				},
-				{
-					// 解冻订单
-					Method:  http.MethodPost,
-					Path:    "/agent/deposit-order/unfreeze",
-					Handler: agentdeposit_order.UnfreezeAgentDepositOrderHandler(serverCtx),
 				},
 			}...,
 		),
@@ -378,16 +347,78 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
 			[]rest.Route{
 				{
+					// 添加人工存款订单
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/add",
+					Handler: financedeposit_order.AddMemberDepositOrderHandler(serverCtx),
+				},
+				{
+					// 审核通过
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/approve",
+					Handler: financedeposit_order.ApproveMemberDepositOrderHandler(serverCtx),
+				},
+				{
+					// 领取审核
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/claim",
+					Handler: financedeposit_order.ClaimMemberDepositOrderHandler(serverCtx),
+				},
+				{
+					// 导出存款订单
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/export",
+					Handler: financedeposit_order.ExportMemberDepositOrdersHandler(serverCtx),
+				},
+				{
+					// 冻结订单
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/freeze",
+					Handler: financedeposit_order.FreezeMemberDepositOrderHandler(serverCtx),
+				},
+				{
+					// 人工存款订单列表
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/list",
+					Handler: financedeposit_order.ListMemberDepositOrdersHandler(serverCtx),
+				},
+				{
+					// 审核拒绝
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/reject",
+					Handler: financedeposit_order.RejectMemberDepositOrderHandler(serverCtx),
+				},
+				{
+					// 释放审核
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/release",
+					Handler: financedeposit_order.ReleaseMemberDepositOrderHandler(serverCtx),
+				},
+				{
+					// 解冻订单
+					Method:  http.MethodPost,
+					Path:    "/finance/deposit-order/unfreeze",
+					Handler: financedeposit_order.UnfreezeMemberDepositOrderHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
+			[]rest.Route{
+				{
 					// 添加流水
 					Method:  http.MethodPost,
-					Path:    "/agent/turnover/add",
-					Handler: agentturnover.AddTurnoverHandler(serverCtx),
+					Path:    "/finance/turnover/add",
+					Handler: financeturnover.AddTurnoverHandler(serverCtx),
 				},
 				{
 					// 流水列表
 					Method:  http.MethodPost,
-					Path:    "/agent/turnover/list",
-					Handler: agentturnover.ListTurnoversHandler(serverCtx),
+					Path:    "/finance/turnover/list",
+					Handler: financeturnover.ListTurnoversHandler(serverCtx),
 				},
 			}...,
 		),
@@ -627,6 +658,20 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			}...,
 		),
 		rest.WithPrefix("/member/vip"),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
+			[]rest.Route{
+				{
+					Method:  http.MethodGet,
+					Path:    "/list",
+					Handler: memberwallet_ledger.ListHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithPrefix("/member/wallet/ledger"),
 	)
 
 	server.AddRoutes(

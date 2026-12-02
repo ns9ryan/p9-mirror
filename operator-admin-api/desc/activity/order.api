@@ -19,6 +19,8 @@ type (
 		AppliedAtSec     *int64 `json:"applied_at_sec,optional"`
 		ApprovedAtSec    *int64 `json:"approved_at_sec,optional"`
 		ApproverUid      int64  `json:"approver_uid"`
+		// 实际领取方式: 0未设置, 1用户手动领取, 2系统自动领取
+		ClaimType int32 `json:"claim_type"`
 	}
 	// 活动订单列表请求
 	ListActivityOrdersReq {
@@ -79,6 +81,55 @@ type (
 	AuditActivityOrderResp {
 		OrderNo string `json:"order_no"`
 	}
+	// 领取活动奖励请求
+	ClaimActivityOrderReq {
+		OrderNo    string `json:"order_no" validate:"required"`
+		MemberCode string `json:"member_code" validate:"required"`
+	}
+	// 领取活动奖励响应
+	ClaimActivityOrderResp {
+		OrderNo string `json:"order_no"`
+	}
+	// 活动订单明细项
+	ActivityOrderItemDetail {
+		Id             int64  `json:"id"`
+		RewardAmount   int64  `json:"reward_amount"`
+		ActivityType   int32  `json:"activity_type"`
+		ActivityRound  int32  `json:"activity_round"`
+		IdempotencyKey string `json:"idempotency_key"`
+		CreatedAtSec   int64  `json:"created_at_sec"`
+	}
+	// 活动订单详情
+	ActivityOrderDetail {
+		OrderNo            string                    `json:"order_no"`
+		ActivityId         int64                     `json:"activity_id"`
+		ActivityName       string                    `json:"activity_name"`
+		CycleMode          int32                     `json:"cycle_mode"`
+		Type               int32                     `json:"type"`
+		CurrencyCode       string                    `json:"currency_code"`
+		RewardsTotal       int64                     `json:"rewards_total"`
+		WageringMultiplier int32                     `json:"wagering_multiplier"`
+		WageringBase       int32                     `json:"wagering_base"`
+		AppliedAtSec       *int64                    `json:"applied_at_sec,optional"`
+		CreatedAtSec       *int64                    `json:"created_at_sec,optional"`
+		PayoutAtSec        *int64                    `json:"payout_at_sec,optional"`
+		MemberId           int64                     `json:"member_id"`
+		MemberCode         string                    `json:"member_code"`
+		Status             int32                     `json:"status"`
+		ClaimType          int32                     `json:"claim_type"`
+		PayoutMode         int32                     `json:"payout_mode"`
+		PayoutTiming       int32                     `json:"payout_timing"`
+		Remark             string                    `json:"remark"`
+		Items              []ActivityOrderItemDetail `json:"items"`
+	}
+	// 活动订单详情请求
+	GetActivityOrderReq {
+		OrderNo string `form:"order_no" validate:"required"`
+	}
+	// 活动订单详情响应
+	GetActivityOrderResp {
+		Order ActivityOrderDetail `json:"order"`
+	}
 )
 
 @server (
@@ -98,5 +149,13 @@ service operator_admin_api {
 	@doc "活动订单审核（通过或拒绝）"
 	@handler AuditOrder
 	post /order/audit (AuditActivityOrderReq) returns (AuditActivityOrderResp)
+
+	@doc "领取活动奖励"
+	@handler ClaimOrder
+	post /order/claim (ClaimActivityOrderReq) returns (ClaimActivityOrderResp)
+
+	@doc "活动订单详情"
+	@handler GetOrder
+	get /order/detail (GetActivityOrderReq) returns (GetActivityOrderResp)
 }
 

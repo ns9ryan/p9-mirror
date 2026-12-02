@@ -5,10 +5,12 @@ import (
 	"time"
 
 	"github.com/zeromicro/go-zero/core/trace"
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xkafka/payload"
 	"oa.98ent.com/p9/common/xkafka/topic"
 	"oa.98ent.com/p9/operator-activity/pb/operatoractivityrpc/taskpb"
-	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentdepositorderpb"
+	taskconstants "oa.98ent.com/p9/operator-activity/task/constants"
+	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberdepositorderpb"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 )
 
@@ -18,7 +20,6 @@ func (h *EventHandler) PublishReferralRegisteredDepositEvent(
 	memberID int64,
 	operatorCode string,
 	updatedAt time.Time,
-	amount int64,
 ) {
 	// 如果 Kafka 生产者未配置，则跳过事件发送
 	if h.producer == nil {
@@ -28,7 +29,7 @@ func (h *EventHandler) PublishReferralRegisteredDepositEvent(
 	// 获取任务配置
 	taskConfigResp, err := h.taskRpc.GetTaskConfig(ctx, &taskpb.GetTaskConfigReq{
 		OperatorCode: operatorCode,
-		TaskCode:     "referral_registered_deposit",
+		TaskCode:     taskconstants.TaskCodePromoRegister,
 	})
 	if err != nil {
 		h.Errorf("[代理事件] 获取任务配置失败: operator_code=%s, err=%v", operatorCode, err)
@@ -74,23 +75,33 @@ func (h *EventHandler) PublishReferralRegisteredDepositEvent(
 		h.Infof("[代理事件] 会员创建时间不在本周，跳过发送事件: member_id=%d, operator_code=%s, current_week=%d, register_week=%d", memberID, operatorCode, currentWeek, memberWeek)
 		return
 	}
-	// 判断金额是否符合条件
-	if amount < int64(taskConfig.CompletionAmount) {
-		h.Infof("[代理事件] 存款金额不符合任务要求，跳过发送事件: member_id=%d, operator_code=%s, amount=%d, required_amount=%d", memberID, operatorCode, amount, taskConfig.CompletionAmount)
-		return
+	// 计算本周一的0点时间戳
+	now := time.Now().In(loc)
+	weekday := now.Weekday()
+	if weekday == 0 { // Sunday
+		weekday = 7
 	}
-	// 判断会员今日累计充值是否符合条件
-	todayDepositResp, err := h.agentDepositorderRpc.GetMemberTodayDeposit(ctx, &agentdepositorderpb.GetMemberTodayDepositReq{
-		MemberId: memberID,
+	daysToMonday := int(weekday) - 1
+	weekMonday := now.AddDate(0, 0, -daysToMonday)
+	timeStart := time.Date(weekMonday.Year(), weekMonday.Month(), weekMonday.Day(), 0, 0, 0, 0, loc).Unix()
+	timeEnd := time.Now().In(loc).Unix()
+	timeStartFormatted := time.Unix(timeStart, 0).In(loc)
+	timeEndFormatted := time.Unix(timeEnd, 0).In(loc)
+	h.Infof("[代理事件] 查询会员本周累计充值时间范围: member_id=%d, time_start=%d, time_end=%d, time_start_formatted=%s, time_end_formatted=%s", memberID, timeStart, timeEnd, timeStartFormatted, timeEndFormatted)
+	// 判断会员本周累计充值是否符合条件
+	toWeekDepositResp, err := h.agentDepositorderRpc.GetMemberDepositStat(ctx, &memberdepositorderpb.GetMemberDepositStatReq{
+		MemberId:  memberID,
+		TimeStart: timeStart,
+		TimeEnd:   timeEnd,
 	})
 	if err != nil {
-		h.Errorf("[代理事件] 查询会员今日累计充值失败: member_id=%d, err=%v", memberID, err)
+		h.Errorf("[代理事件] 查询会员本周累计充值失败: member_id=%d, err=%v", memberID, err)
 		return
 	}
-	todayDeposit := todayDepositResp.TodayDepositAmount
-	// 如果今日累计充值金额不符合条件，跳过发送事件
-	if todayDeposit < int64(taskConfig.CompletionAmount) {
-		h.Infof("[代理事件] 会员今日累计充值金额不符合任务要求，跳过发送事件: member_id=%d, operator_code=%s, today_deposit=%d, required_amount=%d", memberID, operatorCode, todayDeposit, taskConfig.CompletionAmount)
+	toWeekDeposit := toWeekDepositResp.DepositAmount
+	// 如果本周累计充值金额不符合条件，跳过发送事件
+	if toWeekDeposit < int64(taskConfig.CompletionAmount) {
+		h.Infof("[代理事件] 会员本周累计充值金额不符合任务要求，跳过发送事件: member_id=%d, operator_code=%s, to_week_deposit=%d, required_amount=%d", memberID, operatorCode, toWeekDeposit, taskConfig.CompletionAmount)
 		return
 	}
 
@@ -120,6 +131,8 @@ func (h *EventHandler) PublishReferralRegisteredDepositEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx),
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -129,5 +142,5 @@ func (h *EventHandler) PublishReferralRegisteredDepositEvent(
 		return
 	}
 
-	h.Infof("[代理事件] 成功发送推荐注册存款事件: member_id=%d, operator_code=%s", memberID, operatorCode)
+	h.Infof("[代理事件] 成功发送推荐注册存款事件: member_id=%d, agent_member_id=%d, operator_code=%s, to_week_deposit=%d, required_amount=%d", memberID, agentMemberID, operatorCode, toWeekDeposit, taskConfig.CompletionAmount)
 }

@@ -31,6 +31,8 @@ type Config struct {
 	MemberWalletRpc zrpc.RpcClientConf
 	// 活动服务 RPC配置
 	ActivityRpc zrpc.RpcClientConf
+	// 报表服务 RPC配置（operator-report，Doris 活动统计）
+	OperatorReportRpc zrpc.RpcClientConf
 	// 总站基础RPC配置；VIP默认图标仅在查询请求中调用。
 	PlatformBaseRpc zrpc.RpcClientConf `json:",optional"`
 	// 第三方服务集成 RPC配置
@@ -41,7 +43,8 @@ type Config struct {
 	I18n i18n.Config
 
 	Kafka struct {
-		Brokers []string `json:",optional"`
+		Brokers              []string `json:",optional"`
+		DepositCreditGroup   string   `json:",optional"` // 存款入账消费组，默认 operator-admin-api-deposit-credit
 	} `json:",optional"`
 }
 

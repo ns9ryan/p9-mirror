@@ -54,6 +54,7 @@ func (l *GetEnumParamsLogic) GetEnumParams() (resp *types.GetActivityEnumParamsR
 		ApplyLimitType:    l.toActivityEnumItems(rpcResp.GetApplyLimitType()),
 		ClaimLimitType:    l.toActivityEnumItems(rpcResp.GetClaimLimitType()),
 		Section:           l.toActivityEnumItems(rpcResp.GetSection()),
+		ClaimType:         l.toActivityEnumItems(rpcResp.GetClaimType()),
 		Currency:          opInfo.SettlementCurrencyCode,
 		Timezone:          opInfo.TimezoneCode,
 	}, nil

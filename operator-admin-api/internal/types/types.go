@@ -99,6 +99,38 @@ type ActivityOrderAuditListItem struct {
 	AppliedAtSec  *int64 `json:"applied_at_sec,optional"`
 }
 
+type ActivityOrderDetail struct {
+	OrderNo            string                    `json:"order_no"`
+	ActivityId         int64                     `json:"activity_id"`
+	ActivityName       string                    `json:"activity_name"`
+	CycleMode          int32                     `json:"cycle_mode"`
+	Type               int32                     `json:"type"`
+	CurrencyCode       string                    `json:"currency_code"`
+	RewardsTotal       int64                     `json:"rewards_total"`
+	WageringMultiplier int32                     `json:"wagering_multiplier"`
+	WageringBase       int32                     `json:"wagering_base"`
+	AppliedAtSec       *int64                    `json:"applied_at_sec,optional"`
+	CreatedAtSec       *int64                    `json:"created_at_sec,optional"`
+	PayoutAtSec        *int64                    `json:"payout_at_sec,optional"`
+	MemberId           int64                     `json:"member_id"`
+	MemberCode         string                    `json:"member_code"`
+	Status             int32                     `json:"status"`
+	ClaimType          int32                     `json:"claim_type"`
+	PayoutMode         int32                     `json:"payout_mode"`
+	PayoutTiming       int32                     `json:"payout_timing"`
+	Remark             string                    `json:"remark"`
+	Items              []ActivityOrderItemDetail `json:"items"`
+}
+
+type ActivityOrderItemDetail struct {
+	Id             int64  `json:"id"`
+	RewardAmount   int64  `json:"reward_amount"`
+	ActivityType   int32  `json:"activity_type"`
+	ActivityRound  int32  `json:"activity_round"`
+	IdempotencyKey string `json:"idempotency_key"`
+	CreatedAtSec   int64  `json:"created_at_sec"`
+}
+
 type ActivityOrderListItem struct {
 	OrderNo          string `json:"order_no"`
 	ActivityId       int64  `json:"activity_id"`
@@ -114,6 +146,7 @@ type ActivityOrderListItem struct {
 	AppliedAtSec     *int64 `json:"applied_at_sec,optional"`
 	ApprovedAtSec    *int64 `json:"approved_at_sec,optional"`
 	ApproverUid      int64  `json:"approver_uid"`
+	ClaimType        int32  `json:"claim_type"`
 }
 
 type ActivityReferConfig struct {
@@ -142,15 +175,30 @@ type ActivitySettings struct {
 	LuckWheel         *ActivityLuckWheelConfig `json:"luck_wheel,optional"`
 }
 
-type AddAgentDepositOrderReq struct {
-	MemberId           int64   `json:"member_id,range=[1:]"`
-	DepositAmount      float64 `json:"deposit_amount,range=[0.01:]"`
-	RolloverMultiplier float64 `json:"rollover_multiplier,range=[0:]"`
-	BonusRate          float64 `json:"bonus_rate,range=[0:100]"`
+type ActivityStatsListItem struct {
+	Id                 int64  `json:"id"`
+	Name               string `json:"name"`
+	Type               int32  `json:"type"`
+	OpenAtSec          *int64 `json:"open_at_sec,optional"`
+	CloseAtSec         *int64 `json:"close_at_sec,optional"`
+	Status             int32  `json:"status"`
+	ClaimMemberCount   int64  `json:"claim_member_count"`
+	ClaimedAmount      int64  `json:"claimed_amount"`
+	UnclaimedAmount    int64  `json:"unclaimed_amount"`
+	ExpiredAmount      int64  `json:"expired_amount"`
+	RejectedAmount     int64  `json:"rejected_amount"`
+	PendingAuditAmount int64  `json:"pending_audit_amount"`
+	RiskBlockedAmount  int64  `json:"risk_blocked_amount"`
 }
 
-type AddAgentDepositOrderResp struct {
-	Id int64 `json:"id"`
+type AddAgentApplyReq struct {
+	Account        string `json:"account"`
+	Realname       string `json:"realname"`
+	Mobile         string `json:"mobile"`
+	ApplyShareRate int32  `json:"apply_share_rate"`
+	MemberAccount  string `json:"member_account"`
+	MemberCode     string `json:"member_code"`
+	ApplyRemark    string `json:"apply_remark,optional"`
 }
 
 type AddAgentResp struct {
@@ -161,6 +209,17 @@ type AddAgentResp struct {
 	TopId     int64  `json:"top_id"`
 	Level     int32  `json:"level"`
 	ShareRate int32  `json:"share_rate"`
+}
+
+type AddMemberDepositOrderReq struct {
+	MemberId           int64   `json:"member_id,range=[1:]"`
+	DepositAmount      float64 `json:"deposit_amount,range=[0.01:]"`
+	RolloverMultiplier int64   `json:"rollover_multiplier,range=[0:]"`
+	BonusRate          int64   `json:"bonus_rate,range=[0:]"`
+}
+
+type AddMemberDepositOrderResp struct {
+	Id int64 `json:"id"`
 }
 
 type AddOperatorAgentReq struct {
@@ -223,53 +282,6 @@ type AgentCreateFields struct {
 	PromoCode     string `json:"promo_code,optional"`
 	RegisterIp    string `json:"register_ip,optional"`
 	Remark        string `json:"remark,optional"`
-}
-
-type AgentDepositOrderActionReq struct {
-	OrderId int64 `json:"order_id,range=[1:]"`
-}
-
-type AgentDepositOrderActionResp struct {
-	OrderId int64 `json:"order_id"`
-	Status  int32 `json:"status"`
-}
-
-type AgentDepositOrderAuditReq struct {
-	OrderId int64  `json:"order_id,range=[1:]"`
-	Notes   string `json:"notes,optional"`
-}
-
-type AgentDepositOrderListItem struct {
-	Id                   int64   `json:"id"`
-	OrderNo              string  `json:"order_no,optional"`
-	MemberId             int64   `json:"member_id"`
-	MemberAccount        string  `json:"member_account"`
-	MemberLevelName      string  `json:"member_level_name"`
-	CreateAt             int64   `json:"create_at"`
-	DepositCurrency      string  `json:"deposit_currency"`
-	DepositAmount        float64 `json:"deposit_amount"`
-	DepositType          int32   `json:"deposit_type"`
-	ReceivedAmount       float64 `json:"received_amount"`
-	FeeAmount            float64 `json:"fee_amount"`
-	ActualReceivedAmount float64 `json:"actual_received_amount"`
-	ThirdPartyOrderNo    string  `json:"third_party_order_no,optional"`
-	PaymentReceiveInfo   string  `json:"payment_receive_info,optional"`
-	PaymentSendInfo      string  `json:"payment_send_info,optional"`
-	Status               int32   `json:"status"`
-	ReviewerId           int64   `json:"reviewer_id"`
-	ReviewerUtype        int32   `json:"reviewer_utype"`
-	ClaimedAt            int64   `json:"claimed_at"`
-	AuditorUid           int64   `json:"auditor_uid"`
-	AuditorUsername      string  `json:"auditor_username"`
-	AuditedAt            int64   `json:"audited_at"`
-	CreateIp             string  `json:"create_ip,optional"`
-	BonusRatio           float64 `json:"bonus_ratio"`
-	BonusAmount          float64 `json:"bonus_amount"`
-}
-
-type AgentDepositOrderRejectReq struct {
-	OrderId int64  `json:"order_id,range=[1:]"`
-	Notes   string `json:"notes"`
 }
 
 type AgentEmpty struct {
@@ -434,6 +446,15 @@ type BatchCreatedMember struct {
 	Account string `json:"account"`
 }
 
+type ClaimActivityOrderReq struct {
+	OrderNo    string `json:"order_no" validate:"required"`
+	MemberCode string `json:"member_code" validate:"required"`
+}
+
+type ClaimActivityOrderResp struct {
+	OrderNo string `json:"order_no"`
+}
+
 type CloseActivityReq struct {
 	Id int64 `json:"id" validate:"required,gt=0"`
 }
@@ -540,7 +561,7 @@ type DeleteVipLevelRequest struct {
 type EmptyResponse struct {
 }
 
-type ExportAgentDepositOrdersReq struct {
+type ExportMemberDepositOrdersReq struct {
 	TimeType          int32   `json:"time_type,optional"`
 	TimeStart         int64   `json:"time_start,optional"`
 	TimeEnd           int64   `json:"time_end,optional"`
@@ -549,11 +570,10 @@ type ExportAgentDepositOrdersReq struct {
 	OrderNo           string  `json:"order_no,optional"`
 	MemberAccount     string  `json:"member_account,optional"`
 	ThirdPartyOrderNo string  `json:"third_party_order_no,optional"`
-	Status            int32   `json:"status,optional,range=[0:]"`
 	Statuses          []int32 `json:"statuses,optional"`
 }
 
-type ExportAgentDepositOrdersResp struct {
+type ExportMemberDepositOrdersResp struct {
 	TaskId     string `json:"task_id"`
 	Status     string `json:"status"`
 	Url        string `json:"url"`
@@ -615,8 +635,17 @@ type GetActivityEnumParamsResp struct {
 	ApplyLimitType    []ActivityEnumItem `json:"apply_limit_type"`
 	ClaimLimitType    []ActivityEnumItem `json:"claim_limit_type"`
 	Section           []ActivityEnumItem `json:"section"`
+	ClaimType         []ActivityEnumItem `json:"claim_type"`
 	Currency          string             `json:"currency"`
 	Timezone          string             `json:"timezone"`
+}
+
+type GetActivityOrderReq struct {
+	OrderNo string `form:"order_no" validate:"required"`
+}
+
+type GetActivityOrderResp struct {
+	Order ActivityOrderDetail `json:"order"`
 }
 
 type GetActivityReq struct {
@@ -753,6 +782,19 @@ type ListActivityOrdersResp struct {
 	List  []ActivityOrderListItem `json:"list"`
 }
 
+type ListActivityStatsReq struct {
+	PageRequest
+	Id     *int64 `form:"id,optional"`
+	Name   string `form:"name,optional"`
+	Type   *int32 `form:"type,optional"`
+	Status *int32 `form:"status,optional"`
+}
+
+type ListActivityStatsResp struct {
+	Total int64                   `json:"total"`
+	List  []ActivityStatsListItem `json:"list"`
+}
+
 type ListAgentAppliesReq struct {
 	Page        int32  `json:"page,optional"`
 	PageSize    int32  `json:"page_size,optional"`
@@ -766,29 +808,6 @@ type ListAgentAppliesReq struct {
 type ListAgentAppliesResp struct {
 	List  []AgentApplyItem `json:"list"`
 	Total int64            `json:"total"`
-}
-
-type ListAgentDepositOrdersReq struct {
-	Page              int32   `json:"page,optional,default=1,range=[1:]"`
-	PageSize          int32   `json:"page_size,optional,default=20,range=[1:100]"`
-	Mode              int32   `json:"mode,optional"`
-	Status            int32   `json:"status,optional,range=[0:]"`
-	Statuses          []int32 `json:"statuses,optional"`
-	TimeType          int32   `json:"time_type,optional"`
-	MemberId          int64   `json:"member_id,optional"`
-	DepositType       int32   `json:"deposit_type,optional,range=[0:3]"`
-	TimeStart         int64   `json:"time_start,optional"`
-	TimeEnd           int64   `json:"time_end,optional"`
-	OrderNo           string  `json:"order_no,optional"`
-	MemberAccount     string  `json:"member_account,optional"`
-	ThirdPartyOrderNo string  `json:"third_party_order_no,optional"`
-	ReviewerId        int64   `json:"reviewer_id,optional"`
-	ClaimStatus       int32   `json:"claim_status,optional,range=[0:2]"`
-}
-
-type ListAgentDepositOrdersResp struct {
-	List  []AgentDepositOrderListItem `json:"list"`
-	Total int64                       `json:"total"`
 }
 
 type ListAgentLevelsResp struct {
@@ -890,6 +909,28 @@ type ListMemberContactBindingCodesResponse struct {
 	List  []MemberContactBindingCodeItem `json:"list"`
 }
 
+type ListMemberDepositOrdersReq struct {
+	Page              int32   `json:"page,optional,default=1,range=[1:]"`
+	PageSize          int32   `json:"page_size,optional,default=20,range=[1:100]"`
+	Mode              int32   `json:"mode,optional"`
+	Statuses          []int32 `json:"statuses,optional"`
+	TimeType          int32   `json:"time_type,optional"`
+	MemberId          int64   `json:"member_id,optional"`
+	DepositType       int32   `json:"deposit_type,optional,range=[0:3]"`
+	TimeStart         int64   `json:"time_start,optional"`
+	TimeEnd           int64   `json:"time_end,optional"`
+	OrderNo           string  `json:"order_no,optional"`
+	MemberAccount     string  `json:"member_account,optional"`
+	ThirdPartyOrderNo string  `json:"third_party_order_no,optional"`
+	ReviewerId        int64   `json:"reviewer_id,optional"`
+	ClaimStatus       int32   `json:"claim_status,optional,range=[0:2]"`
+}
+
+type ListMemberDepositOrdersResp struct {
+	List  []MemberDepositOrderListItem `json:"list"`
+	Total int64                        `json:"total"`
+}
+
 type ListMemberFixedLevelsRequest struct {
 	Name string `form:"name,optional" validate:"omitempty,max=100"`
 	PageRequest
@@ -909,6 +950,7 @@ type ListMemberTaskRewardReq struct {
 	PageRequest
 	MemberGlobalId *string `form:"member_global_id,optional"`
 	MemberId       *int64  `form:"member_id,optional"`
+	MemberCode     *string `form:"member_code,optional"`
 	TaskCode       *string `form:"task_code,optional"`
 	Category       *string `form:"category,optional"`
 	Status         *int32  `form:"status,optional"`
@@ -922,6 +964,25 @@ type ListMemberTaskRewardResp struct {
 	List     []MemberTaskReward `json:"list"`
 	Page     int64              `json:"page"`
 	PageSize int64              `json:"page_size"`
+}
+
+type ListMemberWalletLedgersRequest struct {
+	MemberId       int64  `form:"member_id,optional" validate:"omitempty,gte=0"`
+	BalanceType    int64  `form:"balance_type,optional" validate:"omitempty,gte=0"`
+	BusinessType   int64  `form:"business_type,optional" validate:"omitempty,gte=0"`
+	BusinessAction int64  `form:"business_action,optional" validate:"omitempty,gte=0"`
+	BusinessNo     string `form:"business_no,optional"`
+	OperationId    string `form:"operation_id,optional"`
+	StartAt        *int64 `form:"start_at,optional" validate:"omitempty,gte=0"`
+	EndAt          *int64 `form:"end_at,optional" validate:"omitempty,gte=0"`
+	SortBy         int32  `form:"sort_by,optional" validate:"omitempty,oneof=0 1"`
+	SortOrder      int32  `form:"sort_order,optional" validate:"omitempty,oneof=0 1 2"`
+	PageRequest
+}
+
+type ListMemberWalletLedgersResponse struct {
+	Total int64                    `json:"total"`
+	List  []MemberWalletLedgerItem `json:"list"`
 }
 
 type ListMembersRequest struct {
@@ -1035,6 +1096,54 @@ type MemberContactBindingCodeItem struct {
 	UsedAt           int64  `json:"used_at"`
 }
 
+type MemberDepositOrderActionReq struct {
+	OrderId int64 `json:"order_id,range=[1:]"`
+}
+
+type MemberDepositOrderActionResp struct {
+	OrderId int64 `json:"order_id"`
+	Status  int32 `json:"status"`
+}
+
+type MemberDepositOrderAuditReq struct {
+	OrderId int64  `json:"order_id,range=[1:]"`
+	Notes   string `json:"notes,optional"`
+}
+
+type MemberDepositOrderListItem struct {
+	Id                   int64   `json:"id"`
+	OrderNo              string  `json:"order_no,optional"`
+	MemberId             int64   `json:"member_id"`
+	MemberCode           string  `json:"member_code"`
+	MemberAccount        string  `json:"member_account"`
+	MemberLevelName      string  `json:"member_level_name"`
+	CreateAt             int64   `json:"create_at"`
+	DepositCurrency      string  `json:"deposit_currency"`
+	DepositAmount        float64 `json:"deposit_amount"`
+	DepositType          int32   `json:"deposit_type"`
+	ReceivedAmount       float64 `json:"received_amount"`
+	FeeAmount            float64 `json:"fee_amount"`
+	ActualReceivedAmount float64 `json:"actual_received_amount"`
+	ThirdPartyOrderNo    string  `json:"third_party_order_no,optional"`
+	PaymentReceiveInfo   string  `json:"payment_receive_info,optional"`
+	PaymentSendInfo      string  `json:"payment_send_info,optional"`
+	Status               int32   `json:"status"`
+	ReviewerId           int64   `json:"reviewer_id"`
+	ReviewerUtype        int32   `json:"reviewer_utype"`
+	ClaimedAt            int64   `json:"claimed_at"`
+	AuditorUid           int64   `json:"auditor_uid"`
+	AuditorUsername      string  `json:"auditor_username"`
+	AuditedAt            int64   `json:"audited_at"`
+	CreateIp             string  `json:"create_ip,optional"`
+	BonusRatio           int64   `json:"bonus_ratio"` // 奖金倍数，已乘以 10000，前端自行除以 10000 显示
+	BonusAmount          float64 `json:"bonus_amount"`
+}
+
+type MemberDepositOrderRejectReq struct {
+	OrderId int64  `json:"order_id,range=[1:]"`
+	Notes   string `json:"notes"`
+}
+
 type MemberFixedLevelInfo struct {
 	Id                 int64  `json:"id"`
 	Name               string `json:"name"`
@@ -1112,6 +1221,7 @@ type MemberStatsInfo struct {
 type MemberTaskReward struct {
 	Id                  int64  `json:"id"`
 	OperatorCode        string `json:"operator_code"`
+	MemberCode          string `json:"member_code"`
 	MemberGlobalId      string `json:"member_global_id"`
 	MemberId            int64  `json:"member_id"`
 	TaskCode            string `json:"task_code"`
@@ -1130,6 +1240,22 @@ type MemberTaskReward struct {
 	PayoutAt            int64  `json:"payout_at"`
 	CreatedAt           int64  `json:"created_at"`
 	UpdatedAt           int64  `json:"updated_at"`
+}
+
+type MemberWalletLedgerItem struct {
+	GlobalId       string `json:"global_id"`
+	OperatorCode   string `json:"operator_code"`
+	WalletId       int64  `json:"wallet_id"`
+	MemberId       int64  `json:"member_id"`
+	BalanceType    int64  `json:"balance_type"`
+	ChangeAmount   int64  `json:"change_amount"`
+	BalanceBefore  int64  `json:"balance_before"`
+	BalanceAfter   int64  `json:"balance_after"`
+	OperationId    string `json:"operation_id"`
+	BusinessType   int64  `json:"business_type"`
+	BusinessAction int64  `json:"business_action"`
+	BusinessNo     string `json:"business_no"`
+	CreatedAt      int64  `json:"created_at"`
 }
 
 type OperatorAgentLineGroup struct {
@@ -1228,21 +1354,26 @@ type SendMemberContactBindingCodeResponse struct {
 }
 
 type TaskConfig struct {
-	Id               int64  `json:"id"`
-	OperatorCode     string `json:"operator_code"`
-	TaskCode         string `json:"task_code"`
-	Category         string `json:"category"`
-	Name             string `json:"name"`
-	NameI18n         string `json:"name_i18n"`
-	Description      string `json:"description"`
-	DescriptionI18n  string `json:"description_i18n"`
-	Status           int32  `json:"status"`
-	CompletionAmount int32  `json:"completion_amount"`
-	RewardAmount     int64  `json:"reward_amount"`
-	PayoutMode       string `json:"payout_mode"`
-	Sort             int64  `json:"sort"`
-	CreatedAt        int64  `json:"created_at"`
-	UpdatedAt        int64  `json:"updated_at"`
+	Id                  int64  `json:"id"`
+	OperatorCode        string `json:"operator_code"`
+	TaskCode            string `json:"task_code"`
+	Category            string `json:"category"`
+	Name                string `json:"name"`
+	NameI18n            string `json:"name_i18n"`
+	Description         string `json:"description"`
+	DescriptionI18n     string `json:"description_i18n"`
+	Status              int32  `json:"status"`
+	EnabledStatusButton bool   `json:"enabled_status_botton"`
+	CompletionAmount    int32  `json:"completion_amount"`
+	RewardAmount        int64  `json:"reward_amount"`
+	PayoutMode          string `json:"payout_mode"`
+	ClaimedCount        int64  `json:"claimed_count"`
+	ClaimedAmount       int64  `json:"claimed_amount"`
+	Sort                int64  `json:"sort"`
+	UserCode            string `json:"user_code"`
+	UserName            string `json:"user_name"`
+	CreatedAt           int64  `json:"created_at"`
+	UpdatedAt           int64  `json:"updated_at"`
 }
 
 type TaskGlobalConfig struct {
@@ -1250,13 +1381,12 @@ type TaskGlobalConfig struct {
 	OperatorCode     string  `json:"operator_code"`
 	AutoLevelIds     []int64 `json:"auto_level_ids"`
 	FixedLevelIds    []int64 `json:"fixed_level_ids"`
-	MemberTagIds     []int64 `json:"member_tag_ids"`
 	TurnoverMultiple int32   `json:"turnover_multiple"`
-	ClientTypes      int32   `json:"client_types"`
-	LimitsApply      string  `json:"limits_apply"`
-	CostIncluded     bool    `json:"cost_included"`
+	ClientTypes      []int64 `json:"client_types"`
+	LimitDevice      bool    `json:"limit_device"`
 	EffectTime       int64   `json:"effect_time"`
 	Status           bool    `json:"status"`
+	CurrencyCode     string  `json:"currency_code"`
 	CreatedAt        int64   `json:"created_at"`
 	UpdatedAt        int64   `json:"updated_at"`
 	Active           bool    `json:"active"`
@@ -1392,6 +1522,16 @@ type UpdateAgentStatusReq struct {
 	Status  int32 `json:"status"`
 }
 
+type UpdateAutoAuditReq struct {
+	Id              int64 `json:"id" validate:"required,gt=0"`
+	AutoAudit       bool  `json:"auto_audit"`
+	AutoAuditMaxAmt int64 `json:"auto_audit_max_amt" validate:"gte=0"`
+}
+
+type UpdateAutoAuditResp struct {
+	Id int64 `json:"id"`
+}
+
 type UpdateMemberAutoLevelRequest struct {
 	MemberId    int64 `json:"member_id" validate:"required,gt=0"`
 	AutoLevelId int64 `json:"auto_level_id" validate:"required,gt=0"`
@@ -1465,11 +1605,9 @@ type UpdateTaskGlobalConfigReq struct {
 	OperatorCode     string  `json:"operator_code" validate:"required"`
 	AutoLevelIds     *string `json:"auto_level_ids,optional"`
 	FixedLevelIds    *string `json:"fixed_level_ids,optional"`
-	MemberTagIds     *string `json:"member_tag_ids,optional"`
 	TurnoverMultiple *int32  `json:"turnover_multiple,optional"`
-	ClientTypes      *int32  `json:"client_types,optional"`
-	LimitsApply      *string `json:"limits_apply,optional"`
-	CostIncluded     *bool   `json:"cost_included,optional"`
+	ClientTypes      *string `json:"client_types,optional"`
+	LimitDevice      *bool   `json:"limit_device,optional"`
 	EffectTime       *int64  `json:"effect_time,optional"`
 	Status           *bool   `json:"status,optional"`
 }
@@ -1506,8 +1644,7 @@ type UpdateWithdrawPasswordReq struct {
 }
 
 type UploadResourceRequest struct {
-	Scene    string `form:"scene"`              // 必填：vipicon 或 logo。
-	MinLevel *int64 `form:"min_level,optional"` // 仅 vipicon 必填：0、10…90；logo 禁止提交。
+	Scene string `form:"scene,optional"` // 省略使用通用image；合法场景可按需配置。
 }
 
 type UploadResourceResponse struct {

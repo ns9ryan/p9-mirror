@@ -47,11 +47,6 @@ func (l *UpdateTaskGlobalConfigLogic) UpdateTaskGlobalConfig(req *types.UpdateTa
 		rpcReq.FixedLevelIds = []byte(*req.FixedLevelIds)
 	}
 
-	// 处理 MemberTagIds
-	if req.MemberTagIds != nil {
-		rpcReq.MemberTagIds = []byte(*req.MemberTagIds)
-	}
-
 	// 处理 TurnoverMultiple
 	if req.TurnoverMultiple != nil {
 		rpcReq.TurnoverMultiple = req.TurnoverMultiple
@@ -59,17 +54,12 @@ func (l *UpdateTaskGlobalConfigLogic) UpdateTaskGlobalConfig(req *types.UpdateTa
 
 	// 处理 ClientTypes
 	if req.ClientTypes != nil {
-		rpcReq.ClientTypes = req.ClientTypes
+		rpcReq.ClientTypes = []byte(*req.ClientTypes)
 	}
 
-	// 处理 LimitsApply
-	if req.LimitsApply != nil {
-		rpcReq.LimitsApply = req.LimitsApply
-	}
-
-	// 处理 CostIncluded
-	if req.CostIncluded != nil {
-		rpcReq.CostIncluded = req.CostIncluded
+	// 处理 LimitDevice
+	if req.LimitDevice != nil {
+		rpcReq.LimitDevice = req.LimitDevice
 	}
 
 	// 处理 EffectTime
@@ -102,11 +92,9 @@ func (l *UpdateTaskGlobalConfigLogic) UpdateTaskGlobalConfig(req *types.UpdateTa
 			OperatorCode:     config.OperatorCode,
 			AutoLevelIds:     config.AutoLevelIds,
 			FixedLevelIds:    config.FixedLevelIds,
-			MemberTagIds:     config.MemberTagIds,
 			TurnoverMultiple: config.TurnoverMultiple,
 			ClientTypes:      config.ClientTypes,
-			LimitsApply:      config.LimitsApply,
-			CostIncluded:     config.CostIncluded,
+			LimitDevice:      config.LimitDevice,
 			EffectTime:       config.EffectTime,
 			Status:           config.Status,
 			CreatedAt:        config.CreatedAt,

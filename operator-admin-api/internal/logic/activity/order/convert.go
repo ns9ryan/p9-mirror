@@ -24,6 +24,7 @@ func toActivityOrderListItem(item *activitypb.ActivityOrderListItem) types.Activ
 		AppliedAtSec:     item.AppliedAtSec,
 		ApprovedAtSec:    item.ApprovedAtSec,
 		ApproverUid:      item.GetApproverUid(),
+		ClaimType:        item.GetClaimType(),
 	}
 }
 
@@ -42,5 +43,47 @@ func toActivityOrderAuditListItem(item *activitypb.ActivityOrderAuditListItem) t
 		PayoutMode:    item.GetPayoutMode(),
 		Status:        item.GetStatus(),
 		AppliedAtSec:  item.AppliedAtSec,
+	}
+}
+
+func toActivityOrderDetail(item *activitypb.ActivityOrderDetail) types.ActivityOrderDetail {
+	if item == nil {
+		return types.ActivityOrderDetail{}
+	}
+	items := make([]types.ActivityOrderItemDetail, 0, len(item.GetItems()))
+	for _, row := range item.GetItems() {
+		if row == nil {
+			continue
+		}
+		items = append(items, types.ActivityOrderItemDetail{
+			Id:             row.GetId(),
+			RewardAmount:   row.GetRewardAmount(),
+			ActivityType:   row.GetActivityType(),
+			ActivityRound:  row.GetActivityRound(),
+			IdempotencyKey: row.GetIdempotencyKey(),
+			CreatedAtSec:   row.GetCreatedAtSec(),
+		})
+	}
+	return types.ActivityOrderDetail{
+		OrderNo:            item.GetOrderNo(),
+		ActivityId:         item.GetActivityId(),
+		ActivityName:       item.GetActivityName(),
+		CycleMode:          item.GetCycleMode(),
+		Type:               item.GetType(),
+		CurrencyCode:       item.GetCurrencyCode(),
+		RewardsTotal:       item.GetRewardsTotal(),
+		WageringMultiplier: item.GetWageringMultiplier(),
+		WageringBase:       item.GetWageringBase(),
+		AppliedAtSec:       item.AppliedAtSec,
+		CreatedAtSec:       item.CreatedAtSec,
+		PayoutAtSec:        item.PayoutAtSec,
+		MemberId:           item.GetMemberId(),
+		MemberCode:         item.GetMemberCode(),
+		Status:             item.GetStatus(),
+		ClaimType:          item.GetClaimType(),
+		PayoutMode:         item.GetPayoutMode(),
+		PayoutTiming:       item.GetPayoutTiming(),
+		Remark:             item.GetRemark(),
+		Items:              items,
 	}
 }

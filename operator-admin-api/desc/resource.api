@@ -3,8 +3,7 @@ syntax = "v1"
 type (
 	// 分站统一上传，multipart 还需唯一的 file 文件；站点归属来自 Token。
 	UploadResourceRequest {
-		Scene    string `form:"scene"` // 必填：vipicon 或 logo。
-		MinLevel *int64 `form:"min_level,optional"` // 仅 vipicon 必填：0、10…90；logo 禁止提交。
+		Scene string `form:"scene,optional"` // 省略使用通用image；合法场景可按需配置。
 	}
 	// 上传只创建 OSS 素材，不保存 VIP 或网站配置。
 	UploadResourceResponse {
@@ -24,7 +23,7 @@ type (
 	timeout:    60s
 )
 service operator_admin_api {
-	// 分站统一上传 VIP 图标或本站 Logo，不修改业务配置。
+	// 分站上传图片，场景、尺寸和文件大小由OSS统一处理，不保存业务配置。
 	@handler UploadResource
 	post /upload (UploadResourceRequest) returns (UploadResourceResponse)
 }
