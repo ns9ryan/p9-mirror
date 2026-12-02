@@ -1,0 +1,16 @@
+
+syntax = "proto3";
+
+package game_callback;
+
+option go_package = "oa.98ent.com/p9/operator-game-callback/service/game_callback/rpc/pb/gamecallbackrpc";
+
+// ==================== 基础服务 ====================
+
+import "types/game_callback_ping.proto";
+
+// 游戏回调健康检查服务
+service Ping {
+  // 健康检查
+  rpc Ping(game_callback_ping.PingRequest) returns (game_callback_ping.PingResponse);
+}

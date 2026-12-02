@@ -1,0 +1,12 @@
+
+syntax = "proto3";
+
+package game_callback_ping;
+
+option go_package = "oa.98ent.com/p9/operator-game-callback/service/game_callback/rpc/pb/gamecallbackrpc/pingpb";
+
+// Ping 请求
+message PingRequest {}
+
+// Ping 响应
+message PingResponse {}
