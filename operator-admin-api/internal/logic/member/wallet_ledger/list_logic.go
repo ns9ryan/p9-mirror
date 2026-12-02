@@ -6,18 +6,21 @@ package wallet_ledger
 import (
 	"context"
 
+	"github.com/zeromicro/go-zero/core/logx"
+
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
-
-	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb"
 )
 
+// ListLogic 会员钱包资金流水列表逻辑
 type ListLogic struct {
 	logx.Logger
 	ctx    context.Context
 	svcCtx *svc.ServiceContext
 }
 
+// NewListLogic 创建会员钱包资金流水列表逻辑
 func NewListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListLogic {
 	return &ListLogic{
 		Logger: logx.WithContext(ctx),
@@ -26,8 +29,55 @@ func NewListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListLogic {
 	}
 }
 
+// List 查询会员钱包资金流水列表
 func (l *ListLogic) List(req *types.ListMemberWalletLedgersRequest) (resp *types.ListMemberWalletLedgersResponse, err error) {
-	// todo: add your logic here and delete this line
+	// 构建 RPC 请求
+	rpcReq := &ledgerpb.ListLedgersRequest{
+		MemberId:       req.MemberId,       // CRM会员ID
+		BalanceType:    req.BalanceType,    // 余额类型
+		BusinessType:   req.BusinessType,   // 一级业务类型
+		BusinessAction: req.BusinessAction, // 具体操作类型
+		BusinessNo:     req.BusinessNo,     // 原始业务单号
+		OperationId:    req.OperationId,    // 钱包操作唯一标识
 
-	return
+		StartAt: req.StartAt, // 开始时间, 包含
+		EndAt:   req.EndAt,   // 结束时间, 不包含
+
+		Page:      req.Page,      // 当前页码
+		PageSize:  req.PageSize,  // 每页数量
+		SortBy:    req.SortBy,    // 排序字段
+		SortOrder: req.SortOrder, // 排序方向
+	}
+	// 调用钱包 RPC
+	rpcResp, err := l.svcCtx.MemberWalletRpc.ListLedgers(l.ctx, rpcReq)
+	if err != nil {
+		return nil, err
+	}
+
+	// 转换资金流水列表
+	ledgers := rpcResp.GetLedgers()
+	list := make([]types.MemberWalletLedgerItem, 0, len(ledgers))
+
+	for _, item := range ledgers {
+		list = append(list, types.MemberWalletLedgerItem{
+			GlobalId:       item.GetGlobalId(),       // 流水全局唯一标识
+			OperatorCode:   item.GetOperatorCode(),   // 所属厅业务编码
+			WalletId:       item.GetWalletId(),       // 所属钱包ID
+			MemberId:       item.GetMemberId(),       // CRM会员ID
+			BalanceType:    item.GetBalanceType(),    // 余额类型
+			ChangeAmount:   item.GetChangeAmount(),   // 变动金额
+			BalanceBefore:  item.GetBalanceBefore(),  // 变动前余额
+			BalanceAfter:   item.GetBalanceAfter(),   // 变动后余额
+			OperationId:    item.GetOperationId(),    // 钱包操作唯一标识
+			BusinessType:   item.GetBusinessType(),   // 一级业务类型
+			BusinessAction: item.GetBusinessAction(), // 具体操作类型
+			BusinessNo:     item.GetBusinessNo(),     // 原始业务单号
+			CreatedAt:      item.GetCreatedAt(),      // 流水创建时间
+		})
+	}
+
+	return &types.ListMemberWalletLedgersResponse{
+		Total: rpcResp.GetTotal(),
+		List:  list,
+	}, nil
 }
