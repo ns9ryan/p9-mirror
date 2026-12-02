@@ -25,20 +25,6 @@ func NewMemberWalletCheckpoint(db *ent.Client) *MemberWalletCheckpoint {
 	return &MemberWalletCheckpoint{db: db}
 }
 
-// Get 查询指定 Partition 的消费进度, 记录不存在时返回 ent.NotFoundError, 由启动流程决定如何初始化
-func (d *MemberWalletCheckpoint) Get(ctx context.Context, topic string, partition int32) (*ent.MemberWalletCheckpoint, error) {
-	if err := validateCheckpoint(topic, partition); err != nil {
-		return nil, err
-	}
-
-	return d.db.MemberWalletCheckpoint.Query().
-		Where(
-			memberwalletcheckpoint.TopicEQ(topic),         // Kafka 资金事件 Topic
-			memberwalletcheckpoint.PartitionEQ(partition), // Kafka Partition 编号
-		).
-		Only(ctx)
-}
-
 // GetForUpdateTx 在当前事务中查询并锁定指定 Partition 的消费进度
 func (d *MemberWalletCheckpoint) GetForUpdateTx(ctx context.Context, tx *ent.Tx, topic string, partition int32) (*ent.MemberWalletCheckpoint, error) {
 	if err := validateCheckpoint(topic, partition); err != nil {
