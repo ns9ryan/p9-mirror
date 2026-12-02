@@ -21,3 +21,6 @@ go.work.sum
 # Editor/IDE
 .idea/
 .vscode/
+
+# Build binaries
+/game_callback_rpc

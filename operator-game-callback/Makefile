@@ -21,14 +21,17 @@ RPC_PATH := service/game_callback/rpc
 RPC_PROTO_PATH := $(RPC_PATH)/proto
 ENT_DIR := ent
 
-# Docker 开发仓库地址
-DOCKER_DEV_REGISTRY_HOST ?= 192.168.10.220:5000		# Docker 开发仓库地址
-DOCKER_DEV_REPO ?= $(DOCKER_DEV_REGISTRY_HOST)/p9	# Docker 开发仓库地址
-# Docker 公网仓库地址
-DOCKER_TEST_REGISTRY_HOST ?= 						# Docker 公网仓库地址
-DOCKER_TEST_REPO ?= $(DOCKER_TEST_REGISTRY_HOST)/p9	# Docker 公网仓库地址
-DOCKER_TEST_USERNAME ?= 							# Docker 公网仓库用户名
-DOCKER_TEST_PASSWORD ?= 							# Docker 公网仓库密码
+# Docker | 镜像仓库配置 ------------------------------------------------------------
+
+# 开发环境
+DOCKER_DEV_REGISTRY_HOST ?= 192.168.10.220:5000
+DOCKER_DEV_REPO ?= $(DOCKER_DEV_REGISTRY_HOST)/p9
+
+# 公网环境
+DOCKER_TEST_REGISTRY_HOST ?=
+DOCKER_TEST_REPO ?= $(DOCKER_TEST_REGISTRY_HOST)/p9
+DOCKER_TEST_USERNAME ?=
+DOCKER_TEST_PASSWORD ?=
 
 # RPC | 生成 RPC 代码 ------------------------------------------------------------
 
