@@ -3,12 +3,13 @@ module oa.98ent.com/p9/operator-game-callback
 go 1.26.0
 
 require (
-	github.com/zeromicro/go-zero v1.11.0
+	github.com/zeromicro/go-zero v1.10.3
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 )
 
 require (
+	entgo.io/ent v0.14.6 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
