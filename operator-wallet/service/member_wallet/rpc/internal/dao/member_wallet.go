@@ -98,6 +98,13 @@ func (d *MemberWallet) GetByMemberGlobalID(ctx context.Context, memberGlobalID u
 		Only(ctx)
 }
 
+// GetByMemberID 根据当前厅会员ID查询钱包
+func (d *MemberWallet) GetByMemberID(ctx context.Context, memberID int64) (*ent.MemberWallet, error) {
+	return d.db.MemberWallet.Query().
+		Where(memberwallet.MemberIDEQ(memberID)). // CRM会员ID
+		Only(ctx)
+}
+
 // ListBalancesByMemberGlobalIDs 批量查询当前厅会员钱包余额
 func (d *MemberWallet) ListBalancesByMemberGlobalIDs(ctx context.Context, memberGlobalIDs []uuid.UUID) ([]MemberWalletBalance, error) {
 	if len(memberGlobalIDs) == 0 {
