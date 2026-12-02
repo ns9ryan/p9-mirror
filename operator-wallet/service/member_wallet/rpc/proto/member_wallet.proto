@@ -12,6 +12,7 @@ import "types/member_wallet_ping.proto";
 // ==================== 会员钱包 ====================
 
 import "types/member_wallet_manage.proto";
+import "types/member_wallet_ledger.proto";
 import "types/member_wallet_deposit.proto";
 import "types/member_wallet_withdraw.proto";
 import "types/member_wallet_game.proto";
@@ -35,6 +36,11 @@ service MemberWallet {
 
   // 批量查询会员钱包余额, 只读取数据库
   rpc BatchGetBalances(member_wallet_manage.BatchGetBalancesRequest) returns (member_wallet_manage.BatchGetBalancesResponse);
+
+  // ==================== 资金流水 ====================
+
+  // 查询会员钱包资金流水列表
+  rpc ListLedgers(member_wallet_ledger.ListLedgersRequest) returns (member_wallet_ledger.ListLedgersResponse);
 
   // ==================== 存款 ====================
 

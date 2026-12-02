@@ -12,6 +12,7 @@ import (
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/depositpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/gamepb"
+	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/managepb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/rewardpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/withdrawpb"
@@ -44,6 +45,12 @@ func (s *MemberWalletServer) GetBalance(ctx context.Context, in *managepb.GetBal
 func (s *MemberWalletServer) BatchGetBalances(ctx context.Context, in *managepb.BatchGetBalancesRequest) (*managepb.BatchGetBalancesResponse, error) {
 	l := memberwalletlogic.NewBatchGetBalancesLogic(ctx, s.svcCtx)
 	return l.BatchGetBalances(in)
+}
+
+// 查询会员钱包资金流水列表
+func (s *MemberWalletServer) ListLedgers(ctx context.Context, in *ledgerpb.ListLedgersRequest) (*ledgerpb.ListLedgersResponse, error) {
+	l := memberwalletlogic.NewListLedgersLogic(ctx, s.svcCtx)
+	return l.ListLedgers(in)
 }
 
 // 存款本金入账

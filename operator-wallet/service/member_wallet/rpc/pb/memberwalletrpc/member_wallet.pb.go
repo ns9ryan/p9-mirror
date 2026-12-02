@@ -11,6 +11,7 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	depositpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/depositpb"
 	gamepb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/gamepb"
+	ledgerpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb"
 	managepb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/managepb"
 	pingpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/pingpb"
 	rewardpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/rewardpb"
@@ -30,14 +31,15 @@ var File_member_wallet_proto protoreflect.FileDescriptor
 
 const file_member_wallet_proto_rawDesc = "" +
 	"\n" +
-	"\x13member_wallet.proto\x12\rmember_wallet\x1a\x1etypes/member_wallet_ping.proto\x1a types/member_wallet_manage.proto\x1a!types/member_wallet_deposit.proto\x1a\"types/member_wallet_withdraw.proto\x1a\x1etypes/member_wallet_game.proto\x1a types/member_wallet_reward.proto2Q\n" +
+	"\x13member_wallet.proto\x12\rmember_wallet\x1a\x1etypes/member_wallet_ping.proto\x1a types/member_wallet_manage.proto\x1a types/member_wallet_ledger.proto\x1a!types/member_wallet_deposit.proto\x1a\"types/member_wallet_withdraw.proto\x1a\x1etypes/member_wallet_game.proto\x1a types/member_wallet_reward.proto2Q\n" +
 	"\x04Ping\x12I\n" +
-	"\x04Ping\x12\x1f.member_wallet_ping.PingRequest\x1a .member_wallet_ping.PingResponse2\xea\x0f\n" +
+	"\x04Ping\x12\x1f.member_wallet_ping.PingRequest\x1a .member_wallet_ping.PingResponse2\xce\x10\n" +
 	"\fMemberWallet\x12e\n" +
 	"\fCreateWallet\x12).member_wallet_manage.CreateWalletRequest\x1a*.member_wallet_manage.CreateWalletResponse\x12_\n" +
 	"\n" +
 	"GetBalance\x12'.member_wallet_manage.GetBalanceRequest\x1a(.member_wallet_manage.GetBalanceResponse\x12q\n" +
-	"\x10BatchGetBalances\x12-.member_wallet_manage.BatchGetBalancesRequest\x1a..member_wallet_manage.BatchGetBalancesResponse\x12j\n" +
+	"\x10BatchGetBalances\x12-.member_wallet_manage.BatchGetBalancesRequest\x1a..member_wallet_manage.BatchGetBalancesResponse\x12b\n" +
+	"\vListLedgers\x12(.member_wallet_ledger.ListLedgersRequest\x1a).member_wallet_ledger.ListLedgersResponse\x12j\n" +
 	"\rDepositCredit\x12+.member_wallet_deposit.DepositCreditRequest\x1a,.member_wallet_deposit.DepositCreditResponse\x12g\n" +
 	"\fDepositBonus\x12*.member_wallet_deposit.DepositBonusRequest\x1a+.member_wallet_deposit.DepositBonusResponse\x12u\n" +
 	"\x10WithdrawalFreeze\x12/.member_wallet_withdraw.WithdrawalFreezeRequest\x1a0.member_wallet_withdraw.WithdrawalFreezeResponse\x12u\n" +
@@ -62,86 +64,90 @@ var file_member_wallet_proto_goTypes = []any{
 	(*managepb.CreateWalletRequest)(nil),          // 1: member_wallet_manage.CreateWalletRequest
 	(*managepb.GetBalanceRequest)(nil),            // 2: member_wallet_manage.GetBalanceRequest
 	(*managepb.BatchGetBalancesRequest)(nil),      // 3: member_wallet_manage.BatchGetBalancesRequest
-	(*depositpb.DepositCreditRequest)(nil),        // 4: member_wallet_deposit.DepositCreditRequest
-	(*depositpb.DepositBonusRequest)(nil),         // 5: member_wallet_deposit.DepositBonusRequest
-	(*withdrawpb.WithdrawalFreezeRequest)(nil),    // 6: member_wallet_withdraw.WithdrawalFreezeRequest
-	(*withdrawpb.WithdrawalPayoutRequest)(nil),    // 7: member_wallet_withdraw.WithdrawalPayoutRequest
-	(*withdrawpb.WithdrawalUnfreezeRequest)(nil),  // 8: member_wallet_withdraw.WithdrawalUnfreezeRequest
-	(*gamepb.GameBetRequest)(nil),                 // 9: member_wallet_game.GameBetRequest
-	(*gamepb.GameBetCancelRequest)(nil),           // 10: member_wallet_game.GameBetCancelRequest
-	(*gamepb.GameSettlementRequest)(nil),          // 11: member_wallet_game.GameSettlementRequest
-	(*gamepb.GameTipRequest)(nil),                 // 12: member_wallet_game.GameTipRequest
-	(*gamepb.GameRebateRequest)(nil),              // 13: member_wallet_game.GameRebateRequest
-	(*gamepb.GameSettlementRollbackRequest)(nil),  // 14: member_wallet_game.GameSettlementRollbackRequest
-	(*rewardpb.ActivityRewardRequest)(nil),        // 15: member_wallet_reward.ActivityRewardRequest
-	(*rewardpb.TaskRewardRequest)(nil),            // 16: member_wallet_reward.TaskRewardRequest
-	(*rewardpb.CommissionCreditRequest)(nil),      // 17: member_wallet_reward.CommissionCreditRequest
-	(*rewardpb.FeedbackRewardRequest)(nil),        // 18: member_wallet_reward.FeedbackRewardRequest
-	(*rewardpb.VipRewardRequest)(nil),             // 19: member_wallet_reward.VipRewardRequest
-	(*pingpb.PingResponse)(nil),                   // 20: member_wallet_ping.PingResponse
-	(*managepb.CreateWalletResponse)(nil),         // 21: member_wallet_manage.CreateWalletResponse
-	(*managepb.GetBalanceResponse)(nil),           // 22: member_wallet_manage.GetBalanceResponse
-	(*managepb.BatchGetBalancesResponse)(nil),     // 23: member_wallet_manage.BatchGetBalancesResponse
-	(*depositpb.DepositCreditResponse)(nil),       // 24: member_wallet_deposit.DepositCreditResponse
-	(*depositpb.DepositBonusResponse)(nil),        // 25: member_wallet_deposit.DepositBonusResponse
-	(*withdrawpb.WithdrawalFreezeResponse)(nil),   // 26: member_wallet_withdraw.WithdrawalFreezeResponse
-	(*withdrawpb.WithdrawalPayoutResponse)(nil),   // 27: member_wallet_withdraw.WithdrawalPayoutResponse
-	(*withdrawpb.WithdrawalUnfreezeResponse)(nil), // 28: member_wallet_withdraw.WithdrawalUnfreezeResponse
-	(*gamepb.GameBetResponse)(nil),                // 29: member_wallet_game.GameBetResponse
-	(*gamepb.GameBetCancelResponse)(nil),          // 30: member_wallet_game.GameBetCancelResponse
-	(*gamepb.GameSettlementResponse)(nil),         // 31: member_wallet_game.GameSettlementResponse
-	(*gamepb.GameTipResponse)(nil),                // 32: member_wallet_game.GameTipResponse
-	(*gamepb.GameRebateResponse)(nil),             // 33: member_wallet_game.GameRebateResponse
-	(*gamepb.GameSettlementRollbackResponse)(nil), // 34: member_wallet_game.GameSettlementRollbackResponse
-	(*rewardpb.ActivityRewardResponse)(nil),       // 35: member_wallet_reward.ActivityRewardResponse
-	(*rewardpb.TaskRewardResponse)(nil),           // 36: member_wallet_reward.TaskRewardResponse
-	(*rewardpb.CommissionCreditResponse)(nil),     // 37: member_wallet_reward.CommissionCreditResponse
-	(*rewardpb.FeedbackRewardResponse)(nil),       // 38: member_wallet_reward.FeedbackRewardResponse
-	(*rewardpb.VipRewardResponse)(nil),            // 39: member_wallet_reward.VipRewardResponse
+	(*ledgerpb.ListLedgersRequest)(nil),           // 4: member_wallet_ledger.ListLedgersRequest
+	(*depositpb.DepositCreditRequest)(nil),        // 5: member_wallet_deposit.DepositCreditRequest
+	(*depositpb.DepositBonusRequest)(nil),         // 6: member_wallet_deposit.DepositBonusRequest
+	(*withdrawpb.WithdrawalFreezeRequest)(nil),    // 7: member_wallet_withdraw.WithdrawalFreezeRequest
+	(*withdrawpb.WithdrawalPayoutRequest)(nil),    // 8: member_wallet_withdraw.WithdrawalPayoutRequest
+	(*withdrawpb.WithdrawalUnfreezeRequest)(nil),  // 9: member_wallet_withdraw.WithdrawalUnfreezeRequest
+	(*gamepb.GameBetRequest)(nil),                 // 10: member_wallet_game.GameBetRequest
+	(*gamepb.GameBetCancelRequest)(nil),           // 11: member_wallet_game.GameBetCancelRequest
+	(*gamepb.GameSettlementRequest)(nil),          // 12: member_wallet_game.GameSettlementRequest
+	(*gamepb.GameTipRequest)(nil),                 // 13: member_wallet_game.GameTipRequest
+	(*gamepb.GameRebateRequest)(nil),              // 14: member_wallet_game.GameRebateRequest
+	(*gamepb.GameSettlementRollbackRequest)(nil),  // 15: member_wallet_game.GameSettlementRollbackRequest
+	(*rewardpb.ActivityRewardRequest)(nil),        // 16: member_wallet_reward.ActivityRewardRequest
+	(*rewardpb.TaskRewardRequest)(nil),            // 17: member_wallet_reward.TaskRewardRequest
+	(*rewardpb.CommissionCreditRequest)(nil),      // 18: member_wallet_reward.CommissionCreditRequest
+	(*rewardpb.FeedbackRewardRequest)(nil),        // 19: member_wallet_reward.FeedbackRewardRequest
+	(*rewardpb.VipRewardRequest)(nil),             // 20: member_wallet_reward.VipRewardRequest
+	(*pingpb.PingResponse)(nil),                   // 21: member_wallet_ping.PingResponse
+	(*managepb.CreateWalletResponse)(nil),         // 22: member_wallet_manage.CreateWalletResponse
+	(*managepb.GetBalanceResponse)(nil),           // 23: member_wallet_manage.GetBalanceResponse
+	(*managepb.BatchGetBalancesResponse)(nil),     // 24: member_wallet_manage.BatchGetBalancesResponse
+	(*ledgerpb.ListLedgersResponse)(nil),          // 25: member_wallet_ledger.ListLedgersResponse
+	(*depositpb.DepositCreditResponse)(nil),       // 26: member_wallet_deposit.DepositCreditResponse
+	(*depositpb.DepositBonusResponse)(nil),        // 27: member_wallet_deposit.DepositBonusResponse
+	(*withdrawpb.WithdrawalFreezeResponse)(nil),   // 28: member_wallet_withdraw.WithdrawalFreezeResponse
+	(*withdrawpb.WithdrawalPayoutResponse)(nil),   // 29: member_wallet_withdraw.WithdrawalPayoutResponse
+	(*withdrawpb.WithdrawalUnfreezeResponse)(nil), // 30: member_wallet_withdraw.WithdrawalUnfreezeResponse
+	(*gamepb.GameBetResponse)(nil),                // 31: member_wallet_game.GameBetResponse
+	(*gamepb.GameBetCancelResponse)(nil),          // 32: member_wallet_game.GameBetCancelResponse
+	(*gamepb.GameSettlementResponse)(nil),         // 33: member_wallet_game.GameSettlementResponse
+	(*gamepb.GameTipResponse)(nil),                // 34: member_wallet_game.GameTipResponse
+	(*gamepb.GameRebateResponse)(nil),             // 35: member_wallet_game.GameRebateResponse
+	(*gamepb.GameSettlementRollbackResponse)(nil), // 36: member_wallet_game.GameSettlementRollbackResponse
+	(*rewardpb.ActivityRewardResponse)(nil),       // 37: member_wallet_reward.ActivityRewardResponse
+	(*rewardpb.TaskRewardResponse)(nil),           // 38: member_wallet_reward.TaskRewardResponse
+	(*rewardpb.CommissionCreditResponse)(nil),     // 39: member_wallet_reward.CommissionCreditResponse
+	(*rewardpb.FeedbackRewardResponse)(nil),       // 40: member_wallet_reward.FeedbackRewardResponse
+	(*rewardpb.VipRewardResponse)(nil),            // 41: member_wallet_reward.VipRewardResponse
 }
 var file_member_wallet_proto_depIdxs = []int32{
 	0,  // 0: member_wallet.Ping.Ping:input_type -> member_wallet_ping.PingRequest
 	1,  // 1: member_wallet.MemberWallet.CreateWallet:input_type -> member_wallet_manage.CreateWalletRequest
 	2,  // 2: member_wallet.MemberWallet.GetBalance:input_type -> member_wallet_manage.GetBalanceRequest
 	3,  // 3: member_wallet.MemberWallet.BatchGetBalances:input_type -> member_wallet_manage.BatchGetBalancesRequest
-	4,  // 4: member_wallet.MemberWallet.DepositCredit:input_type -> member_wallet_deposit.DepositCreditRequest
-	5,  // 5: member_wallet.MemberWallet.DepositBonus:input_type -> member_wallet_deposit.DepositBonusRequest
-	6,  // 6: member_wallet.MemberWallet.WithdrawalFreeze:input_type -> member_wallet_withdraw.WithdrawalFreezeRequest
-	7,  // 7: member_wallet.MemberWallet.WithdrawalPayout:input_type -> member_wallet_withdraw.WithdrawalPayoutRequest
-	8,  // 8: member_wallet.MemberWallet.WithdrawalUnfreeze:input_type -> member_wallet_withdraw.WithdrawalUnfreezeRequest
-	9,  // 9: member_wallet.MemberWallet.GameBet:input_type -> member_wallet_game.GameBetRequest
-	10, // 10: member_wallet.MemberWallet.GameBetCancel:input_type -> member_wallet_game.GameBetCancelRequest
-	11, // 11: member_wallet.MemberWallet.GameSettlement:input_type -> member_wallet_game.GameSettlementRequest
-	12, // 12: member_wallet.MemberWallet.GameTip:input_type -> member_wallet_game.GameTipRequest
-	13, // 13: member_wallet.MemberWallet.GameRebate:input_type -> member_wallet_game.GameRebateRequest
-	14, // 14: member_wallet.MemberWallet.GameSettlementRollback:input_type -> member_wallet_game.GameSettlementRollbackRequest
-	15, // 15: member_wallet.MemberWallet.ActivityReward:input_type -> member_wallet_reward.ActivityRewardRequest
-	16, // 16: member_wallet.MemberWallet.TaskReward:input_type -> member_wallet_reward.TaskRewardRequest
-	17, // 17: member_wallet.MemberWallet.CommissionCredit:input_type -> member_wallet_reward.CommissionCreditRequest
-	18, // 18: member_wallet.MemberWallet.FeedbackReward:input_type -> member_wallet_reward.FeedbackRewardRequest
-	19, // 19: member_wallet.MemberWallet.VipReward:input_type -> member_wallet_reward.VipRewardRequest
-	20, // 20: member_wallet.Ping.Ping:output_type -> member_wallet_ping.PingResponse
-	21, // 21: member_wallet.MemberWallet.CreateWallet:output_type -> member_wallet_manage.CreateWalletResponse
-	22, // 22: member_wallet.MemberWallet.GetBalance:output_type -> member_wallet_manage.GetBalanceResponse
-	23, // 23: member_wallet.MemberWallet.BatchGetBalances:output_type -> member_wallet_manage.BatchGetBalancesResponse
-	24, // 24: member_wallet.MemberWallet.DepositCredit:output_type -> member_wallet_deposit.DepositCreditResponse
-	25, // 25: member_wallet.MemberWallet.DepositBonus:output_type -> member_wallet_deposit.DepositBonusResponse
-	26, // 26: member_wallet.MemberWallet.WithdrawalFreeze:output_type -> member_wallet_withdraw.WithdrawalFreezeResponse
-	27, // 27: member_wallet.MemberWallet.WithdrawalPayout:output_type -> member_wallet_withdraw.WithdrawalPayoutResponse
-	28, // 28: member_wallet.MemberWallet.WithdrawalUnfreeze:output_type -> member_wallet_withdraw.WithdrawalUnfreezeResponse
-	29, // 29: member_wallet.MemberWallet.GameBet:output_type -> member_wallet_game.GameBetResponse
-	30, // 30: member_wallet.MemberWallet.GameBetCancel:output_type -> member_wallet_game.GameBetCancelResponse
-	31, // 31: member_wallet.MemberWallet.GameSettlement:output_type -> member_wallet_game.GameSettlementResponse
-	32, // 32: member_wallet.MemberWallet.GameTip:output_type -> member_wallet_game.GameTipResponse
-	33, // 33: member_wallet.MemberWallet.GameRebate:output_type -> member_wallet_game.GameRebateResponse
-	34, // 34: member_wallet.MemberWallet.GameSettlementRollback:output_type -> member_wallet_game.GameSettlementRollbackResponse
-	35, // 35: member_wallet.MemberWallet.ActivityReward:output_type -> member_wallet_reward.ActivityRewardResponse
-	36, // 36: member_wallet.MemberWallet.TaskReward:output_type -> member_wallet_reward.TaskRewardResponse
-	37, // 37: member_wallet.MemberWallet.CommissionCredit:output_type -> member_wallet_reward.CommissionCreditResponse
-	38, // 38: member_wallet.MemberWallet.FeedbackReward:output_type -> member_wallet_reward.FeedbackRewardResponse
-	39, // 39: member_wallet.MemberWallet.VipReward:output_type -> member_wallet_reward.VipRewardResponse
-	20, // [20:40] is the sub-list for method output_type
-	0,  // [0:20] is the sub-list for method input_type
+	4,  // 4: member_wallet.MemberWallet.ListLedgers:input_type -> member_wallet_ledger.ListLedgersRequest
+	5,  // 5: member_wallet.MemberWallet.DepositCredit:input_type -> member_wallet_deposit.DepositCreditRequest
+	6,  // 6: member_wallet.MemberWallet.DepositBonus:input_type -> member_wallet_deposit.DepositBonusRequest
+	7,  // 7: member_wallet.MemberWallet.WithdrawalFreeze:input_type -> member_wallet_withdraw.WithdrawalFreezeRequest
+	8,  // 8: member_wallet.MemberWallet.WithdrawalPayout:input_type -> member_wallet_withdraw.WithdrawalPayoutRequest
+	9,  // 9: member_wallet.MemberWallet.WithdrawalUnfreeze:input_type -> member_wallet_withdraw.WithdrawalUnfreezeRequest
+	10, // 10: member_wallet.MemberWallet.GameBet:input_type -> member_wallet_game.GameBetRequest
+	11, // 11: member_wallet.MemberWallet.GameBetCancel:input_type -> member_wallet_game.GameBetCancelRequest
+	12, // 12: member_wallet.MemberWallet.GameSettlement:input_type -> member_wallet_game.GameSettlementRequest
+	13, // 13: member_wallet.MemberWallet.GameTip:input_type -> member_wallet_game.GameTipRequest
+	14, // 14: member_wallet.MemberWallet.GameRebate:input_type -> member_wallet_game.GameRebateRequest
+	15, // 15: member_wallet.MemberWallet.GameSettlementRollback:input_type -> member_wallet_game.GameSettlementRollbackRequest
+	16, // 16: member_wallet.MemberWallet.ActivityReward:input_type -> member_wallet_reward.ActivityRewardRequest
+	17, // 17: member_wallet.MemberWallet.TaskReward:input_type -> member_wallet_reward.TaskRewardRequest
+	18, // 18: member_wallet.MemberWallet.CommissionCredit:input_type -> member_wallet_reward.CommissionCreditRequest
+	19, // 19: member_wallet.MemberWallet.FeedbackReward:input_type -> member_wallet_reward.FeedbackRewardRequest
+	20, // 20: member_wallet.MemberWallet.VipReward:input_type -> member_wallet_reward.VipRewardRequest
+	21, // 21: member_wallet.Ping.Ping:output_type -> member_wallet_ping.PingResponse
+	22, // 22: member_wallet.MemberWallet.CreateWallet:output_type -> member_wallet_manage.CreateWalletResponse
+	23, // 23: member_wallet.MemberWallet.GetBalance:output_type -> member_wallet_manage.GetBalanceResponse
+	24, // 24: member_wallet.MemberWallet.BatchGetBalances:output_type -> member_wallet_manage.BatchGetBalancesResponse
+	25, // 25: member_wallet.MemberWallet.ListLedgers:output_type -> member_wallet_ledger.ListLedgersResponse
+	26, // 26: member_wallet.MemberWallet.DepositCredit:output_type -> member_wallet_deposit.DepositCreditResponse
+	27, // 27: member_wallet.MemberWallet.DepositBonus:output_type -> member_wallet_deposit.DepositBonusResponse
+	28, // 28: member_wallet.MemberWallet.WithdrawalFreeze:output_type -> member_wallet_withdraw.WithdrawalFreezeResponse
+	29, // 29: member_wallet.MemberWallet.WithdrawalPayout:output_type -> member_wallet_withdraw.WithdrawalPayoutResponse
+	30, // 30: member_wallet.MemberWallet.WithdrawalUnfreeze:output_type -> member_wallet_withdraw.WithdrawalUnfreezeResponse
+	31, // 31: member_wallet.MemberWallet.GameBet:output_type -> member_wallet_game.GameBetResponse
+	32, // 32: member_wallet.MemberWallet.GameBetCancel:output_type -> member_wallet_game.GameBetCancelResponse
+	33, // 33: member_wallet.MemberWallet.GameSettlement:output_type -> member_wallet_game.GameSettlementResponse
+	34, // 34: member_wallet.MemberWallet.GameTip:output_type -> member_wallet_game.GameTipResponse
+	35, // 35: member_wallet.MemberWallet.GameRebate:output_type -> member_wallet_game.GameRebateResponse
+	36, // 36: member_wallet.MemberWallet.GameSettlementRollback:output_type -> member_wallet_game.GameSettlementRollbackResponse
+	37, // 37: member_wallet.MemberWallet.ActivityReward:output_type -> member_wallet_reward.ActivityRewardResponse
+	38, // 38: member_wallet.MemberWallet.TaskReward:output_type -> member_wallet_reward.TaskRewardResponse
+	39, // 39: member_wallet.MemberWallet.CommissionCredit:output_type -> member_wallet_reward.CommissionCreditResponse
+	40, // 40: member_wallet.MemberWallet.FeedbackReward:output_type -> member_wallet_reward.FeedbackRewardResponse
+	41, // 41: member_wallet.MemberWallet.VipReward:output_type -> member_wallet_reward.VipRewardResponse
+	21, // [21:42] is the sub-list for method output_type
+	0,  // [0:21] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

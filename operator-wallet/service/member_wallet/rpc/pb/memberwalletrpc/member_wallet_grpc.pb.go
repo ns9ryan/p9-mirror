@@ -13,6 +13,7 @@ import (
 	status "google.golang.org/grpc/status"
 	depositpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/depositpb"
 	gamepb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/gamepb"
+	ledgerpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb"
 	managepb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/managepb"
 	pingpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/pingpb"
 	rewardpb "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/rewardpb"
@@ -136,6 +137,7 @@ const (
 	MemberWallet_CreateWallet_FullMethodName           = "/member_wallet.MemberWallet/CreateWallet"
 	MemberWallet_GetBalance_FullMethodName             = "/member_wallet.MemberWallet/GetBalance"
 	MemberWallet_BatchGetBalances_FullMethodName       = "/member_wallet.MemberWallet/BatchGetBalances"
+	MemberWallet_ListLedgers_FullMethodName            = "/member_wallet.MemberWallet/ListLedgers"
 	MemberWallet_DepositCredit_FullMethodName          = "/member_wallet.MemberWallet/DepositCredit"
 	MemberWallet_DepositBonus_FullMethodName           = "/member_wallet.MemberWallet/DepositBonus"
 	MemberWallet_WithdrawalFreeze_FullMethodName       = "/member_wallet.MemberWallet/WithdrawalFreeze"
@@ -166,6 +168,8 @@ type MemberWalletClient interface {
 	GetBalance(ctx context.Context, in *managepb.GetBalanceRequest, opts ...grpc.CallOption) (*managepb.GetBalanceResponse, error)
 	// 批量查询会员钱包余额, 只读取数据库
 	BatchGetBalances(ctx context.Context, in *managepb.BatchGetBalancesRequest, opts ...grpc.CallOption) (*managepb.BatchGetBalancesResponse, error)
+	// 查询会员钱包资金流水列表
+	ListLedgers(ctx context.Context, in *ledgerpb.ListLedgersRequest, opts ...grpc.CallOption) (*ledgerpb.ListLedgersResponse, error)
 	// 存款本金入账
 	DepositCredit(ctx context.Context, in *depositpb.DepositCreditRequest, opts ...grpc.CallOption) (*depositpb.DepositCreditResponse, error)
 	// 存款赠送入账
@@ -232,6 +236,16 @@ func (c *memberWalletClient) BatchGetBalances(ctx context.Context, in *managepb.
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(managepb.BatchGetBalancesResponse)
 	err := c.cc.Invoke(ctx, MemberWallet_BatchGetBalances_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memberWalletClient) ListLedgers(ctx context.Context, in *ledgerpb.ListLedgersRequest, opts ...grpc.CallOption) (*ledgerpb.ListLedgersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ledgerpb.ListLedgersResponse)
+	err := c.cc.Invoke(ctx, MemberWallet_ListLedgers_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -410,6 +424,8 @@ type MemberWalletServer interface {
 	GetBalance(context.Context, *managepb.GetBalanceRequest) (*managepb.GetBalanceResponse, error)
 	// 批量查询会员钱包余额, 只读取数据库
 	BatchGetBalances(context.Context, *managepb.BatchGetBalancesRequest) (*managepb.BatchGetBalancesResponse, error)
+	// 查询会员钱包资金流水列表
+	ListLedgers(context.Context, *ledgerpb.ListLedgersRequest) (*ledgerpb.ListLedgersResponse, error)
 	// 存款本金入账
 	DepositCredit(context.Context, *depositpb.DepositCreditRequest) (*depositpb.DepositCreditResponse, error)
 	// 存款赠送入账
@@ -460,6 +476,9 @@ func (UnimplementedMemberWalletServer) GetBalance(context.Context, *managepb.Get
 }
 func (UnimplementedMemberWalletServer) BatchGetBalances(context.Context, *managepb.BatchGetBalancesRequest) (*managepb.BatchGetBalancesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchGetBalances not implemented")
+}
+func (UnimplementedMemberWalletServer) ListLedgers(context.Context, *ledgerpb.ListLedgersRequest) (*ledgerpb.ListLedgersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLedgers not implemented")
 }
 func (UnimplementedMemberWalletServer) DepositCredit(context.Context, *depositpb.DepositCreditRequest) (*depositpb.DepositCreditResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DepositCredit not implemented")
@@ -580,6 +599,24 @@ func _MemberWallet_BatchGetBalances_Handler(srv interface{}, ctx context.Context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MemberWalletServer).BatchGetBalances(ctx, req.(*managepb.BatchGetBalancesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemberWallet_ListLedgers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ledgerpb.ListLedgersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemberWalletServer).ListLedgers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemberWallet_ListLedgers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemberWalletServer).ListLedgers(ctx, req.(*ledgerpb.ListLedgersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -890,6 +927,10 @@ var MemberWallet_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchGetBalances",
 			Handler:    _MemberWallet_BatchGetBalances_Handler,
+		},
+		{
+			MethodName: "ListLedgers",
+			Handler:    _MemberWallet_ListLedgers_Handler,
 		},
 		{
 			MethodName: "DepositCredit",

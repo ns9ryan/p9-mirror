@@ -11,6 +11,7 @@ import (
 
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/depositpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/gamepb"
+	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/managepb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/rewardpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/withdrawpb"
@@ -27,6 +28,8 @@ type (
 		GetBalance(ctx context.Context, in *managepb.GetBalanceRequest, opts ...grpc.CallOption) (*managepb.GetBalanceResponse, error)
 		// 批量查询会员钱包余额, 只读取数据库
 		BatchGetBalances(ctx context.Context, in *managepb.BatchGetBalancesRequest, opts ...grpc.CallOption) (*managepb.BatchGetBalancesResponse, error)
+		// 查询会员钱包资金流水列表
+		ListLedgers(ctx context.Context, in *ledgerpb.ListLedgersRequest, opts ...grpc.CallOption) (*ledgerpb.ListLedgersResponse, error)
 		// 存款本金入账
 		DepositCredit(ctx context.Context, in *depositpb.DepositCreditRequest, opts ...grpc.CallOption) (*depositpb.DepositCreditResponse, error)
 		// 存款赠送入账
@@ -88,6 +91,12 @@ func (m *defaultMemberWallet) GetBalance(ctx context.Context, in *managepb.GetBa
 func (m *defaultMemberWallet) BatchGetBalances(ctx context.Context, in *managepb.BatchGetBalancesRequest, opts ...grpc.CallOption) (*managepb.BatchGetBalancesResponse, error) {
 	client := memberwalletrpc.NewMemberWalletClient(m.cli.Conn())
 	return client.BatchGetBalances(ctx, in, opts...)
+}
+
+// 查询会员钱包资金流水列表
+func (m *defaultMemberWallet) ListLedgers(ctx context.Context, in *ledgerpb.ListLedgersRequest, opts ...grpc.CallOption) (*ledgerpb.ListLedgersResponse, error) {
+	client := memberwalletrpc.NewMemberWalletClient(m.cli.Conn())
+	return client.ListLedgers(ctx, in, opts...)
 }
 
 // 存款本金入账

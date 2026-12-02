@@ -1,0 +1,92 @@
+
+syntax = "proto3";
+
+package member_wallet_ledger;
+
+option go_package = "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb";
+
+// 会员钱包资金流水列表请求
+message ListLedgersRequest {
+  // ==================== 筛选条件 ====================
+
+  // CRM会员ID, 0表示不筛选
+  int64 member_id = 1;
+  // 余额类型, 0表示不筛选
+  int64 balance_type = 2;
+  // 一级业务类型, 0表示不筛选
+  int64 business_type = 3;
+  // 具体资金操作类型, 0表示不筛选
+  int64 business_action = 4;
+  // 原始业务单号
+  string business_no = 5;
+  // 钱包操作唯一标识
+  string operation_id = 6;
+
+  // ==================== 时间范围 ====================
+
+  // 开始时间, Unix毫秒时间戳, 包含
+  optional int64 start_at = 7;
+  // 结束时间, Unix毫秒时间戳, 不包含
+  optional int64 end_at = 8;
+
+  // ==================== 分页 ====================
+
+  // 当前页码, 从1开始
+  int64 page = 9;
+  // 每页数量, 1-100
+  int64 page_size = 10;
+
+  // ==================== 排序 ====================
+
+  // 排序字段: 0创建时间, 1变动金额
+  int32 sort_by = 11;
+  // 排序方向: 0默认降序, 1升序, 2降序
+  int32 sort_order = 12;
+}
+
+// 会员钱包资金流水记录
+message MemberWalletLedgerItem {
+  // ==================== 基础信息 ====================
+
+  // 流水全局唯一标识
+  string global_id = 1;
+  // 所属厅业务编码
+  string operator_code = 2;
+  // CRM会员ID
+  int64 member_id = 3;
+
+  // ==================== 余额变动 ====================
+
+  // 余额类型
+  int64 balance_type = 4;
+  // 变动金额, 正数增加, 负数减少
+  int64 change_amount = 5;
+  // 变动前余额
+  int64 balance_before = 6;
+  // 变动后余额
+  int64 balance_after = 7;
+
+  // ==================== 操作与业务来源 ====================
+
+  // 钱包操作唯一标识
+  string operation_id = 8;
+  // 一级业务类型
+  int64 business_type = 9;
+  // 具体资金操作类型
+  int64 business_action = 10;
+  // 原始业务单号
+  string business_no = 11;
+
+  // ==================== 时间 ====================
+
+  // 流水创建时间, Unix毫秒时间戳
+  int64 created_at = 12;
+}
+
+// 会员钱包资金流水列表响应
+message ListLedgersResponse {
+  // 符合筛选条件的流水总数
+  int64 total = 1;
+  // 当前页资金流水列表
+  repeated MemberWalletLedgerItem ledgers = 2;
+}
