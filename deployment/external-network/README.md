@@ -25,15 +25,14 @@
 
 ## 实地核查进度
 
-截至 2026-12-03，Infra01 已完成五轮只读核查：
+截至 2026-12-03，Infra01 已完成五轮只读核查；App01、App02 已完成 Kafka 节点专项首轮核查：
 
-- 第一轮：确认主机、操作系统、资源、Docker 版本、9 个运行容器、镜像 Tag、Compose 文件路径、挂载路径及宿主机端口。
-- 第二轮：确认容器网络模式、重启策略、Healthcheck 配置状态、PostgreSQL / Redis / Kafka / etcd / MinIO 精确版本，以及配置文件清单。
-- 第三轮：解析六组 Compose 配置，确认服务定义、网络、端口发布、数据及配置挂载。
-- 第四轮：核对 CRM Data 的 Compose 服务与实际容器标签，确认其 Kafka 服务定义没有对应容器；确认独立 Kafka 项目、Infra01 Broker 的 KRaft/Listener 配置，以及 Kafbat 的三节点 bootstrap 地址和 SASL_SSL / SCRAM-SHA-512 配置。
-- 第五轮：从 Infra01 测试三个 Broker 的 9092/9093/9094 TCP 连通性；9092 三节点均成功，App01/App02 的 9093、9094 从 Infra01 测试超时。该结果尚不能区分远端未监听与网络策略丢弃，待在 App01/App02 核对监听和反向连通性。
-- 已确认 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；未发现独立挂载的数据文件系统。
-- 尚未核实三节点 Kafka 整体健康状态、App01/App02 Broker 实际配置、数据库与权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙。
+- Infra01 第一至第四轮：确认主机、资源、Docker、9 个运行容器、容器运行参数、精确版本、数据文件系统、Compose 配置、服务归属及 Broker/Kafbat 配置。
+- Infra01 第五轮：从 Infra01 测试三个 Broker 的 9092/9093/9094 TCP 连通性；9092 三节点成功，App01/App02 的 9093、9094 曾超时。
+- App01、App02 Kafka 专项核查：确认两台 Kafka 容器、Compose 标签、Node ID（2/3）、KRaft 角色、Listener、安全协议、Quorum Voters 和宿主机端口发布。
+- App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试存在方向性差异，Infra01 尚待复测，暂不归因于具体网络策略。
+- 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
+- 尚未核实三节点 Kafka 整体健康状态、认证握手、数据库与权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙；App01、App02 其他业务服务尚未盘点。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
