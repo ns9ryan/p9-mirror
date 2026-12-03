@@ -263,3 +263,23 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 - 本轮指定目录中未发现 Kafka 以外的 Compose 文件；本地 PostgreSQL/Temporal 镜像不作为已部署服务记录。
 - 如无新的业务服务部署线索，App02 可结束本轮基础部署入口盘点，转向 Web01；不为穷尽服务器文件而进行全盘扫描。
 
+## 10. Web01 当前 Web 容器（第一轮）
+
+> 核查时间：2026-12-03；来源为 Web01 实际 `docker ps -a`、`ss -lntp` 和宿主机 Nginx 命令/服务检查。
+
+| 容器 | 镜像 | 状态 | 宿主机端口 |
+|---|---|---|---|
+| `docker-compose-nginx-1` | `nginx:1.27-alpine` | Up 27 hours | `80`、`443`（绑定 `0.0.0.0` 和 IPv6） |
+| `docker-compose-registry-1` | `registry:2` | Up 8 days | `5000`（绑定 `0.0.0.0` 和 IPv6） |
+
+宿主机未发现 `nginx` 命令，`systemctl is-active nginx` 返回 `failed`；Nginx 由 Docker 容器运行。Registry 是当前容器清单中的 Docker Registry 服务。端口 5000 的 Docker 发布绑定不等同于已确认公网可访问，安全组和防火墙未核查。
+
+### 10.1 待补充的部署入口
+
+- 两个容器的 Compose project、工作目录和 Compose 文件。
+- Nginx 配置目录、证书目录、数据目录和容器挂载。
+- 域名 server block、TLS 引用及反向代理目标。
+- Registry 数据目录、认证配置和访问方式。
+
+本轮不读取配置中的密码、Token、证书私钥或 `.env` 值。
+
