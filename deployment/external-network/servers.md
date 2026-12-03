@@ -460,3 +460,42 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - 总网和分站服务配置文件的文件名及挂载来源已确认，但尚未读取配置内容；本轮没有提取任何密码、Token 或密钥。
 - Kafka 命名卷的 Docker 卷名、用途和内容尚未进一步检查；只记录 inspect 返回的挂载源路径及容器目标路径。
 
+## 10. App01 环境文件与 env_file 核查（第三轮）
+
+> 核查时间：2026-12-03；来源为用户在 App01 执行的 `find` 文件清单和对四组 Compose 文件的 `grep env_file`。只记录文件路径、权限和引用关系，没有读取 `.env` 文件内容或任何变量值。
+
+### 10.1 `.env` 文件位置与权限
+
+| Compose 项目 | 文件路径 | 文件权限 |
+|---|---|---:|
+| `p9-platform` | `/root/docker-compose/platform/.env` | `0644` |
+| `operator-node01` | `/root/docker-compose/operator/.env` | `0644` |
+| `kafka` | `/docker/p9/kafka/.env` | `0600` |
+| `temporal-node01` | `/docker/p9/temporal-node01/.env` | `0600` |
+
+本轮在四个指定项目目录（`find -maxdepth 5`）中各发现一个 `.env` 文件；没有发现其他 `.env.*` 文件。此结论仅覆盖本轮指定目录和搜索深度。
+
+### 10.2 Compose `env_file` 引用
+
+| Compose 项目 | Compose 文件 | 显式 `env_file` |
+|---|---|---|
+| `p9-platform` | `/root/docker-compose/platform/docker-compose.yml` | 未发现 |
+| `operator-node01` | `/root/docker-compose/operator/docker-compose.yml` | 未发现 |
+| `kafka` | `/docker/p9/kafka/docker-compose.yml`、`docker-compose.security.yml` | 未发现 |
+| `temporal-node01` | `/docker/p9/temporal-node01/docker-compose.yml` | `env_file: .env`（第 7–8 行） |
+
+因此，Temporal Compose 明确将 `.env` 声明为容器环境文件；其他三个项目没有在本轮检查的 Compose 文件中声明 `env_file`。
+
+### 10.3 部署时的区别
+
+- Compose 项目目录中的 `.env` 可为 Compose 文件中的 `${VARIABLE}` 表达式提供插值；仅有 `.env` 文件不代表其中变量会自动注入容器。
+- `env_file` 用于将指定文件中的变量注入对应服务容器。当前只有 Temporal Compose 明确声明 `env_file: .env`。
+- `environment` 仍可能通过 Compose 插值引用 `.env` 中的变量；本轮没有检查变量映射和实际变量名称。
+
+### 10.4 安全与遗留事项
+
+- `.env` 文件权限按实测记录：总网和分站项目为 `0644`，Kafka 和 Temporal 项目为 `0600`。本轮不评价权限是否符合公司安全基线，也不修改权限。
+- 未读取 `.env` 内容，因此尚未确认各文件具体包含哪些变量、哪些变量属于账号密码，或凭据应由谁授权提供。
+- 公开仓库只记录文件路径、权限和 `env_file` 引用关系，不记录变量值、密码、Token 或密钥。
+- App01 的 Compose 项目、主要挂载和环境文件路径已基本盘点。后续转向 App02，不为补全变量值而读取或公开敏感内容。
+
