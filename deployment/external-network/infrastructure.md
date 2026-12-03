@@ -127,15 +127,19 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 
 ## 8. 版本信息汇总
 
-| 服务 | 运维沟通中提及的版本 | 第一轮实测镜像 Tag / 状态 |
-|---|---|---|
-| PostgreSQL | 16 | 镜像 Tag 为 `postgres:16`；容器运行中，精确 server_version 待核实 |
-| Redis | 7 | 镜像 Tag 为 `redis:7`；容器运行中，精确版本待核实 |
-| Kafka | 3.8.0 | 镜像 Tag 为 `apache/kafka:3.8.0`；容器运行中，Broker/集群状态待核实 |
-| Doris | 未提供 | FE/BE 镜像 Tag 均为 `2.1.7`；容器运行中，精确版本及集群状态待核实 |
-| Kafbat UI | 未提供 | 镜像 Tag 为 `v1.5.1`；容器运行中 |
-| MinIO | 未提供 | 自定义镜像 Tag 为 `dev-20260212-7aac2a2`；容器运行中，服务版本待核实 |
-| etcd | 未提供 | 镜像 Tag 为 `3.6.17`；容器运行中 |
+| 服务 | 运维沟通中提及的版本 | Infra01 实测镜像 Tag | 容器内版本输出 |
+|---|---|---|---|
+| PostgreSQL | 16 | `postgres:16` | PostgreSQL 16.16（Debian 16.16-1.pgdg13+1） |
+| Redis | 7 | `redis:7` | Redis 7.4.12 |
+| Kafka | 3.8.0 | `apache/kafka:3.8.0` | Kafka 3.8.0 |
+| Doris FE | 未提供 | `apache/doris:fe-2.1.7` | 尚未查询 |
+| Doris BE | 未提供 | `apache/doris:be-2.1.7` | 尚未查询 |
+| Kafbat UI | 未提供 | `ghcr.io/kafbat/kafka-ui:v1.5.1` | 尚未查询 |
+| MinIO | 未提供 | `p9-local/minio-community:dev-20260212-7aac2a2` | DEVELOPMENT.2026-02-12T20-18-48Z，Commit `7aac2a2c5b7c882e68c1ce017d8256be2feea27f` |
+| etcd | 未提供 | `p9-local/etcd:3.6.17` | etcd 3.6.17（Git SHA `0689586`） |
+| etcd UI | 未提供 | `p9-local/etcd-ui:20261201-authfix` | 尚未查询 |
+
+镜像 Tag 与容器内实际版本分别记录；未执行版本查询的服务不根据镜像 Tag 推断精确应用版本。
 
 
 
@@ -145,7 +149,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 > 证据来源：服务器上的 `docker ps -a`、`docker images`、`docker inspect`、`ss -lntup` 和 Compose 文件路径扫描结果。
 > 本节记录已观察到的容器运行信息和挂载关系；尚未读取 Compose 文件正文或应用配置中的敏感参数。
 
-### 10.1 容器与 Compose 项目
+### 9.1 容器与 Compose 项目
 
 | 服务 | 容器名称 | 镜像 Tag | 状态 | Compose 文件 |
 |---|---|---|---|---|
@@ -163,7 +167,7 @@ Compose 标签显示 Kafka 和 Redis 分别叠加了安全配置 Compose 文件�
 
 服务器的 `/root/` 下还发现多份 PostgreSQL、Redis 和 Kafka 的历史 Compose 备份文件。本轮未读取、执行或修改这些备份，也未将其视为当前生效配置。
 
-### 10.2 宿主机挂载与数据目录
+### 9.2 宿主机挂载与数据目录
 
 | 服务 | 宿主机路径 / Docker Volume | 容器路径 | 当前观察 |
 |---|---|---|---|
@@ -185,7 +189,7 @@ Compose 标签显示 Kafka 和 Redis 分别叠加了安全配置 Compose 文件�
 | MinIO | `/data/minio` | `/data` | Bind mount |
 | etcd UI | Docker Volume `p9-etcd-ui-data` | `/app/data` | Named volume |
 
-### 10.3 已观察到的端口监听与映射
+### 9.3 已观察到的端口监听与映射
 
 | 服务 | 宿主机监听 / 发布端口 | 绑定地址 | 说明 |
 |---|---|---|---|
@@ -202,9 +206,9 @@ Compose 标签显示 Kafka 和 Redis 分别叠加了安全配置 Compose 文件�
 
 另外，宿主机 SSH 监听 TCP 22。PostgreSQL 5432 和 Redis 6379 绑定所有 IPv4/IPv6 接口，只能说明主机本地监听范围较宽；是否能从其他主机或公网访问，还取决于 AWS 安全组、网络 ACL 和主机防火墙。本轮没有核实这些规则，不作公网可达性判断。
 
-Doris 容器在 `docker ps` 中未显示常规端口发布，但宿主机 `ss` 能看到 Doris FE/BE 进程监听。需要下一轮核对容器 `NetworkMode`、Compose 网络配置和实际端口归属，暂不推断其网络模式。
+第一轮未取得 Doris 的网络模式；第二轮通过 Docker Inspect 已确认 Doris FE/BE 均使用 `host` 网络模式。
 
-### 10.4 本轮尚未确认
+### 9.4 第一轮尚未确认
 
 - PostgreSQL、Redis、Kafka、Doris、MinIO 的容器内精确软件版本。
 - PostgreSQL 数据库、角色和权限的实际清单。
@@ -218,7 +222,85 @@ Doris 容器在 `docker ps` 中未显示常规端口发布，但宿主机 `ss` �
 
 后续检查只读取必要的配置项；不得输出密码、Token、私钥、证书私钥或 truststore 内容。
 
-## 10. 后续核查清单
+## 10. Infra01 实地核查记录（第二轮）
+
+> 核查时间：2026-12-03；以本轮用户提供的服务器命令输出为准。
+> 本轮检查容器运行参数、指定服务版本、配置文件清单和数据目录所在文件系统。未读取配置文件正文、环境变量值或密钥内容。
+
+### 10.1 容器网络、重启策略与 Healthcheck
+
+| 服务 | Network Mode | Restart Policy | Healthcheck |
+|---|---|---|---|
+| PostgreSQL | `crm-data_default` | always | 未配置 |
+| Redis | `crm-data_default` | always | 未配置 |
+| Kafka | `p9-kafka-net` | always | 未配置 |
+| Doris FE | `host` | always | 未配置 |
+| Doris BE | `host` | always | 未配置 |
+| etcd | `p9-etcd-net` | always | 未配置 |
+| etcd UI | `p9-etcd-net` | unless-stopped | healthy |
+| Kafbat UI | `kafbat_default` | unless-stopped | 未配置 |
+| MinIO | `p9-minio-net` | unless-stopped | healthy |
+
+“未配置”表示容器没有配置 Docker Healthcheck，不代表应用本身不健康。Doris FE/BE 使用 host 网络模式，与宿主机直接观察到 Doris 进程监听端口的现象一致。
+
+### 10.2 容器内精确版本
+
+- PostgreSQL：`postgres --version` 输出 16.16（Debian 16.16-1.pgdg13+1）。
+- Redis：`redis-server --version` 输出 7.4.12。
+- Kafka：`kafka-topics.sh --version` 输出 3.8.0。
+- etcd：`etcd --version` 输出 3.6.17，Git SHA 为 `0689586`。
+- MinIO：`minio --version` 输出 DEVELOPMENT.2026-02-12T20-18-48Z，Commit 为 `7aac2a2c5b7c882e68c1ce017d8256be2feea27f`，Go 版本 go1.26.11。
+- Doris FE/BE、Kafbat UI、etcd UI：本轮尚未查询容器内精确版本，当前仅记录镜像 Tag。
+
+MinIO 当前运行的是 DEVELOPMENT 构建；是否为预期部署版本需要进一步确认，不据此直接判定为故障。
+
+### 10.3 配置文件清单
+
+本轮仅记录路径、文件大小和修改时间，没有读取环境变量、ACL、TLS 私钥或 truststore 内容。
+
+| 目录 | 已发现的文件 |
+|---|---|
+| `/opt/crm-data` | `docker-compose.yml`、`.env`、`docker-compose.redis-security.yml` |
+| `/docker/p9/kafka` | `docker-compose.yml`、`docker-compose.security.yml`、`.env`、`security-entrypoint.sh`；另有 `.bak-20261127-142903` 备份 |
+| `/docker/p9/redis/config` | `redis.conf`、`users.acl`、TLS 目录下的 CA 和 server 公共证书 |
+| `/docker/p9/etcd` | `docker-compose.yml`、TLS 目录下的 CA 和 server 公共证书、etcd/etcdctl/etcdutl 构建文件；另有 `docker-compose.yml.bak` |
+| `/docker/p9/etcd-ui` | `docker-compose.yml`、`.env`；另有 `docker-compose.yml.bac` |
+| `/docker/p9/kafbat` | `docker-compose.yml`、`.env`、`application.yml` |
+| `/docker/p9/minio` | `docker-compose.yml`、`.env`、`.gitignore` |
+| `/data/doris-fe/conf` | `fe.conf` |
+| `/data/doris-be/conf` | `be.conf` |
+
+上述备份文件只作为历史文件记录，不视为当前生效配置。Redis ACL、环境变量、TLS 私钥、truststore 和其他凭据内容均未读取，也不得复制到公开仓库。
+
+### 10.4 数据目录所在文件系统
+
+以下路径均通过 `findmnt -T` 确认落在根文件系统：
+
+| 服务数据目录 | 文件系统 | 设备 |
+|---|---|---|
+| `/data/postgres` | ext4 | `/dev/nvme0n1p1` |
+| `/data/redis` | ext4 | `/dev/nvme0n1p1` |
+| `/data/kafka-v2` | ext4 | `/dev/nvme0n1p1` |
+| `/data/doris-fe/meta` | ext4 | `/dev/nvme0n1p1` |
+| `/data/doris-be/storage` | ext4 | `/dev/nvme0n1p1` |
+| `/data/etcd` | ext4 | `/dev/nvme0n1p1` |
+| `/data/minio` | ext4 | `/dev/nvme0n1p1` |
+
+上述设备对应 100G NVMe 系统盘，根文件系统容量约 96G。Docker Root Dir `/var/lib/docker` 也位于根文件系统。本轮没有发现独立挂载的数据文件系统。
+
+### 10.5 第二轮尚未确认
+
+- Compose 文件合并后的最终生效配置及各项目网络定义。
+- PostgreSQL 数据库、角色、权限和运行参数。
+- Redis ACL 用户、权限、6379/6380 的用途及 TLS 配置。
+- Kafka Node ID、Cluster ID、listeners、advertised.listeners、KRaft quorum、Topic、ISR、ACL 和保留策略。
+- Doris FE/BE 精确版本、网络端口、集群成员和数据库状态。
+- etcd 成员列表、集群健康状态、TLS/认证配置。
+- Kafbat UI、etcd UI 的精确应用版本及实际连接关系。
+- MinIO DEVELOPMENT 构建是否为预期版本、Bucket 和服务状态。
+- AWS 安全组、网络 ACL 和主机防火墙规则。
+
+## 11. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
