@@ -197,3 +197,41 @@
 
 本轮没有读取 `.env` 内容，尚未确认变量名称和各凭据的具体来源。后续如需整理，只提取变量名称和配置引用，不输出变量值。公开资料只保留文件路径、权限及引用关系。
 
+## 9. App02 实际运行容器与本地镜像（第一轮）
+
+> 核查时间：2026-12-03；主机 `ec2-v2-dev-app-02`，内网 IP `10.1.122.198`。来源为本次 `docker ps -a`、`docker images` 和 `docker network ls` 输出。
+
+### 9.1 当前容器清单
+
+| 容器名称 | 镜像 | 本次状态 | 宿主机端口映射 |
+|---|---|---|---|
+| `p9-kafka-node02` | `apache/kafka:3.8.0` | Up 11 minutes | `10.1.122.198:9092-9094 → 9092-9094` |
+
+Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KRaft 角色、Listener、安全协议和 Quorum Voters 已在此前 Kafka 专项核查中记录。
+
+### 9.2 本地镜像（不代表服务已部署）
+
+| 镜像 | Tag | 本次是否观察到对应容器 |
+|---|---|---|
+| `postgres` | `16-alpine` | 否 |
+| `temporalio/admin-tools` | `1.32.2` | 否 |
+| `temporalio/server` | `1.32.2` | 否 |
+| `temporalio/ui` | `2.54.1` | 否 |
+| `hello-world` | `latest` | 否 |
+
+本次 `docker ps -a` 只列出 Kafka 容器。上述 PostgreSQL 和 Temporal 镜像仅能证明镜像已存在于本机，不能证明对应服务已创建、配置或运行；其用途和部署计划暂不推断。
+
+### 9.3 Docker 网络
+
+- `bridge`（默认 bridge）
+- `host`
+- `none`
+- `p9-kafka-net`（bridge）
+
+### 9.4 后续需要确认
+
+- App02 Kafka Compose 文件路径和项目配置入口（如需与此前标签记录再次核对，以当前容器标签为准）。
+- 是否存在 Kafka 以外的 Compose 项目、容器或业务服务。
+- PostgreSQL/Temporal 本地镜像是否只是预拉取镜像，还是有尚未启动的部署配置；仅在检查实际 Compose 文件后再确认。
+- 其他业务服务的配置文件、`.env`、数据目录、端口和基础服务连接信息。
+
