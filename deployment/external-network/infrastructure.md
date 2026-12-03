@@ -129,15 +129,96 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 
 | 服务 | 运维沟通中提及的版本 | 实际运行版本 |
 |---|---|---|
-| PostgreSQL | 16 | 待核实 |
-| Redis | 7 | 待核实 |
-| Kafka | 3.8.0 | 待核实 |
-| Doris | 未提供 | 待核实 |
-| Kafbat UI | 未提供 | 待核实 |
-| MinIO | 未提供 | 待核实 |
-| etcd | 未提供 | 待核实 |
+| PostgreSQL | 16 | 镜像 Tag 为 `postgres:16`；容器运行中，精确 server_version 待核实 |
+| Redis | 7 | 镜像 Tag 为 `redis:7`；容器运行中，精确版本待核实 |
+| Kafka | 3.8.0 | 镜像 Tag 为 `apache/kafka:3.8.0`；容器运行中，Broker/集群状态待核实 |
+| Doris | 未提供 | FE/BE 镜像 Tag 均为 `2.1.7`；容器运行中，精确版本及集群状态待核实 |
+| Kafbat UI | 未提供 | 镜像 Tag 为 `v1.5.1`；容器运行中 |
+| MinIO | 未提供 | 自定义镜像 Tag 为 `dev-20260212-7aac2a2`；容器运行中，服务版本待核实 |
+| etcd | 未提供 | 镜像 Tag 为 `3.6.17`；容器运行中 |
 
-## 9. 后续核查清单
+
+
+## 10. Infra01 实地核查记录（第一轮）
+
+> 核查时间：2026-12-03 15:14:38（服务器本地时间，UTC+08:00）
+> 证据来源：服务器上的 `docker ps -a`、`docker images`、`docker inspect`、`ss -lntup` 和 Compose 文件路径扫描结果。
+> 本节记录已观察到的容器运行信息和挂载关系；尚未读取 Compose 文件正文或应用配置中的敏感参数。
+
+### 10.1 容器与 Compose 项目
+
+| 服务 | 容器名称 | 镜像 Tag | 状态 | Compose 文件 |
+|---|---|---|---|---|
+| PostgreSQL | crm-data-postgres-1 | `postgres:16` | Up 9 days | `/opt/crm-data/docker-compose.yml` |
+| Redis | crm-data-redis-1 | `redis:7` | Up 5 days | `/opt/crm-data/docker-compose.yml`、`/opt/crm-data/docker-compose.redis-security.yml` |
+| Kafka | p9-kafka-main | `apache/kafka:3.8.0` | Up 6 days | `/docker/p9/kafka/docker-compose.yml`、`/docker/p9/kafka/docker-compose.security.yml` |
+| Doris FE | crm-data-doris-fe-1 | `apache/doris:fe-2.1.7` | Up 9 days | `/opt/crm-data/docker-compose.yml` |
+| Doris BE | crm-data-doris-be-1 | `apache/doris:be-2.1.7` | Up 9 days | `/opt/crm-data/docker-compose.yml` |
+| etcd | p9-etcd | `p9-local/etcd:3.6.17` | Up 4 hours | `/docker/p9/etcd/docker-compose.yml` |
+| etcd UI | p9-etcd-ui | `p9-local/etcd-ui:20261201-authfix` | Up 4 hours (healthy) | `/docker/p9/etcd-ui/docker-compose.yml` |
+| Kafbat UI | p9-kafbat-ui | `ghcr.io/kafbat/kafka-ui:v1.5.1` | Up 2 days | `/docker/p9/kafbat/docker-compose.yml` |
+| MinIO | p9-minio | `p9-local/minio-community:dev-20260212-7aac2a2` | Up 25 hours (healthy) | `/docker/p9/minio/docker-compose.yml` |
+
+Compose 标签显示 Kafka 和 Redis 分别叠加了安全配置 Compose 文件。当前有效配置仍需在后续检查 Compose 正文和运行参数后确认。
+
+服务器的 `/root/` 下还发现多份 PostgreSQL、Redis 和 Kafka 的历史 Compose 备份文件。本轮未读取、执行或修改这些备份，也未将其视为当前生效配置。
+
+### 10.2 宿主机挂载与数据目录
+
+| 服务 | 宿主机路径 / Docker Volume | 容器路径 | 当前观察 |
+|---|---|---|---|
+| PostgreSQL | `/data/postgres` | `/var/lib/postgresql/data` | Bind mount |
+| Redis | `/data/redis` | `/data` | Bind mount |
+| Redis | `/docker/p9/redis/config` | `/etc/redis` | Bind mount |
+| Kafka | `/data/kafka-v2` | `/var/lib/kafka/data` | Bind mount |
+| Kafka | `/docker/p9/kafka/secrets` | `/etc/kafka/secrets` | Bind mount；不读取密钥内容 |
+| Kafka | Docker Volume `2f97d24c5d2a84ab2ad93f688fe223dc4055457f1cb62d2b7b9373ded98f95f1` | `/mnt/shared/config` | Named/anonymous-style local volume，实际用途待核实 |
+| Kafka | `/docker/p9/kafka/security-entrypoint.sh` | `/opt/p9/security-entrypoint.sh` | Bind mount |
+| Doris BE | `/data/doris-be/storage` | `/opt/apache-doris/be/storage` | Bind mount |
+| Doris BE | `/data/doris-be/conf/be.conf` | `/opt/apache-doris/be/conf/be.conf` | Bind mount |
+| Doris FE | `/data/doris-fe/meta` | `/opt/apache-doris/fe/doris-meta` | Bind mount |
+| Doris FE | `/data/doris-fe/conf/fe.conf` | `/opt/apache-doris/fe/conf/fe.conf` | Bind mount |
+| etcd | `/data/etcd` | `/var/lib/etcd` | Bind mount |
+| etcd | `/docker/p9/etcd/tls` | `/etc/etcd/tls` | Bind mount；不读取私钥内容 |
+| Kafbat UI | `/docker/p9/kafbat/application.yml` | `/etc/kafbat/application.yml` | Bind mount |
+| Kafbat UI | `/docker/p9/kafbat/secrets/truststore.p12` | `/etc/kafbat/secrets/truststore.p12` | Bind mount；不读取证书/密钥内容 |
+| MinIO | `/data/minio` | `/data` | Bind mount |
+| etcd UI | Docker Volume `p9-etcd-ui-data` | `/app/data` | Named volume |
+
+### 10.3 已观察到的端口监听与映射
+
+| 服务 | 宿主机监听 / 发布端口 | 绑定地址 | 说明 |
+|---|---|---|---|
+| PostgreSQL | 5432 | `0.0.0.0`、`::` | Docker 发布端口；监听所有 IPv4/IPv6 接口 |
+| Redis | 6379 | `0.0.0.0`、`::` | Docker 发布端口；监听所有 IPv4/IPv6 接口 |
+| Redis | 6380 | `10.1.122.92` | Docker 发布端口；具体用途待核实 |
+| Kafka | 9092、9093、9094 | `10.1.122.92` | Docker 发布端口；各 Listener 的协议和用途待检查配置 |
+| etcd | 2379 | `10.1.122.92` | Docker 发布端口；容器端口 2380 未见宿主机发布 |
+| etcd UI | 8081 | `10.1.122.92` | Docker 发布端口 |
+| Kafbat UI | 8085 | `10.1.122.92` | Docker 发布端口 |
+| MinIO | 9000、9001 | `10.1.122.92` | Docker 发布端口 |
+| Doris FE | 9030、9020、9010、8030 | `*` / `10.1.122.92` | `ss` 显示宿主机监听进程为 `java`；容器端口发布模式待检查 |
+| Doris BE | 9060、9050、8040、8060 | `*` | `ss` 显示宿主机监听进程为 `doris_be`；容器端口发布模式待检查 |
+
+另外，宿主机 SSH 监听 TCP 22。PostgreSQL 5432 和 Redis 6379 绑定所有 IPv4/IPv6 接口，只能说明主机本地监听范围较宽；是否能从其他主机或公网访问，还取决于 AWS 安全组、网络 ACL 和主机防火墙。本轮没有核实这些规则，不作公网可达性判断。
+
+Doris 容器在 `docker ps` 中未显示常规端口发布，但宿主机 `ss` 能看到 Doris FE/BE 进程监听。需要下一轮核对容器 `NetworkMode`、Compose 网络配置和实际端口归属，暂不推断其网络模式。
+
+### 10.4 本轮尚未确认
+
+- PostgreSQL、Redis、Kafka、Doris、MinIO 的容器内精确软件版本。
+- PostgreSQL 数据库、角色和权限的实际清单。
+- Redis ACL、6379/6380 的具体用途及认证配置。
+- Kafka Node ID、Cluster ID、listeners、advertised.listeners、KRaft quorum、Topic、ISR、ACL 和数据保留策略。
+- Doris FE/BE 的网络模式、集群成员和数据库状态。
+- etcd 成员列表、TLS/认证配置及集群健康状态。
+- Kafbat UI 实际连接的 Kafka 集群和认证方式。
+- AWS 安全组、网络 ACL 和主机防火墙规则。
+- Compose 文件正文、非敏感配置参数和各服务日志目录。
+
+后续检查只读取必要的配置项；不得输出密码、Token、私钥、证书私钥或 truststore 内容。
+
+## 11. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
