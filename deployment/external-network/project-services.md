@@ -146,3 +146,31 @@
 - `operator-node01-member-wallet-rpc` 本次处于 Restarting (1)，仅保留状态记录；不在部署资料盘点中分析原因或操作容器。
 - 本轮尚未取得上述业务容器的 Compose project、工作目录、Compose 文件、`.env`、配置文件、数据挂载及密码/证书存放位置。下一步通过 Docker Compose labels 确认各项目的工作目录和配置文件，再按项目整理必要资料。
 
+## 7. App01 Compose 项目归属与配置挂载
+
+本轮通过 Docker Compose Labels 确认，App01 的 33 个容器归属四个 Compose 项目：
+
+| 项目 | 容器数 | 工作目录 | Compose 文件 |
+|---|---:|---|---|
+| `p9-platform` | 16 | `/root/docker-compose/platform` | `docker-compose.yml` |
+| `operator-node01` | 15 | `/root/docker-compose/operator` | `docker-compose.yml` |
+| `kafka` | 1 | `/docker/p9/kafka` | `docker-compose.yml`、`docker-compose.security.yml` |
+| `temporal-node01` | 1 | `/docker/p9/temporal-node01` | `docker-compose.yml` |
+
+### 7.1 配置目录入口
+
+- 总网配置集中在 `/root/docker-compose/platform/etc/`，包括 base、core、game、integration、node-dispatch、operator、oss、platform-message 等子目录。
+- 分站配置集中在 `/root/docker-compose/operator/etc/`，包括 node-agent、activity、base、core、crm、game、operator-message、report、wallet 等子目录。
+- Kafka 认证材料和安全启动脚本位于 `/docker/p9/kafka/` 下；数据目录为 `/data/kafka-v2`。
+- Temporal 动态配置目录为 `/docker/p9/temporal-node01/config/dynamicconfig`。
+
+具体宿主机挂载文件及容器目标路径见 `servers.md` 第 9 节。本轮没有读取配置内容或凭据值。
+
+### 7.2 需要补充的环境文件信息
+
+目前已确认 Compose 工作目录和 Compose 文件，但尚未检查这些目录中是否存在 `.env`、其他环境文件，以及 Compose 是否声明 `env_file`。下一轮只盘点文件路径和 `env_file` 引用，不输出环境变量真实值。
+
+### 7.3 输出关联限制
+
+本轮 `docker inspect` 的多行结果整体执行了 `sort`，因此项目与 Compose 文件标签可以按字段归类，挂载来源也可确认存在，但个别挂载与具体容器的对应关系未完整保留。`/home/bbs/docker-compose/nginx/conf.d/node01` 到 `/app/node01` 的挂载暂不归属到具体服务。
+
