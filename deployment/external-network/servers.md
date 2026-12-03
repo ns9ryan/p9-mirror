@@ -189,12 +189,91 @@ Doris FE/BE 使用 host 网络模式，与第一轮宿主机直接观察到 Dori
 
 上述备份文件仅作为历史文件记录，不视为当前生效配置。Redis ACL、环境变量、TLS 私钥、truststore 和其他凭据内容均未读取，也不得复制到公开仓库。
 
-## 6. 待实地核实
+## 6. App01、App02 Kafka 节点实地核查（首轮）
 
-- App01、App02、Web01 的操作系统、资源和 Docker 环境。
+> 核查时间：2026-12-03；本轮只核查 Kafka 容器、宿主机监听、Compose 标签、非敏感 Kafka 环境变量及 TCP 连通性。不能据此认定两台服务器的操作系统、资源、全部容器和业务服务已完成核查。
+
+### 6.1 App01
+
+| 项目 | 实际核查结果 |
+|---|---|
+| 主机名 | `ec2-v2-dev-app-01` |
+| 内网 IP | `10.1.122.84` |
+| Kafka 容器 | `p9-kafka-node01` |
+| 镜像 | `apache/kafka:3.8.0` |
+| 容器状态 | Up 6 days（核查时） |
+| Compose project / service | `kafka` / `kafka` |
+| Compose 工作目录 | `/docker/p9/kafka` |
+| Compose 文件 | `docker-compose.yml` + `docker-compose.security.yml` |
+| Docker 网络 / 容器 IP | `p9-kafka-net` / `172.19.0.2` |
+| 宿主机端口 | `10.1.122.84:9092-9094` |
+
+宿主机 `ss -lntp` 显示 9092、9093、9094 均由 `docker-proxy` 监听在 `10.1.122.84`。
+
+Kafka 非敏感配置：
+
+| 参数 | 实际值 |
+|---|---|
+| `KAFKA_NODE_ID` | `2` |
+| `KAFKA_PROCESS_ROLES` | `broker,controller` |
+| `KAFKA_LISTENERS` | `CLIENT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,INTERNAL://0.0.0.0:9094` |
+| `KAFKA_ADVERTISED_LISTENERS` | `CLIENT://10.1.122.84:9092,INTERNAL://10.1.122.84:9094` |
+| `KAFKA_LISTENER_SECURITY_PROTOCOL_MAP` | `CLIENT:SASL_SSL,CONTROLLER:SSL,INTERNAL:SSL` |
+| `KAFKA_INTER_BROKER_LISTENER_NAME` | `INTERNAL` |
+| `KAFKA_CONTROLLER_LISTENER_NAMES` | `CONTROLLER` |
+| `KAFKA_CONTROLLER_QUORUM_VOTERS` | `1@10.1.122.92:9093,2@10.1.122.84:9093,3@10.1.122.198:9093` |
+| `KAFKA_AUTHORIZER_CLASS_NAME` | `org.apache.kafka.metadata.authorizer.StandardAuthorizer` |
+
+### 6.2 App02
+
+| 项目 | 实际核查结果 |
+|---|---|
+| 主机名 | `ec2-v2-dev-app-02` |
+| 内网 IP | `10.1.122.198` |
+| Kafka 容器 | `p9-kafka-node02` |
+| 镜像 | `apache/kafka:3.8.0` |
+| 容器状态 | Up 6 days（核查时） |
+| Compose project / service | `kafka` / `kafka` |
+| Compose 工作目录 | `/docker/p9/kafka` |
+| Compose 文件 | `docker-compose.yml` + `docker-compose.security.yml` |
+| Docker 网络 / 容器 IP | `p9-kafka-net` / `172.18.0.2` |
+| 宿主机端口 | `10.1.122.198:9092-9094` |
+
+宿主机 `ss -lntp` 显示 9092、9093、9094 均由 `docker-proxy` 监听在 `10.1.122.198`。
+
+Kafka 非敏感配置：
+
+| 参数 | 实际值 |
+|---|---|
+| `KAFKA_NODE_ID` | `3` |
+| `KAFKA_PROCESS_ROLES` | `broker,controller` |
+| `KAFKA_LISTENERS` | `CLIENT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,INTERNAL://0.0.0.0:9094` |
+| `KAFKA_ADVERTISED_LISTENERS` | `CLIENT://10.1.122.198:9092,INTERNAL://10.1.122.198:9094` |
+| `KAFKA_LISTENER_SECURITY_PROTOCOL_MAP` | `CLIENT:SASL_SSL,CONTROLLER:SSL,INTERNAL:SSL` |
+| `KAFKA_INTER_BROKER_LISTENER_NAME` | `INTERNAL` |
+| `KAFKA_CONTROLLER_LISTENER_NAMES` | `CONTROLLER` |
+| `KAFKA_CONTROLLER_QUORUM_VOTERS` | `1@10.1.122.92:9093,2@10.1.122.84:9093,3@10.1.122.198:9093` |
+| `KAFKA_AUTHORIZER_CLASS_NAME` | `org.apache.kafka.metadata.authorizer.StandardAuthorizer` |
+
+### 6.3 App01、App02 发起的 TCP 连通性测试
+
+App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、9094 端口进行测试。两台服务器的测试结果均为九项全部成功。
+
+| 测试发起位置 | 目标节点 | 9092 | 9093 | 9094 |
+|---|---|---|---|---|
+| App01 | Infra01 / App01 / App02 | 全部成功 | 全部成功 | 全部成功 |
+| App02 | Infra01 / App01 / App02 | 全部成功 | 全部成功 | 全部成功 |
+
+本轮结果与第五轮从 Infra01 发起的测试存在方向差异：Infra01 到 App01、App02 的 9093/9094 曾超时；App01、App02 到三个节点的对应端口均成功。尚未在 Infra01 复测，不能判断此前超时是否持续，也不能据此直接归因于安全组、防火墙或路由。
+
+本轮未核查 App01、App02 的 Kafka 数据目录、Compose 正文、配置文件清单、系统资源、操作系统版本和其他业务容器。
+
+## 7. 待实地核实
+
+- App01、App02、Web01 的操作系统、资源和完整 Docker 环境；App01、App02 本轮仅完成 Kafka 节点专项核查。
 - 实际公网 IP 绑定情况，特别是 52.221.223.195～52.221.223.198 的资源归属。
 - DNS 二级域名的实际解析状态。
 - HTTPS 证书实际所在服务器、续期方式及 Web 服务引用配置。
 - 各服务器安全组的当前规则。
-- App01、App02、Web01 的容器、Compose 文件、配置文件、数据目录及业务端口映射。
+- App01、App02、Web01 的全部容器、Compose 文件、配置文件、数据目录及业务端口映射；App01、App02 除 Kafka 外的服务尚未核查。
 - Infra01 的 Compose 最终生效配置、Kafka/etcd/Doris 集群状态、数据库和权限、AWS 安全组及主机防火墙。
