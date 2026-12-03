@@ -323,7 +323,7 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 
 主配置为 `/root/docker-compose/nginx/nginx.conf`，通过 `/etc/nginx/conf.d/*.conf` 引入站点配置。证书引用：adorray 系列使用 `/etc/nginx/certs/adorray.net/{fullchain.pem,privkey.pem}`；ecosyssoft 系列使用 `/etc/nginx/certs/ecosyssoft.com/{fullchain.pem,privkey.pem}`。
 
-平台/分站的端口清单来自 `proxy_pass`，尚未逐个对应到 App01 的具体服务名。证书目录 `ds16699.com`、`terakk.net` 在本轮提取的站点配置中未发现引用，不推断其用途。
+平台/分站的 Nginx `proxy_pass` 端口已与 App01 容器端口发布记录交叉核对：总网 `18000`=`platform-core-api`、`18001`=`platform-base-api`、`18002`=`platform-operator-api`、`18003`=`platform-game-api`、`18004`=`platform-message-api`、`18005`=`integration-api`；分站 `38000`=`operator-node01-core-api`、`38001`=`operator-node01-base-api`、`38003`=`operator-game-api-node01`、`38004`=`operator-node01-operator-message-api-1`、`38009`=`operator-report-api-node01`、`38010`=`operator-node01-admin-api`；两者的 `28001/admin/` 均指向 `node-dispatch-api`。以上为端口发布与代理目标的对应关系，不代表已进行服务健康检查。证书目录 `ds16699.com`、`terakk.net` 在本轮提取的站点配置中未发现引用，不推断其用途。
 
 ### 10.4 Web01 Registry 认证入口与权限提示
 
