@@ -665,3 +665,63 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - 仅提取 Nginx 配置中的 `listen`、`server_name`、`ssl_certificate`、`ssl_certificate_key`、`proxy_pass`、`root`、`include` 等部署映射指令，确认域名、证书路径和反向代理目标。
 - Registry 仅确认认证相关环境变量名称（值脱敏）及 `/auth` 下文件名/权限；不输出密码或 htpasswd 文件内容。
 
+### 12.6 Web01 域名、反向代理与认证材料核查（第三轮）
+
+> 核查时间：2026-12-03；来源为 Nginx 配置文件清单、对配置中指定指令的只读提取、证书目录文件清单、Registry auth 文件清单及容器环境变量名称（值已脱敏）。未读取证书、私钥、htpasswd 或任何凭据值。
+
+**Nginx 配置文件**
+
+主配置：`/root/docker-compose/nginx/nginx.conf`。其中 include `/etc/nginx/conf.d/*.conf`。站点配置文件：
+
+- `hello.conf`
+- `platform.conf`
+- `operato01.conf`
+- `s3-v2.ecosyssoft.com.conf`
+- `minio-v2.ecosyssoft.com.conf`
+- `etcd-ui-v2.ecosyssoft.com.conf`
+- `kafbat-ui-v2.ecosyssoft.com.conf`
+
+**域名与前端/后端目标**
+
+| 域名 | 配置文件 | 前端 root 或代理目标 |
+|---|---|---|
+| `adorray.net` | `hello.conf` | `/usr/share/nginx/html/hello` |
+| `platform.adorray.net` | `platform.conf` | 前端 `/usr/share/nginx/html/headquarter`；代理目标 `10.1.122.84:18000`、`:18001`、`:18002`、`:18003`、`:18004`、`:18005`、`:28001/admin/` |
+| `operator01.adorray.net` | `operato01.conf` | 前端 `/usr/share/nginx/html/outstation`；代理目标 `10.1.122.84:38000`、`:38001`、`:38003`、`:38010`、`:38004`、`:38009`、`:28001/admin/` |
+| `s3-v2.ecosyssoft.com` | `s3-v2.ecosyssoft.com.conf` | `10.1.122.92:9000` |
+| `minio-v2.ecosyssoft.com` | `minio-v2.ecosyssoft.com.conf` | `10.1.122.92:9001` |
+| `etcd-ui-v2.ecosyssoft.com` | `etcd-ui-v2.ecosyssoft.com.conf` | `10.1.122.92:8081` |
+| `kafbat-ui-v2.ecosyssoft.com` | `kafbat-ui-v2.ecosyssoft.com.conf` | `10.1.122.92:8085` |
+
+说明：以上为从 `server_name`、`root` 和 `proxy_pass` 指令提取的配置目标。平台和分站配置中的多个端口尚未逐一与 App01 具体服务名对应；不要仅凭端口顺序推断服务职责。`28001/admin/` 是配置中观察到的带路径代理目标。
+
+**证书文件与引用**
+
+| 宿主机证书目录 | 证书文件 | 当前配置引用情况 |
+|---|---|---|
+| `/root/docker-compose/certs/adorray.net` | `fullchain.pem`、`privkey.pem` | `adorray.net`、`platform.adorray.net`、`operator01.adorray.net` 配置引用该域名目录下证书 |
+| `/root/docker-compose/certs/ecosyssoft.com` | `fullchain.pem`、`privkey.pem` | S3、MinIO、etcd-ui、Kafbat UI 四个配置引用该域名目录下证书 |
+| `/root/docker-compose/certs/ds16699.com` | `fullchain.pem`、`privkey.pem` | 本轮提取的站点配置中未发现对应 `server_name`/证书引用 |
+| `/root/docker-compose/certs/terakk.net` | `fullchain.pem`、`privkey.pem` | 本轮提取的站点配置中未发现对应 `server_name`/证书引用 |
+
+另有 `/root/docker-compose/certs/fullchain.pem` 和 `/root/docker-compose/certs/privkey.pem` 根目录文件；本轮未发现站点配置引用它们。
+
+**Registry 认证入口**
+
+- 宿主机认证文件：`/root/docker-compose/auth/htpasswd`，本次权限 `0644`，大小 68 bytes；容器挂载目标 `/auth`。
+- 容器环境变量名称（值已脱敏）：`REGISTRY_AUTH`、`REGISTRY_AUTH_HTPASSWD_PATH`、`REGISTRY_AUTH_HTPASSWD_REALM`、`REGISTRY_STORAGE_DELETE_ENABLED`。
+- 未读取 htpasswd 内容或认证变量值。
+
+**权限风险，转运维确认，不在本次核查中修改**
+
+- 四个域名目录下的 `privkey.pem` 本次均显示权限 `0644`；根目录的 `privkey.pem` 显示 `0600`。`0644` 允许其他本机用户读取文件，建议运维核实文件所有者、容器运行用户和访问需求，并按运维变更流程评估是否收紧权限。
+- Registry `/root/docker-compose/auth/htpasswd` 本次显示权限 `0644`，属于认证材料，也建议运维核实读取范围。
+- 本轮仅发现并记录权限，不读取文件内容、不更改权限、不重启容器。不要将私钥或 htpasswd 内容提交到公开仓库。
+
+**Web01 当前结论与剩余事项**
+
+- Web01 的 Nginx Compose 入口、配置目录、证书目录、前端静态目录、域名入口及主要代理目标已确认。
+- 平台/分站多个后端端口尚未逐一映射到 App01 的具体服务；需要时对照已盘点的 App01 容器/端口资料即可，不做连通性或服务健康诊断。
+- `ds16699.com`、`terakk.net` 证书目录存在，但本轮提取的站点配置中未发现相应域名引用；实际用途待确认。
+- Registry 的认证文件路径和环境变量名称已确认；不记录认证账号密码或 htpasswd 内容。
+
