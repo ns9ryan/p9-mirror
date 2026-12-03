@@ -38,7 +38,7 @@ PostgreSQL 5432 应在 Infra01 对 App 服务器安全组开放；不需要在 A
 | 认证方式 | 密码认证 |
 | 访问范围 | App 服务器安全组 |
 
-Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资料确认。
+Infra01 实测 Redis 7.4.12。Compose 发布 6379（未指定 host_ip）和 6380（绑定 10.1.122.92）；Redis ACL 用户、Key 范围、6379/6380 的具体用途及持久化策略仍待核实。
 
 ## 3. Kafka
 
@@ -54,8 +54,8 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 
 - 集群模式：KRaft。
 - 运维沟通版本：Kafka 3.8.0；Infra01 容器内实测 3.8.0。
-- 最初连接资料注明暂无认证；当前认证及 ACL 状态待核实。
-- Broker 的 advertised.listeners、监听协议、集群 ID、数据目录和实际集群状态待实地核实。
+- 最初连接资料注明暂无认证；Infra01 当前实际配置显示 CLIENT 使用 SASL_SSL、INTERNAL 和 CONTROLLER 使用 SSL，且配置了 StandardAuthorizer。其他 Broker 的认证和 ACL 状态仍待核实。
+- Infra01 实测 Node ID 为 1，角色为 broker,controller；Controller Quorum Voters 指向三台规划节点。Infra01 的 advertised.listeners、监听协议及数据目录已核实，集群 ID、其他 Broker 实际配置和整体集群状态仍待核实。
 
 ### 3.2 钱包消息要求与 Topic 规划
 
@@ -87,7 +87,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 用途 | Kafka 集群 Web 管理界面 |
 | 部署主机 | ec2-v2-dev-infra-01（第一轮容器核查已确认） |
 
-后续群聊交付清单已提供管理页面地址和账号。第一轮核查已在 Infra01 发现 Kafbat UI 容器（镜像 Tag 为 `v1.5.1`，宿主机端口 8085）。管理页面域名与该容器之间的反向代理关系、实际连接的 Kafka 集群及认证方式仍需核实。
+后续群聊交付清单已提供管理页面地址和账号。Infra01 已发现 Kafbat UI 容器（镜像 Tag 为 `v1.5.1`，宿主机 `10.1.122.92:8085`）。第四轮核查确认其 bootstrap servers 为 `10.1.122.92:9092`、`10.1.122.84:9092`、`10.1.122.198:9092`，使用 SASL_SSL 和 SCRAM-SHA-512，Truststore 类型为 PKCS12。管理页面域名与容器之间的反向代理关系、实际连接成功状态及认证凭据有效性仍待核实。
 
 ## 5. Doris
 
@@ -100,7 +100,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 部署组件 | FE / BE |
 | 数据库 | ns9_statistics |
 
-群聊已反馈 ns9_statistics 数据库创建成功。第一轮核查已在 Infra01 发现 Doris FE/BE 容器，镜像 Tag 均为 2.1.7，并记录数据目录和宿主机监听端口；实际软件版本、集群成员及数据库状态仍待核实。
+群聊已反馈 ns9_statistics 数据库创建成功。Infra01 已发现 Doris FE/BE 容器，镜像 Tag 分别为 `fe-2.1.7` 和 `be-2.1.7`，均使用 host 网络模式；实际软件版本、集群成员及数据库状态仍待核实。
 
 ## 6. MinIO
 
@@ -112,7 +112,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 用途 | 对象存储控制台及 S3 兼容 API |
 | 部署主机 | ec2-v2-dev-infra-01（第一轮容器核查已确认） |
 
-群聊反馈 MinIO UI 和 S3 API 地址已提供，可以验收。第一轮核查已在 Infra01 发现 MinIO 容器（自定义镜像 Tag 为 `dev-20260212-7aac2a2`），数据挂载目录为 `/data/minio`，宿主机发布端口为 9000、9001；服务精确版本、Bucket、内部访问地址及域名反向代理关系仍待核实。
+群聊反馈 MinIO UI 和 S3 API 地址已提供，可以验收。Infra01 已发现 MinIO 容器（自定义镜像 Tag 为 `dev-20260212-7aac2a2`），容器内版本输出为 DEVELOPMENT.2026-02-12T20-18-48Z（Commit `7aac2a2c5b7c882e68c1ce017d8256be2feea27f`），数据挂载目录为 `/data/minio`，宿主机发布端口为 9000、9001；Bucket、内部访问地址及域名反向代理关系仍待核实。
 
 ## 7. etcd
 
@@ -365,7 +365,91 @@ PostgreSQL 的 5432 和 Redis 的 6379 未在 Compose 中指定 host_ip；这与
 - PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 的运行参数及集群状态。
 - AWS 安全组、网络 ACL 和主机防火墙规则。
 
-## 12. 后续核查清单
+## 12. Infra01 实地核查记录（第四轮：Compose 实例对应关系与 Kafka 连接配置）
+
+> 核查时间：2026-12-03；证据来自用户执行的 `docker compose ps -a`、`docker inspect` 和对指定非敏感配置项的筛选输出。未读取或记录密码、SASL JAAS 凭据、私钥及证书内容。
+
+### 12.1 CRM Data 项目中的 Kafka 定义
+
+在 `/opt/crm-data` 目录使用基础 Compose 文件和 Redis 安全覆盖文件执行 `docker compose ps -a`，结果仅列出以下四个容器：
+
+- `crm-data-doris-be-1`
+- `crm-data-doris-fe-1`
+- `crm-data-postgres-1`
+- `crm-data-redis-1`
+
+结果中没有 CRM Data 项目下的 Kafka 容器。容器 Compose 标签进一步确认：
+
+| 容器 | Compose project | service | 配置文件 |
+|---|---|---|---|
+| `crm-data-postgres-1` | crm-data | postgres | `/opt/crm-data/docker-compose.yml` |
+| `crm-data-redis-1` | crm-data | redis | 基础文件 + `docker-compose.redis-security.yml` |
+| `crm-data-doris-fe-1` | crm-data | doris-fe | `/opt/crm-data/docker-compose.yml` |
+| `crm-data-doris-be-1` | crm-data | doris-be | `/opt/crm-data/docker-compose.yml` |
+| `p9-kafka-main` | kafka | kafka | `/docker/p9/kafka/docker-compose.yml` + `docker-compose.security.yml` |
+| `p9-kafbat-ui` | kafbat | kafbat-ui | `/docker/p9/kafbat/docker-compose.yml` |
+
+因此，`/opt/crm-data/docker-compose.yml` 虽然仍定义 Kafka 服务，但本次 `docker compose ps -a` 结果中没有该项目对应的 Kafka 容器。当前实际运行的 `p9-kafka-main` 属于独立的 `kafka` Compose 项目。尚不能据此判定 CRM Data 中的 Kafka 定义已废弃，未对其进行修改或清理。
+
+### 12.2 实际 Docker 网络附件
+
+| 容器 | Docker 网络 | 容器 IP |
+|---|---|---|
+| `p9-kafka-main` | `p9-kafka-net` | `172.19.0.2` |
+| `p9-kafbat-ui` | `kafbat_default` | `172.21.0.2` |
+| `p9-etcd` | `p9-etcd-net` | `172.20.0.2` |
+| `p9-etcd-ui` | `p9-etcd-net` | `172.20.0.3` |
+
+Kafbat UI 与 Kafka 当前没有共享 Docker 网络。Kafbat 配置使用宿主机内网地址作为 Broker bootstrap servers，具体连接参数见下文。
+
+### 12.3 Infra01 Kafka 实际运行配置
+
+从 `p9-kafka-main` 容器环境变量中筛选出的非敏感配置：
+
+| 参数 | 实际值 |
+|---|---|
+| `KAFKA_NODE_ID` | `1` |
+| `KAFKA_PROCESS_ROLES` | `broker,controller` |
+| `KAFKA_CONTROLLER_LISTENER_NAMES` | `CONTROLLER` |
+| `KAFKA_INTER_BROKER_LISTENER_NAME` | `INTERNAL` |
+| `KAFKA_LISTENERS` | `CLIENT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,INTERNAL://0.0.0.0:9094` |
+| `KAFKA_ADVERTISED_LISTENERS` | `CLIENT://10.1.122.92:9092,INTERNAL://10.1.122.92:9094` |
+| `KAFKA_LISTENER_SECURITY_PROTOCOL_MAP` | `CLIENT:SASL_SSL,CONTROLLER:SSL,INTERNAL:SSL` |
+| `KAFKA_CONTROLLER_QUORUM_VOTERS` | `1@10.1.122.92:9093,2@10.1.122.84:9093,3@10.1.122.198:9093` |
+| `KAFKA_AUTHORIZER_CLASS_NAME` | `org.apache.kafka.metadata.authorizer.StandardAuthorizer` |
+
+这表明 Infra01 Broker 使用 KRaft 的 broker/controller 复合角色；CLIENT、CONTROLLER、INTERNAL 三类 Listener 分别使用 SASL_SSL、SSL、SSL。Broker 间通信使用 INTERNAL Listener，Controller 使用 CONTROLLER Listener。Quorum Voters 地址与已收集的三节点规划一致。
+
+以上只确认 Infra01 的实际环境变量配置，不代表 App01、App02 的实际配置已经核实，也不代表三节点 Quorum 当前健康。
+
+### 12.4 Kafbat UI 的实际 Kafka 连接参数
+
+从 `/docker/p9/kafbat/application.yml` 筛选出的非敏感配置：
+
+| 参数 | 实际值 |
+|---|---|
+| Bootstrap servers | `10.1.122.92:9092,10.1.122.84:9092,10.1.122.198:9092` |
+| `security.protocol` | `SASL_SSL` |
+| `sasl.mechanism` | `SCRAM-SHA-512` |
+| `ssl.truststore.type` | `PKCS12` |
+
+筛选结果没有显示 Truststore location，不能据此确认具体路径；也没有读取或记录 SASL 凭据和 Truststore 内容。
+
+Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 Kafbat 不共享 Docker 网络，当前配置通过 Infra01/App01/App02 的宿主机内网地址连接 Broker。实际连接成功状态、各 Broker 返回的 Metadata 和认证结果仍需验证。
+
+### 12.5 第四轮后仍待确认
+
+- App01、App02 Kafka Broker 的 Node ID、Process Roles、Listener、advertised.listeners、协议映射和 Quorum Voters。
+- 三节点 Kafka 的实际 Quorum 状态、Broker 注册状态、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
+- Kafbat UI 是否已成功连接全部三个 Broker；管理域名的反向代理及登录认证仍待核实。
+- CRM Data 中未创建对应容器的 Kafka 服务定义是否为历史遗留或预留配置；不擅自清理。
+- PostgreSQL 数据库、角色和权限；Redis ACL、端口 6379/6380 用途及持久化配置。
+- Doris FE/BE 实际版本、集群成员及数据库状态。
+- etcd 集群成员和健康状态、TLS/认证配置。
+- MinIO Bucket、访问策略及域名反向代理。
+- AWS 安全组、网络 ACL 和主机防火墙规则。
+
+## 13. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
