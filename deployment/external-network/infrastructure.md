@@ -449,7 +449,46 @@ Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 
 - MinIO Bucket、访问策略及域名反向代理。
 - AWS 安全组、网络 ACL 和主机防火墙规则。
 
-## 13. 后续核查清单
+## 13. Infra01 实地核查记录（第五轮：Kafka 节点间 TCP 连通性）
+
+> 核查时间：2026-12-03；测试从 Infra01（10.1.122.92）发起，使用 `nc -vz -w 3` 检查 TCP 连接。结果只反映本次测试方向和时点，不代表 TLS/SASL 认证或 Kafka 协议可用。
+
+### 13.1 TCP 端口测试
+
+| 目标节点 | 9092 CLIENT | 9093 CONTROLLER | 9094 INTERNAL |
+|---|---|---|---|
+| Infra01（10.1.122.92） | 成功 | 成功 | 成功 |
+| App01（10.1.122.84） | 成功 | 超时 | 超时 |
+| App02（10.1.122.198） | 成功 | 超时 | 超时 |
+
+测试发起位置为 Infra01。9092 在三个地址均可建立 TCP 连接；Infra01 本机的 9092/9093/9094 均可连接；从 Infra01 到 App01、App02 的 9093 和 9094 连接超时。
+
+**当前判断边界：** 超时不能单独证明端口未监听，也不能直接归因于 AWS Security Group 或主机防火墙。需要在 App01、App02 核对本机监听地址、容器端口发布、Kafka Listener 配置，并从各节点补充双向 TCP 测试。Infra01 的 KRaft Quorum Voters 配置包含 App01/App02 的 9093 地址，因此 9093 节点间连通性需要优先确认；9094 是否在其他 Broker 上按相同方式配置，需读取其实际配置后确认。
+
+### 13.2 Kafka 密钥目录及客户端配置文件清单
+
+本轮只列出密钥目录中的文件名和大小，没有读取文件内容：
+
+- `ca.crt`
+- `keystore.p12`
+- `keystore.password`
+- `truststore.p12`
+- `truststore.password`
+
+在 `p9-kafka-main` 容器内，对 `/etc/kafka` 和 `/opt/kafka/config` 执行不超过三层的文件名筛选，未找到文件名匹配 `*client*`、`*controller*` 或 `*.properties` 的文件。该结果仅表示本次指定路径和筛选条件下未找到，不代表系统其他位置不存在客户端配置。
+
+没有读取或记录证书、Truststore、Keystore、密码文件的内容，也没有找到可直接复用的客户端 properties 配置。
+
+### 13.3 第五轮后仍待确认
+
+- App01、App02 本机是否监听 9092、9093、9094，以及监听地址是回环地址、容器地址还是宿主机地址。
+- App01、App02 Kafka 容器的 Compose 项目、镜像版本、端口发布、网络附件、Node ID、Process Roles、Listener 和 Quorum Voters 配置。
+- 从 App01、App02 分别发起到三个 Broker 的 9092/9093/9094 TCP 连通性，确认是否为单向或双向网络限制。
+- AWS Security Group、Network ACL、主机防火墙对 9093/9094 的实际规则。
+- 三节点 Kafka Quorum、Broker 注册状态、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
+- 现有客户端认证配置的实际位置，以及是否有可安全复用的只读管理配置；不得输出或提交任何凭据内容。
+
+## 14. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
