@@ -693,7 +693,28 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 | `etcd-ui-v2.ecosyssoft.com` | `etcd-ui-v2.ecosyssoft.com.conf` | `10.1.122.92:8081` |
 | `kafbat-ui-v2.ecosyssoft.com` | `kafbat-ui-v2.ecosyssoft.com.conf` | `10.1.122.92:8085` |
 
-说明：以上为从 `server_name`、`root` 和 `proxy_pass` 指令提取的配置目标。平台和分站配置中的多个端口尚未逐一与 App01 具体服务名对应；不要仅凭端口顺序推断服务职责。`28001/admin/` 是配置中观察到的带路径代理目标。
+说明：以上为从 `server_name`、`root` 和 `proxy_pass` 指令提取的配置目标。端口与服务名已结合 App01 的容器端口发布记录交叉核对，见下表。`28001/admin/` 是配置中观察到的带路径代理目标。
+
+
+**平台/分站代理端口与 App01 服务对应关系**
+
+| Nginx 域名 | 目标端口 | App01 对应服务 |
+|---|---:|---|
+| `platform.adorray.net` | `18000` | `platform-core-api` |
+| `platform.adorray.net` | `18001` | `platform-base-api` |
+| `platform.adorray.net` | `18002` | `platform-operator-api` |
+| `platform.adorray.net` | `18003` | `platform-game-api` |
+| `platform.adorray.net` | `18004` | `platform-message-api` |
+| `platform.adorray.net` | `18005` | `integration-api` |
+| `platform.adorray.net`、`operator01.adorray.net` | `28001/admin/` | `node-dispatch-api` |
+| `operator01.adorray.net` | `38000` | `operator-node01-core-api` |
+| `operator01.adorray.net` | `38001` | `operator-node01-base-api` |
+| `operator01.adorray.net` | `38003` | `operator-game-api-node01` |
+| `operator01.adorray.net` | `38004` | `operator-node01-operator-message-api-1` |
+| `operator01.adorray.net` | `38009` | `operator-report-api-node01` |
+| `operator01.adorray.net` | `38010` | `operator-node01-admin-api` |
+
+> 对应关系来自 App01 容器端口发布清单与 Web01 `proxy_pass` 目标的交叉核对；此处只确认部署端口归属，不扩展为服务健康或业务调用链检查。
 
 **证书文件与引用**
 
