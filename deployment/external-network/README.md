@@ -39,9 +39,10 @@
 - App02 第二轮：确认 Kafka Compose project `kafka`、工作目录 `/docker/p9/kafka`、两个 Compose 文件、`.env`（权限 0600），以及 secrets、启动脚本、Kafka 数据目录和 Docker Volume 的宿主机挂载路径；在 `/docker/p9`、`/root/docker-compose`、`/opt` 的 maxdepth 5 范围内未发现 Kafka 以外的 Compose 文件。
 - Web01 第一轮：确认主机 `ec2-v2-dev-web-01`（`10.1.122.130`）、2 vCPU、3.8 GiB、48G 根文件系统、Ubuntu 26.04.1、Docker 29.10.1、Compose 5.8.0；发现 `nginx:1.27-alpine` 容器发布 80/443，以及 `registry:2` 容器发布 5000。宿主机未发现 Nginx 命令或 systemd 服务。
 - Web01 第二轮：确认 Nginx 与 Registry 同属 Compose project `docker-compose`，工作目录 `/root/docker-compose`，共用 `/root/docker-compose/docker-compose.yml`；本轮范围内未发现 `.env`。已确认 Nginx 的证书、站点配置、主配置、前端静态文件挂载，以及 Registry 的 auth 目录和 `docker-compose_registry-data` 命名卷挂载。
+- Web01 第三轮：确认 7 个 Nginx 站点配置的域名、前端目录/代理目标及证书引用；确认 Registry 的 htpasswd 文件路径和认证环境变量名称（值脱敏）。发现四个域名目录下 `privkey.pem` 和 Registry `auth/htpasswd` 权限为 0644，已记录为运维核查事项，不自行修改。
 - App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试结果存在差异。按当前工作边界保留历史记录，不继续复测或分析网络原因。
 - 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
-- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 的 Compose 项目、主要配置挂载和 `.env` 路径已基本盘点，App02 Kafka 的 Compose 文件、环境文件及主要挂载已确认；本轮指定目录中未发现其他 Compose 文件。Web01 已确认 Compose 文件、配置/证书/前端挂载及 Registry 数据卷；下一步核对 Nginx 域名、证书引用和反向代理目标，并确认 Registry 认证文件入口。
+- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 的 Compose 项目、主要配置挂载和 `.env` 路径已基本盘点，App02 Kafka 的 Compose 文件、环境文件及主要挂载已确认；本轮指定目录中未发现其他 Compose 文件。Web01 已确认 Compose、挂载、域名、证书引用、前端目录、基础服务代理目标及 Registry 认证入口；平台/分站后端端口与 App01 服务名的逐项对应可按需补充。私钥和 htpasswd 权限问题已记录，交由运维确认。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
