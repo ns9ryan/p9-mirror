@@ -479,13 +479,11 @@ Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 
 
 没有读取或记录证书、Truststore、Keystore、密码文件的内容，也没有找到可直接复用的客户端 properties 配置。
 
-### 13.3 第五轮后仍待确认
+### 13.3 本轮记录边界
 
-- Infra01 重新发起到 App01、App02 的 9093/9094 TCP 测试，确认此前超时是否持续，并补充从 Infra01 到三个节点的完整测试记录。
-- 如 Infra01 复测仍超时，再对照 AWS Security Group、Network ACL、主机防火墙及路由规则；目前尚无证据确定具体限制位置。
-- AWS Security Group、Network ACL、主机防火墙对 9093/9094 的实际规则。
-- 三节点 Kafka Quorum、Broker 注册状态、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
-- 现有客户端认证配置的实际位置，以及是否有可安全复用的只读管理配置；不得输出或提交任何凭据内容。
+本轮 TCP 结果作为当时的实测记录保留。根据本项目调整后的工作范围，不继续复测或诊断 9093/9094 的方向性差异；如后续部署使用时发现连接问题，记录现象并交由运维处理。
+
+Kafka 的部署参考信息以本节及第 14 节已记录的 Broker 地址、端口、Listener、安全协议、Compose 目录、数据目录和密钥目录为准。后续只补齐配置文件引用和凭据获取位置，不检查 Quorum、Topic、ISR、ACL 等运维内部状态。
 
 ## 14. App01、App02 Kafka 节点实地核查（首轮）
 
@@ -548,14 +546,16 @@ App01、App02 分别使用 `nc -vz -w 3` 测试三个节点的 9092、9093、909
 - Kafka TLS/SASL 握手、KRaft Quorum、Broker 注册、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
 - 两台服务器上的其他业务容器和服务。
 
-## 15. 后续核查清单
+## 15. 后续部署资料补齐清单
 
-- PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
-- Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
-- Kafka：三节点 KRaft Quorum、Broker 注册、Cluster ID、Topic、分区、副本、ISR、保留策略、认证和 ACL；Infra01 到 App01/App02 的 9093/9094 TCP 结果待复测。
-- Kafbat UI：容器位置、版本、连接集群、登录认证和反向代理。
-- Doris：FE/BE 运行状态、版本、数据目录、数据库和用户权限。
-- MinIO：服务端位置、版本、Bucket、数据目录及访问策略。
-- etcd：成员列表、集群状态、客户端地址、认证及数据目录。
+以下只补齐以后部署业务服务时需要查阅的信息，不开展深入运维诊断：
 
-实地核查时以服务器实际输出和配置文件为准，补齐本资料，不根据管理 UI 地址推测后端服务部署位置。
+- PostgreSQL：Compose 引用的环境变量文件及变量名称、配置入口、数据库连接地址/端口、已有数据库名称、账号凭据获取位置。
+- Redis：Compose 与安全覆盖文件的引用关系、6379/6380 的配置用途、redis.conf、users.acl 和 TLS 文件路径；只记录认证方式和凭据位置。
+- Kafka：三台 Broker 的 Compose/环境变量/密钥目录、客户端连接地址与端口、TLS/SASL 认证材料位置；不再追查此前 TCP 测试差异或集群内部状态。
+- Kafbat UI：application.yml、.env、Truststore 路径、管理入口及登录凭据获取位置。
+- Doris：FE/BE 配置文件、主要端口、数据目录、连接地址和账号凭据获取位置。
+- etcd：Compose、TLS 目录、客户端地址/端口，以及 etcd UI 的配置和认证材料位置。
+- MinIO：Compose、.env、数据目录、S3 API/Console 端口、访问凭据获取位置。
+
+不得输出真实密码、Token、私钥、证书私钥或敏感环境变量值。配置中只记录文件路径、变量名称和凭据的授权获取渠道。若发现服务停止、端口不符合现有资料或配置明显不一致，记录现象并反馈运维，不自行排障或修改。
