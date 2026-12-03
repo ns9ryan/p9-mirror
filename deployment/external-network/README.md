@@ -36,9 +36,10 @@
 - App01 第二轮：通过 Docker Compose Labels 确认 33 个容器归属 `p9-platform`、`operator-node01`、`kafka`、`temporal-node01` 四个 Compose 项目及其工作目录/Compose 文件；已记录总网、分站配置挂载来源，以及 Kafka 数据、认证材料、启动脚本和 Temporal 动态配置挂载。`.env` 与 `env_file` 位置仍待核实。
 - App01 第三轮：确认四个项目的 `.env` 路径及权限；仅 Temporal Compose 显式声明 `env_file: .env`，其余三个项目未发现 `env_file`。未读取环境变量值。
 - App02 第一轮：确认主机 `ec2-v2-dev-app-02`（`10.1.122.198`）、c6a.xlarge、4 vCPU、7.5 GiB、48G 根文件系统、Ubuntu 26.04.1、Docker 29.10.1、Compose 5.8.0；本次 `docker ps -a` 仅列出 Kafka 容器，另有 PostgreSQL/Temporal 本地镜像但未发现对应容器。
+- App02 第二轮：确认 Kafka Compose project `kafka`、工作目录 `/docker/p9/kafka`、两个 Compose 文件、`.env`（权限 0600），以及 secrets、启动脚本、Kafka 数据目录和 Docker Volume 的宿主机挂载路径；在 `/docker/p9`、`/root/docker-compose`、`/opt` 的 maxdepth 5 范围内未发现 Kafka 以外的 Compose 文件。
 - App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试结果存在差异。按当前工作边界保留历史记录，不继续复测或分析网络原因。
 - 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
-- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 的 Compose 项目、主要配置挂载和 `.env` 路径已基本盘点，App02 除 Kafka 外的业务服务、Compose 项目及配置挂载尚未盘点。下一步确认 App02 Compose 文件、环境文件和其他业务服务的实际部署情况。
+- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 的 Compose 项目、主要配置挂载和 `.env` 路径已基本盘点，App02 Kafka 的 Compose 文件、环境文件及主要挂载已确认；本轮指定目录中未发现其他 Compose 文件。除非出现新的部署线索，不做全盘扫描，下一步转向 Web01。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
