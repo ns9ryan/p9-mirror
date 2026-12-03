@@ -9,6 +9,7 @@
 | 文档 | 内容 |
 |---|---|
 | [服务器配置资料](servers.md) | 服务器规格、IP、域名与 DNS、网络访问及端口信息 |
+| [部署速查手册](部署速查手册.md) | 按服务器汇总 IP、服务端口、Compose 路径、配置/数据目录、域名入口和凭据位置 |
 | [基础服务资料](infrastructure.md) | PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等基础服务 |
 | [项目服务部署资料](project-services.md) | Docker 环境、Temporal 及已知 P9 业务服务部署信息 |
 
@@ -41,6 +42,7 @@
 - Web01 第二轮：确认 Nginx 与 Registry 同属 Compose project `docker-compose`，工作目录 `/root/docker-compose`，共用 `/root/docker-compose/docker-compose.yml`；本轮范围内未发现 `.env`。已确认 Nginx 的证书、站点配置、主配置、前端静态文件挂载，以及 Registry 的 auth 目录和 `docker-compose_registry-data` 命名卷挂载。
 - Web01 第三轮：确认 7 个 Nginx 站点配置的域名、前端目录/代理目标及证书引用；确认 Registry 的 htpasswd 文件路径和认证环境变量名称（值脱敏）。发现四个域名目录下 `privkey.pem` 和 Registry `auth/htpasswd` 权限为 0644，已记录为运维核查事项；文件自身模式不等于已确认宿主机其他用户可通过完整路径访问，需结合上级目录权限和容器访问范围评估，不自行修改。
 - Web01 补充交叉核对：将总网代理端口 `18000`–`18005`、分站代理端口 `38000`、`38001`、`38003`、`38004`、`38009`、`38010` 及调度 API `28001/admin/` 与 App01 容器服务名称对应；仅核对部署端口归属，不做健康检查。
+- 已整理《P9 外网部署速查手册》：集中汇总四台服务器资源、基础服务连接地址、App01 业务端口、各 Compose 项目入口、Nginx 域名代理、数据/配置目录和凭据文件位置；未记录敏感值，并保留待确认项。
 - App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试结果存在差异。按当前工作边界保留历史记录，不继续复测或分析网络原因。
 - 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
 - 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 的 Compose 项目、主要配置挂载和 `.env` 路径已基本盘点，App02 Kafka 的 Compose 文件、环境文件及主要挂载已确认；本轮指定目录中未发现其他 Compose 文件。Web01 已确认 Compose、挂载、域名、证书引用、前端目录、基础服务代理目标及 Registry 认证入口；平台/分站后端代理端口已与 App01 容器服务完成交叉对应。私钥和 htpasswd 权限问题已记录，交由运维确认。
