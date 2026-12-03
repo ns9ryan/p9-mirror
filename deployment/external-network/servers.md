@@ -539,3 +539,39 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - App02 其他业务服务、Temporal 是否实际部署、Compose 项目目录、配置文件、`.env`、数据挂载和凭据路径尚未核实。
 - 下一步只读检查 App02 现有容器的 Compose Labels 和挂载，确认 Kafka Compose 文件位置；再检查是否存在 Kafka 以外的实际 Compose 项目和配置入口。不得根据本地镜像列表推断服务已经部署。
 
+### 11.5 App02 Kafka Compose 文件与挂载核查（第二轮）
+
+> 核查时间：2026-12-03；来源为 App02 对 `p9-kafka-node02` 的 `docker inspect`，以及在 `/docker/p9`、`/root/docker-compose`、`/opt` 三个目录下执行的 Compose 文件和 `.env` 文件路径清单。未读取配置文件正文或环境变量值。
+
+**Compose 项目入口**
+
+| 项目 | 实测结果 |
+|---|---|
+| Compose project | `kafka` |
+| 工作目录 | `/docker/p9/kafka` |
+| Compose 文件 | `/docker/p9/kafka/docker-compose.yml`、`/docker/p9/kafka/docker-compose.security.yml` |
+| 环境文件 | `/docker/p9/kafka/.env` |
+| `.env` 权限 | `0600` |
+
+**容器挂载**
+
+| 宿主机来源 | 容器目标 |
+|---|---|
+| `/docker/p9/kafka/secrets` | `/etc/kafka/secrets` |
+| `/docker/p9/kafka/security-entrypoint.sh` | `/opt/p9/security-entrypoint.sh` |
+| `/data/kafka-v2` | `/var/lib/kafka/data` |
+| `/var/lib/docker/volumes/64b8578f5791d9ed33bbcaf688e59d7dce2b1cbd53385dbc628eb1e7d240c8d8/_data`（Docker Volume） | `/mnt/shared/config` |
+
+**指定目录中的文件发现情况**
+
+- 在 `/docker/p9`、`/root/docker-compose`、`/opt` 三个目录的 `find -maxdepth 5` 搜索范围内，只发现上述 Kafka 的两个 Compose 文件。
+- 在相同三个目录和搜索深度内，只发现 `/docker/p9/kafka/.env`，权限为 `0600`。
+- 本轮没有检查这三个目录以外的文件系统路径，因此不据此断言 App02 其他位置不存在 Compose 文件或环境文件。
+- 本轮没有读取 `.env`、Compose 文件正文或 secrets 目录中的文件内容；密码、Token 和密钥值未采集。
+
+**App02 当前结论**
+
+- 已确认本轮容器清单中只有 `p9-kafka-node02` 正在/曾被 Docker 列出，Kafka 的 Compose 文件、环境文件、认证材料目录、数据目录及共享配置挂载入口已找到。
+- 本轮指定目录中未发现 PostgreSQL 或 Temporal 的 Compose 文件；本地存在相关镜像不等于对应服务已部署。
+- App02 Kafka 部署入口资料已基本齐备。若后续要明确认证材料的文件名，只需列出 `/docker/p9/kafka/secrets` 的文件路径和权限，不读取文件内容。
+
