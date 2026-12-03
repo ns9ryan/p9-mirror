@@ -174,3 +174,26 @@
 
 本轮 `docker inspect` 的多行结果整体执行了 `sort`，因此项目与 Compose 文件标签可以按字段归类，挂载来源也可确认存在，但个别挂载与具体容器的对应关系未完整保留。`/home/bbs/docker-compose/nginx/conf.d/node01` 到 `/app/node01` 的挂载暂不归属到具体服务。
 
+## 8. App01 环境文件位置与引用关系
+
+> 核查时间：2026-12-03；仅检查指定项目目录中的 `.env` 文件路径/权限及 Compose 文件中的 `env_file` 声明，未读取变量值。
+
+| Compose 项目 | `.env` 文件 | 权限 | Compose `env_file` |
+|---|---|---:|---|
+| `p9-platform` | `/root/docker-compose/platform/.env` | `0644` | 未发现 |
+| `operator-node01` | `/root/docker-compose/operator/.env` | `0644` | 未发现 |
+| `kafka` | `/docker/p9/kafka/.env` | `0600` | 未发现 |
+| `temporal-node01` | `/docker/p9/temporal-node01/.env` | `0600` | `docker-compose.yml` 第 7–8 行声明 `env_file: .env` |
+
+本轮 `find -maxdepth 5` 在四个指定目录中各找到一个 `.env`，没有发现其他 `.env.*` 文件；结论仅覆盖本轮指定目录和搜索深度。
+
+### 8.1 部署配置时如何理解
+
+- `.env` 可用于 Compose 文件变量插值，不代表变量会自动进入容器。
+- `env_file` 才是将文件变量注入容器环境的显式配置。本轮只有 Temporal 项目明确声明 `env_file: .env`。
+- 没有声明 `env_file` 的项目，仍可能通过 `environment` 中的 `${VARIABLE}` 引用 `.env`；需要查看 Compose 正文才能确认具体映射。
+
+### 8.2 凭据安全
+
+本轮没有读取 `.env` 内容，尚未确认变量名称和各凭据的具体来源。后续如需整理，只提取变量名称和配置引用，不输出变量值。公开资料只保留文件路径、权限及引用关系。
+
