@@ -613,11 +613,53 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 
 ### 12.4 本轮尚未确认
 
-- 两个容器所属 Compose project、工作目录和 Compose 文件路径。
-- Nginx 配置文件及证书目录的宿主机挂载位置。
 - 域名、TLS 证书实际引用关系、反向代理 upstream 和后端服务地址。
-- Registry 数据目录、认证配置和访问限制。
-- `/root/docker-compose` 已在用户的目录列表中出现，但其下具体项目结构和配置文件尚未核实。
+- Registry 认证文件的具体名称、认证环境变量名称及访问限制。
 
-下一步只读获取两个容器的 Compose Labels 和 Mounts，并列出 `/root/docker-compose` 下的 Compose 文件及 `.env` 文件路径；不读取环境变量值、证书私钥或密码。
+下一步只读列出 Nginx 配置、证书和 Registry auth 目录中的文件名/权限，并提取必要的 Nginx 路由指令；不读取环境变量值、证书私钥或密码。
+
+### 12.5 Web01 Compose 项目与配置挂载核查（第二轮）
+
+> 核查时间：2026-12-03；来源为两个容器的 `docker inspect` Compose Labels、端口和 Mounts，以及 `/root/docker-compose` 下目录、Compose 文件和 `.env` 文件路径清单。未读取 Compose 文件正文或任何凭据值。
+
+**Compose 项目入口**
+
+| 项目 | 实测结果 |
+|---|---|
+| Compose project | `docker-compose` |
+| 工作目录 | `/root/docker-compose` |
+| Compose 文件 | `/root/docker-compose/docker-compose.yml` |
+| Nginx service | `nginx` |
+| Registry service | `registry` |
+| `.env` 文件 | 本轮 `/root/docker-compose` 的 `maxdepth 5` 搜索范围内未发现 |
+
+**Nginx 容器挂载**
+
+| 宿主机来源 | 容器目标 | 用途（按挂载位置记录） |
+|---|---|---|
+| `/root/docker-compose/certs` | `/etc/nginx/certs` | TLS 证书目录 |
+| `/root/docker-compose/nginx/conf.d` | `/etc/nginx/conf.d` | 站点配置目录 |
+| `/root/docker-compose/nginx/nginx.conf` | `/etc/nginx/nginx.conf` | Nginx 主配置文件 |
+| `/root/docker-compose/frontend/dist` | `/usr/share/nginx/html` | 前端静态文件目录 |
+
+宿主机证书目录下本轮观察到四个子目录：`adorray.net`、`ds16699.com`、`ecosyssoft.com`、`terakk.net`。本轮仅确认目录名称，尚未核对证书文件名、有效期或各站点实际引用关系。
+
+**Registry 容器挂载**
+
+| 宿主机来源 | 容器目标 |
+|---|---|
+| `/root/docker-compose/auth` | `/auth` |
+| Docker 命名卷 `docker-compose_registry-data` | `/var/lib/registry` |
+
+**指定目录中的文件发现情况**
+
+- `/root/docker-compose` 下本轮只发现一个 Compose 文件：`/root/docker-compose/docker-compose.yml`；Nginx 与 Registry 均归属该项目。
+- 在相同目录的 `maxdepth 5` 搜索范围内未发现 `.env` 或 `.env.*` 文件。
+- 目录结构中可见 `auth`、`certs`、`frontend/dist`、`nginx/conf.d`；本轮尚未列出这些目录中的具体配置文件，也未读取 Nginx 配置正文。
+
+**下一步只读核查**
+
+- 列出 `nginx/conf.d`、`certs` 和 `auth` 中的文件名、权限和大小，不读取证书私钥或认证文件内容。
+- 仅提取 Nginx 配置中的 `listen`、`server_name`、`ssl_certificate`、`ssl_certificate_key`、`proxy_pass`、`root`、`include` 等部署映射指令，确认域名、证书路径和反向代理目标。
+- Registry 仅确认认证相关环境变量名称（值脱敏）及 `/auth` 下文件名/权限；不输出密码或 htpasswd 文件内容。
 
