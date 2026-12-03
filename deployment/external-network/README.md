@@ -25,15 +25,17 @@
 
 ## 实地核查进度
 
-截至 2026-12-03，Infra01 已完成六轮只读核查；App01、App02 已完成 Kafka 节点专项首轮核查：
+截至 2026-12-03，Infra01 已完成六轮只读核查；App01 已完成主机与 Docker 首轮盘点，App02 已完成 Kafka 节点专项首轮核查：
 
 - Infra01 第一至第四轮：确认主机、资源、Docker、9 个运行容器、容器运行参数、精确版本、数据文件系统、Compose 配置、服务归属及 Broker/Kafbat 配置。
 - Infra01 第五轮：从 Infra01 测试三个 Broker 的 9092/9093/9094 TCP 连通性；9092 三节点成功，App01/App02 的 9093、9094 曾超时。该历史结果保留，不再追查。
 - Infra01 第六轮：补齐 Compose 服务环境变量名称、指定 `.env` 文件变量名称、Kafka/etcd/Redis/Kafbat 认证材料路径及 Doris 配置文件路径；未读取任何凭据内容。
 - App01、App02 Kafka 专项核查：确认两台 Kafka 容器、Compose 标签、Node ID（2/3）、KRaft 角色、Listener、安全协议、Quorum Voters 和宿主机端口发布。
+- App01 第一轮：确认主机规格、Ubuntu 26.04.1、Docker 29.10.1、Compose 5.8.0、33 个容器、镜像和 Docker 网络；32 个容器为 Up，`operator-node01-member-wallet-rpc` 当时为 Restarting (1)。
+- App01 已记录总网、分站、集成、OSS、节点调度、Kafka 和 Temporal 容器及宿主机端口映射；其他业务容器的 Compose 工作目录、配置文件、挂载和认证材料位置仍待核实。
 - App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试存在方向性差异，Infra01 尚待复测，暂不归因于具体网络策略。
 - 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
-- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01、App02 除 Kafka 外的业务服务尚未盘点。下一步转向 App01 全量服务盘点。
+- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 业务服务的 Compose 与配置路径尚待补齐，App02 除 Kafka 外的业务服务尚未盘点。下一步先确认 App01 各容器对应的 Compose 项目和文件路径。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
