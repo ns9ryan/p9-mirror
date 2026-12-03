@@ -644,6 +644,8 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 
 宿主机证书目录下本轮观察到四个子目录：`adorray.net`、`ds16699.com`、`ecosyssoft.com`、`terakk.net`。本轮仅确认目录名称，尚未核对证书文件名、有效期或各站点实际引用关系。
 
+前端静态文件目录 `/root/docker-compose/frontend/dist` 下本轮观察到 `headquarter`、`hello`、`outstation` 三个子目录；其与具体域名/业务站点的对应关系尚未核实。
+
 **Registry 容器挂载**
 
 | 宿主机来源 | 容器目标 |
