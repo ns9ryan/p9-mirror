@@ -439,7 +439,7 @@ Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 
 
 ### 12.5 第四轮后仍待确认
 
-- App01、App02 Kafka Broker 的 Node ID、Process Roles、Listener、advertised.listeners、协议映射和 Quorum Voters。
+- App01、App02 Kafka Broker 的 Node ID、Process Roles、Listener、advertised.listeners、协议映射和 Quorum Voters 已在第 14 节核实；三台节点的对应配置一致，Node ID 分别为 1、2、3。
 - 三节点 Kafka 的实际 Quorum 状态、Broker 注册状态、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
 - Kafbat UI 是否已成功连接全部三个 Broker；管理域名的反向代理及登录认证仍待核实。
 - CRM Data 中未创建对应容器的 Kafka 服务定义是否为历史遗留或预留配置；不擅自清理。
