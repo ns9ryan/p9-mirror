@@ -33,9 +33,10 @@
 - App01、App02 Kafka 专项核查：确认两台 Kafka 容器、Compose 标签、Node ID（2/3）、KRaft 角色、Listener、安全协议、Quorum Voters 和宿主机端口发布。
 - App01 第一轮：确认主机规格、Ubuntu 26.04.1、Docker 29.10.1、Compose 5.8.0、33 个容器、镜像和 Docker 网络；32 个容器为 Up，`operator-node01-member-wallet-rpc` 当时为 Restarting (1)。
 - App01 已记录总网、分站、集成、OSS、节点调度、Kafka 和 Temporal 容器及宿主机端口映射；其他业务容器的 Compose 工作目录、配置文件、挂载和认证材料位置仍待核实。
+- App01 第二轮：通过 Docker Compose Labels 确认 33 个容器归属 `p9-platform`、`operator-node01`、`kafka`、`temporal-node01` 四个 Compose 项目及其工作目录/Compose 文件；已记录总网、分站配置挂载来源，以及 Kafka 数据、认证材料、启动脚本和 Temporal 动态配置挂载。`.env` 与 `env_file` 位置仍待核实。
 - App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试存在方向性差异，Infra01 尚待复测，暂不归因于具体网络策略。
 - 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
-- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 业务服务的 Compose 与配置路径尚待补齐，App02 除 Kafka 外的业务服务尚未盘点。下一步先确认 App01 各容器对应的 Compose 项目和文件路径。
+- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 业务服务的 Compose 与配置路径尚待补齐，App02 除 Kafka 外的业务服务尚未盘点。下一步盘点四个 Compose 工作目录中的 `.env`、其他环境文件和 `env_file` 引用位置，再视结果补齐必要配置入口。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
