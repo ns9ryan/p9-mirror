@@ -95,7 +95,58 @@ App02 的业务端口清单尚未提供。后续应结合实际容器端口和�
 
 群聊中运维反馈 App01、App02 已安装 Docker 和 Docker Compose。版本、安装方式、Docker 数据目录及 Compose 文件位置待实地核实。
 
-## 5. 待实地核实
+## 5. Infra01 实地核查记录（第一轮）
+
+> 核查时间：2026-12-03 15:14:38（服务器本地时间，UTC+08:00）
+> 核查方式：通过 JMS 登录后执行只读命令。以下为服务器实际输出，不是运维规划值。
+
+### 5.1 主机与资源
+
+| 项目 | 实际核查结果 |
+|---|---|
+| 主机名 | ec2-v2-dev-infra-01 |
+| Static hostname | ip-10-1-122-92 |
+| 内网 IP | 10.1.122.92 |
+| EC2 实例规格标识 | c6a.xlarge |
+| 操作系统 | Ubuntu 26.04.1 LTS |
+| 内核 | Linux 7.0.0-1018-aws |
+| 架构 | x86-64 |
+| CPU | 4 Core |
+| 内存 | 7.5 GiB（实例规格资料为 8G） |
+| 根文件系统 | ext4，96G；已用 18G（19%） |
+| 系统盘设备 | 100G NVMe（/dev/nvme0n1） |
+| Swap | 未配置 |
+
+本轮 `df -hT` 和 `lsblk` 输出未显示独立挂载的 `/data` 文件系统；各服务数据目录的实际文件系统归属仍可在后续通过 `findmnt` 进一步确认。
+
+### 5.2 Docker 环境
+
+| 项目 | 实际核查结果 |
+|---|---|
+| Docker Client | 29.10.0 |
+| Docker Engine | 29.10.0 |
+| Docker Compose | v5.8.0 |
+| Storage Driver | overlayfs |
+| Docker Root Dir | /var/lib/docker |
+| Cgroup Driver | systemd |
+| Docker 服务 | systemd 中 active/running |
+
+本轮 `docker ps -a` 共发现 9 个容器，均处于运行状态。容器和服务对应关系见 [infrastructure.md](infrastructure.md) 的 Infra01 实地核查记录。
+
+### 5.3 首轮核查边界
+
+本轮已确认主机、资源、Docker 版本和容器盘点结果；尚未检查 Compose 文件正文、应用配置内容、容器内精确软件版本、Kafka 集群状态及 AWS 安全组规则。端口监听情况按服务整理在基础服务资料中，不据此推断公网可达性。
+
+## 6. 待实地核实
+
+- 各服务器操作系统及版本。
+- 实际公网 IP 绑定情况，特别是 52.221.223.195～52.221.223.198 的资源归属。
+- DNS 二级域名的实际解析状态。
+- HTTPS 证书实际所在服务器、续期方式及 Web 服务引用配置。
+- 各服务器安全组的当前规则。
+- App01、App02 Docker 和 Docker Compose 的版本、安装目录及数据目录。
+- 各业务端口对应的容器或进程。
+
 
 - 各服务器操作系统及版本。
 - 实际公网 IP 绑定情况，特别是 52.221.223.195～52.221.223.198 的资源归属。
