@@ -329,6 +329,6 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 
 - 认证文件宿主机路径：`/root/docker-compose/auth/htpasswd`；容器路径：`/auth`。
 - 已确认的认证环境变量名称：`REGISTRY_AUTH`、`REGISTRY_AUTH_HTPASSWD_PATH`、`REGISTRY_AUTH_HTPASSWD_REALM`；另有 `REGISTRY_STORAGE_DELETE_ENABLED`。实际值未读取。
-- 本次文件清单显示四个域名目录下 `privkey.pem` 均为 `0644`，Registry `auth/htpasswd` 也为 `0644`；根目录 `certs/privkey.pem` 为 `0600`。该权限差异已记录，建议运维核实文件所有者、容器访问需求和读取范围。
+- 本次文件清单显示四个域名目录下 `privkey.pem` 均为 `0644`，Registry `auth/htpasswd` 也为 `0644`；根目录 `certs/privkey.pem` 为 `0600`。该权限差异已记录。`0644` 表示文件自身允许组和其他用户读取，但宿主机有效访问还受 `/root` 等上级目录权限影响，容器内有效访问还受挂载和运行用户影响；本轮未检查这些条件，建议运维确认实际读取范围。
 - 不读取或提交私钥、htpasswd 内容，不自行修改权限；由运维评估处理。
 
