@@ -85,9 +85,9 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 访问端口 | 443 |
 | 管理账号 | p9_kafbat_admin |
 | 用途 | Kafka 集群 Web 管理界面 |
-| 部署主机 | 待核实 |
+| 部署主机 | ec2-v2-dev-infra-01（第一轮容器核查已确认） |
 
-后续群聊交付清单已提供管理页面地址和账号。UI 实际部署位置、反向代理配置及连接的 Kafka 集群信息需要核实。
+后续群聊交付清单已提供管理页面地址和账号。第一轮核查已在 Infra01 发现 Kafbat UI 容器（镜像 Tag 为 `v1.5.1`，宿主机端口 8085）。管理页面域名与该容器之间的反向代理关系、实际连接的 Kafka 集群及认证方式仍需核实。
 
 ## 5. Doris
 
@@ -100,7 +100,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 部署组件 | FE / BE |
 | 数据库 | ns9_statistics |
 
-群聊已反馈 ns9_statistics 数据库创建成功。Doris 版本、FE/BE 实例数量、HTTP 端口、数据目录及实际运行状态待核实。
+群聊已反馈 ns9_statistics 数据库创建成功。第一轮核查已在 Infra01 发现 Doris FE/BE 容器，镜像 Tag 均为 2.1.7，并记录数据目录和宿主机监听端口；实际软件版本、集群成员及数据库状态仍待核实。
 
 ## 6. MinIO
 
@@ -112,7 +112,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 用途 | 对象存储控制台及 S3 兼容 API |
 | 部署主机 | 待核实 |
 
-群聊反馈 MinIO UI 和 S3 API 地址已提供，可以验收。MinIO 服务端实际部署位置、版本、Bucket、数据目录及内部访问地址尚未确认。
+群聊反馈 MinIO UI 和 S3 API 地址已提供，可以验收。第一轮核查已在 Infra01 发现 MinIO 容器（自定义镜像 Tag 为 `dev-20260212-7aac2a2`），数据挂载目录为 `/data/minio`，宿主机发布端口为 9000、9001；服务精确版本、Bucket、内部访问地址及域名反向代理关系仍待核实。
 
 ## 7. etcd
 
@@ -121,9 +121,9 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | 管理界面 | https://etcd-ui-v2.ecosysoft.com/login |
 | 管理账号 | p9_etcd_admin |
 | 用途 | etcd 管理界面 |
-| 服务端部署位置 | 待核实 |
+| 服务端部署位置 | ec2-v2-dev-infra-01（第一轮已发现 `p9-etcd` 容器） |
 
-群聊反馈 etcd UI 已部署并可以验收。etcd 服务端节点数量、部署位置、客户端访问地址、端口、TLS/认证及数据目录尚未确认。
+群聊反馈 etcd UI 已部署并可以验收。第一轮核查已在 Infra01 发现 etcd 服务端容器（镜像 Tag 为 `3.6.17`）及 etcd UI 容器；服务端宿主机发布端口为 2379，数据目录为 `/data/etcd`。etcd 成员列表、集群状态、TLS/认证及管理域名的反向代理关系仍待核实。
 
 ## 8. 版本信息汇总
 
@@ -139,7 +139,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 
 
 
-## 10. Infra01 实地核查记录（第一轮）
+## 9. Infra01 实地核查记录（第一轮）
 
 > 核查时间：2026-12-03 15:14:38（服务器本地时间，UTC+08:00）
 > 证据来源：服务器上的 `docker ps -a`、`docker images`、`docker inspect`、`ss -lntup` 和 Compose 文件路径扫描结果。
@@ -172,7 +172,7 @@ Compose 标签显示 Kafka 和 Redis 分别叠加了安全配置 Compose 文件�
 | Redis | `/docker/p9/redis/config` | `/etc/redis` | Bind mount |
 | Kafka | `/data/kafka-v2` | `/var/lib/kafka/data` | Bind mount |
 | Kafka | `/docker/p9/kafka/secrets` | `/etc/kafka/secrets` | Bind mount；不读取密钥内容 |
-| Kafka | Docker Volume `2f97d24c5d2a84ab2ad93f688fe223dc4055457f1cb62d2b7b9373ded98f95f1` | `/mnt/shared/config` | Named/anonymous-style local volume，实际用途待核实 |
+| Kafka | Docker Volume `2f97d24c5d2a84ab2ad93f688fe223dc4055457f1cb62d2b7b9373ded98f95f1` | `/mnt/shared/config` | 匿名 Docker local volume，实际用途待核实 |
 | Kafka | `/docker/p9/kafka/security-entrypoint.sh` | `/opt/p9/security-entrypoint.sh` | Bind mount |
 | Doris BE | `/data/doris-be/storage` | `/opt/apache-doris/be/storage` | Bind mount |
 | Doris BE | `/data/doris-be/conf/be.conf` | `/opt/apache-doris/be/conf/be.conf` | Bind mount |
@@ -218,7 +218,7 @@ Doris 容器在 `docker ps` 中未显示常规端口发布，但宿主机 `ss` �
 
 后续检查只读取必要的配置项；不得输出密码、Token、私钥、证书私钥或 truststore 内容。
 
-## 11. 后续核查清单
+## 10. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
