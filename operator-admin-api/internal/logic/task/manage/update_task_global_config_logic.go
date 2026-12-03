@@ -5,6 +5,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/common/ctxdata"
+	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-activity/pb/operatoractivityrpc/taskpb"
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
@@ -26,16 +27,14 @@ func NewUpdateTaskGlobalConfigLogic(ctx context.Context, svcCtx *svc.ServiceCont
 }
 
 func (l *UpdateTaskGlobalConfigLogic) UpdateTaskGlobalConfig(req *types.UpdateTaskGlobalConfigReq) (resp *types.UpdateTaskGlobalConfigResp, err error) {
-	// 获取操作员信息
-	claims := ctxdata.ClaimsFromCtx(l.ctx)
-	operatorCode := claims.OperatorCode
-
-	l.Infof("UpdateTaskGlobalConfig for operator: %s", operatorCode)
+	// 验证操作员权限
+	_, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	if !ok {
+		return nil, xerr.Unauthorized("unauthorized")
+	}
 
 	// 构建 RPC 请求
-	rpcReq := &taskpb.UpdateTaskGlobalConfigReq{
-		OperatorCode: operatorCode,
-	}
+	rpcReq := &taskpb.UpdateTaskGlobalConfigReq{}
 
 	// 处理 AutoLevelIds
 	if req.AutoLevelIds != nil {
@@ -103,6 +102,6 @@ func (l *UpdateTaskGlobalConfigLogic) UpdateTaskGlobalConfig(req *types.UpdateTa
 		},
 	}
 
-	l.Infof("UpdateTaskGlobalConfig successfully: operator_code=%s, effect_time=%d", operatorCode, config.EffectTime)
+	l.Infof("UpdateTaskGlobalConfig successfully: effect_time=%d", config.EffectTime)
 	return resp, nil
 }

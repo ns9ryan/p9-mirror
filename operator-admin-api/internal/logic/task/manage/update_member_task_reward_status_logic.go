@@ -38,9 +38,8 @@ func (l *UpdateMemberTaskRewardStatusLogic) UpdateMemberTaskRewardStatus(req *ty
 
 	// 构建 RPC 请求
 	rpcReq := &taskpb.UpdateMemberTaskRewardStatusReq{
-		OperatorCode: operatorCode,
-		Id:           req.Id,
-		Status:       req.Status,
+		Id:     req.Id,
+		Status: req.Status,
 	}
 
 	// 调用 RPC

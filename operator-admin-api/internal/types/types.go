@@ -1037,7 +1037,6 @@ type ListTaskConfigResp struct {
 }
 
 type ListTaskGlobalConfigReq struct {
-	OperatorCode string `form:"operator_code" validate:"required"`
 }
 
 type ListTaskGlobalConfigResp struct {
@@ -1578,9 +1577,8 @@ type UpdateMemberSwitchRequest struct {
 }
 
 type UpdateMemberTaskRewardStatusReq struct {
-	OperatorCode string `json:"operator_code" validate:"required"`
-	Id           int64  `json:"id" validate:"required,gt=0"`
-	Status       int32  `json:"status" validate:"required"`
+	Id     int64 `json:"id" validate:"required,gt=0"`
+	Status int32 `json:"status" validate:"required"`
 }
 
 type UpdateMemberTaskRewardStatusResp struct {
@@ -1602,7 +1600,6 @@ type UpdateTaskConfigResp struct {
 }
 
 type UpdateTaskGlobalConfigReq struct {
-	OperatorCode     string  `json:"operator_code" validate:"required"`
 	AutoLevelIds     *string `json:"auto_level_ids,optional"`
 	FixedLevelIds    *string `json:"fixed_level_ids,optional"`
 	TurnoverMultiple *int32  `json:"turnover_multiple,optional"`

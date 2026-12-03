@@ -8,6 +8,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/i18n"
+	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-activity/pb/operatoractivityrpc/taskpb"
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
@@ -29,17 +30,17 @@ func NewListTaskConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Li
 }
 
 func (l *ListTaskConfigLogic) ListTaskConfig(req *types.ListTaskConfigReq) (resp *types.ListTaskConfigResp, err error) {
-	// 获取操作员信息
-	claims := ctxdata.ClaimsFromCtx(l.ctx)
-	operatorCode := claims.OperatorCode
-
+	// 验证操作员权限
+	_, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	if !ok {
+		return nil, xerr.Unauthorized("unauthorized")
+	}
 	// 构建 RPC 请求
 	rpcReq := &taskpb.ListTaskConfigReq{
-		OperatorCode: operatorCode,
-		Category:     req.Category,
-		Status:       req.Status,
-		Page:         &req.Page,
-		PageSize:     &req.PageSize,
+		Category: req.Category,
+		Status:   req.Status,
+		Page:     &req.Page,
+		PageSize: &req.PageSize,
 	}
 
 	// 调用 RPC
@@ -48,7 +49,6 @@ func (l *ListTaskConfigLogic) ListTaskConfig(req *types.ListTaskConfigReq) (resp
 		return nil, err
 	}
 	taskClaimStatsResp, err := l.svcCtx.TaskServiceRpc.GetTaskClaimStats(l.ctx, &taskpb.GetTaskClaimStatsReq{
-		OperatorCode: operatorCode,
 		TaskCodeList: func() []string {
 			codes := make([]string, 0, len(rpcResp.GetList()))
 			for _, item := range rpcResp.GetList() {
@@ -60,9 +60,7 @@ func (l *ListTaskConfigLogic) ListTaskConfig(req *types.ListTaskConfigReq) (resp
 	if err != nil {
 		return nil, err
 	}
-	taskGlobalConfigResp, err := l.svcCtx.TaskServiceRpc.TaskGlobalConfigList(l.ctx, &taskpb.ListTaskGlobalConfigReq{
-		OperatorCode: operatorCode,
-	})
+	taskGlobalConfigResp, err := l.svcCtx.TaskServiceRpc.TaskGlobalConfigList(l.ctx, &taskpb.ListTaskGlobalConfigReq{})
 	if err != nil {
 		l.Errorf("failed to list task global config: %v", err)
 		return nil, err

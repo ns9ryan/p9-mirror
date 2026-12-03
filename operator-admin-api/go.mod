@@ -132,6 +132,8 @@ require (
 
 require (
 	github.com/alicebob/miniredis/v2 v2.39.0
+	github.com/zeromicro/go-queue v1.2.2
+	oa.98ent.com/p9/operator-report v0.0.0-20261202032412-2ee064f9fe90
 	oa.98ent.com/p9/operator-wallet v0.0.0-00010101000000-000000000000
 )
 
@@ -139,5 +141,4 @@ require (
 	github.com/pierrec/lz4/v4 v4.1.33 // indirect
 	github.com/segmentio/kafka-go v0.4.51 // indirect
 	github.com/yuin/gopher-lua v1.1.1 // indirect
-	github.com/zeromicro/go-queue v1.2.2 // indirect
 )

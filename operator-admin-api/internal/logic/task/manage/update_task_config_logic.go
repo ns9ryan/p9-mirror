@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"oa.98ent.com/p9/common/ctxdata"
+	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-activity/pb/operatoractivityrpc/taskpb"
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
@@ -27,14 +28,15 @@ func NewUpdateTaskConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *UpdateTaskConfigLogic) UpdateTaskConfig(req *types.UpdateTaskConfigReq) (resp *types.UpdateTaskConfigResp, err error) {
-	// 获取操作员信息
-	claims := ctxdata.ClaimsFromCtx(l.ctx)
-	operatorCode := claims.OperatorCode
+	// 验证操作员权限
+	_, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	if !ok {
+		return nil, xerr.Unauthorized("unauthorized")
+	}
 
 	// 构建 RPC 请求
 	rpcReq := &taskpb.UpdateTaskConfigReq{
 		Id:               req.Id,
-		OperatorCode:     operatorCode,
 		Timezone:         req.Timezone,
 		Status:           req.Status,
 		CompletionAmount: req.CompletionAmount,

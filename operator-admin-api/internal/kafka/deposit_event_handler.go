@@ -28,8 +28,7 @@ func (h *EventHandler) PublishReferralRegisteredDepositEvent(
 	}
 	// 获取任务配置
 	taskConfigResp, err := h.taskRpc.GetTaskConfig(ctx, &taskpb.GetTaskConfigReq{
-		OperatorCode: operatorCode,
-		TaskCode:     taskconstants.TaskCodePromoRegister,
+		TaskCode: taskconstants.TaskCodePromoRegister,
 	})
 	if err != nil {
 		h.Errorf("[代理事件] 获取任务配置失败: operator_code=%s, err=%v", operatorCode, err)

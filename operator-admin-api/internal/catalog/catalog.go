@@ -80,6 +80,7 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Name: "FinanceDepositOrderUnfreeze", Title: "menu.route.FinanceDepositOrderUnfreeze", MenuType: menuTypeButton, Permission: "finance:deposit-order:unfreeze", ParentName: "FinanceDepositAudit", Sort: 418},
 			{Name: "FinanceDepositManage", Title: "menu.route.financeDepositManage", Path: "/finance/deposit-manage", MenuType: menuTypeMenu, Component: "finance/depositManage/index", ParentName: "FinanceCenter", Sort: 42},
 			{Name: "FinanceDepositOrderExport", Title: "menu.route.financeDepositOrderManage", MenuType: menuTypeButton, Permission: "finance:deposit-order:export", ParentName: "FinanceDepositManage", Sort: 422},
+			{Name: "FinanceMemberWalletLedger", Title: "menu.route.financeMemberWalletLedger", Path: "/finance/member-wallet-ledger", MenuType: menuTypeMenu, Component: "finance/memberWalletLedger/index", ParentName: "FinanceCenter", Sort: 43},
 
 			// 优惠中心
 			{Name: "PromoCenter", Title: "menu.route.promoCenter", Path: "/promo", MenuType: menuTypeDir, Sort: 30},
@@ -116,7 +117,7 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/agent/login-log/list", Method: http.MethodPost, Description: "api.agentLoginLogList", ApiGroup: "api.group.agent", ServiceName: serviceName},
 			{Path: "/agent/login-log/associations", Method: http.MethodPost, Description: "api.agentLoginAssociations", ApiGroup: "api.group.agent", ServiceName: serviceName},
 
-			//财务中心
+			// 财务中心
 			{Path: "/finance/deposit-order/add", Method: http.MethodPost, Description: "api.financeDepositOrderAdd", ApiGroup: "api.group.finance", ServiceName: serviceName},
 			{Path: "/finance/deposit-order/list", Method: http.MethodPost, Description: "api.financeDepositOrderList", ApiGroup: "api.group.finance", ServiceName: serviceName},
 			{Path: "/finance/deposit-order/claim", Method: http.MethodPost, Description: "api.financeDepositOrderClaim", ApiGroup: "api.group.finance", ServiceName: serviceName},
@@ -151,6 +152,9 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/member/chat/update", Method: http.MethodPost, Description: "api.memberUpdateChat", ApiGroup: "api.group.member", ServiceName: serviceName},
 			{Path: "/member/betting/update", Method: http.MethodPost, Description: "api.memberUpdateBetting", ApiGroup: "api.group.member", ServiceName: serviceName},
 			{Path: "/member/withdrawal/update", Method: http.MethodPost, Description: "api.memberUpdateWithdrawal", ApiGroup: "api.group.member", ServiceName: serviceName},
+
+			// 会员钱包 API
+			{Path: "/member/wallet/ledger/list", Method: http.MethodGet, Description: "api.memberWalletLedgerList", ApiGroup: "api.group.member", ServiceName: serviceName},
 
 			// 会员自动层级 API
 			{Path: "/member/auto-level/list", Method: http.MethodGet, Description: "api.memberAutoLevelList", ApiGroup: "api.group.member", ServiceName: serviceName},

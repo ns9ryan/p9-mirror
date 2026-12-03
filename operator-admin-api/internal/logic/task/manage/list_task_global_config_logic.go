@@ -31,24 +31,14 @@ func NewListTaskGlobalConfigLogic(ctx context.Context, svcCtx *svc.ServiceContex
 }
 
 func (l *ListTaskGlobalConfigLogic) ListTaskGlobalConfig(req *types.ListTaskGlobalConfigReq) (resp *types.ListTaskGlobalConfigResp, err error) {
-	l.Infof("starting to list task global config for operator: %s", req.OperatorCode)
-
 	// 验证操作员权限
-	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	_, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.Unauthorized("unauthorized")
 	}
 
-	// 验证操作员代码一致
-	if req.OperatorCode != claims.OperatorCode {
-		l.Infof("operator code mismatch: request=%s, claims=%s", req.OperatorCode, claims.OperatorCode)
-		return nil, xerr.Unauthorized("unauthorized")
-	}
-
 	// 调用 RPC 获取任务全局配置
-	rpcResp, err := l.svcCtx.TaskServiceRpc.TaskGlobalConfigList(l.ctx, &taskpb.ListTaskGlobalConfigReq{
-		OperatorCode: req.OperatorCode,
-	})
+	rpcResp, err := l.svcCtx.TaskServiceRpc.TaskGlobalConfigList(l.ctx, &taskpb.ListTaskGlobalConfigReq{})
 	if err != nil {
 		l.Errorf("failed to list task global config: %v", err)
 		return nil, err
@@ -78,6 +68,6 @@ func (l *ListTaskGlobalConfigLogic) ListTaskGlobalConfig(req *types.ListTaskGlob
 		List: list,
 	}
 
-	l.Infof("task global config list retrieved successfully: operator_code=%s, count=%d", req.OperatorCode, len(list))
+	l.Infof("task global config list retrieved successfully: count=%d", len(list))
 	return resp, nil
 }

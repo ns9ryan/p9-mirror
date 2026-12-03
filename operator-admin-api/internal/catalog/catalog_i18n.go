@@ -81,6 +81,7 @@ func menuI18n(i18nCode string) []*coreclient.I18NItem {
 	add("menu.route.financeCenter", "财务中心", "財務中心", "Finance")
 	add("menu.route.financeDepositAudit", "存款审核", "存款審核", "Deposit audit")
 	add("menu.route.financeDepositManage", "存款管理", "存款管理", "Deposit manage")
+	add("menu.route.financeMemberWalletLedger", "会员资金流水", "會員資金流水", "Member wallet ledger")
 	add("menu.route.financeDepositOrderManage", "下载报表", "下載報表", "Export report")
 	add("menu.route.financeMemberDepositAudit", "会员存款审核", "會員存款審核", "Member deposit audit")
 	add("menu.route.financeSimulatedTurnover", "模拟流水", "模擬流水", "Simulated turnover")
@@ -143,6 +144,9 @@ func apiI18n(i18nCode string) []*coreclient.I18NItem {
 	add("api.memberBatchCreate", "批量创建会员", "批次建立會員", "Create members in batch")
 	add("api.memberDetail", "会员详情", "會員詳情", "Member detail")
 	add("api.memberSearchByCode", "按编号/账号/昵称搜索会员", "按編號/帳號/暱稱搜索會員", "Search members by code/account/nickname")
+
+	// 会员钱包 API
+	add("api.memberWalletLedgerList", "会员钱包资金流水列表", "會員錢包資金流水列表", "Member wallet ledger list")
 
 	// 会员自动层级 API
 	add("api.memberAutoLevelList", "自动层级列表", "自動層級列表", "Auto level list")

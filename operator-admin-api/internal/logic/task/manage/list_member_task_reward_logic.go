@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"oa.98ent.com/p9/common/ctxdata"
+	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-activity/pb/operatoractivityrpc/taskpb"
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
@@ -28,8 +29,11 @@ func NewListMemberTaskRewardLogic(ctx context.Context, svcCtx *svc.ServiceContex
 }
 
 func (l *ListMemberTaskRewardLogic) ListMemberTaskReward(req *types.ListMemberTaskRewardReq) (resp *types.ListMemberTaskRewardResp, err error) {
-	// 获取操作员信息
-	claims := ctxdata.ClaimsFromCtx(l.ctx)
+	// 验证操作员权限
+	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	if !ok {
+		return nil, xerr.Unauthorized("unauthorized")
+	}
 	operatorCode := claims.OperatorCode
 
 	if req.MemberCode != nil && *req.MemberCode != "" {
@@ -43,7 +47,6 @@ func (l *ListMemberTaskRewardLogic) ListMemberTaskReward(req *types.ListMemberTa
 
 	// 构建 RPC 请求
 	rpcReq := &taskpb.ListMemberTaskRewardReq{
-		OperatorCode:   operatorCode,
 		MemberGlobalId: req.MemberGlobalId,
 		MemberId:       req.MemberId,
 		TaskCode:       req.TaskCode,

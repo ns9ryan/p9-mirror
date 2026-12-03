@@ -5,26 +5,26 @@ import "../common.api"
 type (
 	// 任务配置
 	TaskConfig {
-		Id                  int64  `json:"id"`
-		OperatorCode        string `json:"operator_code"`
-		TaskCode            string `json:"task_code"`
-		Category            string `json:"category"`
-		Name                string `json:"name"`
-		NameI18n            string `json:"name_i18n"`
-		Description         string `json:"description"`
-		DescriptionI18n     string `json:"description_i18n"`
-		Status              int32  `json:"status"`
-		EnabledStatusButton bool   `json:"enabled_status_botton"`
-		CompletionAmount    int32  `json:"completion_amount"`
-		RewardAmount        int64  `json:"reward_amount"`
-		PayoutMode          string `json:"payout_mode"`
-		ClaimedCount        int64  `json:"claimed_count"`
-		ClaimedAmount       int64  `json:"claimed_amount"`
-		Sort                int64  `json:"sort"`
-		UserCode            string `json:"user_code"`
-		UserName            string `json:"user_name"`
-		CreatedAt           int64  `json:"created_at"`
-		UpdatedAt           int64  `json:"updated_at"`
+		Id               int64  `json:"id"`
+		OperatorCode     string `json:"operator_code"`
+		TaskCode         string `json:"task_code"`
+		Category         string `json:"category"`
+		Name             string `json:"name"`
+		NameI18n         string `json:"name_i18n"`
+		Description      string `json:"description"`
+		DescriptionI18n  string `json:"description_i18n"`
+		Status           int32  `json:"status"`
+        EnabledStatusButton bool   `json:"enabled_status_botton"`
+		CompletionAmount int32  `json:"completion_amount"`
+		RewardAmount     int64  `json:"reward_amount"`
+		PayoutMode       string `json:"payout_mode"`
+        ClaimedCount     int64  `json:"claimed_count"`
+        ClaimedAmount    int64  `json:"claimed_amount"`
+		Sort             int64  `json:"sort"`
+        UserCode       string `json:"user_code"`
+        UserName       string `json:"user_name"`
+		CreatedAt        int64  `json:"created_at"`
+		UpdatedAt        int64  `json:"updated_at"`
 	}
 	// 列表任务配置请求
 	ListTaskConfigReq {
@@ -65,7 +65,7 @@ type (
 	MemberTaskReward {
 		Id                  int64  `json:"id"`
 		OperatorCode        string `json:"operator_code"`
-		MemberCode          string `json:"member_code"`
+        MemberCode          string `json:"member_code"`
 		MemberGlobalId      string `json:"member_global_id"`
 		MemberId            int64  `json:"member_id"`
 		TaskCode            string `json:"task_code"`
@@ -80,7 +80,7 @@ type (
 		DeviceId            string `json:"device_id"`
 		WalletId            string `json:"wallet_id"`
 		ClaimIp             string `json:"claim_ip"`
-		RejectReason        string `json:"reject_reason"`
+        RejectReason        string `json:"reject_reason"`
 		PayoutAt            int64  `json:"payout_at"`
 		CreatedAt           int64  `json:"created_at"`
 		UpdatedAt           int64  `json:"updated_at"`
@@ -116,8 +116,6 @@ type (
 	}
 	// 更新会员任务奖励状态请求（只允许从 1 改为 2）
 	UpdateMemberTaskRewardStatusReq {
-		// 操作员代码
-		OperatorCode string `json:"operator_code" validate:"required"`
 		// 奖励订单 ID
 		Id int64 `json:"id" validate:"required,gt=0"`
 		// 新状态（只允许为 2 - 待派发）
@@ -138,15 +136,13 @@ type (
 		LimitDevice      bool    `json:"limit_device"`
 		EffectTime       int64   `json:"effect_time"`
 		Status           bool    `json:"status"`
-		CurrencyCode     string  `json:"currency_code"`
+        CurrencyCode     string  `json:"currency_code"`
 		CreatedAt        int64   `json:"created_at"`
 		UpdatedAt        int64   `json:"updated_at"`
 		Active           bool    `json:"active"`
 	}
 	// 获取任务全局配置请求
 	ListTaskGlobalConfigReq {
-		// 分站代码
-		OperatorCode string `form:"operator_code" validate:"required"`
 	}
 	// 获取任务全局配置响应
 	ListTaskGlobalConfigResp {
@@ -155,8 +151,6 @@ type (
 	}
 	// 更新任务全局配置请求
 	UpdateTaskGlobalConfigReq {
-		// 分站代码
-		OperatorCode string `json:"operator_code" validate:"required"`
 		// 会员自动层级过滤条件（可选）
 		AutoLevelIds *string `json:"auto_level_ids,optional"`
 		// 会员固定层级过滤条件（可选）
@@ -209,4 +203,3 @@ service operator_admin_api {
 	@handler UpdateTaskGlobalConfig
 	post /global-config/update (UpdateTaskGlobalConfigReq) returns (UpdateTaskGlobalConfigResp)
 }
-
