@@ -104,7 +104,7 @@
 | `p9-platform-platform-message-rpc-1` | `platform-message-rpc:1.0.0` | Up | 未发布宿主机端口；容器端口 `19004/tcp` |
 | `integration-api` | `integration-api:1.0.0` | Up | `0.0.0.0:18005 → 18005` |
 | `integration-rpc` | `integration-rpc:1.0.0` | Up | `0.0.0.0:19005 → 19005` |
-| `oss-api` | `oss-api:1.0.0` | Up | `0.0.0.0:18006 → 18006` |
+| `oss-api` | `oss-api:1.0.0` | Up | `0.0.0.0:18006 → 18006`；另显示容器端口 `8020/tcp` |
 | `oss-rpc` | `oss-rpc:1.0.0` | Up | 未发布宿主机端口；容器端口 `8021/tcp` |
 | `node-dispatch-api` | `node-dispatch-api:1.0.0` | Up | `0.0.0.0:28001 → 28001` |
 | `node-dispatch-rpc` | `node-dispatch-rpc:1.0.0` | Up | `0.0.0.0:28002 → 28002`；`0.0.0.0:29001 → 29001` |
