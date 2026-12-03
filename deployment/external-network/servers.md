@@ -320,3 +320,61 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - 各服务器安全组的当前规则。
 - App01、App02、Web01 的全部容器、Compose 文件、配置文件、数据目录及业务端口映射；App01、App02 除 Kafka 外的服务尚未核查。
 - Infra01 的 Compose 最终生效配置、Kafka/etcd/Doris 集群状态、数据库和权限、AWS 安全组及主机防火墙。
+
+## 8. App01 实地核查记录（第一轮：主机与 Docker 盘点）
+
+> 核查时间：2026-12-03；证据来自用户执行的 `hostnamectl`、`hostname -I`、`/etc/os-release`、`lscpu`、`free`、`df`、`docker version`、`docker info`、`docker ps -a`、`docker images` 和 `docker network ls`。本轮只做基础盘点，不检查应用配置和服务内部状态。
+
+### 8.1 主机与资源
+
+| 项目 | 实际核查结果 |
+|---|---|
+| 主机名 | `ec2-v2-dev-app-01` |
+| Static hostname | `ip-10-1-122-84` |
+| 内网 IP | `10.1.122.84` |
+| EC2 实例规格标识 | `c6a.xlarge` |
+| 操作系统 | Ubuntu 26.04.1 LTS |
+| 内核 | Linux `7.0.0-1018-aws` |
+| 架构 | x86-64 |
+| CPU | 4 Core，AMD EPYC 7R13 Processor |
+| 内存 | 7.5 GiB；核查时 available 4.8 GiB |
+| 根文件系统 | ext4，48G；已用 8.2G（18%） |
+| Swap | 未配置 |
+
+`hostname -I` 还列出 `172.17.0.1`、`172.18.0.1`、`172.19.0.1`、`172.20.0.1`、`172.21.0.1` 等地址；本轮不将这些 Docker 网桥地址作为业务服务连接地址。
+
+### 8.2 Docker 环境
+
+| 项目 | 实际核查结果 |
+|---|---|
+| Docker Client | 29.10.1 |
+| Docker Engine | 29.10.1 |
+| Docker Compose | v5.8.0 |
+| Docker Root Dir | `/var/lib/docker` |
+| Storage Driver | `overlayfs` |
+| Cgroup Driver | `systemd` |
+
+### 8.3 容器与镜像概况
+
+- `docker ps -a` 共列出 33 个容器：32 个状态为 Up，`operator-node01-member-wallet-rpc` 状态为 `Restarting (1)`（本次采集时）。只记录该状态，不在本轮进行日志排查或重启操作；如持续异常，反馈运维处理。
+- P9 业务镜像引用的仓库地址为 `10.1.122.130:5000/p9/`，本轮列出的业务镜像 Tag 均为 `1.0.0`。
+- 另有 `apache/kafka:3.8.0`、`temporalio/server:1.32.2`、`temporalio/admin-tools:1.32.2`、`temporalio/ui:2.54.1` 和 `postgres:16-alpine` 等本地镜像。镜像存在不代表对应容器当前运行；本轮 `docker ps -a` 未列出 Temporal UI 或 PostgreSQL 容器。
+
+### 8.4 Docker 网络
+
+`docker network ls` 列出以下自定义 Bridge 网络：
+
+- `operator-node01_p9-operator-node01-network`
+- `p9-platform_p9-platform-network`
+- `p9-kafka-net`
+- `p9-temporal-node01`
+
+以及默认 `bridge`、`host`、`none` 网络。各业务容器具体加入哪个网络，后续结合 Compose 项目和容器标签记录。
+
+### 8.5 本轮未核查
+
+- 除此前已确认的 Kafka Compose 标签外，其余业务容器对应的 Compose project、工作目录、Compose 文件路径及覆盖文件。
+- 业务容器的环境变量文件、配置文件、数据挂载、日志目录和认证材料位置。
+- App01 的独立数据盘挂载情况及各业务服务实际连接基础设施的配置。
+- 本轮只记录 `operator-node01-member-wallet-rpc` 的 Restarting 状态，不分析原因；由运维按需处理。
+
