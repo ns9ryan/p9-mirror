@@ -2,7 +2,7 @@
 
 本目录用于集中整理 P9 外网环境的服务器、基础服务及项目服务部署资料。
 
-当前内容根据运维最初提供的服务器文档，以及后续在群聊中补充的资料整理。**本目录记录的是目前已收集到的信息，不代表已经完成服务器实地核查。**
+当前内容根据运维最初提供的服务器文档、后续群聊补充资料及服务器实地只读核查结果整理。未标注为实测的信息仍属于规划或待核实资料。
 
 ## 文档索引
 
@@ -25,14 +25,14 @@
 
 ## 实地核查进度
 
-截至 2026-12-03，已完成 Infra01 第一轮只读盘点：
+截至 2026-12-03，Infra01 已完成两轮只读核查：
 
-- 已确认主机身份、操作系统、资源规格及 Docker / Docker Compose 版本。
-- 已发现 9 个运行中的容器，涉及 PostgreSQL、Redis、Kafka、Doris、etcd、Kafbat UI 和 MinIO。
-- 已取得容器对应的 Compose 项目目录、Compose 文件路径、镜像 Tag、端口映射及主要挂载路径。
-- Compose 文件内容、应用配置的非敏感参数、服务精确运行版本、Kafka 集群状态及云安全组规则尚未完成核查。
+- 第一轮：确认主机、操作系统、资源、Docker 版本、9 个运行容器、镜像 Tag、Compose 文件路径、挂载路径及宿主机端口。
+- 第二轮：确认容器网络模式、重启策略、Healthcheck 配置状态、PostgreSQL / Redis / Kafka / etcd / MinIO 精确版本，以及配置文件清单。
+- 已确认 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；未发现独立挂载的数据文件系统。
+- 尚未核对 Compose 最终生效配置、Kafka / etcd / Doris 集群状态、数据库及权限、AWS 安全组和主机防火墙。
 
-详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。第一轮盘点结果不代表服务配置和集群状态已全部验证。
+详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
 ## 安全说明
 
