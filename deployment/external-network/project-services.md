@@ -309,3 +309,26 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 
 下一步只核对 Nginx 站点配置中的域名、证书引用和反向代理目标，并确认 Registry auth 目录中的文件名及认证环境变量名称。不得读取证书私钥、认证文件内容或凭据值。
 
+### 10.3 Web01 域名与后端入口映射
+
+| 域名 | 配置文件 | 前端目录 / 后端代理目标 |
+|---|---|---|
+| `adorray.net` | `hello.conf` | `/usr/share/nginx/html/hello` |
+| `platform.adorray.net` | `platform.conf` | `/usr/share/nginx/html/headquarter`；`10.1.122.84` 的 `18000`、`18001`、`18002`、`18003`、`18004`、`18005`、`28001/admin/` |
+| `operator01.adorray.net` | `operato01.conf` | `/usr/share/nginx/html/outstation`；`10.1.122.84` 的 `38000`、`38001`、`38003`、`38010`、`38004`、`38009`、`28001/admin/` |
+| `s3-v2.ecosyssoft.com` | `s3-v2.ecosyssoft.com.conf` | `10.1.122.92:9000` |
+| `minio-v2.ecosyssoft.com` | `minio-v2.ecosyssoft.com.conf` | `10.1.122.92:9001` |
+| `etcd-ui-v2.ecosyssoft.com` | `etcd-ui-v2.ecosyssoft.com.conf` | `10.1.122.92:8081` |
+| `kafbat-ui-v2.ecosyssoft.com` | `kafbat-ui-v2.ecosyssoft.com.conf` | `10.1.122.92:8085` |
+
+主配置为 `/root/docker-compose/nginx/nginx.conf`，通过 `/etc/nginx/conf.d/*.conf` 引入站点配置。证书引用：adorray 系列使用 `/etc/nginx/certs/adorray.net/{fullchain.pem,privkey.pem}`；ecosyssoft 系列使用 `/etc/nginx/certs/ecosyssoft.com/{fullchain.pem,privkey.pem}`。
+
+平台/分站的端口清单来自 `proxy_pass`，尚未逐个对应到 App01 的具体服务名。证书目录 `ds16699.com`、`terakk.net` 在本轮提取的站点配置中未发现引用，不推断其用途。
+
+### 10.4 Web01 Registry 认证入口与权限提示
+
+- 认证文件宿主机路径：`/root/docker-compose/auth/htpasswd`；容器路径：`/auth`。
+- 已确认的认证环境变量名称：`REGISTRY_AUTH`、`REGISTRY_AUTH_HTPASSWD_PATH`、`REGISTRY_AUTH_HTPASSWD_REALM`；另有 `REGISTRY_STORAGE_DELETE_ENABLED`。实际值未读取。
+- 本次文件清单显示四个域名目录下 `privkey.pem` 均为 `0644`，Registry `auth/htpasswd` 也为 `0644`；根目录 `certs/privkey.pem` 为 `0600`。该权限差异已记录，建议运维核实文件所有者、容器访问需求和读取范围。
+- 不读取或提交私钥、htpasswd 内容，不自行修改权限；由运维评估处理。
+
