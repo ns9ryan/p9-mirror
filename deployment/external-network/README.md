@@ -23,6 +23,17 @@
 
 后续实地核查时，应在对应条目中补充实际版本、安装路径、Compose 文件、配置文件、数据目录和运行状态；不能根据服务名称或端口自行推断。
 
+## 实地核查进度
+
+截至 2026-12-03，已完成 Infra01 第一轮只读盘点：
+
+- 已确认主机身份、操作系统、资源规格及 Docker / Docker Compose 版本。
+- 已发现 9 个运行中的容器，涉及 PostgreSQL、Redis、Kafka、Doris、etcd、Kafbat UI 和 MinIO。
+- 已取得容器对应的 Compose 项目目录、Compose 文件路径、镜像 Tag、端口映射及主要挂载路径。
+- Compose 文件内容、应用配置的非敏感参数、服务精确运行版本、Kafka 集群状态及云安全组规则尚未完成核查。
+
+详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。第一轮盘点结果不代表服务配置和集群状态已全部验证。
+
 ## 安全说明
 
 本资料存放于公开的 p9-mirror 仓库。可以记录经确认的服务器基础信息、域名、地址和端口，但不得提交密码、Token、API Key、私钥、证书私钥或个人账号凭据。账号密码等敏感信息由授权渠道单独保管。
