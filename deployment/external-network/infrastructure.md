@@ -110,7 +110,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | S3 API | https://s3-v2.ecosysoft.com |
 | 管理账号 | p9_minio_admin |
 | 用途 | 对象存储控制台及 S3 兼容 API |
-| 部署主机 | 待核实 |
+| 部署主机 | ec2-v2-dev-infra-01（第一轮容器核查已确认） |
 
 群聊反馈 MinIO UI 和 S3 API 地址已提供，可以验收。第一轮核查已在 Infra01 发现 MinIO 容器（自定义镜像 Tag 为 `dev-20260212-7aac2a2`），数据挂载目录为 `/data/minio`，宿主机发布端口为 9000、9001；服务精确版本、Bucket、内部访问地址及域名反向代理关系仍待核实。
 
