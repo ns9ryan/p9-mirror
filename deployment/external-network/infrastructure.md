@@ -10,7 +10,7 @@
 | 部署主机 | ec2-v2-dev-infra-01 |
 | 内网地址 | 10.1.122.92 |
 | 端口 | 5432 |
-| 运维沟通版本 | PostgreSQL 16（实际运行版本待核实） |
+| 运维沟通版本 | PostgreSQL 16；Infra01 实测 16.16 |
 | 已提供的连接账号 | crm |
 | 访问范围 | App 服务器安全组 |
 
@@ -34,7 +34,7 @@ PostgreSQL 5432 应在 Infra01 对 App 服务器安全组开放；不需要在 A
 | 部署主机 | ec2-v2-dev-infra-01 |
 | 内网地址 | 10.1.122.92 |
 | 端口 | 6379 |
-| 运维沟通版本 | Redis 7（实际运行版本待核实） |
+| 运维沟通版本 | Redis 7；Infra01 实测 7.4.12 |
 | 认证方式 | 密码认证 |
 | 访问范围 | App 服务器安全组 |
 
@@ -53,7 +53,7 @@ Redis ACL 用户、Key 范围、持久化策略及数据目录尚未从现有资
 | Broker 3（Node02） | ec2-v2-dev-app-02 | 10.1.122.198 | 9092 | 3 |
 
 - 集群模式：KRaft。
-- 运维沟通版本：Kafka 3.8.0，实际运行版本待核实。
+- 运维沟通版本：Kafka 3.8.0；Infra01 容器内实测 3.8.0。
 - 最初连接资料注明暂无认证；当前认证及 ACL 状态待核实。
 - Broker 的 advertised.listeners、监听协议、集群 ID、数据目录和实际集群状态待实地核实。
 
@@ -300,7 +300,72 @@ MinIO 当前运行的是 DEVELOPMENT 构建；是否为预期部署版本需要�
 - MinIO DEVELOPMENT 构建是否为预期版本、Bucket 和服务状态。
 - AWS 安全组、网络 ACL 和主机防火墙规则。
 
-## 11. 后续核查清单
+## 11. Infra01 实地核查记录（第三轮：Compose 配置解析）
+
+> 核查时间：2026-12-03；证据来自用户执行的 `docker compose config --format json` 输出。
+> 输出经过 jq 白名单过滤，仅包含镜像、容器名、网络模式、重启策略、端口、挂载、依赖、网络、Healthcheck 和卷定义；没有输出 environment、command、entrypoint 或凭据值。
+
+### 11.1 /opt/crm-data
+
+合并文件：`docker-compose.yml` + `docker-compose.redis-security.yml`。
+
+| Compose 服务 | 镜像 | 网络模式 / 网络 | 发布端口 | 数据及配置挂载 |
+|---|---|---|---|---|
+| doris-fe | `apache/doris:fe-2.1.7` | host | Compose 未配置 ports | `/data/doris-fe/meta`、`/data/doris-fe/conf/fe.conf` |
+| doris-be | `apache/doris:be-2.1.7` | host | Compose 未配置 ports | `/data/doris-be/storage`、`/data/doris-be/conf/be.conf` |
+| postgres | `postgres:16` | 默认网络 `crm-data_default` | 5432；未指定 host_ip | `/data/postgres` |
+| redis | `redis:7` | 默认网络 `crm-data_default` | 6379 未指定 host_ip；6380 绑定 `10.1.122.92` | `/data/redis`；`/docker/p9/redis/config` 只读挂载 |
+| kafka | `apache/kafka:3.8.0` | 默认网络 `crm-data_default` | 9092；未指定 host_ip | `/data/kafka` |
+
+**需要重点核对：** `/opt/crm-data` 的 Compose 配置仍定义了一个名为 `kafka` 的服务，数据目录为 `/data/kafka`，仅声明 9092 端口，且没有设置 `container_name`。本轮已知实际运行的 Kafka 容器是 `p9-kafka-main`，其独立 Compose 目录为 `/docker/p9/kafka`，数据目录为 `/data/kafka-v2`，发布 9092/9093/9094 到 `10.1.122.92`。
+
+目前只能确认两个 Compose 文件中都存在 Kafka 服务定义；尚未确认 `/opt/crm-data` 中的 Kafka 是否存在对应容器、是否已停止或属于历史配置。不能据此认定运行了两个 Broker，也不能直接将其判定为废弃配置。
+
+PostgreSQL 的 5432 和 Redis 的 6379 未在 Compose 中指定 host_ip；这与首轮观察到的宽地址监听相符。是否可从其他主机或公网访问仍取决于安全组、网络 ACL 和主机防火墙。
+
+### 11.2 /docker/p9/kafka
+
+合并文件：`docker-compose.yml` + `docker-compose.security.yml`。
+
+| 项目 | 解析结果 |
+|---|---|
+| 服务 / 容器名 | kafka / `p9-kafka-main` |
+| 镜像 | `apache/kafka:3.8.0` |
+| 网络 | Bridge，`p9-kafka-net` |
+| 重启策略 | always |
+| 端口 | 9092、9093、9094 均绑定 `10.1.122.92` |
+| 数据目录 | `/data/kafka-v2` → `/var/lib/kafka/data` |
+| 安全目录 | `/docker/p9/kafka/secrets` → `/etc/kafka/secrets`，只读 |
+| 安全启动脚本 | `security-entrypoint.sh` → `/opt/p9/security-entrypoint.sh`，只读 |
+
+本轮过滤结果没有输出 Kafka 环境变量、启动命令和 entrypoint，因此尚不能从这份结果确认 INTERNAL、CONTROLLER、EXTERNAL Listener 的具体值、协议映射、Node ID、Cluster ID 或认证参数。
+
+### 11.3 其他 Compose 项目
+
+| Compose 项目 | 服务镜像 | 网络 | 发布端口 | 数据 / 配置挂载 |
+|---|---|---|---|---|
+| etcd | `p9-local/etcd:3.6.17` | `p9-etcd-net` | 2379 绑定 `10.1.122.92` | `/data/etcd`；TLS 目录只读 |
+| etcd UI | `p9-local/etcd-ui:20261201-authfix` | 外部网络 `p9-etcd-net` | 容器 8080 → 宿主机 8081，绑定 `10.1.122.92` | Named Volume `p9-etcd-ui-data` → `/app/data` |
+| Kafbat UI | `ghcr.io/kafbat/kafka-ui:v1.5.1` | `kafbat_default` | 容器 8080 → 宿主机 8085，绑定 `10.1.122.92` | `application.yml` 和 truststore 只读 |
+| MinIO | `p9-local/minio-community:dev-20260212-7aac2a2` | Bridge，`p9-minio-net` | 9000、9001 均绑定 `10.1.122.92` | `/data/minio` → `/data` |
+
+补充观察：
+
+- etcd UI 的 Compose 解析结果没有声明 Healthcheck，但第二轮 Docker Inspect 显示容器状态为 healthy。Healthcheck 可能来自镜像配置；具体来源尚未通过容器 Inspect 的 Healthcheck 定义核实。
+- MinIO 的 Compose 配置明确声明了存活检查：每 30 秒请求容器内 `http://127.0.0.1:9000/minio/health/live`，超时 5 秒，重试 3 次，启动宽限期 30 秒；与第二轮容器 healthy 状态相符。
+- Kafbat UI 使用 `kafbat_default`，Kafka 使用 `p9-kafka-net`；当前 Compose 定义未显示二者共享 Docker 网络。Kafbat 实际通过哪个地址连接 Kafka，仍需查看非敏感连接参数并核对运行时网络附件。
+
+### 11.4 本轮尚未确认
+
+- `/opt/crm-data` 中 Kafka 服务是否有对应容器、当前状态及其 Compose project/service 标签。
+- Compose 文件定义与实际运行容器的完整对应关系，尤其是 CRM Data 项目。
+- Kafka 的 Listener、advertised.listeners、Node ID、Cluster ID、KRaft quorum、协议映射及认证配置。
+- Kafbat UI 的 Kafka bootstrap servers、连接协议及认证方式。
+- etcd UI Healthcheck 的实际定义来源。
+- PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 的运行参数及集群状态。
+- AWS 安全组、网络 ACL 和主机防火墙规则。
+
+## 12. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
