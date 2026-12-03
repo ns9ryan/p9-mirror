@@ -298,7 +298,7 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 | `/root/docker-compose/nginx/nginx.conf` | `/etc/nginx/nginx.conf` |
 | `/root/docker-compose/frontend/dist` | `/usr/share/nginx/html` |
 
-证书目录下观察到 `adorray.net`、`ds16699.com`、`ecosyssoft.com`、`terakk.net` 四个子目录；各站点实际引用关系尚未确认。
+证书目录下观察到 `adorray.net`、`ds16699.com`、`ecosyssoft.com`、`terakk.net` 四个子目录；各站点实际引用关系尚未确认。 前端静态文件目录 `/root/docker-compose/frontend/dist` 下观察到 `headquarter`、`hello`、`outstation` 三个子目录，其与具体域名/业务站点的对应关系尚未确认。
 
 **Registry 挂载**
 
