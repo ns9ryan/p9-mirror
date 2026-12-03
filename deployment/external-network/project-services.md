@@ -283,3 +283,29 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 
 本轮不读取配置中的密码、Token、证书私钥或 `.env` 值。
 
+### 10.2 Web01 Compose 项目与挂载
+
+两个容器均属于 Compose project `docker-compose`，工作目录为 `/root/docker-compose`，使用同一个文件 `/root/docker-compose/docker-compose.yml`；服务名分别为 `nginx` 和 `registry`。
+
+本轮在 `/root/docker-compose` 的 `maxdepth 5` 范围内只发现该 Compose 文件，未发现 `.env` 或 `.env.*` 文件。
+
+**Nginx 挂载**
+
+| 宿主机路径 | 容器路径 |
+|---|---|
+| `/root/docker-compose/certs` | `/etc/nginx/certs` |
+| `/root/docker-compose/nginx/conf.d` | `/etc/nginx/conf.d` |
+| `/root/docker-compose/nginx/nginx.conf` | `/etc/nginx/nginx.conf` |
+| `/root/docker-compose/frontend/dist` | `/usr/share/nginx/html` |
+
+证书目录下观察到 `adorray.net`、`ds16699.com`、`ecosyssoft.com`、`terakk.net` 四个子目录；各站点实际引用关系尚未确认。
+
+**Registry 挂载**
+
+| 宿主机路径/卷 | 容器路径 |
+|---|---|
+| `/root/docker-compose/auth` | `/auth` |
+| Docker 命名卷 `docker-compose_registry-data` | `/var/lib/registry` |
+
+下一步只核对 Nginx 站点配置中的域名、证书引用和反向代理目标，并确认 Registry auth 目录中的文件名及认证环境变量名称。不得读取证书私钥、认证文件内容或凭据值。
+
