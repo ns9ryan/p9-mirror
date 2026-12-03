@@ -235,3 +235,31 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 - PostgreSQL/Temporal 本地镜像是否只是预拉取镜像，还是有尚未启动的部署配置；仅在检查实际 Compose 文件后再确认。
 - 其他业务服务的配置文件、`.env`、数据目录、端口和基础服务连接信息。
 
+### 9.5 App02 Kafka Compose、环境文件与挂载
+
+| 项目 | 实测结果 |
+|---|---|
+| Compose project | `kafka` |
+| 工作目录 | `/docker/p9/kafka` |
+| Compose 文件 | `docker-compose.yml`、`docker-compose.security.yml` |
+| 环境文件 | `/docker/p9/kafka/.env`，权限 `0600` |
+
+容器挂载：
+
+| 宿主机来源 | 容器目标 |
+|---|---|
+| `/docker/p9/kafka/secrets` | `/etc/kafka/secrets` |
+| `/docker/p9/kafka/security-entrypoint.sh` | `/opt/p9/security-entrypoint.sh` |
+| `/data/kafka-v2` | `/var/lib/kafka/data` |
+| Docker Volume ID `64b8578f5791d9ed33bbcaf688e59d7dce2b1cbd53385dbc628eb1e7d240c8d8` | `/mnt/shared/config` |
+
+在 `/docker/p9`、`/root/docker-compose`、`/opt` 三个指定目录的 `maxdepth 5` 范围内，只发现 Kafka 的上述两个 Compose 文件和 `/docker/p9/kafka/.env`。此发现范围不代表对整台服务器所有路径的完整扫描。
+
+未读取 `.env`、Compose 文件正文或 secrets 内容；如需补充认证材料文件名，只列路径和权限，不读取凭据值。
+
+### 9.6 App02 后续核查范围
+
+- Kafka 的 Compose 项目、文件路径、`.env`、数据目录、认证材料目录和启动脚本挂载已确认。
+- 本轮指定目录中未发现 Kafka 以外的 Compose 文件；本地 PostgreSQL/Temporal 镜像不作为已部署服务记录。
+- 如无新的业务服务部署线索，App02 可结束本轮基础部署入口盘点，转向 Web01；不为穷尽服务器文件而进行全盘扫描。
+
