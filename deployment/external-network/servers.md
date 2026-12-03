@@ -499,3 +499,43 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - 公开仓库只记录文件路径、权限和 `env_file` 引用关系，不记录变量值、密码、Token 或密钥。
 - App01 的 Compose 项目、主要挂载和环境文件路径已基本盘点。后续转向 App02，不为补全变量值而读取或公开敏感内容。
 
+## 11. App02 主机与 Docker 首轮核查
+
+> 核查时间：2026-12-03；来源为用户在 App02（`ec2-v2-dev-app-02`）执行的 `hostnamectl`、系统资源、Docker、容器、镜像及网络清单。只记录本次实际输出。
+
+### 11.1 主机资源
+
+| 项目 | 实测结果 |
+|---|---|
+| 主机名 | `ec2-v2-dev-app-02`（Static hostname：`ip-10-1-122-198`） |
+| 内网 IP | `10.1.122.198` |
+| EC2 实例规格 | `c6a.xlarge` |
+| CPU | 4 vCPU，AMD EPYC 7R13 Processor |
+| 内存 | 7.5 GiB；本次 available 5.8 GiB |
+| 操作系统 | Ubuntu 26.04.1 LTS |
+| Kernel | `7.0.0-1018-aws` |
+| 根文件系统 | `/dev/root`，ext4，48G；本次已用 4.4G、可用 43G |
+
+### 11.2 Docker 环境
+
+| 项目 | 实测结果 |
+|---|---|
+| Docker Engine | 29.10.1 |
+| Docker Compose | v5.8.0 |
+| Docker Root Dir | `/var/lib/docker` |
+| Storage Driver | `overlayfs` |
+| Cgroup Driver | `systemd` |
+
+### 11.3 容器、镜像与网络
+
+- 本次 `docker ps -a` 仅列出一个容器：`p9-kafka-node02`，镜像 `apache/kafka:3.8.0`，状态 `Up 11 minutes`；宿主机绑定 `10.1.122.198` 的 9092、9093、9094 端口。
+- 本次 Docker 网络：默认 `bridge`、`host`、`none`，以及 Kafka 专用网络 `p9-kafka-net`（bridge）。
+- 本次本地镜像还包括 `postgres:16-alpine`、`temporalio/admin-tools:1.32.2`、`temporalio/server:1.32.2`、`temporalio/ui:2.54.1` 和 `hello-world:latest`。这些镜像没有对应的运行容器出现在本次 `docker ps -a` 输出中；仅凭镜像存在不能认定 PostgreSQL 或 Temporal 已部署运行。
+
+### 11.4 本轮范围与下一步
+
+- 本轮完成主机、资源、Docker 版本、容器、镜像和网络的基础盘点。
+- Kafka 容器的 Compose 项目、文件路径、Node ID、Listener 和 Quorum Voters 已在此前 Kafka 专项核查中记录；本节不重复深入核查。
+- App02 其他业务服务、Temporal 是否实际部署、Compose 项目目录、配置文件、`.env`、数据挂载和凭据路径尚未核实。
+- 下一步只读检查 App02 现有容器的 Compose Labels 和挂载，确认 Kafka Compose 文件位置；再检查是否存在 Kafka 以外的实际 Compose 项目和配置入口。不得根据本地镜像列表推断服务已经部署。
+
