@@ -25,7 +25,7 @@
 
 ## 实地核查进度
 
-截至 2026-12-03，Infra01 已完成六轮只读核查；App01 已完成主机与 Docker 首轮盘点，App02 已完成 Kafka 节点专项首轮核查：
+截至 2026-12-03，Infra01 已完成基础服务主要部署资料盘点；App01 已完成三轮主机、容器、Compose 和环境文件只读盘点；App02 已完成 Kafka 节点专项首轮核查：
 
 - Infra01 第一至第四轮：确认主机、资源、Docker、9 个运行容器、容器运行参数、精确版本、数据文件系统、Compose 配置、服务归属及 Broker/Kafbat 配置。
 - Infra01 第五轮：从 Infra01 测试三个 Broker 的 9092/9093/9094 TCP 连通性；9092 三节点成功，App01/App02 的 9093、9094 曾超时。该历史结果保留，不再追查。
@@ -34,9 +34,10 @@
 - App01 第一轮：确认主机规格、Ubuntu 26.04.1、Docker 29.10.1、Compose 5.8.0、33 个容器、镜像和 Docker 网络；32 个容器为 Up，`operator-node01-member-wallet-rpc` 当时为 Restarting (1)。
 - App01 已记录总网、分站、集成、OSS、节点调度、Kafka 和 Temporal 容器及宿主机端口映射；其他业务容器的 Compose 工作目录、配置文件、挂载和认证材料位置仍待核实。
 - App01 第二轮：通过 Docker Compose Labels 确认 33 个容器归属 `p9-platform`、`operator-node01`、`kafka`、`temporal-node01` 四个 Compose 项目及其工作目录/Compose 文件；已记录总网、分站配置挂载来源，以及 Kafka 数据、认证材料、启动脚本和 Temporal 动态配置挂载。`.env` 与 `env_file` 位置仍待核实。
-- App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试存在方向性差异，Infra01 尚待复测，暂不归因于具体网络策略。
+- App01 第三轮：确认四个项目的 `.env` 路径及权限；仅 Temporal Compose 显式声明 `env_file: .env`，其余三个项目未发现 `env_file`。未读取环境变量值。
+- App01、App02 分别发起到三个节点的 9092/9093/9094 测试，全部成功；与 Infra01 首次测试结果存在差异。按当前工作边界保留历史记录，不继续复测或分析网络原因。
 - 已确认 Infra01 上 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；App01、App02 的 Kafka 数据目录尚未核查。
-- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 业务服务的 Compose 与配置路径尚待补齐，App02 除 Kafka 外的业务服务尚未盘点。下一步盘点四个 Compose 工作目录中的 `.env`、其他环境文件和 `env_file` 引用位置，再视结果补齐必要配置入口。
+- 按当前工作边界，不开展 Kafka 集群健康、认证握手、数据库权限、etcd/Doris 集群状态、AWS 安全组和主机防火墙等深入运维诊断；App01 的 Compose 项目、主要配置挂载和 `.env` 路径已基本盘点，App02 除 Kafka 外的业务服务尚未盘点。下一步转向 App02 的主机、Docker/Compose 和实际运行服务盘点。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
