@@ -189,6 +189,49 @@ Doris FE/BE 使用 host 网络模式，与第一轮宿主机直接观察到 Dori
 
 上述备份文件仅作为历史文件记录，不视为当前生效配置。Redis ACL、环境变量、TLS 私钥、truststore 和其他凭据内容均未读取，也不得复制到公开仓库。
 
+### 5.7 第六轮核查：Compose 环境变量与认证材料位置
+
+> 核查时间：2026-12-03；只提取 Compose 服务环境变量名称、指定 `.env` 文件变量名称和认证材料文件路径，没有读取或记录任何敏感值。
+
+**Compose 环境变量名称：**
+
+| Compose 项目 / 服务 | 环境变量名称 |
+|---|---|
+| CRM Data / Doris FE | `FE_ID`、`FE_SERVERS` |
+| CRM Data / Doris BE | `BE_ADDR`、`FE_SERVERS` |
+| CRM Data / PostgreSQL | `POSTGRES_DB`、`POSTGRES_PASSWORD`、`POSTGRES_USER`、`TZ` |
+| CRM Data / Redis | Compose 未列出 `environment` 键 |
+| CRM Data / Kafka（无对应运行容器） | `KAFKA_ADVERTISED_LISTENERS`、`KAFKA_CONTROLLER_LISTENER_NAMES`、`KAFKA_CONTROLLER_QUORUM_VOTERS`、`KAFKA_HEAP_OPTS`、`KAFKA_LISTENERS`、`KAFKA_LISTENER_SECURITY_PROTOCOL_MAP`、`KAFKA_LOG_RETENTION_HOURS`、`KAFKA_NODE_ID`、`KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR`、`KAFKA_PROCESS_ROLES`、`KAFKA_TRANSACTION_STATE_LOG_MIN_ISR`、`KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR` |
+| 独立 Kafka | 见 `infrastructure.md` 第 16.1 节；包含 Broker、Listener、TLS/SASL 和授权相关环境变量名称 |
+| etcd | Compose 未列出 `environment` 键 |
+| etcd UI | `AUTH_SESSION_SECRET`、`AUTH_USERS`、`ETCD_ENDPOINTS`、`ETCD_PASSWORD`、`ETCD_UI_CLUSTER_NAME`、`ETCD_UI_CORS_ORIGINS`、`ETCD_UI_DATA_DIR`、`ETCD_UI_ETCDCTL`、`ETCD_UI_K8S_DISCOVERY`、`ETCD_UI_LOG_LEVEL`、`ETCD_UI_SESSION_TTL_SECONDS`、`ETCD_UI_TLS`、`ETCD_USERNAME` |
+| Kafbat UI | `DYNAMIC_CONFIG_ENABLED`、`JAVA_TOOL_OPTIONS`、`KAFBAT_LOGIN_PASSWORD`、`KAFBAT_LOGIN_USERNAME`、`KAFKA_TRUSTSTORE_PASSWORD`、`KAFKA_UI_KAFKA_PASSWORD`、`SPRING_CONFIG_ADDITIONAL-LOCATION` |
+| MinIO | `MINIO_ROOT_PASSWORD`、`MINIO_ROOT_USER` |
+
+**指定 `.env` 文件变量名称：**
+
+| 文件 | 变量名称 |
+|---|---|
+| `/opt/crm-data/.env` | `HOST_IP`、`PG_PASSWORD`、`REDIS_PASSWORD` |
+| `/docker/p9/kafka/.env` | `CLUSTER_ID`、`NODE_ID`、`NODE_NAME`、`HOST_IP` |
+| `/docker/p9/etcd-ui/.env` | `ETCD_USERNAME`、`ETCD_PASSWORD`、`AUTH_USERS`、`AUTH_SESSION_SECRET` |
+| `/docker/p9/kafbat/.env` | `KAFKA_UI_KAFKA_PASSWORD`、`KAFKA_TRUSTSTORE_PASSWORD`、`KAFBAT_LOGIN_USERNAME`、`KAFBAT_LOGIN_PASSWORD` |
+| `/docker/p9/minio/.env` | `MINIO_ROOT_USER`、`MINIO_ROOT_PASSWORD` |
+
+在指定位置未找到 `/docker/p9/etcd/.env` 和 `/docker/p9/redis/.env`。本轮所有 service 的 Compose `env_file` 字段均为空；项目 `.env` 用于 Compose 插值，不代表变量会自动注入容器。变量到服务配置的具体映射以 Compose 文件正文为准。
+
+**认证材料与配置文件：**
+
+- Kafka：`/docker/p9/kafka/secrets/`，包含 `ca.crt`、`keystore.p12`、`keystore.password`、`truststore.p12`、`truststore.password`；安全启动脚本为 `/docker/p9/kafka/security-entrypoint.sh`。
+- Kafbat UI：`/docker/p9/kafbat/application.yml`；Truststore 为 `/docker/p9/kafbat/secrets/truststore.p12`。
+- etcd：`/docker/p9/etcd/tls/`，包含 `ca.crt`、`server.crt`、`server.key`。
+- Redis：`/docker/p9/redis/config/redis.conf`、`users.acl`，TLS 文件位于 `/docker/p9/redis/config/tls/`，包括 `ca.crt`、`server.crt`、`server.key`。
+- Doris FE/BE：`/data/doris-fe/conf/fe.conf`、`/data/doris-be/conf/be.conf`。
+
+Kafka、etcd、Redis 的证书私钥及密码文件均为敏感材料，只记录路径，不读取或复制内容。Redis 的 `redis.conf` 和 `users.acl` 本轮仅确认文件存在和权限为 `0600`，没有读取内容。
+
+**本轮补充的宿主机端口：** PostgreSQL `0.0.0.0:5432`；Redis `0.0.0.0:6379` 和 `10.1.122.92:6380`；独立 Kafka `10.1.122.92:9092-9094`；etcd `10.1.122.92:2379`；etcd UI `10.1.122.92:8081`；Kafbat UI `10.1.122.92:8085`；MinIO `10.1.122.92:9000-9001`。CRM Data 中另有一个 `0.0.0.0:9092` 的 Kafka Compose 定义，但当前没有对应运行容器。
+
 ## 6. App01、App02 Kafka 节点实地核查（首轮）
 
 > 核查时间：2026-12-03；本轮只核查 Kafka 容器、宿主机监听、Compose 标签、非敏感 Kafka 环境变量及 TCP 连通性。不能据此认定两台服务器的操作系统、资源、全部容器和业务服务已完成核查。
