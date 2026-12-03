@@ -83,3 +83,66 @@
 - 服务负责人及维护边界（仅记录能够确认的信息）。
 
 不要仅凭容器名称推断服务职责；服务归属和调用关系需要结合 Compose 配置、应用配置或负责人说明确认。
+
+## 6. App01 实地运行服务（第一轮）
+
+> 核查时间：2026-12-03；来源为 App01（`10.1.122.84`）执行的 `docker ps -a` 和 `docker images`。下表记录本次容器快照，不代表端口从公网可达。Compose 文件路径和配置文件位置尚未全部取得。
+
+### 6.1 总网及公共服务
+
+| 容器名称 | 镜像 Tag | 本次状态 | 宿主机端口映射 |
+|---|---|---|---|
+| `platform-core-api` | `core-api:1.0.0` | Up | `0.0.0.0:18000 → 18000`；另显示容器端口 `9100/tcp` |
+| `platform-core-rpc` | `core-rpc:1.0.0` | Up | `0.0.0.0:19000 → 19000`；另显示容器端口 `9101/tcp` |
+| `platform-base-api` | `platform-base-api:1.0.0` | Up | `0.0.0.0:18001 → 18001` |
+| `platform-base-rpc` | `platform-base-rpc:1.0.0` | Up | `0.0.0.0:19001 → 19001` |
+| `platform-operator-api` | `platform-operator-api:1.0.0` | Up | `0.0.0.0:18002 → 18002` |
+| `platform-operator-rpc` | `platform-operator-rpc:1.0.0` | Up | `0.0.0.0:19002 → 19002` |
+| `platform-game-api` | `platform-game-api:1.0.0` | Up | `0.0.0.0:18003 → 18003` |
+| `platform-game-rpc` | `platform-game-rpc:1.0.0` | Up | `0.0.0.0:19003 → 19003` |
+| `p9-platform-platform-message-api-1` | `platform-message-api:1.0.0` | Up | `0.0.0.0:18004 → 18004` |
+| `p9-platform-platform-message-rpc-1` | `platform-message-rpc:1.0.0` | Up | 未发布宿主机端口；容器端口 `19004/tcp` |
+| `integration-api` | `integration-api:1.0.0` | Up | `0.0.0.0:18005 → 18005` |
+| `integration-rpc` | `integration-rpc:1.0.0` | Up | `0.0.0.0:19005 → 19005` |
+| `oss-api` | `oss-api:1.0.0` | Up | `0.0.0.0:18006 → 18006` |
+| `oss-rpc` | `oss-rpc:1.0.0` | Up | 未发布宿主机端口；容器端口 `8021/tcp` |
+| `node-dispatch-api` | `node-dispatch-api:1.0.0` | Up | `0.0.0.0:28001 → 28001` |
+| `node-dispatch-rpc` | `node-dispatch-rpc:1.0.0` | Up | `0.0.0.0:28002 → 28002`；`0.0.0.0:29001 → 29001` |
+
+### 6.2 分站 operator-node01 服务
+
+| 容器名称 | 镜像 Tag | 本次状态 | 宿主机端口映射 |
+|---|---|---|---|
+| `operator-node01-core-api` | `core-api:1.0.0` | Up | `0.0.0.0:38000 → 38000`；另显示容器端口 `9100/tcp` |
+| `operator-node01-core-rpc` | `core-rpc:1.0.0` | Up | `0.0.0.0:39000 → 39000`；另显示容器端口 `9101/tcp` |
+| `operator-node01-base-api` | `operator-base-api:1.0.0` | Up | `0.0.0.0:38001 → 38001` |
+| `operator-node01-base-rpc` | `operator-base-rpc:1.0.0` | Up | `0.0.0.0:39001 → 39001` |
+| `operator-node01-admin-api` | `operator-admin-api:1.0.0` | Up | `0.0.0.0:38010 → 38010` |
+| `operator-node01-crm-rpc` | `operator-crm-rpc:1.0.0` | Up | `0.0.0.0:39002 → 39002` |
+| `operator-game-api-node01` | `operator-game-api:1.0.0` | Up | `0.0.0.0:38003 → 38003`；另显示容器端口 `18013/tcp` |
+| `operator-game-rpc-node01` | `operator-game-rpc:1.0.0` | Up | `0.0.0.0:39003 → 39003`；另显示容器端口 `19013/tcp` |
+| `operator-node01-operator-message-api-1` | `operator-message-api:1.0.0` | Up | `0.0.0.0:38004 → 8888` |
+| `operator-node01-operator-message-rpc-1` | `operator-message-rpc:1.0.0` | Up | 未发布宿主机端口；容器端口 `39004/tcp` |
+| `operator-report-api-node01` | `operator-report-api:1.0.0` | Up | `0.0.0.0:38009 → 38009`；另显示容器端口 `18003/tcp` |
+| `operator-report-rpc-node01` | `operator-report-rpc:1.0.0` | Up | `0.0.0.0:39009 → 39009`；另显示容器端口 `19003/tcp` |
+| `operator-activity-rpc-node01` | `operator-activity-rpc:1.0.0` | Up | `0.0.0.0:39006 → 39006` |
+| `operator-node01-member-wallet-rpc` | `member-wallet-rpc:1.0.0` | Restarting (1) | 本次输出未显示宿主机端口映射 |
+| `operator-node01-agent` | `node-agent:1.0.0` | Up | 本次输出未显示宿主机端口映射 |
+
+### 6.3 Kafka 与 Temporal
+
+| 容器名称 | 镜像 | 本次状态 | 宿主机端口映射 |
+|---|---|---|---|
+| `p9-kafka-node01` | `apache/kafka:3.8.0` | Up | `10.1.122.84:9092-9094 → 9092-9094` |
+| `p9-temporal-node01` | `temporalio/server:1.32.2` | Up | `10.1.122.84:7233 → 7233` |
+
+本次 `docker ps -a` 未列出 Temporal Web UI 或 PostgreSQL 容器。`docker images` 中存在 `temporalio/ui:2.54.1`、`temporalio/admin-tools:1.32.2` 和 `postgres:16-alpine` 镜像，但仅凭本地镜像不能认定对应服务正在运行或由本机提供。
+
+### 6.4 端口说明与核查边界
+
+- `0.0.0.0` 表示 Docker 将该宿主机端口绑定到所有 IPv4 网卡；不代表该端口一定能从公网访问，实际访问还取决于网络和安全组配置。本轮不核查这些规则。
+- 输出中只出现 `19004/tcp`、`8021/tcp`、`39004/tcp` 等容器端口声明、但没有 `宿主机IP:端口 → 容器端口` 映射的服务，不应当作宿主机已发布端口。
+- P9 业务镜像引用 `10.1.122.130:5000/p9/`，本次列出的 Tag 为 `1.0.0`。该地址记录为镜像引用中的 Registry 地址，不据此推断 Registry 的部署配置或凭据。
+- `operator-node01-member-wallet-rpc` 本次处于 Restarting (1)，仅保留状态记录；不在部署资料盘点中分析原因或操作容器。
+- 本轮尚未取得上述业务容器的 Compose project、工作目录、Compose 文件、`.env`、配置文件、数据挂载及密码/证书存放位置。下一步通过 Docker Compose labels 确认各项目的工作目录和配置文件，再按项目整理必要资料。
+
