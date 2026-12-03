@@ -378,3 +378,85 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - App01 的独立数据盘挂载情况及各业务服务实际连接基础设施的配置。
 - 本轮只记录 `operator-node01-member-wallet-rpc` 的 Restarting 状态，不分析原因；由运维按需处理。
 
+## 9. App01 Compose 项目与宿主机挂载核查（第二轮）
+
+> 核查时间：2026-12-03；来源为 App01 执行的 `docker inspect`，读取容器 Compose Labels 和 Mounts。原始输出对多行结果整体执行了 `sort`，因此项目、工作目录和 Compose 文件可按标签确认，但挂载行与具体容器的逐项对应关系未完整保留。本节按已确认项目路径记录挂载来源，不将无法确认的挂载强行归属到某个服务。
+
+### 9.1 Compose 项目
+
+| Compose project | 容器数（本轮容器清单） | 工作目录 | Compose 文件（Labels） |
+|---|---:|---|---|
+| `p9-platform` | 16 | `/root/docker-compose/platform` | `/root/docker-compose/platform/docker-compose.yml` |
+| `operator-node01` | 15 | `/root/docker-compose/operator` | `/root/docker-compose/operator/docker-compose.yml` |
+| `kafka` | 1 | `/docker/p9/kafka` | `/docker/p9/kafka/docker-compose.yml`、`/docker/p9/kafka/docker-compose.security.yml` |
+| `temporal-node01` | 1 | `/docker/p9/temporal-node01` | `/docker/p9/temporal-node01/docker-compose.yml` |
+
+以上四个项目共对应本轮列出的 33 个容器。Compose 文件路径来自 `com.docker.compose.project.config_files` 标签，工作目录来自 `com.docker.compose.project.working_dir` 标签。
+
+### 9.2 总网项目挂载来源
+
+已发现以下宿主机路径被容器挂载：
+
+- `/root/docker-compose/platform/etc/base/api/platform_base.yaml`
+- `/root/docker-compose/platform/etc/base/rpc/platform_base.yaml`
+- `/root/docker-compose/platform/etc/core/core-api.yaml`
+- `/root/docker-compose/platform/etc/core/core-rpc.yaml`
+- `/root/docker-compose/platform/etc/game/api/platform_game.yaml`
+- `/root/docker-compose/platform/etc/game/rpc/platform_game.yaml`
+- `/root/docker-compose/platform/etc/integration/integration-api.yaml`
+- `/root/docker-compose/platform/etc/integration/integration-rpc.yaml`
+- `/root/docker-compose/platform/etc/integration/assets/`
+- `/root/docker-compose/platform/etc/node-dispatch/api/node_dispatch.yaml`
+- `/root/docker-compose/platform/etc/node-dispatch/rpc/node_dispatch.yaml`
+- `/root/docker-compose/platform/etc/operator/api/platform_operator.yaml`
+- `/root/docker-compose/platform/etc/operator/rpc/platform_operator.yaml`
+- `/root/docker-compose/platform/etc/oss/oss-api.yaml`
+- `/root/docker-compose/platform/etc/oss/oss-rpc.yaml`
+- `/root/docker-compose/platform/etc/oss/init_default_settings.yaml`
+- `/root/docker-compose/platform/etc/platform-message/api/platform_message.yaml`
+- `/root/docker-compose/platform/etc/platform-message/rpc/platform_message.yaml`
+
+### 9.3 operator-node01 项目挂载来源
+
+已发现以下宿主机路径被容器挂载：
+
+- `/root/docker-compose/operator/etc/node-agent/node_agent.yaml`
+- `/root/docker-compose/operator/etc/activity/rpc/operator_activity.yaml`
+- `/root/docker-compose/operator/etc/base/api/operator_base.yaml`
+- `/root/docker-compose/operator/etc/base/rpc/operator_base.yaml`
+- `/root/docker-compose/operator/etc/core/core-api.yaml`
+- `/root/docker-compose/operator/etc/core/core-rpc.yaml`
+- `/root/docker-compose/operator/etc/crm/api/operator_admin_api.yaml`
+- `/root/docker-compose/operator/etc/crm/rpc/operator_crm.yaml`
+- `/root/docker-compose/operator/etc/game/api/operator_game.yaml`
+- `/root/docker-compose/operator/etc/game/rpc/operator_game.yaml`
+- `/root/docker-compose/operator/etc/operator-message/api/operator_message.yaml`
+- `/root/docker-compose/operator/etc/operator-message/rpc/operator_message.yaml`
+- `/root/docker-compose/operator/etc/report/api/operator_report.yaml`
+- `/root/docker-compose/operator/etc/report/rpc/operator_report.yaml`
+- `/root/docker-compose/operator/etc/wallet/rpc/member_wallet.yaml`
+
+另有挂载来源 `/home/bbs/docker-compose/nginx/conf.d/node01`，容器目标路径为 `/app/node01`。由于原始多行输出经过排序，本轮不将该挂载归属到某个具体容器；后续如有必要再通过不排序的逐容器输出确认。
+
+### 9.4 Kafka 项目挂载来源
+
+| 宿主机路径 / Docker 卷 | 容器目标路径 |
+|---|---|
+| `/docker/p9/kafka/secrets` | `/etc/kafka/secrets` |
+| `/docker/p9/kafka/security-entrypoint.sh` | `/opt/p9/security-entrypoint.sh` |
+| `/data/kafka-v2` | `/var/lib/kafka/data` |
+| Docker 卷路径 `/var/lib/docker/volumes/53df2d37c8ba74640f062c03874c0393d7446d8a85e0dca7a350a7abfdc12733/_data` | `/mnt/shared/config` |
+
+### 9.5 Temporal 项目挂载来源
+
+| 宿主机路径 | 容器目标路径 |
+|---|---|
+| `/docker/p9/temporal-node01/config/dynamicconfig` | `/etc/temporal/config/dynamicconfig` |
+
+### 9.6 尚待确认
+
+- 四个 Compose 工作目录中的 `.env`、其他环境文件及 `env_file` 引用位置尚未核查；不能仅凭工作目录推断 `.env` 一定存在或被容器使用。
+- 本轮记录的是 Docker Mounts 中观察到的路径，不代表已完整盘点宿主机目录内的全部配置文件。
+- 总网和分站服务配置文件的文件名及挂载来源已确认，但尚未读取配置内容；本轮没有提取任何密码、Token 或密钥。
+- Kafka 命名卷的 Docker 卷名、用途和内容尚未进一步检查；只记录 inspect 返回的挂载源路径及容器目标路径。
+
