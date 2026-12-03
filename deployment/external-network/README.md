@@ -25,12 +25,13 @@
 
 ## 实地核查进度
 
-截至 2026-12-03，Infra01 已完成两轮只读核查：
+截至 2026-12-03，Infra01 已完成三轮只读核查：
 
 - 第一轮：确认主机、操作系统、资源、Docker 版本、9 个运行容器、镜像 Tag、Compose 文件路径、挂载路径及宿主机端口。
 - 第二轮：确认容器网络模式、重启策略、Healthcheck 配置状态、PostgreSQL / Redis / Kafka / etcd / MinIO 精确版本，以及配置文件清单。
+- 第三轮：解析六组 Compose 最终配置，确认服务定义、网络、端口发布、数据及配置挂载；发现 `/opt/crm-data` 仍定义 Kafka 服务，与独立运行的 `p9-kafka-main` 需要进一步核对对应关系。
 - 已确认 PostgreSQL、Redis、Kafka、Doris、etcd、MinIO 等数据目录均位于系统盘根文件系统；未发现独立挂载的数据文件系统。
-- 尚未核对 Compose 最终生效配置、Kafka / etcd / Doris 集群状态、数据库及权限、AWS 安全组和主机防火墙。
+- 尚未核对 Compose 服务与运行容器的完整对应关系、Kafka / etcd / Doris 集群状态、数据库及权限、AWS 安全组和主机防火墙。
 
 详细记录见 [servers.md](servers.md) 和 [infrastructure.md](infrastructure.md)。
 
