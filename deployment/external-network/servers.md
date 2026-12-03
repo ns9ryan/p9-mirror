@@ -1,7 +1,7 @@
 # P9 外网服务器配置资料
 
 > 资料来源：运维最初提供的 v2_copy 文档，以及后续群聊补充信息。
-> 本文记录已收集到的服务器配置，不代表已登录服务器逐项核实。
+> 本文区分运维资料、部署规划与服务器实地核查结果；未标注为实测的信息不代表当前实际运行状态。
 
 ## 1. 服务器资源清单
 
@@ -117,7 +117,7 @@ App02 的业务端口清单尚未提供。后续应结合实际容器端口和�
 | 系统盘设备 | 100G NVMe（/dev/nvme0n1） |
 | Swap | 未配置 |
 
-本轮 `df -hT` 和 `lsblk` 输出未显示独立挂载的 `/data` 文件系统；各服务数据目录的实际文件系统归属仍可在后续通过 `findmnt` 进一步确认。
+第二轮已通过 `findmnt -T` 逐一确认下文列出的服务数据目录均落在根文件系统 `/dev/nvme0n1p1`（ext4）上；未发现独立挂载的数据文件系统。
 
 ### 5.2 Docker 环境
 
@@ -133,25 +133,68 @@ App02 的业务端口清单尚未提供。后续应结合实际容器端口和�
 
 本轮 `docker ps -a` 共发现 9 个容器，均处于运行状态。容器和服务对应关系见 [infrastructure.md](infrastructure.md) 的 Infra01 实地核查记录。
 
-### 5.3 首轮核查边界
+### 5.3 第一轮核查边界
 
-本轮已确认主机、资源、Docker 版本和容器盘点结果；尚未检查 Compose 文件正文、应用配置内容、容器内精确软件版本、Kafka 集群状态及 AWS 安全组规则。端口监听情况按服务整理在基础服务资料中，不据此推断公网可达性。
+第一轮已确认主机、资源、Docker 版本和容器盘点结果；Compose 文件正文、服务配置、集群状态及 AWS 安全组规则仍需后续核对。端口监听情况按服务整理在基础服务资料中，不据此推断公网可达性。
+
+### 5.4 第二轮核查：容器运行参数与软件版本
+
+| 服务 | Network Mode | Restart Policy | Healthcheck | 已取得的容器内版本 |
+|---|---|---|---|---|
+| PostgreSQL | `crm-data_default` | always | 未配置 | PostgreSQL 16.16 |
+| Redis | `crm-data_default` | always | 未配置 | Redis 7.4.12 |
+| Kafka | `p9-kafka-net` | always | 未配置 | Kafka 3.8.0 |
+| Doris FE | `host` | always | 未配置 | 尚未查询 |
+| Doris BE | `host` | always | 未配置 | 尚未查询 |
+| etcd | `p9-etcd-net` | always | 未配置 | etcd 3.6.17 |
+| etcd UI | `p9-etcd-net` | unless-stopped | healthy | 尚未查询 |
+| Kafbat UI | `kafbat_default` | unless-stopped | 未配置 | 尚未查询 |
+| MinIO | `p9-minio-net` | unless-stopped | healthy | DEVELOPMENT.2026-02-12，Commit `7aac2a2` |
+
+“未配置”表示容器没有配置 Docker Healthcheck，不代表服务本身不健康。MinIO 当前输出为 DEVELOPMENT 构建，是否为预期版本仍需确认。
+
+Doris FE/BE 使用 host 网络模式，与第一轮宿主机直接观察到 Doris 进程监听端口的现象一致。
+
+### 5.5 第二轮核查：数据目录所在文件系统
+
+以下路径均通过 `findmnt -T` 确认落在同一根文件系统：
+
+| 服务数据目录 | 文件系统 | 设备 |
+|---|---|---|
+| `/data/postgres` | ext4 | `/dev/nvme0n1p1` |
+| `/data/redis` | ext4 | `/dev/nvme0n1p1` |
+| `/data/kafka-v2` | ext4 | `/dev/nvme0n1p1` |
+| `/data/doris-fe/meta` | ext4 | `/dev/nvme0n1p1` |
+| `/data/doris-be/storage` | ext4 | `/dev/nvme0n1p1` |
+| `/data/etcd` | ext4 | `/dev/nvme0n1p1` |
+| `/data/minio` | ext4 | `/dev/nvme0n1p1` |
+
+该设备对应 100G NVMe 系统盘，根文件系统容量约 96G。本轮没有发现单独挂载的数据盘。Docker Root Dir `/var/lib/docker` 也位于该根文件系统。
+
+### 5.6 第二轮核查：配置文件清单
+
+本轮只确认文件路径、大小和修改时间，没有读取环境变量或密钥内容。
+
+| 目录 | 已发现的文件 |
+|---|---|
+| `/opt/crm-data` | `docker-compose.yml`、`.env`、`docker-compose.redis-security.yml` |
+| `/docker/p9/kafka` | `docker-compose.yml`、`docker-compose.security.yml`、`.env`、`security-entrypoint.sh`；另有 `.bak-20261127-142903` 备份 |
+| `/docker/p9/redis/config` | `redis.conf`、`users.acl`、TLS 目录下的 CA 和 server 公共证书 |
+| `/docker/p9/etcd` | `docker-compose.yml`、TLS 目录下的 CA 和 server 公共证书、etcd/etcdctl/etcdutl 构建文件；另有 `docker-compose.yml.bak` |
+| `/docker/p9/etcd-ui` | `docker-compose.yml`、`.env`；另有 `docker-compose.yml.bac` |
+| `/docker/p9/kafbat` | `docker-compose.yml`、`.env`、`application.yml` |
+| `/docker/p9/minio` | `docker-compose.yml`、`.env`、`.gitignore` |
+| `/data/doris-fe/conf` | `fe.conf` |
+| `/data/doris-be/conf` | `be.conf` |
+
+上述备份文件仅作为历史文件记录，不视为当前生效配置。Redis ACL、环境变量、TLS 私钥、truststore 和其他凭据内容均未读取，也不得复制到公开仓库。
 
 ## 6. 待实地核实
 
-- 各服务器操作系统及版本。
+- App01、App02、Web01 的操作系统、资源和 Docker 环境。
 - 实际公网 IP 绑定情况，特别是 52.221.223.195～52.221.223.198 的资源归属。
 - DNS 二级域名的实际解析状态。
 - HTTPS 证书实际所在服务器、续期方式及 Web 服务引用配置。
 - 各服务器安全组的当前规则。
-- App01、App02 Docker 和 Docker Compose 的版本、安装目录及数据目录。
-- 各业务端口对应的容器或进程。
-
-
-- 各服务器操作系统及版本。
-- 实际公网 IP 绑定情况，特别是 52.221.223.195～52.221.223.198 的资源归属。
-- DNS 二级域名的实际解析状态。
-- HTTPS 证书实际所在服务器、续期方式及 Web 服务引用配置。
-- 各服务器安全组的当前规则。
-- App01、App02 Docker 和 Docker Compose 的版本、安装目录及数据目录。
-- 各业务端口对应的容器或进程。
+- App01、App02、Web01 的容器、Compose 文件、配置文件、数据目录及业务端口映射。
+- Infra01 的 Compose 最终生效配置、Kafka/etcd/Doris 集群状态、数据库和权限、AWS 安全组及主机防火墙。
