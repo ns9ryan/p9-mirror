@@ -463,7 +463,7 @@ Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 
 
 测试发起位置为 Infra01。9092 在三个地址均可建立 TCP 连接；Infra01 本机的 9092/9093/9094 均可连接；从 Infra01 到 App01、App02 的 9093 和 9094 连接超时。
 
-**当前判断边界：** 超时不能单独证明端口未监听，也不能直接归因于 AWS Security Group 或主机防火墙。需要在 App01、App02 核对本机监听地址、容器端口发布、Kafka Listener 配置，并从各节点补充双向 TCP 测试。Infra01 的 KRaft Quorum Voters 配置包含 App01/App02 的 9093 地址，因此 9093 节点间连通性需要优先确认；9094 是否在其他 Broker 上按相同方式配置，需读取其实际配置后确认。
+**后续核查结果：** App01、App02 已确认本机均监听并发布 9092/9093/9094，且两台分别发起到三个节点全部九项 TCP 测试均成功。与本轮结果相比，Infra01 此前发起到 App01/App02 的 9093/9094 曾超时，表现为测试方向不一致。Infra01 尚未复测，因此此前超时是否持续仍待确认；不能直接归因于 AWS Security Group、主机防火墙或路由。
 
 ### 13.2 Kafka 密钥目录及客户端配置文件清单
 
@@ -481,18 +481,78 @@ Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 
 
 ### 13.3 第五轮后仍待确认
 
-- App01、App02 本机是否监听 9092、9093、9094，以及监听地址是回环地址、容器地址还是宿主机地址。
-- App01、App02 Kafka 容器的 Compose 项目、镜像版本、端口发布、网络附件、Node ID、Process Roles、Listener 和 Quorum Voters 配置。
-- 从 App01、App02 分别发起到三个 Broker 的 9092/9093/9094 TCP 连通性，确认是否为单向或双向网络限制。
+- Infra01 重新发起到 App01、App02 的 9093/9094 TCP 测试，确认此前超时是否持续，并补充从 Infra01 到三个节点的完整测试记录。
+- 如 Infra01 复测仍超时，再对照 AWS Security Group、Network ACL、主机防火墙及路由规则；目前尚无证据确定具体限制位置。
 - AWS Security Group、Network ACL、主机防火墙对 9093/9094 的实际规则。
 - 三节点 Kafka Quorum、Broker 注册状态、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
 - 现有客户端认证配置的实际位置，以及是否有可安全复用的只读管理配置；不得输出或提交任何凭据内容。
 
-## 14. 后续核查清单
+## 14. App01、App02 Kafka 节点实地核查（首轮）
+
+> 核查时间：2026-12-03；本节记录 App01、App02 提供的服务器实测输出。只核查 Kafka 容器、监听、Compose 标签、非敏感环境变量及 TCP 连通性，不代表两台服务器的完整部署盘点已经完成。
+
+### 14.1 Broker 实例信息
+
+| 项目 | App01 | App02 |
+|---|---|---|
+| 主机名 | `ec2-v2-dev-app-01` | `ec2-v2-dev-app-02` |
+| 内网 IP | `10.1.122.84` | `10.1.122.198` |
+| 容器名 | `p9-kafka-node01` | `p9-kafka-node02` |
+| 镜像 | `apache/kafka:3.8.0` | `apache/kafka:3.8.0` |
+| 容器状态 | Up 6 days（核查时） | Up 6 days（核查时） |
+| Compose project / service | `kafka` / `kafka` | `kafka` / `kafka` |
+| Compose 工作目录 | `/docker/p9/kafka` | `/docker/p9/kafka` |
+| Compose 文件 | `docker-compose.yml` + `docker-compose.security.yml` | `docker-compose.yml` + `docker-compose.security.yml` |
+| Docker 网络 | `p9-kafka-net` | `p9-kafka-net` |
+| 容器 IP | `172.19.0.2` | `172.18.0.2` |
+| 宿主机端口发布 | `10.1.122.84:9092-9094` | `10.1.122.198:9092-9094` |
+
+两个容器均由各自宿主机的 `docker-proxy` 监听对应私网地址上的 9092、9093、9094。
+
+### 14.2 App01、App02 Kafka 非敏感配置
+
+| 参数 | App01 | App02 |
+|---|---|---|
+| `KAFKA_NODE_ID` | `2` | `3` |
+| `KAFKA_PROCESS_ROLES` | `broker,controller` | `broker,controller` |
+| `KAFKA_LISTENERS` | CLIENT 9092、CONTROLLER 9093、INTERNAL 9094，均绑定 `0.0.0.0` | 与 App01 相同 |
+| `KAFKA_ADVERTISED_LISTENERS` | CLIENT `10.1.122.84:9092`；INTERNAL `10.1.122.84:9094` | CLIENT `10.1.122.198:9092`；INTERNAL `10.1.122.198:9094` |
+| `KAFKA_LISTENER_SECURITY_PROTOCOL_MAP` | CLIENT:SASL_SSL、CONTROLLER:SSL、INTERNAL:SSL | 与 App01 相同 |
+| `KAFKA_INTER_BROKER_LISTENER_NAME` | INTERNAL | INTERNAL |
+| `KAFKA_CONTROLLER_LISTENER_NAMES` | CONTROLLER | CONTROLLER |
+| `KAFKA_CONTROLLER_QUORUM_VOTERS` | `1@10.1.122.92:9093,2@10.1.122.84:9093,3@10.1.122.198:9093` | 与 App01 相同 |
+| `KAFKA_AUTHORIZER_CLASS_NAME` | `org.apache.kafka.metadata.authorizer.StandardAuthorizer` | 与 App01 相同 |
+
+与 Infra01 已核实配置对照，三台 Broker 的角色、Listener 类型、安全协议映射和 Quorum Voters 一致；Node ID 分别为 1、2、3，advertised.listeners 使用各自宿主机私网地址。
+
+### 14.3 App01、App02 发起的 TCP 连通性
+
+App01、App02 分别使用 `nc -vz -w 3` 测试三个节点的 9092、9093、9094。两台服务器各自发起的九项测试全部成功。
+
+| 发起主机 | 目标主机 | 9092 CLIENT | 9093 CONTROLLER | 9094 INTERNAL |
+|---|---|---|---|---|
+| App01 | Infra01 | 成功 | 成功 | 成功 |
+| App01 | App01 | 成功 | 成功 | 成功 |
+| App01 | App02 | 成功 | 成功 | 成功 |
+| App02 | Infra01 | 成功 | 成功 | 成功 |
+| App02 | App01 | 成功 | 成功 | 成功 |
+| App02 | App02 | 成功 | 成功 | 成功 |
+
+与第 13 节 Infra01 发起的首次测试相比，App01、App02 到所有节点均成功，而 Infra01 到 App01、App02 的 9093/9094 曾超时。当前尚未从 Infra01 复测，故将其记录为待复核的方向性差异，不据此判断具体网络设备或策略存在故障。
+
+### 14.4 本轮未核查的范围
+
+- App01、App02 的完整操作系统、CPU、内存、磁盘及 Docker 版本。
+- Kafka Compose 文件正文、最终合并配置、数据目录和配置文件清单。
+- Kafka 容器内精确软件版本（当前确认镜像 Tag 为 3.8.0，尚未在两台容器内执行版本命令）。
+- Kafka TLS/SASL 握手、KRaft Quorum、Broker 注册、Cluster ID、Topic、Partition、Replica、ISR、ACL 和保留策略。
+- 两台服务器上的其他业务容器和服务。
+
+## 15. 后续核查清单
 
 - PostgreSQL：实际版本、实例状态、数据库列表、角色权限、配置文件、数据目录、备份策略。
 - Redis：实际版本、配置文件、ACL、持久化方式、数据目录。
-- Kafka：三个 Broker 的运行状态、集群元数据、Topic、分区、副本、ISR、保留策略、认证和 ACL。
+- Kafka：三节点 KRaft Quorum、Broker 注册、Cluster ID、Topic、分区、副本、ISR、保留策略、认证和 ACL；Infra01 到 App01/App02 的 9093/9094 TCP 结果待复测。
 - Kafbat UI：容器位置、版本、连接集群、登录认证和反向代理。
 - Doris：FE/BE 运行状态、版本、数据目录、数据库和用户权限。
 - MinIO：服务端位置、版本、Bucket、数据目录及访问策略。
