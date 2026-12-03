@@ -575,3 +575,49 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - 本轮指定目录中未发现 PostgreSQL 或 Temporal 的 Compose 文件；本地存在相关镜像不等于对应服务已部署。
 - App02 Kafka 部署入口资料已基本齐备。若后续要明确认证材料的文件名，只需列出 `/docker/p9/kafka/secrets` 的文件路径和权限，不读取文件内容。
 
+## 12. Web01 主机与 Web 服务首轮核查
+
+> 核查时间：2026-12-03；来源为用户在 Web01 执行的 `hostnamectl`、`hostname -I`、系统资源、监听端口、Nginx 命令/服务检查、Docker 版本和容器清单。仅记录本次实际输出。
+
+### 12.1 主机资源
+
+| 项目 | 实测结果 |
+|---|---|
+| 主机名 | `ec2-v2-dev-web-01`（Static hostname：`ip-10-1-122-130`） |
+| 内网 IP | `10.1.122.130` |
+| 公网 IP | `52.221.223.194`（来自既有部署资料；本轮未核实公网绑定） |
+| CPU | 2 vCPU，Intel Xeon E5-2686 v4 @ 2.30GHz |
+| 内存 | 3.8 GiB；本次 available 2.8 GiB |
+| 操作系统 | Ubuntu 26.04.1 LTS |
+| Kernel | `7.0.0-1018-aws` |
+| 根文件系统 | `/dev/root`，ext4，48G；本次已用 8.1G、可用 40G |
+
+### 12.2 Docker 环境
+
+| 项目 | 实测结果 |
+|---|---|
+| Docker Engine | 29.10.1 |
+| Docker Compose | v5.8.0 |
+
+### 12.3 Web 相关容器与端口
+
+| 容器 | 镜像 | 本次状态 | 宿主机端口映射 |
+|---|---|---|---|
+| `docker-compose-nginx-1` | `nginx:1.27-alpine` | Up 27 hours | `0.0.0.0:80 → 80`、`0.0.0.0:443 → 443`；IPv6 同时发布 |
+| `docker-compose-registry-1` | `registry:2` | Up 8 days | `0.0.0.0:5000 → 5000`；IPv6 同时发布 |
+
+- 宿主机执行 `nginx -v` 返回 `nginx command not found`，`systemctl is-active nginx` 返回 `failed`；本次 Docker 容器清单显示 Nginx 运行在 `nginx:1.27-alpine` 容器中。
+- 宿主机监听检查确认 80、443 由 `docker-proxy` 发布；Docker 容器清单显示 Registry 使用 5000 端口。
+- `ps` 可见 Nginx master/worker 进程；结合容器清单，当前 Nginx 服务以容器方式运行。
+- 5000 绑定 `0.0.0.0` 表示 Docker 在宿主机所有 IPv4 地址上发布该端口；本轮未检查 AWS 安全组/主机防火墙，不据此判断公网可访问性。
+
+### 12.4 本轮尚未确认
+
+- 两个容器所属 Compose project、工作目录和 Compose 文件路径。
+- Nginx 配置文件及证书目录的宿主机挂载位置。
+- 域名、TLS 证书实际引用关系、反向代理 upstream 和后端服务地址。
+- Registry 数据目录、认证配置和访问限制。
+- `/root/docker-compose` 已在用户的目录列表中出现，但其下具体项目结构和配置文件尚未核实。
+
+下一步只读获取两个容器的 Compose Labels 和 Mounts，并列出 `/root/docker-compose` 下的 Compose 文件及 `.env` 文件路径；不读取环境变量值、证书私钥或密码。
+
