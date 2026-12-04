@@ -68,7 +68,7 @@ P9 默认服务端口按部署域划分。
 | operator-operation | - | `39007` | 新增规划 |
 | operator-risk | - | `39008` | 新增规划 |
 | operator-report | - | `39009` | 新增规划 |
-| operator-game-callback | - | `39010` | 新增规划 |
+| operator-game-order | - | `39010` | 新增规划 |
 | operator-admin-api | `38010` | - | 新增规划 |
 | agent-admin-api | `38011` | - | 新增规划 |
 | member-h5-api | `38012` | - | 新增规划 |
