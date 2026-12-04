@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package game_order;
+
+option go_package = "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc";
+
+// 基础服务
+import "types/game_order_ping.proto";
+
+// 游戏订单健康检查服务
+service Ping {
+  // 健康检查
+  rpc Ping(game_order_ping.PingRequest) returns (game_order_ping.PingResponse);
+}
