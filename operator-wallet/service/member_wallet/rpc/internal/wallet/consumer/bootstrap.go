@@ -52,6 +52,7 @@ func NewFromCheckpoints(ctx context.Context, brokers []string, topic string, che
 	return New(Config{
 		Brokers:    brokers,        // Kafka Broker 地址
 		Topic:      topic,          // 资金事件 Topic
-		Partitions: offsets[topic], // Kafka SASL 认证
+		Partitions: offsets[topic], // 已校验的 Partition 起始 Offset
+		KafkaSASL:  saslConfig,     // Kafka SASL 认证
 	})
 }

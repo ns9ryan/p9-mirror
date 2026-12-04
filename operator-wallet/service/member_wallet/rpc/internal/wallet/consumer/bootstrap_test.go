@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/twmb/franz-go/pkg/kfake"
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 )
 
 // TestNewFromCheckpoints 验证根据 Kafka 日志范围和数据库进度创建 Consumer
@@ -59,6 +60,7 @@ func TestNewFromCheckpoints(t *testing.T) {
 				brokers,
 				topic,
 				tt.checkpoints,
+				kafkaclient.SASLConfig{},
 			)
 
 			if tt.wantErr {
@@ -94,6 +96,7 @@ func TestNewFromCheckpointsCanceled(t *testing.T) {
 		[]string{"localhost:9092"},
 		"test-wallet-bootstrap",
 		map[int32]int64{0: 0},
+		kafkaclient.SASLConfig{},
 	)
 
 	if !errors.Is(err, context.Canceled) {
@@ -112,6 +115,7 @@ func TestNewFromCheckpointsNilContext(t *testing.T) {
 		[]string{"localhost:9092"},
 		"test-wallet-bootstrap",
 		map[int32]int64{0: 0},
+		kafkaclient.SASLConfig{},
 	)
 
 	if !errors.Is(err, errNilContext) {

@@ -102,12 +102,15 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 
 	// 创建钱包Engine及Kafka Producer
 	walletEngine, err := wallet.NewEngine(walletCtx, wallet.EngineConfig{
-		KafkaBrokers:    walletConf.KafkaBrokers,    // Kafka Broker 地址
-		KafkaTopic:      walletConf.KafkaTopic,      // 资金事件 Topic
+		KafkaBrokers: walletConf.KafkaBrokers, // Kafka Broker 地址
+		KafkaTopic:   walletConf.KafkaTopic,   // 资金事件 Topic
+		KafkaSASL:    walletConf.KafkaSASL,    // Kafka SASL 认证
+
 		ShardCount:      walletConf.ShardCount,      // Shard 数量
 		WorkerCount:     walletConf.WorkerCount,     // 共享 Worker 数量
 		MailboxCapacity: walletConf.MailboxCapacity, // 每个 Actor 的消息队列容量
-		PublishTimeout:  walletConf.PublishTimeout,  // 单次 Kafka 写入超时时间
+
+		PublishTimeout: walletConf.PublishTimeout, // 单次 Kafka 写入超时时间
 	})
 	if err != nil {
 		walletConsumer.Close()
