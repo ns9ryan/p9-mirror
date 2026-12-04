@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/twmb/franz-go/pkg/kgo"
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 )
 
 // NewFromCheckpoints 根据数据库消费进度和 Kafka 日志范围创建 Consumer
-func NewFromCheckpoints(ctx context.Context, brokers []string, topic string, checkpoints map[int32]int64) (*Consumer, error) {
+func NewFromCheckpoints(ctx context.Context, brokers []string, topic string, checkpoints map[int32]int64, saslConfig kafkaclient.SASLConfig) (*Consumer, error) {
 	if ctx == nil {
 		return nil, errNilContext
 	}
@@ -30,9 +30,7 @@ func NewFromCheckpoints(ctx context.Context, brokers []string, topic string, che
 	}
 
 	// 临时客户端仅用于读取 Kafka 元数据, 不启动消息消费
-	client, err := kgo.NewClient(
-		kgo.SeedBrokers(brokers...),
-	)
+	client, err := kafkaclient.NewClient(brokers, saslConfig)
 	if err != nil {
 		return nil, fmt.Errorf("create Kafka metadata client: %w", err)
 	}
@@ -52,8 +50,8 @@ func NewFromCheckpoints(ctx context.Context, brokers []string, topic string, che
 
 	// 从经过校验的 Offset 创建固定 Partition Consumer
 	return New(Config{
-		Brokers:    brokers,
-		Topic:      topic,
-		Partitions: offsets[topic],
+		Brokers:    brokers,        // Kafka Broker 地址
+		Topic:      topic,          // 资金事件 Topic
+		Partitions: offsets[topic], // Kafka SASL 认证
 	})
 }

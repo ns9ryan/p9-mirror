@@ -8,13 +8,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 )
 
 // EngineConfig 配置钱包运行时
 type EngineConfig struct {
 	// Kafka 配置
-	KafkaBrokers []string // Kafka Broker 地址
-	KafkaTopic   string   // 资金事件 Topic
+	KafkaBrokers []string               // Kafka Broker 地址
+	KafkaTopic   string                 // 资金事件 Topic
+	KafkaSASL    kafkaclient.SASLConfig // Kafka SASL 认证
 
 	// 并发配置
 	ShardCount      int // Shard 数量, 必须与 Topic Partition 数量一致
@@ -51,7 +54,7 @@ func NewEngine(ctx context.Context, config EngineConfig) (*Engine, error) {
 	}
 
 	// 创建 Kafka Producer
-	producer, err := newKafkaProducer(config.KafkaBrokers, config.KafkaTopic)
+	producer, err := newKafkaProducer(config.KafkaBrokers, config.KafkaTopic, config.KafkaSASL)
 	if err != nil {
 		return nil, fmt.Errorf("create wallet engine producer: %w", err)
 	}

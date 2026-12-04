@@ -8,6 +8,8 @@ import (
 	"sync"
 
 	"github.com/twmb/franz-go/pkg/kgo"
+
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 )
 
 var (
@@ -25,6 +27,8 @@ type Config struct {
 	Brokers    []string             // Kafka Broker 地址
 	Topic      string               // 资金事件 Topic
 	Partitions map[int32]kgo.Offset // 已校验的 Partition 起始 Offset
+
+	KafkaSASL kafkaclient.SASLConfig // Kafka SASL 认证
 }
 
 // Handler 处理单条钱包资金事件
@@ -74,8 +78,10 @@ func New(config Config) (*Consumer, error) {
 		partitions[partition] = offset
 	}
 
-	client, err := kgo.NewClient(
-		kgo.SeedBrokers(config.Brokers...),
+	// 创建使用统一 Kafka 认证配置的 Consumer
+	client, err := kafkaclient.NewClient(
+		config.Brokers,
+		config.KafkaSASL,
 		kgo.ConsumePartitions(map[string]map[int32]kgo.Offset{
 			config.Topic: partitions,
 		}),

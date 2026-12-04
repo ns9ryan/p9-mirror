@@ -9,6 +9,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/twmb/franz-go/pkg/kgo"
+
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 )
 
 var (
@@ -29,7 +31,7 @@ type kafkaProducer struct {
 }
 
 // newKafkaProducer 创建钱包资金事件生产者
-func newKafkaProducer(brokers []string, topic string) (*kafkaProducer, error) {
+func newKafkaProducer(brokers []string, topic string, saslConfig kafkaclient.SASLConfig) (*kafkaProducer, error) {
 	if len(brokers) == 0 {
 		return nil, fmt.Errorf("%w: empty brokers", ErrKafkaProducerUnavailable)
 	}
@@ -42,8 +44,9 @@ func newKafkaProducer(brokers []string, topic string) (*kafkaProducer, error) {
 		return nil, fmt.Errorf("%w: invalid topic", ErrKafkaProducerUnavailable)
 	}
 
-	client, err := kgo.NewClient(
-		kgo.SeedBrokers(brokers...),                    // 配置Kafka Broker初始连接地址
+	client, err := kafkaclient.NewClient(
+		brokers,
+		saslConfig, // 配置 Kafka SASL 认证
 		kgo.RecordPartitioner(kgo.ManualPartitioner()), // 使用消息指定的Partition, 不自动计算分区
 		kgo.RequiredAcks(kgo.AllISRAcks()),             // 等待当前所有ISR副本确认写入
 	)

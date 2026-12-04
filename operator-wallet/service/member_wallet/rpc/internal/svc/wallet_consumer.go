@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/twmb/franz-go/pkg/kgo"
 	"github.com/zeromicro/go-zero/core/logx"
 
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/config"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/dao"
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/wallet"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/wallet/consumer"
 )
@@ -39,13 +39,13 @@ func newWalletConsumer(ctx context.Context, conf config.WalletRuntimeConf, check
 	}
 
 	// 校验 Kafka 实际分区及日志范围, 从数据库消费进度创建 Consumer
-	return consumer.NewFromCheckpoints(ctx, conf.KafkaBrokers, conf.KafkaTopic, checkpoints)
+	return consumer.NewFromCheckpoints(ctx, conf.KafkaBrokers, conf.KafkaTopic, checkpoints, conf.KafkaSASL)
 }
 
 // initializeWalletCheckpoints 为全新空 Topic 初始化全部分区的消费进度
 func initializeWalletCheckpoints(ctx context.Context, conf config.WalletRuntimeConf, checkpointDAO *dao.MemberWalletCheckpoint) (map[int32]int64, error) {
 	// 临时客户端仅用于检查 Kafka Topic
-	client, err := kgo.NewClient(kgo.SeedBrokers(conf.KafkaBrokers...))
+	client, err := kafkaclient.NewClient(conf.KafkaBrokers, conf.KafkaSASL)
 	if err != nil {
 		return nil, fmt.Errorf("create Kafka metadata client: %w", err)
 	}

@@ -7,6 +7,7 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 
 	"oa.98ent.com/p9/operator-wallet/pkg/database"
+	kafkaclient "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/internal/kafka"
 )
 
 type Config struct {
@@ -22,8 +23,9 @@ type Config struct {
 // WalletRuntimeConf 钱包 Actor 运行时配置
 type WalletRuntimeConf struct {
 	// Kafka 配置
-	KafkaBrokers []string // Kafka Broker 地址
-	KafkaTopic   string   // 资金事件 Topic
+	KafkaBrokers []string               // Kafka Broker 地址
+	KafkaTopic   string                 // 资金事件 Topic
+	KafkaSASL    kafkaclient.SASLConfig // 可选认证, 默认关闭
 
 	// 并发配置
 	ShardCount      int // Shard 数量, 必须与 Topic Partition 数量一致
