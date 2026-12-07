@@ -332,3 +332,21 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 - 本次文件清单显示四个域名目录下 `privkey.pem` 均为 `0644`，Registry `auth/htpasswd` 也为 `0644`；根目录 `certs/privkey.pem` 为 `0600`。该权限差异已记录。`0644` 表示文件自身允许组和其他用户读取，但宿主机有效访问还受 `/root` 等上级目录权限影响，容器内有效访问还受挂载和运行用户影响；本轮未检查这些条件，建议运维确认实际读取范围。
 - 不读取或提交私钥、htpasswd 内容，不自行修改权限；由运维评估处理。
 
+## 11. App01 会员钱包 RPC 部署专项复核（2026-12-07）
+
+| 项目 | 实测结果 |
+|---|---|
+| Compose 项目 / service | operator-node01 / member-wallet-rpc |
+| Compose 文件 | /root/docker-compose/operator/docker-compose.yml |
+| 容器 | operator-node01-member-wallet-rpc（核查时 exited） |
+| 当前镜像引用 | 10.1.122.130:5000/p9/member-wallet-rpc:1.0.0 |
+| YAML 挂载 | /root/docker-compose/operator/etc/wallet/rpc/member_wallet.yaml → /app/etc/member_wallet.yaml（只读） |
+| Kafka 环境变量 / env_file | 未配置 |
+| Kafka Broker | 10.1.122.84:9092、10.1.122.92:9092、10.1.122.198:9092 |
+| 核查时 Topic | p9-wallet-events |
+| Shard / Worker / Mailbox | 32 / 4 / 1000 |
+| PublishTimeout | 10s |
+
+外网业务 CLIENT 已改为 SASL_PLAINTEXT / SCRAM-SHA-512；钱包不需要增加 TLS/CA 挂载。待部署 YAML 中启用 WalletRuntimeConf.KafkaSASL（Enabled、Mechanism、Username、Password），使用 node01 业务凭据，Topic 切换为 p9-operator-node01-wallet-events。用户确认外网无业务数据，可切换；新 Topic 是否存在及其配置仍需验证。钱包代码 SASL 配置适配已在镜像 commit `5dacba1879c44af5fe83bceb94fbee499ef75d66` 静态复核，尚未实际编译、测试、发布或部署。
+
+构建发布使用 operator-wallet/Makefile 的 docker-test、publish-docker-test 目标。App01 已确认的 Registry 拉取地址为 10.1.122.130:5000/p9；开发机可访问的推送入口、凭据及发布 Tag 待核实，不把 Web01 公网 IP 自动认定为可用 Registry 推送地址。部署时仅更新 member-wallet-rpc，避免修改共享 VERSION 影响其他服务。

@@ -54,7 +54,7 @@ Infra01 实测 Redis 7.4.12。Compose 发布 6379（未指定 host_ip）和 6380
 
 - 集群模式：KRaft。
 - 运维沟通版本：Kafka 3.8.0；Infra01 容器内实测 3.8.0。
-- 最初连接资料注明暂无认证；Infra01 当前实际配置显示 CLIENT 使用 SASL_SSL、INTERNAL 和 CONTROLLER 使用 SSL，且配置了 StandardAuthorizer。其他 Broker 的认证和 ACL 状态仍待核实。
+- 当前业务 CLIENT 使用 `SASL_PLAINTEXT` / `SCRAM-SHA-512`，不启用 TLS（2026-12-04 运维反馈三节点官方 CLI 认证成功；2026-12-07 App01 容器配置实测一致）。CONTROLLER、INTERNAL 仍使用 SSL（App01 实测）。12 月 3 日的 SASL_SSL 记录为历史配置，最新核查及 ACL 规则见第 17 节。
 - Infra01 实测 Node ID 为 1，角色为 broker,controller；Controller Quorum Voters 指向三台规划节点。Infra01 的 advertised.listeners、监听协议及数据目录已核实，集群 ID、其他 Broker 实际配置和整体集群状态仍待核实。
 
 ### 3.2 钱包消息要求与 Topic 规划
@@ -69,12 +69,12 @@ Infra01 实测 Redis 7.4.12。Compose 发布 6379（未指定 host_ip）和 6380
 
 | 运行节点 | Topic 规划 | 分区数 | 副本数 |
 |---|---|---:|---:|
-| App01 / operator-node01 | p9-wallet-events-node01 | 32 | 3 |
-| App02 / operator-node02 | p9-wallet-events-node02 | 32 | 3 |
+| App01 / operator-node01 | p9-operator-node01-wallet-events | 32 | 3 |
+| App02 / operator-node02 | p9-operator-node02-wallet-events | 32 | 3 |
 
 钱包当前消费者使用固定 Partition，并通过 PostgreSQL Checkpoint 管理消费进度，没有使用 Kafka Consumer Group。后续核查 Topic 和消费者配置时，应保留这一实现背景，不要将 Consumer Group 误记为钱包当前已使用的机制。
 
-活动、任务等业务按业务类型划分 Topic；是否使用 Consumer Group 由具体消费者实现决定。不同业务及节点的访问权限通过 Kafka ACL 规划，实际 ACL 配置待核实。
+活动、任务等业务按业务类型划分 Topic；是否使用 Consumer Group 由具体消费者实现决定。业务账号按 Topic、Consumer Group、Transactional ID 前缀隔离，规则见第 17 节；实际资源授权仍需在部署验证中确认。
 
 ## 4. Kafbat UI
 
@@ -87,7 +87,7 @@ Infra01 实测 Redis 7.4.12。Compose 发布 6379（未指定 host_ip）和 6380
 | 用途 | Kafka 集群 Web 管理界面 |
 | 部署主机 | ec2-v2-dev-infra-01（第一轮容器核查已确认） |
 
-后续群聊交付清单已提供管理页面地址和账号。Infra01 已发现 Kafbat UI 容器（镜像 Tag 为 `v1.5.1`，宿主机 `10.1.122.92:8085`）。第四轮核查确认其 bootstrap servers 为 `10.1.122.92:9092`、`10.1.122.84:9092`、`10.1.122.198:9092`，使用 SASL_SSL 和 SCRAM-SHA-512，Truststore 类型为 PKCS12。管理页面域名与容器之间的反向代理关系、实际连接成功状态及认证凭据有效性仍待核实。
+后续群聊交付清单已提供管理页面地址和账号。Infra01 已发现 Kafbat UI 容器（镜像 Tag 为 `v1.5.1`，宿主机 `10.1.122.92:8085`）。2026-12-03 第四轮历史核查确认其 bootstrap servers 为 `10.1.122.92:9092`、`10.1.122.84:9092`、`10.1.122.198:9092`，使用 SASL_SSL 和 SCRAM-SHA-512，Truststore 类型为 PKCS12。该 SASL_SSL 配置是历史快照；CLIENT 协议已调整，Kafbat 当前配置与连接状态尚未重新核实。
 
 ## 5. Doris
 
@@ -402,7 +402,7 @@ PostgreSQL 的 5432 和 Redis 的 6379 未在 Compose 中指定 host_ip；这与
 
 Kafbat UI 与 Kafka 当前没有共享 Docker 网络。Kafbat 配置使用宿主机内网地址作为 Broker bootstrap servers，具体连接参数见下文。
 
-### 12.3 Infra01 Kafka 实际运行配置
+### 12.3 Infra01 Kafka 实际运行配置（2026-12-03 历史快照）
 
 从 `p9-kafka-main` 容器环境变量中筛选出的非敏感配置：
 
@@ -422,7 +422,7 @@ Kafbat UI 与 Kafka 当前没有共享 Docker 网络。Kafbat 配置使用宿主
 
 以上只确认 Infra01 的实际环境变量配置，不代表 App01、App02 的实际配置已经核实，也不代表三节点 Quorum 当前健康。
 
-### 12.4 Kafbat UI 的实际 Kafka 连接参数
+### 12.4 Kafbat UI 的实际 Kafka 连接参数（2026-12-03 历史快照）
 
 从 `/docker/p9/kafbat/application.yml` 筛选出的非敏感配置：
 
@@ -483,7 +483,7 @@ Kafbat 配置的三个 Bootstrap 地址均使用 CLIENT 端口 9092。Kafka 与 
 
 本轮 TCP 结果作为当时的实测记录保留。根据本项目调整后的工作范围，不继续复测或诊断 9093/9094 的方向性差异；如后续部署使用时发现连接问题，记录现象并交由运维处理。
 
-Kafka 的部署参考信息以本节及第 14 节已记录的 Broker 地址、端口、Listener、安全协议、Compose 目录、数据目录和密钥目录为准。后续只补齐配置文件引用和凭据获取位置，不检查 Quorum、Topic、ISR、ACL 等运维内部状态。
+Kafka 的地址、端口、Compose 目录、数据目录和密钥目录参考本节及第 14 节；最新 CLIENT 安全协议以第 17 节为准。后续只补齐配置文件引用和凭据获取位置，不检查 Quorum、Topic、ISR、ACL 等运维内部状态。
 
 ## 14. App01、App02 Kafka 节点实地核查（首轮）
 
@@ -507,7 +507,7 @@ Kafka 的部署参考信息以本节及第 14 节已记录的 Broker 地址、�
 
 两个容器均由各自宿主机的 `docker-proxy` 监听对应私网地址上的 9092、9093、9094。
 
-### 14.2 App01、App02 Kafka 非敏感配置
+### 14.2 App01、App02 Kafka 非敏感配置（2026-12-03 历史快照）
 
 | 参数 | App01 | App02 |
 |---|---|---|
@@ -638,3 +638,31 @@ Doris FE/BE 使用 host 网络模式，Compose 未配置 `ports`；其宿主机�
 - 本轮没有读取配置值、密码、ACL、私钥或证书内容，也没有验证认证是否成功。
 - 不再检查 Kafka Quorum、Topic、ISR、ACL、数据库权限或网络策略；发现连接问题时记录现象并交由运维处理。
 - Infra01 的部署资料盘点已基本完成。下一步转向 App01 的 Docker/Compose 和全部实际运行服务，不再围绕 Kafka 做专项排查。
+
+## 17. 外网部署（02）：Kafka CLIENT 协议及 ACL 更新（2026-12-07）
+
+来源：2026-12-04 运维群聊及官方 CLI 认证测试反馈；2026-12-07 用户在 App01 对运行容器的只读核查。以下区分实测与反馈，不覆盖历史快照。
+
+- App01 `p9-kafka-node01`（Kafka 3.8.0）运行中。实际协议映射：`CLIENT:SASL_PLAINTEXT,CONTROLLER:SSL,INTERNAL:SSL`。
+- CLIENT 9092：SASL 开启，机制 SCRAM-SHA-512，TLS 关闭；`KAFKA_LISTENER_NAME_CLIENT_SSL_CLIENT_AUTH=none`。业务客户端无需 CA、Truststore 或客户端证书。
+- CONTROLLER 9093、INTERNAL 9094：SSL，客户端证书认证为 required（App01 实测）；现有 Kafka secrets 目录及安全启动脚本继续保留，不调整服务端。
+- 运维反馈使用 node01 业务账号通过 Kafka 官方 CLI 对三个 Broker 的 9092 进行 SASL_PLAINTEXT / SCRAM-SHA-512 认证，均成功。Infra01、App02 尚未在 12 月 7 日重新读取容器配置。
+- Kafbat UI 当前连接配置未重新核实；12 月 3 日 SASL_SSL / PKCS12 仅为历史快照。
+
+### 17.1 业务账号及 ACL 前缀（12 月 4 日运维明确规则）
+
+| 业务账号 | Topic 前缀 | Consumer Group 前缀 | Transactional ID 前缀 |
+|---|---|---|---|
+| p9_platform | p9-platform- | p9-platform- | p9-platform- |
+| p9_operator_node01 | p9-operator-node01- | p9-operator-node01- | p9-operator-node01- |
+| p9_operator_node02 | p9-operator-node02- | p9-operator-node02- | p9-operator-node02- |
+
+业务账号按资源前缀隔离，不是按 Broker 分配。运维说明 Topic 允许读取、写入、创建和查看配置，Group 允许读取、查看，Transactional ID 允许写入、查看；具体资源实际授权仍待使用对应账号验证。真实凭据仅经授权渠道获取，不记录密码。
+
+### 17.2 钱包部署要求
+
+- 内网独立钱包 Kafka 保持 PLAINTEXT，Topic 保持 `p9-wallet-events`。
+- 外网测试环境共用 Kafka 集群，node01 使用 `p9-operator-node01-wallet-events`，node02 后续使用 `p9-operator-node02-wallet-events`；旧名称不符合运维公布的 ACL 前缀。用户已确认外网尚无业务数据、允许切换 Topic；新 Topic 是否存在尚待核实。
+- 钱包 Topic 要求 32 Partition、3 Replica、min.insync.replicas=2、cleanup.policy=delete、retention.ms=-1、retention.bytes=-1；Producer 保留 acks=all 和幂等生产。新 Topic 首次初始化要求所有分区起止 Offset 均为 0。
+- 钱包固定 Partition 消费，使用 PostgreSQL Checkpoint，不配置 Consumer Group 或 Transactional ID。不得通过删除 Checkpoint、重置 Offset 或关闭幂等生产规避故障。
+- 新 Topic 创建及权限验证、镜像部署与实际收发尚未完成。未经授权不修改 Kafka 服务端及其他服务。

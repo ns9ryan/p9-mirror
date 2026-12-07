@@ -234,6 +234,8 @@ Kafka、etcd、Redis 的证书私钥及密码文件均为敏感材料，只记�
 
 ## 6. App01、App02 Kafka 节点实地核查（首轮）
 
+> 历史快照：2026-12-03 的 CLIENT SASL_SSL 已由后续调整替代。2026-12-07 App01 实测为 CLIENT:SASL_PLAINTEXT，CONTROLLER/INTERNAL 仍为 SSL；详见第 13 节及 infrastructure.md 第 17 节。
+
 > 核查时间：2026-12-03；本轮只核查 Kafka 容器、宿主机监听、Compose 标签、非敏感 Kafka 环境变量及 TCP 连通性。不能据此认定两台服务器的操作系统、资源、全部容器和业务服务已完成核查。
 
 ### 6.1 App01
@@ -746,3 +748,9 @@ App01 和 App02 分别使用 `nc -vz -w 3`，对三个节点的 9092、9093、90
 - `ds16699.com`、`terakk.net` 证书目录存在，但本轮提取的站点配置中未发现相应域名引用；实际用途待确认。
 - Registry 的认证文件路径和环境变量名称已确认；不记录认证账号密码或 htpasswd 内容。
 
+## 13. App01 钱包部署专项复核（2026-12-07）
+
+- Kafka 容器 `p9-kafka-node01` 运行中，Compose 目录和双 Compose 文件路径不变；实际协议映射 CLIENT:SASL_PLAINTEXT、CONTROLLER:SSL、INTERNAL:SSL，SASL 机制为 SCRAM-SHA-512。CLIENT 不启用 TLS，内部 Listener 仍要求客户端证书。
+- 钱包容器 `operator-node01-member-wallet-rpc` 当时为 exited，镜像引用 `10.1.122.130:5000/p9/member-wallet-rpc:1.0.0`；Compose 项目 operator-node01，service member-wallet-rpc，文件 `/root/docker-compose/operator/docker-compose.yml`。
+- 钱包 YAML 实际挂载：`/root/docker-compose/operator/etc/wallet/rpc/member_wallet.yaml` → `/app/etc/member_wallet.yaml`（只读）；无显式 env_file、Kafka 相关容器环境变量或 CA 挂载。核查时 YAML 仍用旧 Topic 且未配置 KafkaSASL。
+- 本轮仅核查配置；没有修改服务器文件、创建 Topic 或启动/重启任何容器。Infra01、App02 的 12 月 7 日容器安全配置未重新读取。

@@ -24,6 +24,12 @@
 
 后续实地核查时，应在对应条目中补充实际版本、安装路径、Compose 文件、配置文件、数据目录和运行状态；不能根据服务名称或端口自行推断。
 
+## 最新专项更新（2026-12-07）
+
+- 外网 CLIENT 9092 当前使用 SASL_PLAINTEXT / SCRAM-SHA-512，TLS 关闭（12 月 4 日运维三 Broker CLI 认证反馈、12 月 7 日 App01 实测）。12 月 3 日 SASL_SSL 为历史快照；Kafbat 当前配置尚待核实。
+- 业务账号的 Topic、Consumer Group、Transactional ID ACL 前缀及钱包节点 Topic 命名见 infrastructure.md 第 17 节；App01 钱包实际挂载及配置见 project-services.md 第 11 节。
+- 钱包代码适配已静态复核，下一步为本地测试、镜像构建/推送、新 Topic 核实及单服务部署；尚未执行服务器修改或重启。
+
 ## 实地核查进度
 
 截至 2026-12-03，Infra01 已完成基础服务主要部署资料盘点；App01 已完成三轮主机、容器、Compose 和环境文件只读盘点；App02 已完成主机/Docker/容器第一轮盘点及 Kafka 专项核查：
