@@ -350,3 +350,11 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 外网业务 CLIENT 已改为 SASL_PLAINTEXT / SCRAM-SHA-512；钱包不需要增加 TLS/CA 挂载。待部署 YAML 中启用 WalletRuntimeConf.KafkaSASL（Enabled、Mechanism、Username、Password），使用 node01 业务凭据，Topic 切换为 p9-operator-node01-wallet-events。用户确认外网无业务数据，可切换；新 Topic 是否存在及其配置仍需验证。钱包代码 SASL 配置适配已在镜像 commit `5dacba1879c44af5fe83bceb94fbee499ef75d66` 静态复核，尚未实际编译、测试、发布或部署。
 
 构建发布使用 operator-wallet/Makefile 的 docker-test、publish-docker-test 目标。App01 已确认的 Registry 拉取地址为 10.1.122.130:5000/p9；开发机可访问的推送入口、凭据及发布 Tag 待核实，不把 Web01 公网 IP 自动认定为可用 Registry 推送地址。部署时仅更新 member-wallet-rpc，避免修改共享 VERSION 影响其他服务。
+
+## 12. Web01 Registry 与钱包发布复核（2026-12-07）
+
+2026-12-07 复核：Web01 当前 docker ps -a 和 Compose services 仍只有 nginx、registry；运维确认未部署 Registry UI，暂不新增。Web01 访问 http://10.1.122.130:5000/v2/ 返回 HTTP 401、Docker-Distribution-Api-Version: registry/2.0、Basic realm=Registry，说明本机内网 API 响应正常且要求认证；未验证凭据。Windows 开发机配置的外网推送入口为 52.221.223.194:5000，但先前 Test-NetConnection TCP 5000 失败，公网可达性及安全传输方式待核实；不擅自开放端口或关闭 TLS 校验。
+
+- Nginx 站点配置文件当前共九份，新增 temporal-node01.ecosyssoft.com.conf、temporal-node02.ecosyssoft.com.conf；本轮仅核实 server_name，未核实代理目标。未发现 Registry 专用域名。
+- 用户确认内外网测试环境继续统一使用 VERSION=1.0.0，允许覆盖同名钱包镜像 Tag；部署时须显式 pull 并仅重建钱包容器，检查镜像 ID。Windows 已设置 DOCKER_DEV_REGISTRY_HOST、DOCKER_TEST_REGISTRY_HOST、DOCKER_TEST_USERNAME、DOCKER_TEST_PASSWORD 系统变量；不记录凭据，终端实际加载待验证。
+- 用户本地 go test ./service/member_wallet/rpc/... 返回成功，wallet 与 consumer 测试使用缓存；尚未验证真实外网 SASL 或镜像发布。
