@@ -334,6 +334,8 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 
 ## 11. App01 会员钱包 RPC 部署专项复核（2026-12-07）
 
+> 本节为钱包首次专项核查快照；镜像推送、App01 拉取、配置调整及最新启动错误以第 13 节为准。
+
 | 项目 | 实测结果 |
 |---|---|
 | Compose 项目 / service | operator-node01 / member-wallet-rpc |
@@ -353,8 +355,63 @@ Kafka 容器的 Compose project、工作目录、Compose 文件、Node ID 3、KR
 
 ## 12. Web01 Registry 与钱包发布复核（2026-12-07）
 
+> 本节记录推送前的阶段性状态；后续实际推送及 App01 拉取结果见第 13 节。
+
 2026-12-07 复核：Web01 当前 docker ps -a 和 Compose services 仍只有 nginx、registry；运维确认未部署 Registry UI，暂不新增。Web01 访问 http://10.1.122.130:5000/v2/ 返回 HTTP 401、Docker-Distribution-Api-Version: registry/2.0、Basic realm=Registry，说明本机内网 API 响应正常且要求认证；未验证凭据。Windows 开发机配置的外网推送入口为 52.221.223.194:5000，但先前 Test-NetConnection TCP 5000 失败，公网可达性及安全传输方式待核实；不擅自开放端口或关闭 TLS 校验。
 
 - Nginx 站点配置文件当前共九份，新增 temporal-node01.ecosyssoft.com.conf、temporal-node02.ecosyssoft.com.conf；本轮仅核实 server_name，未核实代理目标。未发现 Registry 专用域名。
 - 用户确认内外网测试环境继续统一使用 VERSION=1.0.0，允许覆盖同名钱包镜像 Tag；部署时须显式 pull 并仅重建钱包容器，检查镜像 ID。Windows 已设置 DOCKER_DEV_REGISTRY_HOST、DOCKER_TEST_REGISTRY_HOST、DOCKER_TEST_USERNAME、DOCKER_TEST_PASSWORD 系统变量；不记录凭据，终端实际加载待验证。
 - 用户本地 go test ./service/member_wallet/rpc/... 返回成功，wallet 与 consumer 测试使用缓存；尚未验证真实外网 SASL 或镜像发布。
+
+
+## 13. App01 会员钱包 RPC 镜像更新与 Consumer 启动检查（2026-12-07）
+
+> 本节为 2026-12-07 后续实测，更新第 11、12 节的早期状态快照。所有凭据值均由用户脱敏，公开资料不保存真实账号密码。
+
+### 13.1 镜像推送与 App01 拉取
+
+| 项目 | 实测结果 |
+|---|---|
+| 开发机推送入口 | 52.221.223.194:5000/p9/member-wallet-rpc:1.0.0 |
+| App01 拉取镜像 | 10.1.122.130:5000/p9/member-wallet-rpc:1.0.0 |
+| Compose 项目 / service | operator-node01 / member-wallet-rpc |
+| Compose 文件 | /root/docker-compose/operator/docker-compose.yml |
+| 配置文件 | /root/docker-compose/operator/etc/wallet/rpc/member_wallet.yaml |
+| 容器内配置路径 | /app/etc/member_wallet.yaml（只读挂载） |
+| App01 拉取结果 | docker compose pull member-wallet-rpc 成功 |
+| 镜像 ID | sha256:ce777fc529f926ef27d18fc8cfe272e06dc338d0ee41848a6612e2b3ac016abd |
+| RepoDigest | 10.1.122.130:5000/p9/member-wallet-rpc@sha256:ce777fc529f926ef27d18fc8cfe272e06dc338d0ee41848a6612e2b3ac016abd |
+| 镜像创建时间 | 2026-12-07T02:39:31.392217296Z |
+
+开发机执行 make docker-test 和 make publish-docker-test 成功；App01 从 Web01 内网 Registry 拉取成功，镜像 ID 与本次推送 Digest 完全一致。测试环境统一使用 Tag 1.0.0。运维确认 Web01 暂无 Registry UI，本轮不新增。
+
+### 13.2 App01 钱包配置现状
+
+- Broker：10.1.122.84:9092、10.1.122.92:9092、10.1.122.198:9092。
+- CLIENT 9092：SASL_PLAINTEXT / SCRAM-SHA-512，TLS 关闭，不需要 CA、Truststore 或客户端证书。
+- YAML 已切换到 Topic：p9-operator-node01-wallet-events。
+- YAML 已启用 WalletRuntimeConf.KafkaSASL，Mechanism 为 SCRAM-SHA-512；真实 Username/Password 仅保存在服务器。用户在聊天中将数据库和 Kafka 账号密码替换为 aa 作为脱敏占位值，不能把它当作实际凭据。
+- 钱包采用固定 Partition + PostgreSQL Checkpoint，不使用 Consumer Group 或 Transactional ID。
+
+### 13.3 最近一次启动日志
+
+日志时间：2026-12-07T14:33:11+08:00。
+
+- Ent 执行了 member_wallet、member_wallet_checkpoint、member_wallet_ledger 等表结构查询。
+- PostgreSQL 执行了按 Topic 查询 member_wallet_checkpoint 的 SQL；日志没有返回行数或结果集，Checkpoint 是否为空仍待 SQL 核实。
+- Consumer 创建失败，错误为：describe Kafka topic p9-operator-node01-wallet-events: UNKNOWN_TOPIC_OR_PARTITION: This server does not host this topic-partition.
+- 该错误已不同于最初的 SASL 连接错误，表示当前请求收到了 Kafka Topic/Partition 元数据错误。可能原因包括 Topic 不存在、元数据尚未可见或 Broker 未托管对应分区；根因尚未确认。
+- 日志经 logx.Must 触发 fatal，服务启动未成功。日志之后容器的当前状态尚未重新核实。
+
+### 13.4 待核查事项
+
+1. 确认 App01 Kafka 容器内 CLI 工具是否存在及实际路径。
+2. 使用 node01 业务凭据，以 SASL_PLAINTEXT / SCRAM-SHA-512 验证客户端连接；不得输出凭据。
+3. 查询目标 Topic 是否存在，并核对 32 Partition、Replication Factor 3、min.insync.replicas=2、cleanup.policy=delete、retention.ms=-1、retention.bytes=-1。
+4. 查询每个 Partition 的 Earliest/Latest Offset；首次初始化必须全部为 0。
+5. 只读查询 PostgreSQL 中该 Topic 的 Checkpoint 行数、Partition 覆盖和 next_offset。
+6. 根据实测结果决定是否需要创建 Topic；创建前确认业务账号权限和用户授权。
+7. 符合初始化条件后，仅启动/重建 member-wallet-rpc，验证 Consumer 正常启动及实际收发。
+
+当前尚未确认 Topic 是否存在、Topic 配置/Offset、Checkpoint 实际内容及业务账号 ACL；尚未创建 Topic，也未修改 Kafka 服务端配置或其他同事服务。不得删除或重置 Checkpoint、清理 Topic 消息或通过关闭幂等生产规避问题。
+

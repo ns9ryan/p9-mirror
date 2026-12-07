@@ -26,9 +26,11 @@
 
 ## 最新专项更新（2026-12-07）
 
-- 外网 CLIENT 9092 当前使用 SASL_PLAINTEXT / SCRAM-SHA-512，TLS 关闭（12 月 4 日运维三 Broker CLI 认证反馈、12 月 7 日 App01 实测）。12 月 3 日 SASL_SSL 为历史快照；Kafbat 当前配置尚待核实。
-- 业务账号的 Topic、Consumer Group、Transactional ID ACL 前缀及钱包节点 Topic 命名见 infrastructure.md 第 17 节；App01 钱包实际挂载及配置见 project-services.md 第 11 节。
-- 钱包代码适配已静态复核，下一步为本地测试、镜像构建/推送、新 Topic 核实及单服务部署；尚未执行服务器修改或重启。
+- 外网 Kafka CLIENT 9092 使用 SASL_PLAINTEXT / SCRAM-SHA-512，TLS 关闭；业务客户端不需要 CA/Truststore。CONTROLLER 9093、INTERNAL 9094 仍使用 SSL。Kafbat 当前配置尚待核实。
+- 钱包 node01 Topic 为 p9-operator-node01-wallet-events，目标规格及 ACL 前缀见 infrastructure.md 第 17 节。钱包采用固定 Partition + PostgreSQL Checkpoint，不使用 Consumer Group 或 Transactional ID。
+- 钱包镜像 1.0.0 已由开发机推送至 Web01 外网 Registry，App01 从 Web01 内网 Registry 拉取成功；镜像 ID/Digest 为 sha256:ce777fc529f926ef27d18fc8cfe272e06dc338d0ee41848a6612e2b3ac016abd。
+- App01 钱包 YAML 已切换到 node01 Topic 并启用 SCRAM-SHA-512；启动日志返回 UNKNOWN_TOPIC_OR_PARTITION。Topic 是否存在、分区/副本/配置/Offset 及 PostgreSQL Checkpoint 实际行数尚待只读核实。
+- Registry 暂无 UI，运维确认暂不新增。当前不修改 Kafka 服务端配置，不启动其他服务；详细状态见 project-services.md 第 13 节。
 
 ## 实地核查进度
 

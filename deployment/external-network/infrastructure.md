@@ -665,4 +665,4 @@ Doris FE/BE 使用 host 网络模式，Compose 未配置 `ports`；其宿主机�
 - 外网测试环境共用 Kafka 集群，node01 使用 `p9-operator-node01-wallet-events`，node02 后续使用 `p9-operator-node02-wallet-events`；旧名称不符合运维公布的 ACL 前缀。用户已确认外网尚无业务数据、允许切换 Topic；新 Topic 是否存在尚待核实。
 - 钱包 Topic 要求 32 Partition、3 Replica、min.insync.replicas=2、cleanup.policy=delete、retention.ms=-1、retention.bytes=-1；Producer 保留 acks=all 和幂等生产。新 Topic 首次初始化要求所有分区起止 Offset 均为 0。
 - 钱包固定 Partition 消费，使用 PostgreSQL Checkpoint，不配置 Consumer Group 或 Transactional ID。不得通过删除 Checkpoint、重置 Offset 或关闭幂等生产规避故障。
-- 新 Topic 创建及权限验证、镜像部署与实际收发尚未完成。未经授权不修改 Kafka 服务端及其他服务。
+- 2026-12-07 后续进展：钱包镜像 1.0.0 已推送至 Web01 外网 Registry，并由 App01 内网 Registry 拉取成功；Digest 为 sha256:ce777fc529f926ef27d18fc8cfe272e06dc338d0ee41848a6612e2b3ac016abd。App01 钱包启动时对 p9-operator-node01-wallet-events 返回 UNKNOWN_TOPIC_OR_PARTITION。Topic 存在性、分区/副本/配置/Offset、Checkpoint 实际行数及 ACL 尚待核实；尚未创建 Topic，也未修改 Kafka 服务端配置或其他服务。详见 project-services.md 第 13 节。
