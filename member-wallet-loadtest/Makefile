@@ -33,23 +33,23 @@ help:
 
 # RPC 连通性测试
 ping:
-	$(GO) run . -mode ping -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)"
+	$(GO) run . ping -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)"
 
 # 准备测试钱包
 prepare:
-	$(GO) run . -mode prepare -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -wallets "$(WALLETS)" -wallet-concurrency "$(WALLET_CONCURRENCY)" -member-id-start "$(MEMBER_ID_START)" -partitions "$(PARTITIONS)"
+	$(GO) run . prepare -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -wallets "$(WALLETS)" -wallet-concurrency "$(WALLET_CONCURRENCY)" -member-id-start "$(MEMBER_ID_START)" -partitions "$(PARTITIONS)"
 
 # 单笔存款测试
 deposit:
-	$(GO) run . -mode deposit -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -member-global-id "$(MEMBER_GLOBAL_ID)" -amount "$(AMOUNT)"
+	$(GO) run . deposit -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -member-global-id "$(MEMBER_GLOBAL_ID)" -amount "$(AMOUNT)"
 
 # 同钱包并发存款测试
 concurrent:
-	$(GO) run . -mode concurrent -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -member-global-id "$(MEMBER_GLOBAL_ID)" -amount "$(AMOUNT)" -concurrency "$(CONCURRENCY)"
+	$(GO) run . concurrent -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -member-global-id "$(MEMBER_GLOBAL_ID)" -amount "$(AMOUNT)" -concurrency "$(CONCURRENCY)"
 
 # 多钱包并发存款测试
 multi-wallet:
-	$(GO) run . -mode multi-wallet -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -wallets "$(WALLETS)" -wallet-concurrency "$(WALLET_CONCURRENCY)" -member-id-start "$(MEMBER_ID_START)" -partitions "$(PARTITIONS)" -amount "$(AMOUNT)" -concurrency "$(CONCURRENCY)"
+	$(GO) run . multi-wallet -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -wallets "$(WALLETS)" -wallet-concurrency "$(WALLET_CONCURRENCY)" -member-id-start "$(MEMBER_ID_START)" -partitions "$(PARTITIONS)" -amount "$(AMOUNT)" -concurrency "$(CONCURRENCY)"
 
 # 格式化代码
 fmt:
