@@ -10,10 +10,10 @@ import (
 
 // SASLConfig 配置 Kafka SASL 认证
 type SASLConfig struct {
-	Enabled   bool   // 是否启用 SASL
-	Mechanism string // 认证机制
-	Username  string // 认证用户名
-	Password  string // 认证密码
+	Enabled   bool   `json:",default=false"` // 是否启用 SASL
+	Mechanism string `json:",optional"`      // 认证机制
+	Username  string `json:",optional"`      // 认证用户名
+	Password  string `json:",optional"`      // 认证密码
 }
 
 // NewClient 创建统一配置的 Kafka Client, 未启用 SASL 时使用普通 PLAINTEXT 连接

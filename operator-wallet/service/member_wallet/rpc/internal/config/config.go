@@ -25,7 +25,7 @@ type WalletRuntimeConf struct {
 	// Kafka 配置
 	KafkaBrokers []string               // Kafka Broker 地址
 	KafkaTopic   string                 // 资金事件 Topic
-	KafkaSASL    kafkaclient.SASLConfig // 可选认证, 默认关闭
+	KafkaSASL    kafkaclient.SASLConfig `json:",optional"` // Kafka SASL 认证, 默认关闭
 
 	// 并发配置
 	ShardCount      int // Shard 数量, 必须与 Topic Partition 数量一致
