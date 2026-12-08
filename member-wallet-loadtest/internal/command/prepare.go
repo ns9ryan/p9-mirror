@@ -3,6 +3,7 @@ package command
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"strings"
 	"time"
@@ -22,11 +23,7 @@ type prepareConfig struct {
 }
 
 // bind 绑定钱包准备参数
-func (c *prepareConfig) bind(fs interface {
-	StringVar(*string, string, string, string)
-	IntVar(*int, string, int, string)
-	Int64Var(*int64, string, int64, string)
-}) {
+func (c *prepareConfig) bind(fs *flag.FlagSet) {
 	fs.StringVar(&c.currencyCode, "currency-code", "USDT", "钱包结算币种")
 	fs.IntVar(&c.walletCount, "wallets", 128, "测试钱包数量")
 	fs.IntVar(&c.walletConcurrency, "wallet-concurrency", 20, "钱包准备并发数")
