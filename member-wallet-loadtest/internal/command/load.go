@@ -109,35 +109,39 @@ func runLoad(ctx context.Context, args []string) error {
 
 // printLoadResult 输出持续负载测试结果
 func printLoadResult(result operation.LoadDepositResult) {
-	fmt.Println("\n持续负载测试结果")
+	fmt.Println("\n========== 钱包 RPC 压测结果 ==========")
 
-	// 请求数量
-	fmt.Printf("理论请求数:       %d\n", result.ExpectedRequests)
-	fmt.Printf("调度请求数:       %d\n", result.ScheduledRequests)
-	fmt.Printf("调度遗漏数:       %d\n", result.SchedulerMissedRequests)
-	fmt.Printf("并发受限跳过数:   %d\n", result.RejectedRequests)
-	fmt.Printf("停止时未发起数:   %d\n", result.SkippedBeforeStartRequests)
-	fmt.Printf("实际发起数:       %d\n", result.StartedRequests)
+	// 请求结果
+	fmt.Printf("目标 TPS:          %d\n", result.TargetTPS)
+	fmt.Printf("实际发起请求数:    %d\n", result.StartedRequests)
+	fmt.Printf("成功请求数:        %d\n", result.SuccessRequests)
+	fmt.Printf("失败请求数:        %d\n", result.FailedRequests)
 
-	// 执行结果
-	fmt.Printf("成功请求数:       %d\n", result.SuccessRequests)
-	fmt.Printf("失败请求数:       %d\n", result.FailedRequests)
-	fmt.Printf("最大在途并发:     %d\n", result.MaxInFlight)
-
-	// 吞吐量
-	fmt.Printf("目标 TPS:         %d\n", result.TargetTPS)
-	fmt.Printf("调度 TPS:         %.2f\n", result.ScheduledTPS)
-	fmt.Printf("任务提交 TPS:     %.2f\n", result.DispatchedTPS)
-	fmt.Printf("整体成功 TPS:     %.2f\n", result.ActualTPS)
-
-	// 测试耗时
-	fmt.Printf("负载持续时间:     %s\n", result.LoadElapsed)
-	fmt.Printf("总耗时(含排空):   %s\n", result.TotalElapsed)
+	// 吞吐量与并发
+	fmt.Printf("实际成功 TPS:      %.2f\n", result.ActualTPS)
+	fmt.Printf("最大在途并发:      %d\n", result.MaxInFlight)
 
 	// 请求延迟
-	fmt.Printf("平均请求耗时:     %s\n", result.AvgLatency)
-	fmt.Printf("P50 请求耗时:     %s\n", result.P50Latency)
-	fmt.Printf("P95 请求耗时:     %s\n", result.P95Latency)
-	fmt.Printf("P99 请求耗时:     %s\n", result.P99Latency)
-	fmt.Printf("最大请求耗时:     %s\n", result.MaxLatency)
+	fmt.Printf("平均请求耗时:      %s\n", result.AvgLatency)
+	fmt.Printf("P95 请求耗时:      %s\n", result.P95Latency)
+	fmt.Printf("P99 请求耗时:      %s\n", result.P99Latency)
+
+	// 测试耗时
+	drainElapsed := result.TotalElapsed - result.LoadElapsed
+	if drainElapsed < 0 {
+		drainElapsed = 0
+	}
+
+	fmt.Printf("负载持续时间:      %s\n", result.LoadElapsed)
+	fmt.Printf("请求排空耗时:      %s\n", drainElapsed)
+
+	// 仅在出现调度异常时输出诊断信息
+	if result.SchedulerMissedRequests > 0 {
+		fmt.Printf("调度遗漏数:        %d\n", result.SchedulerMissedRequests)
+	}
+	if result.RejectedRequests > 0 {
+		fmt.Printf("并发受限跳过数:    %d\n", result.RejectedRequests)
+	}
+
+	fmt.Println("=======================================")
 }

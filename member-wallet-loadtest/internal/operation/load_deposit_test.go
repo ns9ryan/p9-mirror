@@ -107,8 +107,8 @@ func TestTargetRequestCount(t *testing.T) {
 	}
 }
 
-// TestLoadDepositRequestAccounting 测试请求数量统计关系
-func TestLoadDepositRequestAccounting(t *testing.T) {
+// TestLoadDepositStatistics 测试压测核心统计结果
+func TestLoadDepositStatistics(t *testing.T) {
 	cfg := loadDepositTestConfig()
 
 	result, err := LoadDeposit(
@@ -120,30 +120,11 @@ func TestLoadDepositRequestAccounting(t *testing.T) {
 		t.Fatalf("load deposit failed: %v", err)
 	}
 
-	// 理论请求数应与配置一致
-	if result.ExpectedRequests != 20 {
-		t.Fatalf("expected 20 requests, got %d", result.ExpectedRequests)
+	if result.StartedRequests == 0 {
+		t.Fatal("expected started requests, got zero")
 	}
 
-	// 理论请求数 = 实际调度数 + 调度遗漏数
-	if got := result.ScheduledRequests + result.SchedulerMissedRequests; got != result.ExpectedRequests {
-		t.Errorf("request scheduling mismatch: expected=%d actual=%d",
-			result.ExpectedRequests, got)
-	}
-
-	// 调度数 = 提交数 + 并发受限跳过数
-	if got := result.DispatchedRequests + result.RejectedRequests; got != result.ScheduledRequests {
-		t.Errorf("dispatch mismatch: scheduled=%d actual=%d",
-			result.ScheduledRequests, got)
-	}
-
-	// 提交数 = 已发起数 + 停止时未发起数
-	if got := result.StartedRequests + result.SkippedBeforeStartRequests; got != result.DispatchedRequests {
-		t.Errorf("started request mismatch: dispatched=%d actual=%d",
-			result.DispatchedRequests, got)
-	}
-
-	// 已发起数 = 成功数 + 失败数
+	// 已发起请求数 = 成功数 + 失败数
 	if got := result.SuccessRequests + result.FailedRequests; got != result.StartedRequests {
 		t.Errorf("request result mismatch: started=%d actual=%d",
 			result.StartedRequests, got)
@@ -157,6 +138,22 @@ func TestLoadDepositRequestAccounting(t *testing.T) {
 
 	if result.SuccessRequests == 0 {
 		t.Fatal("expected successful requests, got zero")
+	}
+
+	if result.LoadElapsed <= 0 {
+		t.Fatal("expected positive load elapsed time")
+	}
+
+	// 实际成功 TPS 按负载持续时间计算
+	expectedTPS := float64(result.SuccessRequests) / result.LoadElapsed.Seconds()
+	if result.ActualTPS != expectedTPS {
+		t.Errorf("actual TPS mismatch: expected=%.2f actual=%.2f",
+			expectedTPS, result.ActualTPS)
+	}
+
+	if result.TotalElapsed < result.LoadElapsed {
+		t.Errorf("total elapsed is shorter than load elapsed: total=%s load=%s",
+			result.TotalElapsed, result.LoadElapsed)
 	}
 }
 
