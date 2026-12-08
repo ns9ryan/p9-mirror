@@ -118,8 +118,8 @@ func printLoadResult(result operation.LoadDepositResult) {
 	fmt.Printf("失败请求数:        %d\n", result.FailedRequests)
 
 	// 吞吐量与并发
-	fmt.Printf("实际成功 TPS:      %.2f\n", result.ActualTPS)
-	fmt.Printf("最大在途并发:      %d\n", result.MaxInFlight)
+	fmt.Printf("整体成功 TPS（含排空）: %.2f\n", result.ActualTPS)
+	fmt.Printf("最大在途并发:      	%d\n", result.MaxInFlight)
 
 	// 请求延迟
 	fmt.Printf("平均请求耗时:      %s\n", result.AvgLatency)
@@ -127,10 +127,7 @@ func printLoadResult(result operation.LoadDepositResult) {
 	fmt.Printf("P99 请求耗时:      %s\n", result.P99Latency)
 
 	// 测试耗时
-	drainElapsed := result.TotalElapsed - result.LoadElapsed
-	if drainElapsed < 0 {
-		drainElapsed = 0
-	}
+	drainElapsed := max(result.TotalElapsed-result.LoadElapsed, 0)
 
 	fmt.Printf("负载持续时间:      %s\n", result.LoadElapsed)
 	fmt.Printf("请求排空耗时:      %s\n", drainElapsed)

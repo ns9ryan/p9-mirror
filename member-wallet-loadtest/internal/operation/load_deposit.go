@@ -44,7 +44,7 @@ type LoadDepositResult struct {
 	TotalElapsed time.Duration // 包含请求排空的总耗时
 
 	// 吞吐量
-	ActualTPS float64 // 实际成功 TPS
+	ActualTPS float64 // 整体成功 TPS（包含请求排空时间）
 
 	// 请求延迟
 	AvgLatency time.Duration // 平均请求耗时
@@ -288,9 +288,9 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 		TotalElapsed:            totalElapsed,    // 包含在途请求排空的总耗时
 	}
 
-	// 按负载持续时间计算实际成功 TPS
-	if loadElapsed > 0 {
-		result.ActualTPS = float64(succeeded) / loadElapsed.Seconds()
+	// 按包含请求排空的总耗时计算整体成功 TPS
+	if totalElapsed > 0 {
+		result.ActualTPS = float64(succeeded) / totalElapsed.Seconds()
 	}
 
 	// 统计请求延迟
