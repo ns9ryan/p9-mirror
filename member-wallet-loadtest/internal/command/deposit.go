@@ -75,6 +75,18 @@ func runDeposit(ctx context.Context, args []string) error {
 	return rpc.withClient(ctx, func(client memberwalletrpc.MemberWalletClient) error {
 		result, err := operation.Deposit(ctx, client, cfg.config(rpc.timeout))
 		if err != nil {
+			if result.OperationID != "" {
+				fmt.Println("\n单笔存款结果待核对")
+				fmt.Printf("操作唯一标识:   %s\n", result.OperationID)
+				fmt.Printf("存款订单号:     %s\n", result.OrderNo)
+				fmt.Printf("操作前余额:     %d\n", result.BeforeBalance)
+				fmt.Printf("操作前版本:     %d\n", result.BeforeVersion)
+				fmt.Printf("本次测试耗时:   %s\n", result.Elapsed)
+
+				fmt.Println("\n注意: 如果 RPC 超时或连接中断, 服务端可能已经处理请求")
+				fmt.Println("请先根据 OperationID 或 OrderNo 查询流水, 确认是否入账, 不要直接更换标识重试")
+			}
+
 			return err
 		}
 

@@ -81,10 +81,7 @@ func parseFlags(fs *flag.FlagSet, args []string) error {
 	}
 
 	if fs.NArg() > 0 {
-		return fmt.Errorf("%s: unexpected arguments: %s",
-			fs.Name(),
-			strings.Join(fs.Args(), " "),
-		)
+		return fmt.Errorf("%s: unexpected arguments: %s", fs.Name(), strings.Join(fs.Args(), " "))
 	}
 
 	return nil

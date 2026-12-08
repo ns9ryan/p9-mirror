@@ -91,6 +91,15 @@ func Deposit(ctx context.Context, client memberwalletrpc.MemberWalletClient, cfg
 		return DepositResult{}, errors.New("deposit: expected version overflow")
 	}
 
+	// 保留操作标识和操作前状态, 便于请求结果不明确时核对
+	result := DepositResult{
+		OperationID: operationID, // 钱包操作唯一标识
+		OrderNo:     orderNo,     // 存款订单号
+
+		BeforeBalance: before.GetBalance(), // 操作前可用余额
+		BeforeVersion: before.GetVersion(), // 操作前钱包版本
+	}
+
 	// 提交存款本金入账
 	depositCtx, cancel := context.WithTimeout(ctx, cfg.Timeout)
 	_, err = client.DepositCredit(depositCtx, &depositpb.DepositCreditRequest{
@@ -102,7 +111,8 @@ func Deposit(ctx context.Context, client memberwalletrpc.MemberWalletClient, cfg
 	})
 	cancel()
 	if err != nil {
-		return DepositResult{}, fmt.Errorf("deposit credit: %w", err)
+		result.Elapsed = time.Since(startedAt) // 本次测试耗时
+		return result, fmt.Errorf("deposit credit: %w", err)
 	}
 
 	// 查询操作后余额
@@ -112,21 +122,13 @@ func Deposit(ctx context.Context, client memberwalletrpc.MemberWalletClient, cfg
 	})
 	cancel()
 	if err != nil {
-		return DepositResult{}, fmt.Errorf("get balance after deposit: %w", err)
+		result.Elapsed = time.Since(startedAt) // 本次测试耗时
+		return result, fmt.Errorf("get balance after deposit: %w", err)
 	}
 
-	result := DepositResult{
-		OperationID: operationID, // 钱包操作唯一标识
-		OrderNo:     orderNo,     // 存款订单号
-
-		BeforeBalance: before.GetBalance(), // 操作前可用余额
-		AfterBalance:  after.GetBalance(),  // 操作后可用余额
-
-		BeforeVersion: before.GetVersion(), // 操作前钱包版本
-		AfterVersion:  after.GetVersion(),  // 操作后钱包版本
-
-		Elapsed: time.Since(startedAt), // 本次测试耗时
-	}
+	result.AfterBalance = after.GetBalance() // 操作后可用余额
+	result.AfterVersion = after.GetVersion() // 操作后钱包版本
+	result.Elapsed = time.Since(startedAt)   // 本次测试耗时
 
 	// 验证本次操作的余额和版本变化
 	expectedBalance := before.GetBalance() + cfg.Amount
