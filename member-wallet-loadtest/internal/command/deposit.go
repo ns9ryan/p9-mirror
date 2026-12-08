@@ -83,7 +83,7 @@ func runDeposit(ctx context.Context, args []string) error {
 				fmt.Printf("操作前版本:     %d\n", result.BeforeVersion)
 				fmt.Printf("本次测试耗时:   %s\n", result.Elapsed)
 
-				fmt.Println("\n注意: 如果 RPC 超时或连接中断, 服务端可能已经处理请求")
+				fmt.Println("\n注意: 本次存款未获得完整结果, 服务端可能已经处理请求")
 				fmt.Println("请先根据 OperationID 或 OrderNo 查询流水, 确认是否入账, 不要直接更换标识重试")
 			}
 

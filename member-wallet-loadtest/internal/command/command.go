@@ -24,11 +24,13 @@ const usage = `会员钱包压力测试工具
   deposit       单笔存款测试
   concurrent    同钱包并发存款测试
   multi-wallet  多钱包并发存款测试
+  load          持续负载测试
   help          显示命令帮助
 
 示例:
   member-wallet-loadtest ping -addr 127.0.0.1:39005
   member-wallet-loadtest multi-wallet -wallets 5000 -concurrency 500
+  member-wallet-loadtest load -tps 2000 -duration 60s -concurrency 500
 `
 
 // Run 解析并执行指定命令
@@ -56,6 +58,8 @@ func Run(ctx context.Context, args []string) error {
 		return runConcurrent(ctx, args[1:])
 	case "multi-wallet":
 		return runMultiWallet(ctx, args[1:])
+	case "load":
+		return runLoad(ctx, args[1:])
 	default:
 		return fmt.Errorf("unknown command %q\n\n%s", args[0], usage)
 	}

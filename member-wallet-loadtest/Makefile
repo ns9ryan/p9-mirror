@@ -17,7 +17,11 @@ MEMBER_GLOBAL_ID ?=
 AMOUNT ?=
 CONCURRENCY ?= 20
 
-.PHONY: help ping prepare deposit concurrent multi-wallet fmt test build
+# 持续负载测试配置
+TPS ?= 1000
+DURATION ?= 60s
+
+.PHONY: help ping prepare deposit concurrent multi-wallet load fmt test build
 
 # 显示命令帮助
 help:
@@ -27,6 +31,7 @@ help:
 	@echo   make deposit
 	@echo   make concurrent
 	@echo   make multi-wallet
+	@echo   make load
 	@echo   make fmt
 	@echo   make test
 	@echo   make build
@@ -50,6 +55,10 @@ concurrent:
 # 多钱包并发存款测试
 multi-wallet:
 	$(GO) run . multi-wallet -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -wallets "$(WALLETS)" -wallet-concurrency "$(WALLET_CONCURRENCY)" -member-id-start "$(MEMBER_ID_START)" -partitions "$(PARTITIONS)" -amount "$(AMOUNT)" -concurrency "$(CONCURRENCY)"
+
+# 持续负载测试
+load:
+	$(GO) run . load -addr "$(ADDR)" -operator-code "$(OPERATOR_CODE)" -timeout "$(TIMEOUT)" -currency-code "$(CURRENCY_CODE)" -wallets "$(WALLETS)" -wallet-concurrency "$(WALLET_CONCURRENCY)" -member-id-start "$(MEMBER_ID_START)" -partitions "$(PARTITIONS)" $(if $(strip $(AMOUNT)),-amount "$(AMOUNT)") -tps "$(TPS)" -duration "$(DURATION)" -concurrency "$(CONCURRENCY)"
 
 # 格式化代码
 fmt:
