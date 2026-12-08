@@ -116,6 +116,7 @@ func printLoadResult(result operation.LoadDepositResult) {
 	fmt.Printf("调度请求数:       %d\n", result.ScheduledRequests)
 	fmt.Printf("调度遗漏数:       %d\n", result.SchedulerMissedRequests)
 	fmt.Printf("并发受限跳过数:   %d\n", result.RejectedRequests)
+	fmt.Printf("停止时未发起数:   %d\n", result.SkippedBeforeStartRequests)
 	fmt.Printf("实际发起数:       %d\n", result.StartedRequests)
 
 	// 执行结果
@@ -126,8 +127,8 @@ func printLoadResult(result operation.LoadDepositResult) {
 	// 吞吐量
 	fmt.Printf("目标 TPS:         %d\n", result.TargetTPS)
 	fmt.Printf("调度 TPS:         %.2f\n", result.ScheduledTPS)
-	fmt.Printf("实际发起 TPS:     %.2f\n", result.DispatchedTPS)
-	fmt.Printf("实际成功 TPS:     %.2f\n", result.ActualTPS)
+	fmt.Printf("Worker 接收 TPS:  %.2f\n", result.DispatchedTPS)
+	fmt.Printf("整体成功 TPS:     %.2f\n", result.ActualTPS)
 
 	// 测试耗时
 	fmt.Printf("负载持续时间:     %s\n", result.LoadElapsed)

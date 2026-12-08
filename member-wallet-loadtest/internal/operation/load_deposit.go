@@ -29,24 +29,30 @@ type LoadDepositConfig struct {
 type LoadDepositResult struct {
 	TargetTPS int // 目标 TPS
 
-	ExpectedRequests        int64 // 理论请求数
-	ScheduledRequests       int64 // 调度器处理的请求数
-	SchedulerMissedRequests int64 // 调度器遗漏的请求数
-	DispatchedRequests      int64 // 实际提交给 Worker 的请求数
-	RejectedRequests        int64 // 因并发容量不足而跳过的请求数
+	// 请求调度
+	ExpectedRequests           int64 // 理论请求数
+	ScheduledRequests          int64 // 调度器处理的请求数
+	SchedulerMissedRequests    int64 // 调度器遗漏的请求数
+	DispatchedRequests         int64 // 提交给 Worker 的请求数
+	RejectedRequests           int64 // 因并发容量不足而跳过的请求数
+	SkippedBeforeStartRequests int64 // 停止时尚未发起 RPC 的请求数
 
+	// 请求执行
 	StartedRequests int64 // 已发起 RPC 的请求数
 	SuccessRequests int64 // 成功请求数
 	FailedRequests  int64 // 失败请求数
 	MaxInFlight     int   // 实际最大在途请求数
 
+	// 测试耗时
 	LoadElapsed  time.Duration // 负载调度时间
-	TotalElapsed time.Duration // 包含在途请求排空的总耗时
+	TotalElapsed time.Duration // 包含请求排空的总耗时
 
+	// 吞吐量
 	ScheduledTPS  float64 // 调度 TPS
-	DispatchedTPS float64 // 实际发起 TPS
-	ActualTPS     float64 // 实际成功 TPS
+	DispatchedTPS float64 // 提交给 Worker 的 TPS
+	ActualTPS     float64 // 整体成功 TPS
 
+	// 请求延迟
 	AvgLatency time.Duration // 平均请求耗时
 	P50Latency time.Duration // P50 请求耗时
 	P95Latency time.Duration // P95 请求耗时
@@ -110,16 +116,27 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 	// 同时限制已排队和正在执行的请求
 	slots := make(chan struct{}, concurrency)
 
+	// 停止调度不主动取消已经发起的 RPC
+	rpcParentCtx := context.WithoutCancel(ctx)
+
+	// 保留调用方原有截止时间
+	if deadline, ok := ctx.Deadline(); ok {
+		var cancel context.CancelFunc
+		rpcParentCtx, cancel = context.WithDeadline(rpcParentCtx, deadline)
+		defer cancel()
+	}
+
 	// 请求统计由 Worker 并发更新
 	var (
-		statsMu      sync.Mutex      // 请求统计互斥锁
-		started      int64           // 已发起的 RPC 请求数
-		succeeded    int64           // RPC 成功请求数
-		failed       int64           // RPC 失败请求数
-		inFlight     int             // 当前正在执行的 RPC 请求数
-		maxInFlight  int             // 实际最大同时执行的 RPC 请求数
-		totalLatency time.Duration   // 所有请求的总耗时
-		latencies    []time.Duration // 每个请求的耗时, 用于计算延迟分位数
+		statsMu            sync.Mutex
+		started            int64           // 已发起的 RPC 请求数
+		succeeded          int64           // RPC 成功请求数
+		failed             int64           // RPC 失败请求数
+		skippedBeforeStart int64           // 停止时尚未发起的请求数
+		inFlight           int             // 当前正在执行的 RPC 请求数
+		maxInFlight        int             // 最大同时执行的 RPC 请求数
+		totalLatency       time.Duration   // 所有请求的总耗时
+		latencies          []time.Duration // 每个请求的耗时
 	)
 
 	var wg sync.WaitGroup
@@ -131,6 +148,16 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 			defer wg.Done()
 
 			for w := range jobs {
+				// 停止调度后, 不再启动尚未执行的请求
+				if ctx.Err() != nil {
+					statsMu.Lock()
+					skippedBeforeStart++
+					statsMu.Unlock()
+
+					<-slots
+					continue
+				}
+
 				operationID := uuid.NewString()
 				orderNo := "LOADTEST-" + uuid.NewString()
 
@@ -145,7 +172,8 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 				}
 				statsMu.Unlock()
 
-				rpcCtx, cancel := context.WithTimeout(ctx, cfg.Timeout)
+				// 已发起的 RPC 独立使用单次超时, 不受停止调度的取消信号影响
+				rpcCtx, cancel := context.WithTimeout(rpcParentCtx, cfg.Timeout)
 
 				_, err := client.DepositCredit(rpcCtx, &depositpb.DepositCreditRequest{
 					MemberGlobalId: w.MemberGlobalID, // 会员全局唯一标识
@@ -171,7 +199,7 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 				}
 				statsMu.Unlock()
 
-				// 请求结束后释放一个并发位置
+				// 请求结束后释放并发容量
 				<-slots
 			}
 		}()
@@ -179,21 +207,26 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 
 	// 调度统计由当前 Goroutine 独占
 	var (
-		scheduled   int64 // 调度器处理的请求总数
-		dispatched  int64 // 成功提交给 Worker 的请求数
+		scheduled   int64 // 调度器处理的请求数
+		dispatched  int64 // 提交给 Worker 的请求数
 		rejected    int64 // 因并发容量不足而跳过的请求数
 		walletIndex int   // 当前选取的钱包索引
 	)
 
-	// 调度一个请求, 不允许超过最大在途容量
+	// 调度一个请求, 不等待已有请求完成
 	dispatch := func() {
+		if ctx.Err() != nil {
+			return
+		}
+
 		scheduled++
 
 		select {
-		// 占用一个并发位置
 		case slots <- struct{}{}:
+			// 每个排队或执行中的请求都占有一个 slot
 			jobs <- cfg.Wallets[walletIndex]
-			walletIndex = (walletIndex + 1) % len(cfg.Wallets) // 钱包索引向后移动一位, 最后一位会回到第一位索引
+
+			walletIndex = (walletIndex + 1) % len(cfg.Wallets)
 			dispatched++
 
 		default:
@@ -206,21 +239,26 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 	ticker := time.NewTicker(interval)
 	timer := time.NewTimer(cfg.Duration)
 
-	// 第一笔请求立即发出
-	dispatch()
-
 	loadElapsed := cfg.Duration
 	var stopErr error
 
-	running := true
+	// 第一笔请求立即发出
+	running := ctx.Err() == nil
 
-	// 按固定间隔调度请求, 直到测试时间结束或上下文取消
+	if running {
+		dispatch()
+	} else {
+		stopErr = ctx.Err()
+		loadElapsed = 0
+	}
+
+	// 按固定间隔调度请求
 	for running {
 		select {
 		case <-ticker.C:
 			if err := ctx.Err(); err != nil {
 				stopErr = err
-				loadElapsed = time.Since(startedAt)
+				loadElapsed = min(time.Since(startedAt), cfg.Duration)
 				running = false
 				continue
 			}
@@ -231,7 +269,7 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 				continue
 			}
 
-			// 当前处理的请求总数小于理论请求数时, 才发起调度
+			// 只调度理论请求数量以内的请求
 			if scheduled < targetRequests {
 				dispatch()
 			}
@@ -243,7 +281,6 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 		case <-ctx.Done():
 			stopErr = ctx.Err()
 			loadElapsed = min(time.Since(startedAt), cfg.Duration)
-
 			running = false
 		}
 	}
@@ -251,22 +288,23 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 	ticker.Stop()
 	timer.Stop()
 
-	// 停止产生新请求, 等待已提交的请求完成
+	// 停止产生新请求, 等待已提交任务处理完毕
 	close(jobs)
 	wg.Wait()
 
 	totalElapsed := time.Since(startedAt)
 
-	// 生成最终统计结果
+	// 汇总最终统计结果
 	statsMu.Lock()
 
 	result := LoadDepositResult{
 		TargetTPS: cfg.TargetTPS, // 目标 TPS
 
-		ExpectedRequests:   targetRequestCount(cfg.TargetTPS, loadElapsed), // 理论请求数
-		ScheduledRequests:  scheduled,                                      // 调度器处理的请求数
-		DispatchedRequests: dispatched,                                     // 实际提交给 Worker 的请求数
-		RejectedRequests:   rejected,                                       // 因并发容量不足而跳过的请求数
+		ExpectedRequests:           targetRequestCount(cfg.TargetTPS, loadElapsed), // 理论请求数
+		ScheduledRequests:          scheduled,                                      // 调度器处理的请求数
+		DispatchedRequests:         dispatched,                                     // 实际提交给 Worker 的请求数
+		RejectedRequests:           rejected,                                       // 因并发容量不足而跳过的请求数
+		SkippedBeforeStartRequests: skippedBeforeStart,                             // 已提交但停止时尚未发起 RPC 的请求数
 
 		StartedRequests: started,     // 已发起 RPC 的请求数
 		SuccessRequests: succeeded,   // 成功请求数
@@ -282,24 +320,28 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 		result.SchedulerMissedRequests = result.ExpectedRequests - scheduled
 	}
 
-	// 统计吞吐量
+	// 计算请求速率
 	if loadElapsed > 0 {
 		seconds := loadElapsed.Seconds()
 
 		result.ScheduledTPS = float64(scheduled) / seconds
 		result.DispatchedTPS = float64(dispatched) / seconds
-		result.ActualTPS = float64(succeeded) / seconds
+	}
+
+	// 整体成功吞吐量包含请求排空时间
+	if totalElapsed > 0 {
+		result.ActualTPS = float64(succeeded) / totalElapsed.Seconds()
 	}
 
 	// 统计请求延迟
 	if len(latencies) > 0 {
 		slices.Sort(latencies)
 
-		result.AvgLatency = totalLatency / time.Duration(len(latencies)) // 平均请求耗时
-		result.P50Latency = latencyPercentile(latencies, 50)             // P50 请求耗时
-		result.P95Latency = latencyPercentile(latencies, 95)             // P95 请求耗时
-		result.P99Latency = latencyPercentile(latencies, 99)             // P99 请求耗时
-		result.MaxLatency = latencies[len(latencies)-1]                  // 最大请求耗时
+		result.AvgLatency = totalLatency / time.Duration(len(latencies))
+		result.P50Latency = latencyPercentile(latencies, 50)
+		result.P95Latency = latencyPercentile(latencies, 95)
+		result.P99Latency = latencyPercentile(latencies, 99)
+		result.MaxLatency = latencies[len(latencies)-1]
 	}
 
 	statsMu.Unlock()
