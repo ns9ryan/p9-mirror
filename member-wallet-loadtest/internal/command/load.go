@@ -76,7 +76,7 @@ func runLoad(ctx context.Context, args []string) error {
 		fmt.Println("\n开始持续负载测试")
 		fmt.Printf("目标 TPS:       %d\n", targetTPS)
 		fmt.Printf("持续时间:       %s\n", duration)
-		fmt.Printf("最大并发数:     %d\n", min(concurrency, len(prepared)))
+		fmt.Printf("最大并发数:     %d\n", concurrency)
 		fmt.Printf("单笔金额:       %d\n", amount)
 
 		result, loadErr := operation.LoadDeposit(
@@ -127,7 +127,7 @@ func printLoadResult(result operation.LoadDepositResult) {
 	// 吞吐量
 	fmt.Printf("目标 TPS:         %d\n", result.TargetTPS)
 	fmt.Printf("调度 TPS:         %.2f\n", result.ScheduledTPS)
-	fmt.Printf("Worker 接收 TPS:  %.2f\n", result.DispatchedTPS)
+	fmt.Printf("任务提交 TPS:     %.2f\n", result.DispatchedTPS)
 	fmt.Printf("整体成功 TPS:     %.2f\n", result.ActualTPS)
 
 	// 测试耗时

@@ -107,14 +107,11 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 
 	// 确定实际并发数, 创建两个 Channel ========================================================
 
-	// 并发数不能超过钱包数量
-	concurrency := min(cfg.Concurrency, len(cfg.Wallets))
-
 	// 存放等待 Worker 执行的钱包任务
-	jobs := make(chan setup.Wallet, concurrency)
+	jobs := make(chan setup.Wallet, cfg.Concurrency)
 
 	// 同时限制已排队和正在执行的请求
-	slots := make(chan struct{}, concurrency)
+	slots := make(chan struct{}, cfg.Concurrency)
 
 	// 停止调度不主动取消已经发起的 RPC
 	rpcParentCtx := context.WithoutCancel(ctx)
@@ -140,10 +137,10 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 	)
 
 	var wg sync.WaitGroup
-	wg.Add(concurrency)
+	wg.Add(cfg.Concurrency)
 
 	// 启动固定数量的 Worker
-	for range concurrency {
+	for range cfg.Concurrency {
 		go func() {
 			defer wg.Done()
 
