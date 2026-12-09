@@ -399,3 +399,62 @@ func TestLoadDepositRPCTimeout(t *testing.T) {
 		t.Errorf("expected 0 successful requests, got %d", result.SuccessRequests)
 	}
 }
+
+// TestLoadDepositSchedulerCapacity 测试压测工具自身的调度能力
+func TestLoadDepositSchedulerCapacity(t *testing.T) {
+	// 手动执行性能测试, 避免影响日常单元测试
+	if testing.Short() {
+		t.Skip("skip scheduler capacity test")
+	}
+
+	cfg := LoadDepositConfig{
+		Wallets:     loadDepositTestWallets(128), // 模拟测试钱包
+		Amount:      1,                           // 单笔入账金额
+		TargetTPS:   1000,                        // 目标请求速率
+		Duration:    60 * time.Second,            // 持续测试时间
+		Concurrency: 500,                         // 最大并发请求数
+		Timeout:     5 * time.Second,             // 单次 RPC 超时时间
+	}
+
+	// 模拟 RPC 直接返回成功, 排除网络和服务端处理的影响
+	client := &loadDepositTestClient{}
+
+	result, err := LoadDeposit(context.Background(), client, cfg)
+	if err != nil {
+		t.Fatalf("load deposit failed: %v", err)
+	}
+
+	expectedRequests := targetRequestCount(cfg.TargetTPS, cfg.Duration)
+	missedRate := float64(result.SchedulerMissedRequests) / float64(expectedRequests) * 100
+
+	fmt.Println("\n========== 调度能力测试结果 ==========")
+
+	// 请求统计
+	fmt.Printf("目标 TPS:          %d\n", result.TargetTPS)
+	fmt.Printf("理论请求数:        %d\n", expectedRequests)
+	fmt.Printf("实际发起请求数:    %d\n", result.StartedRequests)
+	fmt.Printf("成功请求数:        %d\n", result.SuccessRequests)
+	fmt.Printf("失败请求数:        %d\n", result.FailedRequests)
+
+	// 调度与并发
+	fmt.Printf("整体成功 TPS:      %.2f\n", result.ActualTPS)
+	fmt.Printf("最大在途并发:      %d\n", result.MaxInFlight)
+	fmt.Printf("并发受限跳过数:    %d\n", result.RejectedRequests)
+	fmt.Printf("调度遗漏数:        %d\n", result.SchedulerMissedRequests)
+	fmt.Printf("调度遗漏率:        %.2f%%\n", missedRate)
+
+	// 请求延迟
+	fmt.Printf("平均请求耗时:      %s\n", result.AvgLatency)
+	fmt.Printf("P95 请求耗时:      %s\n", result.P95Latency)
+	fmt.Printf("P99 请求耗时:      %s\n", result.P99Latency)
+
+	// 测试耗时
+	fmt.Printf("负载持续时间:      %s\n", result.LoadElapsed)
+	fmt.Printf("测试总耗时:        %s\n", result.TotalElapsed)
+
+	fmt.Println("======================================")
+
+	if result.FailedRequests > 0 {
+		t.Fatalf("unexpected failed requests: %d", result.FailedRequests)
+	}
+}

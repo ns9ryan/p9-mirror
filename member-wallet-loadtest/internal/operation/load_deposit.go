@@ -271,10 +271,7 @@ func LoadDeposit(ctx context.Context, client memberwalletrpc.MemberWalletClient,
 	statsMu.Lock()
 
 	expectedRequests := targetRequestCount(cfg.TargetTPS, loadElapsed)
-	schedulerMissed := expectedRequests - scheduled
-	if schedulerMissed < 0 {
-		schedulerMissed = 0
-	}
+	schedulerMissed := max(expectedRequests-scheduled, 0)
 
 	result := LoadDepositResult{
 		TargetTPS:               cfg.TargetTPS,   // 目标 TPS
