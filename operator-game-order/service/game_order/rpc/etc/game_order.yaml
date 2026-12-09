@@ -1,10 +1,19 @@
 # RPC服务配置
-Name: game-order-rpc    # RPC服务名称
-ListenOn: 0.0.0.0:39010 # RPC监听地址
-Mode:     dev           # 运行模式
+Name: game-order-rpc            # RPC服务名称
+ListenOn: 0.0.0.0:39010         # RPC监听地址
+Mode:     dev                   # 运行模式
 
 # Etcd服务注册配置
 Etcd:
   Hosts:
-  - 192.168.10.220:2379 # Etcd地址
-  Key: game-order-rpc   # 服务注册Key
+  - 192.168.10.220:2379         # Etcd地址
+  Key: game-order-rpc           # 服务注册Key
+
+# 数据库配置
+DatabaseConf:
+  Host:     192.168.10.220      # 数据库地址
+  Port:     15441               # 数据库端口
+  DBName:   p9_operator         # 数据库名称
+  Username: root                # 数据库用户名
+  Password: root                # 数据库密码
+  SSLMode:  disable             # SSL模式
