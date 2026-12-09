@@ -20,10 +20,12 @@ GAME_ORDER_IMAGE := game-order-rpc
 GAME_ORDER_RPC_PROTO_PATH := service/game_order/rpc/proto
 ENT_DIR := ent
 
-# The repository of docker | Docker 仓库地址
+# ---- Docker 仓库配置 ----
+
 # Docker 开发仓库地址
 DOCKER_DEV_REGISTRY_HOST ?= 192.168.10.220:5000# Docker 开发仓库地址
 DOCKER_DEV_REPO ?= $(DOCKER_DEV_REGISTRY_HOST)/p9# Docker 开发仓库地址
+
 # Docker 公网仓库地址
 DOCKER_TEST_REGISTRY_HOST ?= # Docker 公网仓库地址
 DOCKER_TEST_REPO ?= $(DOCKER_TEST_REGISTRY_HOST)/p9# Docker 公网仓库地址
