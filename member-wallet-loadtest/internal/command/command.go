@@ -91,6 +91,19 @@ func parseFlags(fs *flag.FlagSet, args []string) error {
 	return nil
 }
 
+// flagWasSet 判断命令行是否显式指定了参数
+func flagWasSet(fs *flag.FlagSet, name string) bool {
+	found := false
+
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == name {
+			found = true
+		}
+	})
+
+	return found
+}
+
 // rpcConfig 钱包 RPC 公共配置
 type rpcConfig struct {
 	address      string        // RPC 服务地址

@@ -33,12 +33,16 @@ func runLoad(ctx context.Context, args []string) error {
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
+
+	wallets.memberIDStartExplicit = flagWasSet(fs, "member-id-start")
+
 	if err := rpc.validate(); err != nil {
 		return err
 	}
 	if err := wallets.validate(); err != nil {
 		return err
 	}
+
 	if amount <= 0 {
 		return errors.New("amount must be greater than zero")
 	}
@@ -57,12 +61,7 @@ func runLoad(ctx context.Context, args []string) error {
 
 	return rpc.withClient(ctx, func(client memberwalletrpc.MemberWalletClient) error {
 		// 准备测试钱包并预热 Actor
-		prepared, distribution, prepareElapsed, err := prepareWallets(
-			ctx,
-			client,
-			rpc,
-			wallets,
-		)
+		prepared, distribution, prepareElapsed, err := prepareWallets(ctx, client, rpc, wallets)
 		if err != nil {
 			return err
 		}
@@ -119,7 +118,7 @@ func printLoadResult(result operation.LoadDepositResult) {
 
 	// 吞吐量与并发
 	fmt.Printf("整体成功 TPS（含排空）: %.2f\n", result.ActualTPS)
-	fmt.Printf("最大在途并发:      	%d\n", result.MaxInFlight)
+	fmt.Printf("最大在途并发:          %d\n", result.MaxInFlight)
 
 	// 请求延迟
 	fmt.Printf("平均请求耗时:      %s\n", result.AvgLatency)

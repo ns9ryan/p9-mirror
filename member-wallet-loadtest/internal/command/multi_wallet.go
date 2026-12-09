@@ -28,6 +28,9 @@ func runMultiWallet(ctx context.Context, args []string) error {
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
+
+	cfg.memberIDStartExplicit = flagWasSet(fs, "member-id-start")
+
 	if err := rpc.validate(); err != nil {
 		return err
 	}

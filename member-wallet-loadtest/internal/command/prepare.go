@@ -18,8 +18,11 @@ type prepareConfig struct {
 	currencyCode      string // 钱包结算币种
 	walletCount       int    // 测试钱包数量
 	walletConcurrency int    // 钱包准备并发数
-	memberIDStart     int64  // 测试会员起始ID
-	partitionCount    int    // Kafka Topic 分区数量
+
+	memberIDStart         int64 // 测试会员起始ID
+	memberIDStartExplicit bool  // 是否手动指定起始ID
+
+	partitionCount int // Kafka Topic 分区数量
 }
 
 // bind 绑定钱包准备参数
@@ -27,7 +30,7 @@ func (c *prepareConfig) bind(fs *flag.FlagSet) {
 	fs.StringVar(&c.currencyCode, "currency-code", "USDT", "钱包结算币种")
 	fs.IntVar(&c.walletCount, "wallets", 128, "测试钱包数量")
 	fs.IntVar(&c.walletConcurrency, "wallet-concurrency", 20, "钱包准备并发数")
-	fs.Int64Var(&c.memberIDStart, "member-id-start", 9000000001, "测试会员起始ID")
+	fs.Int64Var(&c.memberIDStart, "member-id-start", 0, "测试会员起始ID, 不指定时自动分配")
 	fs.IntVar(&c.partitionCount, "partitions", 32, "Kafka Topic 分区数量")
 }
 
@@ -59,6 +62,22 @@ func prepareWallets(
 	rpc rpcConfig,
 	cfg prepareConfig,
 ) ([]setup.Wallet, []int, time.Duration, error) {
+	// 预留测试会员 ID, 避免不同测试批次重复使用
+	memberIDStart, nextMemberIDStart, err := reserveMemberIDRange(
+		memberIDStateFile,
+		cfg.walletCount,           // 测试钱包数量
+		cfg.memberIDStart,         // 测试会员起始ID
+		cfg.memberIDStartExplicit, // 是否手动指定起始ID
+	)
+	if err != nil {
+		return nil, nil, 0, err
+	}
+
+	cfg.memberIDStart = memberIDStart
+
+	fmt.Printf("\n预留测试会员 ID: %d - %d\n", memberIDStart, nextMemberIDStart-1)
+	fmt.Printf("下次自动起始 ID: %d\n", nextMemberIDStart)
+
 	startedAt := time.Now()
 
 	wallets, err := setup.PrepareWallets(ctx, client, setup.WalletConfig{
@@ -133,6 +152,9 @@ func runPrepare(ctx context.Context, args []string) error {
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
+
+	cfg.memberIDStartExplicit = flagWasSet(fs, "member-id-start")
+
 	if err := rpc.validate(); err != nil {
 		return err
 	}

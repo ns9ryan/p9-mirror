@@ -144,7 +144,7 @@ func TestLoadDepositStatistics(t *testing.T) {
 		t.Fatal("expected positive load elapsed time")
 	}
 
-	// 实际成功 TPS 按负载持续时间计算
+	// 整体成功 TPS 按包含请求排空的总耗时计算
 	expectedTPS := float64(result.SuccessRequests) / result.TotalElapsed.Seconds()
 	if result.ActualTPS != expectedTPS {
 		t.Errorf("actual TPS mismatch: expected=%.2f actual=%.2f",
