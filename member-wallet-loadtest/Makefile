@@ -1,25 +1,25 @@
 GO ?= go
 
 # RPC 配置
-ADDR ?= 192.168.10.220:39005       # RPC 服务地址
-OPERATOR_CODE ?= OP_034A80         # 测试厅编码
-TIMEOUT ?= 5s                      # 单次 RPC 请求超时时间
+ADDR ?= 192.168.10.220:39005
+OPERATOR_CODE ?= OP_034A80
+TIMEOUT ?= 5s
 
 # 钱包配置
-CURRENCY_CODE ?= USDT              # 钱包结算币种
-WALLETS ?= 128                     # 测试钱包数量
-WALLET_CONCURRENCY ?= 20           # 钱包准备并发数
-MEMBER_ID_START ?=                 # 会员 ID 起始值, 留空时自动分配
-PARTITIONS ?= 32                   # Kafka 分区数量
+CURRENCY_CODE ?= USDT
+WALLETS ?= 128
+WALLET_CONCURRENCY ?= 20
+MEMBER_ID_START ?=
+PARTITIONS ?= 32
 
 # 资金操作配置
-MEMBER_GLOBAL_ID ?=                # 指定操作的会员全局 ID
-AMOUNT ?=                          # 单笔资金操作金额
-CONCURRENCY ?= 20                  # 并发请求数
+MEMBER_GLOBAL_ID ?=
+AMOUNT ?=
+CONCURRENCY ?= 20
 
 # 持续负载测试配置
-TPS ?= 1000                        # 目标请求速率(每秒请求数)
-DURATION ?= 60s                    # 持续负载测试时间
+TPS ?= 1000
+DURATION ?= 60s
 
 .PHONY: help ping prepare deposit concurrent multi-wallet load fmt test build
 
