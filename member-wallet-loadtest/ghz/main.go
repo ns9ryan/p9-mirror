@@ -40,11 +40,12 @@ func main() {
 	}
 }
 
-// run 解析参数并准备 ghz 压测数据
+// run 解析参数并执行 ghz 压测
 func run(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("ghz", flag.ContinueOnError)
 
 	var cfg prepareConfig
+	var load loadConfig
 
 	// RPC 配置
 	fs.StringVar(&cfg.address, "addr", "", "钱包 RPC 服务地址")
@@ -60,6 +61,9 @@ func run(ctx context.Context, args []string) error {
 	// 资金操作配置
 	fs.Int64Var(&cfg.amount, "amount", 1, "单笔入账金额, 币种最小单位")
 
+	// 持续负载测试配置
+	load.bind(fs)
+
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -73,6 +77,9 @@ func run(ctx context.Context, args []string) error {
 	if err := cfg.validate(); err != nil {
 		return err
 	}
+	if err := load.validate(); err != nil {
+		return err
+	}
 
 	// 必须从项目根目录执行, 确保共用会员 ID 状态文件
 	info, err := os.Stat("ghz")
@@ -80,6 +87,17 @@ func run(ctx context.Context, args []string) error {
 		return errors.New("please run from member-wallet-loadtest root directory")
 	}
 
+	// 正式压测前检查运行环境, 避免无效预留会员 ID
+	var executable string
+
+	if !load.prepareOnly {
+		executable, err = load.checkEnvironment()
+		if err != nil {
+			return err
+		}
+	}
+
+	// 创建测试钱包并生成本轮请求数据
 	dir, err := prepare(ctx, cfg)
 	if err != nil {
 		return err
@@ -87,7 +105,12 @@ func run(ctx context.Context, args []string) error {
 
 	fmt.Printf("\n压测数据准备完成: %s\n", dir)
 
-	return nil
+	// 仅准备模式不执行资金操作
+	if load.prepareOnly {
+		return nil
+	}
+
+	return runLoad(ctx, executable, dir, cfg, load)
 }
 
 // validate 校验压测准备参数
