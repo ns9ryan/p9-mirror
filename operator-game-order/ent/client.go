@@ -312,7 +312,8 @@ func (c *MemberGameOrderClient) Hooks() []Hook {
 
 // Interceptors returns the client interceptors.
 func (c *MemberGameOrderClient) Interceptors() []Interceptor {
-	return c.inters.MemberGameOrder
+	inters := c.inters.MemberGameOrder
+	return append(inters[:len(inters):len(inters)], membergameorder.Interceptors[:]...)
 }
 
 func (c *MemberGameOrderClient) mutate(ctx context.Context, m *MemberGameOrderMutation) (Value, error) {

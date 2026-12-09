@@ -16,6 +16,8 @@ func init() {
 	membergameorderMixin := schema.MemberGameOrder{}.Mixin()
 	membergameorderHooks := schema.MemberGameOrder{}.Hooks()
 	membergameorder.Hooks[0] = membergameorderHooks[0]
+	membergameorderInters := schema.MemberGameOrder{}.Interceptors()
+	membergameorder.Interceptors[0] = membergameorderInters[0]
 	membergameorderMixinFields1 := membergameorderMixin[1].Fields()
 	_ = membergameorderMixinFields1
 	membergameorderFields := schema.MemberGameOrder{}.Fields()
