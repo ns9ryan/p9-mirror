@@ -72,10 +72,12 @@ require (
 	github.com/prometheus/client_model v0.6.2 // indirect
 	github.com/prometheus/common v0.66.1 // indirect
 	github.com/prometheus/procfs v0.16.1 // indirect
-	github.com/segmentio/kafka-go v0.4.47 // indirect
+	github.com/segmentio/kafka-go v0.4.51 // indirect
 	github.com/spaolacci/murmur3 v1.1.0 // indirect
 	github.com/titanous/json5 v1.0.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
+	github.com/xdg-go/scram v1.4.0 // indirect
+	github.com/xdg-go/stringprep v1.0.4 // indirect
 	github.com/zclconf/go-cty v1.14.4 // indirect
 	github.com/zclconf/go-cty-yaml v1.1.0 // indirect
 	github.com/zeromicro/go-queue v1.2.2 // indirect
@@ -100,6 +102,7 @@ require (
 	go.uber.org/zap v1.24.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.2 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	golang.org/x/exp v0.0.0-20250305212735-054e65f0b394 // indirect
 	golang.org/x/mod v0.42.0 // indirect
 	golang.org/x/net v0.61.0 // indirect
 	golang.org/x/oauth2 v0.36.0 // indirect
@@ -125,18 +128,24 @@ require (
 	sigs.k8s.io/yaml v1.6.0 // indirect
 )
 
+replace oa.98ent.com/p9/platform-base => ../platform-base
+
+replace oa.98ent.com/p9/common => ../common
+
 require (
 	golang.org/x/sync v0.24.0
 	oa.98ent.com/p9/integration v0.0.0-20261022032859-d992f8bd28ba
 	oa.98ent.com/p9/platform-base v0.0.0
 )
 
-replace oa.98ent.com/p9/platform-base => ../platform-base
-
-replace oa.98ent.com/p9/common => ../common
-
-require oa.98ent.com/p9/core v1.2.3
+require (
+	github.com/nyaruka/phonenumbers v1.6.8
+	oa.98ent.com/p9/core v1.2.3
+	oa.98ent.com/p9/log-center v0.0.0
+)
 
 replace oa.98ent.com/p9/core => ../core
 
 replace oa.98ent.com/p9/integration => ../integration
+
+replace oa.98ent.com/p9/log-center => ../log-center

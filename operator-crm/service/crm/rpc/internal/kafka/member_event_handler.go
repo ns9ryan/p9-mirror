@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/zeromicro/go-zero/core/trace"
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xkafka/payload"
 	"oa.98ent.com/p9/common/xkafka/topic"
 	"oa.98ent.com/p9/operator-crm/ent"
@@ -27,6 +28,8 @@ func (h *EventHandler) PublishMemberRegisteredEvent(ctx context.Context, member 
 		OccurredAt:     member.CreatedAt,              // 事件发生时间（会员创建时间）
 		PublishedAt:    time.Now(),                    // 事件发布时间（当前时间）
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -164,6 +167,8 @@ func (h *EventHandler) PublishMemberAvatarNicknameUpdatedEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -208,6 +213,8 @@ func (h *EventHandler) PublishMemberBirthdayEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -256,6 +263,8 @@ func (h *EventHandler) PublishMemberEmailVerifiedEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -304,6 +313,8 @@ func (h *EventHandler) PublishMemberMobileBoundEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -352,6 +363,8 @@ func (h *EventHandler) PublishMemberRealnameVerifiedEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka
@@ -400,6 +413,8 @@ func (h *EventHandler) PublishMemberIDCPFVerifiedEvent(
 		OccurredAt:     updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx), // 链路追踪ID
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka

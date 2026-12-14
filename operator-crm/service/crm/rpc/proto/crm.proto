@@ -11,7 +11,7 @@ import "types/init.proto";
 // 代理服务
 import "types/auth.proto";
 import "types/agent.proto";
-import "types/agent_deposit_order.proto";
+import "types/member_deposit_order.proto";
 import "types/turnover.proto";
 
 // 会员管理
@@ -112,64 +112,67 @@ service AgentService {
 
 // 会员管理服务
 service Member {
+  // 批量创建会员
   rpc BatchCreate(crm_member.BatchCreateMembersRequest) returns (crm_member.BatchCreateMembersResponse);
   // 查询会员基本信息、自动层级和全部固定层级
   rpc GetBasicInfo(crm_member.GetMemberContextRequest) returns (crm_member.GetMemberBasicInfoResponse);
   // 查询上游权限判断使用的验证条件状态，按对应字段是否设置判断
   rpc GetVerificationStatus(crm_member.GetMemberContextRequest) returns (crm_member.GetMemberVerificationStatusResponse);
- rpc ListMemberContactBindingCodes(crm_member.ListMemberContactBindingCodesRequest) returns (crm_member.ListMemberContactBindingCodesResponse);
- rpc SendMemberContactBindingCode(crm_member.SendMemberContactBindingCodeRequest) returns (crm_member.SendMemberContactBindingCodeResponse);
- rpc UpdateContact(crm_member.UpdateMemberContactRequest) returns (crm_member.MemberOperationResponse);
- rpc ListImages(crm_member.ListMemberImagesRequest) returns (crm_member.ListMemberImagesResponse);
+  // 分页查询会员联系方式绑定验证码记录
+  rpc ListMemberContactBindingCodes(crm_member.ListMemberContactBindingCodesRequest) returns (crm_member.ListMemberContactBindingCodesResponse);
+  // 发送会员手机号或邮箱绑定验证码
+  rpc SendMemberContactBindingCode(crm_member.SendMemberContactBindingCodeRequest) returns (crm_member.SendMemberContactBindingCodeResponse);
+  // 更新会员头像、昵称及联系方式等资料
+  rpc UpdateContact(crm_member.UpdateMemberContactRequest) returns (crm_member.MemberOperationResponse);
+  // 查询会员可用的头像和头像框
+  rpc ListImages(crm_member.ListMemberImagesRequest) returns (crm_member.ListMemberImagesResponse);
+  // 更新会员账号状态
   rpc UpdateStatus(crm_member.UpdateMemberStatusRequest) returns (crm_member.MemberOperationResponse);
+  // 清零会员指定验证项的错误次数
   rpc ResetAuthErrors(crm_member.ResetMemberAuthErrorsRequest) returns (crm_member.MemberOperationResponse);
+  // 更新会员备注
   rpc UpdateRemark(crm_member.UpdateMemberRemarkRequest) returns (crm_member.MemberOperationResponse);
+  // 设置会员的聊天禁用状态
   rpc UpdateChat(crm_member.UpdateMemberSwitchRequest) returns (crm_member.MemberOperationResponse);
+  // 设置会员的投注禁用状态
   rpc UpdateBetting(crm_member.UpdateMemberSwitchRequest) returns (crm_member.MemberOperationResponse);
+  // 设置会员的提现禁用状态
   rpc UpdateWithdrawal(crm_member.UpdateMemberSwitchRequest) returns (crm_member.MemberOperationResponse);
-
   // 修改会员关联的自动层级
   rpc UpdateAutoLevel(crm_member.UpdateMemberAutoLevelRequest) returns (crm_member.UpdateMemberLevelsResponse);
   // 全量替换会员固定层级
   rpc UpdateFixedLevels(crm_member.UpdateMemberFixedLevelsRequest) returns (crm_member.UpdateMemberLevelsResponse);
   // ==================== 会员管理 ====================
-
   // 创建会员
   rpc Create(crm_member.CreateMemberRequest) returns (crm_member.CreateMemberResponse);
-
   // 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。
   rpc Register(crm_member.RegisterMemberRequest) returns (crm_member.RegisterMemberResponse);
-
   // 获取会员列表
   rpc List(crm_member.ListMembersRequest) returns (crm_member.ListMembersResponse);
-
   // 获取会员详情
   rpc GetDetail(crm_member.GetMemberDetailRequest) returns (crm_member.GetMemberDetailResponse);
-
   // 查看会员敏感信息
   rpc GetSensitiveInfo(crm_member.GetMemberSensitiveInfoRequest) returns (crm_member.GetMemberSensitiveInfoResponse);
-
   // 获取会员上级代理会员ID
   rpc GetParentAgentMember(crm_member.GetParentAgentMemberRequest) returns (crm_member.GetParentAgentMemberResponse);
-
   // 按会员编号/账号/昵称模糊搜索会员（返回 id、编号、账号、昵称）
   rpc SearchByCode(crm_member.SearchMembersByCodeReq) returns (crm_member.SearchMembersByCodeResp);
-
   // 检查会员是否符合当前全局任务配置
   rpc checkMemberTaskGlobalConfig(crm_member.CheckMemberTaskGlobalConfigReq) returns (crm_member.CheckMemberTaskGlobalConfigResp);
+  // 会员登录
+  rpc MemberLogin(crm_member.MemberLoginRequest) returns (crm_member.MemberLoginResponse);
+  // 批量查询会员对外编号
+  rpc BatchGetMemberCodes(crm_member.BatchGetMemberCodesRequest) returns (crm_member.BatchGetMemberCodesResponse);
 }
 
 // 会员自动层级服务
 service MemberAutoLevel {
   // 创建自动层级
   rpc Create(crm_member_auto_level.CreateMemberAutoLevelRequest) returns (crm_member_auto_level.CreateMemberAutoLevelResponse);
-
   // 修改自动层级
   rpc Update(crm_member_auto_level.UpdateMemberAutoLevelRequest) returns (crm_member_auto_level.UpdateMemberAutoLevelResponse);
-
   // 获取自动层级列表
   rpc List(crm_member_auto_level.ListMemberAutoLevelsRequest) returns (crm_member_auto_level.ListMemberAutoLevelsResponse);
-
   // 删除自动层级
   rpc Delete(crm_member_auto_level.DeleteMemberAutoLevelRequest) returns (crm_member_auto_level.DeleteMemberAutoLevelResponse);
 }
@@ -178,13 +181,10 @@ service MemberAutoLevel {
 service MemberFixedLevel {
   // 创建固定层级
   rpc Create(crm_member_fixed_level.CreateMemberFixedLevelRequest) returns (crm_member_fixed_level.CreateMemberFixedLevelResponse);
-
   // 修改固定层级
   rpc Update(crm_member_fixed_level.UpdateMemberFixedLevelRequest) returns (crm_member_fixed_level.UpdateMemberFixedLevelResponse);
-
   // 获取固定层级列表
   rpc List(crm_member_fixed_level.ListMemberFixedLevelsRequest) returns (crm_member_fixed_level.ListMemberFixedLevelsResponse);
-
   // 删除固定层级
   rpc Delete(crm_member_fixed_level.DeleteMemberFixedLevelRequest) returns (crm_member_fixed_level.DeleteMemberFixedLevelResponse);
 }
@@ -192,27 +192,19 @@ service MemberFixedLevel {
 // VIP管理服务
 service Vip {
   // ==================== 基础配置 ====================
-
   // 获取VIP基础配置
   rpc GetConfig(crm_vip_config.GetVipConfigRequest) returns (crm_vip_config.GetVipConfigResponse);
-
   // 修改VIP基础配置
   rpc UpdateConfig(crm_vip_config.UpdateVipConfigRequest) returns (crm_vip_config.UpdateVipConfigResponse);
-
   // ==================== 等级管理 ====================
-
   // 获取VIP等级列表
   rpc ListLevels(crm_vip_level.ListVipLevelsRequest) returns (crm_vip_level.ListVipLevelsResponse);
-
   // 获取VIP等级
   rpc GetLevel(crm_vip_level.GetVipLevelRequest) returns (crm_vip_level.GetVipLevelResponse);
-
   // 新增VIP等级
   rpc CreateLevel(crm_vip_level.CreateVipLevelRequest) returns (crm_vip_level.CreateVipLevelResponse);
-
   // 修改VIP等级
   rpc UpdateLevel(crm_vip_level.UpdateVipLevelRequest) returns (crm_vip_level.UpdateVipLevelResponse);
-
   // 删除VIP等级
   // TODO: 完成会员等级重新计算及变更记录后，实现删除流程
   rpc DeleteLevel(crm_vip_level.DeleteVipLevelRequest) returns (crm_vip_level.DeleteVipLevelResponse);
@@ -221,10 +213,8 @@ service Vip {
 
   // 获取VIP图标组列表
   rpc ListIconGroups(crm_vip_icon_group.ListVipIconGroupsRequest) returns (crm_vip_icon_group.ListVipIconGroupsResponse);
-
   // 修改VIP图标
   rpc UpdateIconGroup(crm_vip_icon_group.UpdateVipIconGroupRequest) returns (crm_vip_icon_group.UpdateVipIconGroupResponse);
-
   // 恢复默认VIP图标
   rpc ResetIconGroup(crm_vip_icon_group.ResetVipIconGroupRequest) returns (crm_vip_icon_group.ResetVipIconGroupResponse);
 }
@@ -237,32 +227,38 @@ service TurnoverService {
   rpc AddTurnover(crm_turnover.AddTurnoverReq) returns (crm_turnover.AddTurnoverResp);
   // group: turnover 流水列表
   rpc ListTurnovers(crm_turnover.ListTurnoversReq) returns (crm_turnover.ListTurnoversResp);
+  // group: turnover 获取会员流水统计
+  rpc GetMemberTurnoverStat(crm_turnover.GetMemberTurnoverStatReq) returns (crm_turnover.GetMemberTurnoverStatResp);
 }
 
-// 代理存款订单服务
-service AgentDepositOrderService {
-  // group: agent_deposit_order 添加人工存款订单
-  rpc AddAgentDepositOrder(crm_agent_deposit_order.AddAgentDepositOrderReq) returns (crm_agent_deposit_order.AddAgentDepositOrderResp);
-  // group: agent_deposit_order 存款订单列表
-  rpc ListAgentDepositOrders(crm_agent_deposit_order.ListAgentDepositOrdersReq) returns (crm_agent_deposit_order.ListAgentDepositOrdersResp);
-  // group: agent_deposit_order 获取会员今日累计有效充值金额
-  rpc GetMemberTodayDeposit(crm_agent_deposit_order.GetMemberTodayDepositReq) returns (crm_agent_deposit_order.GetMemberTodayDepositResp);
-  // group: agent_deposit_order 领取审核
-  rpc ClaimAgentDepositOrder(crm_agent_deposit_order.ClaimAgentDepositOrderReq) returns (crm_agent_deposit_order.ClaimAgentDepositOrderResp);
-  // group: agent_deposit_order 释放审核
-  rpc ReleaseAgentDepositOrder(crm_agent_deposit_order.ReleaseAgentDepositOrderReq) returns (crm_agent_deposit_order.ReleaseAgentDepositOrderResp);
-  // group: agent_deposit_order 审核通过
-  rpc ApproveAgentDepositOrder(crm_agent_deposit_order.ApproveAgentDepositOrderReq) returns (crm_agent_deposit_order.ApproveAgentDepositOrderResp);
-  // group: agent_deposit_order 审核拒绝
-  rpc RejectAgentDepositOrder(crm_agent_deposit_order.RejectAgentDepositOrderReq) returns (crm_agent_deposit_order.RejectAgentDepositOrderResp);
-  // group: agent_deposit_order 冻结订单
-  rpc FreezeAgentDepositOrder(crm_agent_deposit_order.FreezeAgentDepositOrderReq) returns (crm_agent_deposit_order.FreezeAgentDepositOrderResp);
-  // group: agent_deposit_order 解冻订单
-  rpc UnfreezeAgentDepositOrder(crm_agent_deposit_order.UnfreezeAgentDepositOrderReq) returns (crm_agent_deposit_order.UnfreezeAgentDepositOrderResp);
-  // group: agent_deposit_order 存款订单导出
-  rpc ExportDepositOrders(crm_agent_deposit_order.ExportDepositOrdersReq) returns (crm_agent_deposit_order.ExportDepositOrdersResp);
-  // group: agent_deposit_order 正式入款（直接写入支付成功终态，幂等）
-  rpc CreatePaidDepositOrder(crm_agent_deposit_order.CreatePaidDepositOrderReq) returns (crm_agent_deposit_order.CreatePaidDepositOrderResp);
+// 存款订单服务
+service MemberDepositOrderService {
+  // group: member_deposit_order 添加人工存款订单
+  rpc AddMemberDepositOrder(crm_member_deposit_order.AddMemberDepositOrderReq) returns (crm_member_deposit_order.AddMemberDepositOrderResp);
+  // group: member_deposit_order 存款订单列表
+  rpc ListMemberDepositOrders(crm_member_deposit_order.ListMemberDepositOrdersReq) returns (crm_member_deposit_order.ListMemberDepositOrdersResp);
+  // group: member_deposit_order 获取会员今日累计有效充值金额
+  rpc GetMemberTodayDeposit(crm_member_deposit_order.GetMemberTodayDepositReq) returns (crm_member_deposit_order.GetMemberTodayDepositResp);
+  // group: member_deposit_order 按时间范围统计会员充值金额和次数
+  rpc GetMemberDepositStat(crm_member_deposit_order.GetMemberDepositStatReq) returns (crm_member_deposit_order.GetMemberDepositStatResp);
+  // group: member_deposit_order 领取审核
+  rpc ClaimMemberDepositOrder(crm_member_deposit_order.ClaimMemberDepositOrderReq) returns (crm_member_deposit_order.ClaimMemberDepositOrderResp);
+  // group: member_deposit_order 释放审核
+  rpc ReleaseMemberDepositOrder(crm_member_deposit_order.ReleaseMemberDepositOrderReq) returns (crm_member_deposit_order.ReleaseMemberDepositOrderResp);
+  // group: member_deposit_order 审核通过
+  rpc ApproveMemberDepositOrder(crm_member_deposit_order.ApproveMemberDepositOrderReq) returns (crm_member_deposit_order.ApproveMemberDepositOrderResp);
+  // group: member_deposit_order 审核拒绝
+  rpc RejectMemberDepositOrder(crm_member_deposit_order.RejectMemberDepositOrderReq) returns (crm_member_deposit_order.RejectMemberDepositOrderResp);
+  // group: member_deposit_order 冻结订单
+  rpc FreezeMemberDepositOrder(crm_member_deposit_order.FreezeMemberDepositOrderReq) returns (crm_member_deposit_order.FreezeMemberDepositOrderResp);
+  // group: member_deposit_order 解冻订单
+  rpc UnfreezeMemberDepositOrder(crm_member_deposit_order.UnfreezeMemberDepositOrderReq) returns (crm_member_deposit_order.UnfreezeMemberDepositOrderResp);
+  // group: member_deposit_order 存款订单导出
+  rpc ExportDepositOrders(crm_member_deposit_order.ExportDepositOrdersReq) returns (crm_member_deposit_order.ExportDepositOrdersResp);
+  // group: member_deposit_order 正式入款（直接写入支付成功终态，幂等）
+  rpc CreatePaidDepositOrder(crm_member_deposit_order.CreatePaidDepositOrderReq) returns (crm_member_deposit_order.CreatePaidDepositOrderResp);
+  // group: member_deposit_order 确认钱包入账成功，更新 wallet_credit_status=1 并触发 Kafka 活动事件
+  rpc ConfirmDepositCredited(crm_member_deposit_order.ConfirmDepositCreditedReq) returns (crm_member_deposit_order.ConfirmDepositCreditedResp);
 }
 
 // TODO: VIP等级变更记录列表、详情，待会员等级变更业务完善后实现

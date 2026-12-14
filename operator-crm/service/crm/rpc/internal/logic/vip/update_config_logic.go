@@ -2,6 +2,8 @@ package viplogic
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
+	"oa.98ent.com/p9/common/ctxdata"
 
 	"github.com/zeromicro/go-zero/core/logx"
 
@@ -30,7 +32,10 @@ func NewUpdateConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upda
 }
 
 // UpdateConfig 修改VIP基础配置
-func (l *UpdateConfigLogic) UpdateConfig(in *vipconfigpb.UpdateVipConfigRequest) (*vipconfigpb.UpdateVipConfigResponse, error) {
+func (l *UpdateConfigLogic) UpdateConfig(in *vipconfigpb.UpdateVipConfigRequest) (_ *vipconfigpb.UpdateVipConfigResponse, auditErr error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.vip.config.update", &auditErr, func(error) audit.Operation {
+		return audit.Operation{TargetType: audit.TargetMemberVIPConfig, TargetID: ctxdata.OperatorCodeFromCtx(l.ctx)}
+	})()
 	// 没有待修改字段时直接返回成功
 	if in.VipEnabled == nil && in.UpgradeRewardEnabled == nil &&
 		in.RetentionCheckEnabled == nil && in.RewardGrantMode == nil &&

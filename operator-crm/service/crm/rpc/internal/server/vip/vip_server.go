@@ -26,7 +26,7 @@ func NewVipServer(svcCtx *svc.ServiceContext) *VipServer {
 	}
 }
 
-// 获取VIP基础配置
+// ==================== 基础配置 ====================
 func (s *VipServer) GetConfig(ctx context.Context, in *vipconfigpb.GetVipConfigRequest) (*vipconfigpb.GetVipConfigResponse, error) {
 	l := viplogic.NewGetConfigLogic(ctx, s.svcCtx)
 	return l.GetConfig(in)
@@ -38,7 +38,7 @@ func (s *VipServer) UpdateConfig(ctx context.Context, in *vipconfigpb.UpdateVipC
 	return l.UpdateConfig(in)
 }
 
-// 获取VIP等级列表
+// ==================== 等级管理 ====================
 func (s *VipServer) ListLevels(ctx context.Context, in *viplevelpb.ListVipLevelsRequest) (*viplevelpb.ListVipLevelsResponse, error) {
 	l := viplogic.NewListLevelsLogic(ctx, s.svcCtx)
 	return l.ListLevels(in)

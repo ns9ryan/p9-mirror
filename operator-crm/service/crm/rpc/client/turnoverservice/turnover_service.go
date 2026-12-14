@@ -21,6 +21,8 @@ type (
 		AddTurnover(ctx context.Context, in *turnoverpb.AddTurnoverReq, opts ...grpc.CallOption) (*turnoverpb.AddTurnoverResp, error)
 		// group: turnover 流水列表
 		ListTurnovers(ctx context.Context, in *turnoverpb.ListTurnoversReq, opts ...grpc.CallOption) (*turnoverpb.ListTurnoversResp, error)
+		// group: turnover 获取会员流水统计
+		GetMemberTurnoverStat(ctx context.Context, in *turnoverpb.GetMemberTurnoverStatReq, opts ...grpc.CallOption) (*turnoverpb.GetMemberTurnoverStatResp, error)
 	}
 
 	defaultTurnoverService struct {
@@ -44,4 +46,10 @@ func (m *defaultTurnoverService) AddTurnover(ctx context.Context, in *turnoverpb
 func (m *defaultTurnoverService) ListTurnovers(ctx context.Context, in *turnoverpb.ListTurnoversReq, opts ...grpc.CallOption) (*turnoverpb.ListTurnoversResp, error) {
 	client := crmrpc.NewTurnoverServiceClient(m.cli.Conn())
 	return client.ListTurnovers(ctx, in, opts...)
+}
+
+// group: turnover 获取会员流水统计
+func (m *defaultTurnoverService) GetMemberTurnoverStat(ctx context.Context, in *turnoverpb.GetMemberTurnoverStatReq, opts ...grpc.CallOption) (*turnoverpb.GetMemberTurnoverStatResp, error) {
+	client := crmrpc.NewTurnoverServiceClient(m.cli.Conn())
+	return client.GetMemberTurnoverStat(ctx, in, opts...)
 }

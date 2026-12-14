@@ -13,12 +13,12 @@ import (
 
 	_ "oa.98ent.com/p9/operator-crm/ent/runtime"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/config"
-	agentdepositorderserviceServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/agentdepositorderservice"
 	agentserviceServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/agentservice"
 	authserviceServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/authservice"
 	initServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/init"
 	memberServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/member"
 	memberautolevelServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/memberautolevel"
+	memberdepositorderserviceServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/memberdepositorderservice"
 	memberfixedlevelServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/memberfixedlevel"
 	pingServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/ping"
 	turnoverserviceServer "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/server/turnoverservice"
@@ -41,6 +41,7 @@ func main() {
 		Timeout:    30 * time.Second,
 	})
 	zrpc.DontLogContentForMethod(crmrpc.Member_Register_FullMethodName)
+	zrpc.DontLogContentForMethod(crmrpc.Member_MemberLogin_FullMethodName) // 登录请求含密码，RPC日志不输出请求正文。
 	zrpc.DontLogContentForMethod(crmrpc.Member_UpdateContact_FullMethodName)
 	zrpc.DontLogContentForMethod(crmrpc.Member_ListMemberContactBindingCodes_FullMethodName)
 	zrpc.DontLogContentForMethod(crmrpc.Member_SendMemberContactBindingCode_FullMethodName)
@@ -56,7 +57,7 @@ func main() {
 		// 代理服务
 		crmrpc.RegisterAuthServiceServer(grpcServer, authserviceServer.NewAuthServiceServer(ctx))
 		crmrpc.RegisterAgentServiceServer(grpcServer, agentserviceServer.NewAgentServiceServer(ctx))
-		crmrpc.RegisterAgentDepositOrderServiceServer(grpcServer, agentdepositorderserviceServer.NewAgentDepositOrderServiceServer(ctx))
+		crmrpc.RegisterMemberDepositOrderServiceServer(grpcServer, memberdepositorderserviceServer.NewMemberDepositOrderServiceServer(ctx))
 
 		memberexportpb.RegisterMemberExportServer(grpcServer, &memberServer.ExportServer{Svc: ctx})
 

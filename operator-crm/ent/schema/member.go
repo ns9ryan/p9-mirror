@@ -272,6 +272,10 @@ func (Member) Indexes() []ent.Index {
 		// 查询指定会员邀请的下级会员
 		index.Fields("operator_code", "inviter_member_id").
 			StorageKey("idx_member_operator_inviter"),
+
+		// 查询指定IP的注册记录
+		index.Fields("operator_code", "register_ip").
+			StorageKey("idx_member_operator_register_ip"),
 	}
 }
 

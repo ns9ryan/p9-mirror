@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"strconv"
 
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
@@ -95,11 +96,12 @@ func (s *Service) UpdateConfig(ctx context.Context, in *agentpb.UpdateAgentConfi
 		}
 	}
 
-	var row *ent.AgentConfig
+	var previous, row *ent.AgentConfig
 	err = dao.WithTx(ctx, s.DB, func(tx *ent.Tx) error {
 		existing, qerr := tx.AgentConfig.Query().Only(ctx)
 		switch {
 		case qerr == nil:
+			previous = existing
 			upd := tx.AgentConfig.UpdateOneID(existing.ID).
 				SetMaxShareRate(maxRate).
 				SetApplyMinShareRate(minApply).
@@ -144,7 +146,29 @@ func (s *Service) UpdateConfig(ctx context.Context, in *agentpb.UpdateAgentConfi
 	if err != nil {
 		return nil, err
 	}
-	return toConfigResp(row), nil
+	response := toConfigResp(row)
+	if snapshots, _ := ctx.Value(auditSnapshotsKey{}).(*AuditSnapshots); snapshots != nil {
+		if previous != nil {
+			snapshots.Before = agentConfigAuditFields(toConfigResp(previous))
+		}
+		snapshots.After = agentConfigAuditFields(response)
+	}
+	return response, nil
+}
+
+func agentConfigAuditFields(config *agentpb.AgentConfigResp) map[string]any {
+	return map[string]any{
+		"maxShareRate":          config.GetMaxShareRate(),
+		"applyMinShareRate":     config.GetApplyMinShareRate(),
+		"applyMaxShareRate":     config.GetApplyMaxShareRate(),
+		"cashMaxMemberCount":    config.GetCashMaxMemberCount(),
+		"cashMaxAgentPerIp":     config.GetCashMaxAgentPerIp(),
+		"cashProductionAgentId": strconv.FormatInt(config.GetCashProductionAgentId(), 10),
+		"cashDemoAgentId":       strconv.FormatInt(config.GetCashDemoAgentId(), 10),
+		"cashTestAgentId":       strconv.FormatInt(config.GetCashTestAgentId(), 10),
+		"creditDemoAgentId":     strconv.FormatInt(config.GetCreditDemoAgentId(), 10),
+		"creditTestAgentId":     strconv.FormatInt(config.GetCreditTestAgentId(), 10),
+	}
 }
 
 func applyOptionalAgentID(set func(int64) *ent.AgentConfigUpdateOne, clear func() *ent.AgentConfigUpdateOne, id int64) {

@@ -3,7 +3,9 @@ package agentservicelogic
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
+	agentdao "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/agent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpb"
 
@@ -25,8 +27,13 @@ func NewDeleteAgentLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Delet
 }
 
 // DeleteAgent 软删除代理。
-func (l *DeleteAgentLogic) DeleteAgent(in *agentpb.DeleteAgentReq) (*agentpb.Empty, error) {
-	resp, err := l.svcCtx.Agent.DeleteAgent(l.ctx, in)
+func (l *DeleteAgentLogic) DeleteAgent(in *agentpb.DeleteAgentReq) (_ *agentpb.Empty, err error) {
+	var snapshots agentdao.AuditSnapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "agent.delete", &err, func(err error) audit.Operation {
+		return snapshots.Operation(audit.TargetAgent, err)
+	})()
+	ctx := agentdao.WithAuditSnapshots(l.ctx, &snapshots)
+	resp, err := l.svcCtx.Agent.DeleteAgent(ctx, in)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

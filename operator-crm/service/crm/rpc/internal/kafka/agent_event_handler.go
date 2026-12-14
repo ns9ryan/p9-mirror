@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/zeromicro/go-zero/core/trace"
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xkafka/payload"
 	"oa.98ent.com/p9/common/xkafka/topic"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/constants"
@@ -31,7 +32,6 @@ func (h *EventHandler) PublishAgentApplicationApprovedEvent(
 		h.Errorf("[代理事件] 获取会员全局ID失败: member_id=%d, operator_code=%s, err=%v", memberID, operatorCode, err)
 		return
 	}
-
 	// 构造事件对象
 	event := payload.SingleMemberEvent{
 		EventType:      topic.AgentApplicationApproved,
@@ -41,6 +41,8 @@ func (h *EventHandler) PublishAgentApplicationApprovedEvent(
 		OccurredAt:     *updatedAt,
 		PublishedAt:    time.Now(),
 		TraceID:        trace.TraceIDFromContext(ctx),
+		Udid:           ctxdata.UdidFromCtx(ctx),      // 设备唯一标识
+		DeviceType:     ctxdata.UserAgentFromCtx(ctx), // 客户端设备类型
 	}
 
 	// 发送事件到 Kafka

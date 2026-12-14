@@ -24,6 +24,7 @@ func NewMemberServer(svcCtx *svc.ServiceContext) *MemberServer {
 	}
 }
 
+// 批量创建会员
 func (s *MemberServer) BatchCreate(ctx context.Context, in *memberpb.BatchCreateMembersRequest) (*memberpb.BatchCreateMembersResponse, error) {
 	l := memberlogic.NewBatchCreateLogic(ctx, s.svcCtx)
 	return l.BatchCreate(in)
@@ -41,51 +42,61 @@ func (s *MemberServer) GetVerificationStatus(ctx context.Context, in *memberpb.G
 	return l.GetVerificationStatus(in)
 }
 
+// 分页查询会员联系方式绑定验证码记录
 func (s *MemberServer) ListMemberContactBindingCodes(ctx context.Context, in *memberpb.ListMemberContactBindingCodesRequest) (*memberpb.ListMemberContactBindingCodesResponse, error) {
 	l := memberlogic.NewListMemberContactBindingCodesLogic(ctx, s.svcCtx)
 	return l.ListMemberContactBindingCodes(in)
 }
 
+// 发送会员手机号或邮箱绑定验证码
 func (s *MemberServer) SendMemberContactBindingCode(ctx context.Context, in *memberpb.SendMemberContactBindingCodeRequest) (*memberpb.SendMemberContactBindingCodeResponse, error) {
 	l := memberlogic.NewSendMemberContactBindingCodeLogic(ctx, s.svcCtx)
 	return l.SendMemberContactBindingCode(in)
 }
 
+// 更新会员头像、昵称及联系方式等资料
 func (s *MemberServer) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberContactRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateContactLogic(ctx, s.svcCtx)
 	return l.UpdateContact(in)
 }
 
+// 查询会员可用的头像和头像框
 func (s *MemberServer) ListImages(ctx context.Context, in *memberpb.ListMemberImagesRequest) (*memberpb.ListMemberImagesResponse, error) {
 	l := memberlogic.NewListImagesLogic(ctx, s.svcCtx)
 	return l.ListImages(in)
 }
 
+// 更新会员账号状态
 func (s *MemberServer) UpdateStatus(ctx context.Context, in *memberpb.UpdateMemberStatusRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateStatusLogic(ctx, s.svcCtx)
 	return l.UpdateStatus(in)
 }
 
+// 清零会员指定验证项的错误次数
 func (s *MemberServer) ResetAuthErrors(ctx context.Context, in *memberpb.ResetMemberAuthErrorsRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewResetAuthErrorsLogic(ctx, s.svcCtx)
 	return l.ResetAuthErrors(in)
 }
 
+// 更新会员备注
 func (s *MemberServer) UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateRemarkLogic(ctx, s.svcCtx)
 	return l.UpdateRemark(in)
 }
 
+// 设置会员的聊天禁用状态
 func (s *MemberServer) UpdateChat(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateChatLogic(ctx, s.svcCtx)
 	return l.UpdateChat(in)
 }
 
+// 设置会员的投注禁用状态
 func (s *MemberServer) UpdateBetting(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateBettingLogic(ctx, s.svcCtx)
 	return l.UpdateBetting(in)
 }
 
+// 设置会员的提现禁用状态
 func (s *MemberServer) UpdateWithdrawal(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateWithdrawalLogic(ctx, s.svcCtx)
 	return l.UpdateWithdrawal(in)
@@ -103,7 +114,7 @@ func (s *MemberServer) UpdateFixedLevels(ctx context.Context, in *memberpb.Updat
 	return l.UpdateFixedLevels(in)
 }
 
-// 创建会员
+// ==================== 会员管理 ====================
 func (s *MemberServer) Create(ctx context.Context, in *memberpb.CreateMemberRequest) (*memberpb.CreateMemberResponse, error) {
 	l := memberlogic.NewCreateLogic(ctx, s.svcCtx)
 	return l.Create(in)
@@ -149,4 +160,16 @@ func (s *MemberServer) SearchByCode(ctx context.Context, in *memberpb.SearchMemb
 func (s *MemberServer) CheckMemberTaskGlobalConfig(ctx context.Context, in *memberpb.CheckMemberTaskGlobalConfigReq) (*memberpb.CheckMemberTaskGlobalConfigResp, error) {
 	l := memberlogic.NewCheckMemberTaskGlobalConfigLogic(ctx, s.svcCtx)
 	return l.CheckMemberTaskGlobalConfig(in)
+}
+
+// 会员登录
+func (s *MemberServer) MemberLogin(ctx context.Context, in *memberpb.MemberLoginRequest) (*memberpb.MemberLoginResponse, error) {
+	l := memberlogic.NewMemberLoginLogic(ctx, s.svcCtx)
+	return l.MemberLogin(in)
+}
+
+// 批量查询会员对外编号
+func (s *MemberServer) BatchGetMemberCodes(ctx context.Context, in *memberpb.BatchGetMemberCodesRequest) (*memberpb.BatchGetMemberCodesResponse, error) {
+	l := memberlogic.NewBatchGetMemberCodesLogic(ctx, s.svcCtx)
+	return l.BatchGetMemberCodes(in)
 }

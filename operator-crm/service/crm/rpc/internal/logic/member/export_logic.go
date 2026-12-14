@@ -11,6 +11,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/modules/fieldcrypto"
 	"oa.98ent.com/p9/operator-crm/ent"
 	contract "oa.98ent.com/p9/operator-crm/pkg/memberexport"
@@ -46,7 +47,7 @@ func parseExport(in *pb.ExportRequest) (dao.ExportFilters, error) {
 }
 
 // StreamMembers is synchronous and bounded even for direct internal RPC callers.
-func StreamMembers(ctx context.Context, s *svc.ServiceContext, in *pb.ExportRequest, send func(context.Context, *pb.ExportChunk) error) error {
+func StreamMembers(ctx context.Context, s *svc.ServiceContext, in *pb.ExportRequest, send func(context.Context, *pb.ExportChunk) error) (err error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	ctx, policy, err := contract.Authorize(ctx, s.ExportAuth)
@@ -56,6 +57,14 @@ func StreamMembers(ctx context.Context, s *svc.ServiceContext, in *pb.ExportRequ
 		}
 		return err
 	}
+	var exportedCount int64
+	defer audit.Change(ctx, s.LogCenterRpc, "member.export", &err, func(err error) audit.Operation {
+		var operation audit.Operation
+		if err == nil {
+			operation.After = map[string]any{"exportedCount": exportedCount}
+		}
+		return operation
+	})()
 	filters, err := parseExport(in)
 	if err != nil {
 		return err
@@ -70,7 +79,15 @@ func StreamMembers(ctx context.Context, s *svc.ServiceContext, in *pb.ExportRequ
 	if err := dao.ValidateExportFilters(filters); err != nil {
 		return status.Error(codes.InvalidArgument, "invalid export filters")
 	}
-	return runExport(ctx, s.Member, filters, policy, s.Cryptor, func(chunk *pb.ExportChunk) error { return send(ctx, chunk) })
+	return runExport(ctx, s.Member, filters, policy, s.Cryptor, func(chunk *pb.ExportChunk) error {
+		if err := send(ctx, chunk); err != nil {
+			return err
+		}
+		if chunk.Complete {
+			exportedCount = chunk.Rows
+		}
+		return nil
+	})
 }
 
 type exportSource interface {

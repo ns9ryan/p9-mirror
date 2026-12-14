@@ -122,115 +122,6 @@ var (
 			},
 		},
 	}
-	// AgentDepositOrderColumns holds the columns for the "agent_deposit_order" table.
-	AgentDepositOrderColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
-		{Name: "agent_type", Type: field.TypeInt8, Nullable: true, Comment: "代理模式 1.现金 2.信用代理", SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "agent_line_code", Type: field.TypeString, Size: 32, Comment: "代理子线路编码"},
-		{Name: "agent_id", Type: field.TypeInt64, Nullable: true, Comment: "代理ID"},
-		{Name: "status", Type: field.TypeInt8, Nullable: true, Comment: "订单状态 1:待审核 2:冻结 3:解冻 4:通过 5:拒绝 6:支付成功 7:支付失败 8:支付拒绝 11:待一审核 12:待二审", SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "deposit_amount", Type: field.TypeInt64, Nullable: true, Comment: "存款金额"},
-		{Name: "deposit_currency", Type: field.TypeString, Nullable: true, Size: 10, Comment: "存款货币"},
-		{Name: "audit_stages", Type: field.TypeInt8, Nullable: true, Comment: "需要审核的阶段数", SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "fee_rate", Type: field.TypeInt64, Nullable: true, Comment: "费率（百分比×100，如 10.5% 存为 1050）", Default: 0},
-		{Name: "bonus_rate", Type: field.TypeInt64, Nullable: true, Comment: "奖金率（百分比×100，如 10.5% 存为 1050）"},
-		{Name: "fee_amount", Type: field.TypeInt64, Comment: "手续费金额", Default: 0},
-		{Name: "bonus_amount", Type: field.TypeInt64, Comment: "奖金金额", Default: 0},
-		{Name: "received_amount", Type: field.TypeInt64, Comment: "到账金额 = 存款金额 + 奖金金额", Default: 0},
-		{Name: "actual_received_amount", Type: field.TypeInt64, Comment: "实际到账金额 = 到账金额 - 手续费金额", Default: 0},
-		{Name: "member_id", Type: field.TypeInt64, Nullable: true, Comment: "会员ID"},
-		{Name: "fee_mode", Type: field.TypeInt8, Comment: "费率模式", Default: 1, SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "rollover_multiplier", Type: field.TypeInt64, Comment: "洗码倍数（×100，如 1.5 倍存为 150）", Default: 0},
-		{Name: "deposit_type", Type: field.TypeInt8, Comment: "存款方式 1:加密货币 2:人工入账 3:第三方代收", Default: 3, SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "final_audited_at", Type: field.TypeTime, Nullable: true, Comment: "最终审核时间（通过或拒绝时写入，用于按审核时间搜索）", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "create_ip", Type: field.TypeString, Nullable: true, Size: 45, Comment: "创建时客户端 IP"},
-		{Name: "notes", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "备注"},
-		{Name: "order_no", Type: field.TypeString, Nullable: true, Size: 64, Comment: "订单号"},
-		{Name: "site_currency", Type: field.TypeString, Nullable: true, Size: 10, Comment: "站点货币，如 USD、USDT"},
-		{Name: "third_party_order_no", Type: field.TypeString, Nullable: true, Size: 128, Comment: "三方订单号"},
-		{Name: "payment_receive_info", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "存款信息（收款方）"},
-		{Name: "payment_send_info", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "存款信息（付款方）"},
-		{Name: "creator_id", Type: field.TypeInt64, Comment: "创建人用户ID", Default: 0},
-		{Name: "creator_type", Type: field.TypeInt8, Comment: "创建人类型 1:分站管理员 2:代理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "updater_id", Type: field.TypeInt64, Comment: "最后更新人用户ID", Default: 0},
-		{Name: "updater_type", Type: field.TypeInt8, Comment: "最后更新人类型 1:分站管理员 2:代理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "reviewer_id", Type: field.TypeInt64, Comment: "当前领取审核人用户ID，0=未被领取", Default: 0},
-		{Name: "reviewer_utype", Type: field.TypeInt8, Comment: "领取人类型 1:分站管理员 2:代理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "claimed_at", Type: field.TypeTime, Nullable: true, Comment: "领取审核时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "paid_at", Type: field.TypeTime, Nullable: true, Comment: "支付确认时间（第三方回调/链上确认时写入）", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-	}
-	// AgentDepositOrderTable holds the schema information for the "agent_deposit_order" table.
-	AgentDepositOrderTable = &schema.Table{
-		Name:       "agent_deposit_order",
-		Comment:    "存款订单表",
-		Columns:    AgentDepositOrderColumns,
-		PrimaryKey: []*schema.Column{AgentDepositOrderColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_agent_deposit_order_agent_status",
-				Unique:  false,
-				Columns: []*schema.Column{AgentDepositOrderColumns[6], AgentDepositOrderColumns[7]},
-			},
-			{
-				Name:    "idx_agent_deposit_order_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{AgentDepositOrderColumns[1]},
-			},
-			{
-				Name:    "idx_agent_deposit_order_member",
-				Unique:  false,
-				Columns: []*schema.Column{AgentDepositOrderColumns[17]},
-			},
-			{
-				Name:    "idx_agent_deposit_order_reviewer_status",
-				Unique:  false,
-				Columns: []*schema.Column{AgentDepositOrderColumns[33], AgentDepositOrderColumns[7]},
-			},
-			{
-				Name:    "idx_agent_deposit_order_final_audited_at",
-				Unique:  false,
-				Columns: []*schema.Column{AgentDepositOrderColumns[21]},
-			},
-			{
-				Name:    "uk_agent_deposit_order_operator_third_party_order_no",
-				Unique:  true,
-				Columns: []*schema.Column{AgentDepositOrderColumns[3], AgentDepositOrderColumns[26]},
-			},
-		},
-	}
-	// AgentDepositOrderAuditColumns holds the columns for the "agent_deposit_order_audit" table.
-	AgentDepositOrderAuditColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
-		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
-		{Name: "order_id", Type: field.TypeInt64, Comment: "关联的存款订单ID"},
-		{Name: "action", Type: field.TypeInt8, Comment: "操作类型 1=approve 2=reject 3=freeze 4=unfreeze", SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "stage", Type: field.TypeInt8, Comment: "审核阶段 1=一审 2=二审 0=非审核操作(冻结/解冻)", SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "audit_utype", Type: field.TypeInt8, Nullable: true, Comment: "审核用户类型", SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "audit_uid", Type: field.TypeInt64, Nullable: true, Comment: "审核用户ID"},
-		{Name: "audit_at", Type: field.TypeTime, Nullable: true, Comment: "审核时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
-		{Name: "audit_ip", Type: field.TypeString, Nullable: true, Comment: "审核IP", SchemaType: map[string]string{"postgres": "inet"}},
-		{Name: "audit_notes", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "审核备注"},
-		{Name: "audit_username", Type: field.TypeString, Nullable: true, Size: 64, Comment: "审核人用户名，approve/reject 时从 claims 写入"},
-	}
-	// AgentDepositOrderAuditTable holds the schema information for the "agent_deposit_order_audit" table.
-	AgentDepositOrderAuditTable = &schema.Table{
-		Name:       "agent_deposit_order_audit",
-		Comment:    "代理存款订单审核记录表",
-		Columns:    AgentDepositOrderAuditColumns,
-		PrimaryKey: []*schema.Column{AgentDepositOrderAuditColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_agent_deposit_order_audit_order_id",
-				Unique:  false,
-				Columns: []*schema.Column{AgentDepositOrderAuditColumns[4]},
-			},
-		},
-	}
 	// AgentLevelColumns holds the columns for the "agent_level" table.
 	AgentLevelColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
@@ -611,6 +502,11 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{MemberColumns[4], MemberColumns[22]},
 			},
+			{
+				Name:    "idx_member_operator_register_ip",
+				Unique:  false,
+				Columns: []*schema.Column{MemberColumns[4], MemberColumns[13]},
+			},
 		},
 	}
 	// MemberAuthColumns holds the columns for the "member_auth" table.
@@ -690,6 +586,117 @@ var (
 				Name:    "uk_member_auto_level_threshold",
 				Unique:  true,
 				Columns: []*schema.Column{MemberAutoLevelColumns[3], MemberAutoLevelColumns[5], MemberAutoLevelColumns[6]},
+			},
+		},
+	}
+	// MemberDepositOrderColumns holds the columns for the "member_deposit_order" table.
+	MemberDepositOrderColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "agent_type", Type: field.TypeInt8, Nullable: true, Comment: "代理模式 1.现金 2.信用代理", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "agent_line_code", Type: field.TypeString, Size: 32, Comment: "代理子线路编码"},
+		{Name: "agent_id", Type: field.TypeInt64, Nullable: true, Comment: "代理ID"},
+		{Name: "status", Type: field.TypeInt8, Nullable: true, Comment: "订单状态 1:待审核 2:冻结 3:解冻 4:通过 5:拒绝 6:支付成功 7:支付失败 8:支付拒绝 11:待一审核 12:待二审", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "deposit_amount", Type: field.TypeInt64, Nullable: true, Comment: "存款金额"},
+		{Name: "deposit_currency", Type: field.TypeString, Nullable: true, Size: 10, Comment: "存款货币"},
+		{Name: "audit_stages", Type: field.TypeInt8, Nullable: true, Comment: "需要审核的阶段数", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "fee_rate", Type: field.TypeInt64, Nullable: true, Comment: "费率（百分比×100，如 10.5% 存为 1050）", Default: 0},
+		{Name: "bonus_rate", Type: field.TypeInt64, Nullable: true, Comment: "奖金率（百分比×100，如 10.5% 存为 1050）"},
+		{Name: "fee_amount", Type: field.TypeInt64, Comment: "手续费金额", Default: 0},
+		{Name: "bonus_amount", Type: field.TypeInt64, Comment: "奖金金额", Default: 0},
+		{Name: "received_amount", Type: field.TypeInt64, Comment: "到账金额 = 存款金额 + 奖金金额", Default: 0},
+		{Name: "actual_received_amount", Type: field.TypeInt64, Comment: "实际到账金额 = 到账金额 - 手续费金额", Default: 0},
+		{Name: "member_id", Type: field.TypeInt64, Nullable: true, Comment: "会员ID"},
+		{Name: "fee_mode", Type: field.TypeInt8, Comment: "费率模式", Default: 1, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "rollover_multiplier", Type: field.TypeInt64, Comment: "洗码倍数（整数，前端直接传入，不放大）", Default: 0},
+		{Name: "deposit_type", Type: field.TypeInt8, Comment: "存款方式 1:加密货币 2:人工入账 3:第三方代收", Default: 3, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "final_audited_at", Type: field.TypeTime, Nullable: true, Comment: "最终审核时间（通过或拒绝时写入，用于按审核时间搜索）", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "create_ip", Type: field.TypeString, Nullable: true, Size: 45, Comment: "创建时客户端 IP"},
+		{Name: "notes", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "备注"},
+		{Name: "order_no", Type: field.TypeString, Nullable: true, Size: 64, Comment: "订单号"},
+		{Name: "site_currency", Type: field.TypeString, Nullable: true, Size: 10, Comment: "站点货币，如 USD、USDT"},
+		{Name: "third_party_order_no", Type: field.TypeString, Nullable: true, Size: 128, Comment: "三方订单号"},
+		{Name: "payment_receive_info", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "存款信息（收款方）"},
+		{Name: "payment_send_info", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "存款信息（付款方）"},
+		{Name: "creator_id", Type: field.TypeInt64, Comment: "创建人用户ID", Default: 0},
+		{Name: "creator_type", Type: field.TypeInt8, Comment: "创建人类型 1:分站管理员 2:代理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "updater_id", Type: field.TypeInt64, Comment: "最后更新人用户ID", Default: 0},
+		{Name: "updater_type", Type: field.TypeInt8, Comment: "最后更新人类型 1:分站管理员 2:代理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "reviewer_id", Type: field.TypeInt64, Comment: "当前领取审核人用户ID，0=未被领取", Default: 0},
+		{Name: "reviewer_utype", Type: field.TypeInt8, Comment: "领取人类型 1:分站管理员 2:代理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "claimed_at", Type: field.TypeTime, Nullable: true, Comment: "领取审核时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "paid_at", Type: field.TypeTime, Nullable: true, Comment: "支付确认时间（第三方回调/链上确认时写入）", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "wallet_credit_status", Type: field.TypeInt8, Comment: "钱包入账状态 0:未入账 1:入账成功", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "wallet_credited_at", Type: field.TypeTime, Nullable: true, Comment: "钱包入账时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+	}
+	// MemberDepositOrderTable holds the schema information for the "member_deposit_order" table.
+	MemberDepositOrderTable = &schema.Table{
+		Name:       "member_deposit_order",
+		Comment:    "存款订单表",
+		Columns:    MemberDepositOrderColumns,
+		PrimaryKey: []*schema.Column{MemberDepositOrderColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_member_deposit_order_agent_status",
+				Unique:  false,
+				Columns: []*schema.Column{MemberDepositOrderColumns[6], MemberDepositOrderColumns[7]},
+			},
+			{
+				Name:    "idx_member_deposit_order_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MemberDepositOrderColumns[1]},
+			},
+			{
+				Name:    "idx_member_deposit_order_member",
+				Unique:  false,
+				Columns: []*schema.Column{MemberDepositOrderColumns[17]},
+			},
+			{
+				Name:    "idx_member_deposit_order_reviewer_status",
+				Unique:  false,
+				Columns: []*schema.Column{MemberDepositOrderColumns[33], MemberDepositOrderColumns[7]},
+			},
+			{
+				Name:    "idx_member_deposit_order_final_audited_at",
+				Unique:  false,
+				Columns: []*schema.Column{MemberDepositOrderColumns[21]},
+			},
+			{
+				Name:    "uk_member_deposit_order_operator_third_party_order_no",
+				Unique:  true,
+				Columns: []*schema.Column{MemberDepositOrderColumns[3], MemberDepositOrderColumns[26]},
+			},
+		},
+	}
+	// MemberDepositOrderAuditColumns holds the columns for the "member_deposit_order_audit" table.
+	MemberDepositOrderAuditColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "order_id", Type: field.TypeInt64, Comment: "关联的存款订单ID"},
+		{Name: "action", Type: field.TypeInt8, Comment: "操作类型 1=approve 2=reject 3=freeze 4=unfreeze", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "stage", Type: field.TypeInt8, Comment: "审核阶段 1=一审 2=二审 0=非审核操作(冻结/解冻)", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "audit_utype", Type: field.TypeInt8, Nullable: true, Comment: "审核用户类型", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "audit_uid", Type: field.TypeInt64, Nullable: true, Comment: "审核用户ID"},
+		{Name: "audit_at", Type: field.TypeTime, Nullable: true, Comment: "审核时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "audit_ip", Type: field.TypeString, Nullable: true, Comment: "审核IP", SchemaType: map[string]string{"postgres": "inet"}},
+		{Name: "audit_notes", Type: field.TypeString, Nullable: true, Size: 2147483647, Comment: "审核备注"},
+		{Name: "audit_username", Type: field.TypeString, Nullable: true, Size: 64, Comment: "审核人用户名，approve/reject 时从 claims 写入"},
+	}
+	// MemberDepositOrderAuditTable holds the schema information for the "member_deposit_order_audit" table.
+	MemberDepositOrderAuditTable = &schema.Table{
+		Name:       "member_deposit_order_audit",
+		Comment:    "存款订单审核记录表",
+		Columns:    MemberDepositOrderAuditColumns,
+		PrimaryKey: []*schema.Column{MemberDepositOrderAuditColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_member_deposit_order_audit_order_id",
+				Unique:  false,
+				Columns: []*schema.Column{MemberDepositOrderAuditColumns[4]},
 			},
 		},
 	}
@@ -1127,8 +1134,6 @@ var (
 		AgentApplyTable,
 		AgentClosureTable,
 		AgentConfigTable,
-		AgentDepositOrderTable,
-		AgentDepositOrderAuditTable,
 		AgentLevelTable,
 		AgentLoginLogTable,
 		AgentOpLogTable,
@@ -1138,6 +1143,8 @@ var (
 		MemberTable,
 		MemberAuthTable,
 		MemberAutoLevelTable,
+		MemberDepositOrderTable,
+		MemberDepositOrderAuditTable,
 		MemberFixedLevelTable,
 		MemberFixedLevelAssignmentTable,
 		MemberOauthIdentityTable,
@@ -1164,12 +1171,6 @@ func init() {
 	}
 	AgentConfigTable.Annotation = &entsql.Annotation{
 		Table: "agent_config",
-	}
-	AgentDepositOrderTable.Annotation = &entsql.Annotation{
-		Table: "agent_deposit_order",
-	}
-	AgentDepositOrderAuditTable.Annotation = &entsql.Annotation{
-		Table: "agent_deposit_order_audit",
 	}
 	AgentLevelTable.Annotation = &entsql.Annotation{
 		Table: "agent_level",
@@ -1207,6 +1208,12 @@ func init() {
 	}
 	MemberAutoLevelTable.Annotation = &entsql.Annotation{
 		Table: "member_auto_level",
+	}
+	MemberDepositOrderTable.Annotation = &entsql.Annotation{
+		Table: "member_deposit_order",
+	}
+	MemberDepositOrderAuditTable.Annotation = &entsql.Annotation{
+		Table: "member_deposit_order_audit",
 	}
 	MemberFixedLevelTable.Annotation = &entsql.Annotation{
 		Table: "member_fixed_level",

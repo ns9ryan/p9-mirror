@@ -15,12 +15,6 @@ type AgentClosure func(*sql.Selector)
 // AgentConfig is the predicate function for agentconfig builders.
 type AgentConfig func(*sql.Selector)
 
-// AgentDepositOrder is the predicate function for agentdepositorder builders.
-type AgentDepositOrder func(*sql.Selector)
-
-// AgentDepositOrderAudit is the predicate function for agentdepositorderaudit builders.
-type AgentDepositOrderAudit func(*sql.Selector)
-
 // AgentLevel is the predicate function for agentlevel builders.
 type AgentLevel func(*sql.Selector)
 
@@ -47,6 +41,12 @@ type MemberAuth func(*sql.Selector)
 
 // MemberAutoLevel is the predicate function for memberautolevel builders.
 type MemberAutoLevel func(*sql.Selector)
+
+// MemberDepositOrder is the predicate function for memberdepositorder builders.
+type MemberDepositOrder func(*sql.Selector)
+
+// MemberDepositOrderAudit is the predicate function for memberdepositorderaudit builders.
+type MemberDepositOrderAudit func(*sql.Selector)
 
 // MemberFixedLevel is the predicate function for memberfixedlevel builders.
 type MemberFixedLevel func(*sql.Selector)

@@ -127,3 +127,29 @@ func (s *Service) GetMemberGlobalID(ctx context.Context, operatorCode string, me
 
 	return m.GlobalID.String(), nil
 }
+
+// GetMemberGlobalIDAndCode 通过 memberID 一次查询同时返回会员全局唯一标识和会员编码。
+func (s *Service) GetMemberGlobalIDAndCode(ctx context.Context, operatorCode string, memberID int64) (globalID string, code string, err error) {
+	m, err := s.db.Member.Query().
+		Where(entmember.IDEQ(memberID)).
+		Where(entmember.OperatorCodeEQ(operatorCode)).
+		Select(entmember.FieldGlobalID, entmember.FieldCode).
+		Only(ctx)
+	if err != nil {
+		return "", "", fmt.Errorf("查询会员全局ID和编码失败: member_id=%d, err=%w", memberID, err)
+	}
+	return m.GlobalID.String(), m.Code, nil
+}
+
+// 通过 memberCode 查询会员详情
+func (s *Service) GetMemberByCode(ctx context.Context, operatorCode string, memberCode string) (*ent.Member, error) {
+	m, err := s.db.Member.Query().
+		Where(entmember.CodeEQ(memberCode)).
+		Where(entmember.OperatorCodeEQ(operatorCode)).
+		Only(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("查询会员详情失败: member_code=%s, err=%w", memberCode, err)
+	}
+
+	return m, nil
+}

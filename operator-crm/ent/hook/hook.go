@@ -45,30 +45,6 @@ func (f AgentConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AgentConfigMutation", m)
 }
 
-// The AgentDepositOrderFunc type is an adapter to allow the use of ordinary
-// function as AgentDepositOrder mutator.
-type AgentDepositOrderFunc func(context.Context, *ent.AgentDepositOrderMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AgentDepositOrderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AgentDepositOrderMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AgentDepositOrderMutation", m)
-}
-
-// The AgentDepositOrderAuditFunc type is an adapter to allow the use of ordinary
-// function as AgentDepositOrderAudit mutator.
-type AgentDepositOrderAuditFunc func(context.Context, *ent.AgentDepositOrderAuditMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AgentDepositOrderAuditFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AgentDepositOrderAuditMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AgentDepositOrderAuditMutation", m)
-}
-
 // The AgentLevelFunc type is an adapter to allow the use of ordinary
 // function as AgentLevel mutator.
 type AgentLevelFunc func(context.Context, *ent.AgentLevelMutation) (ent.Value, error)
@@ -175,6 +151,30 @@ func (f MemberAutoLevelFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MemberAutoLevelMutation", m)
+}
+
+// The MemberDepositOrderFunc type is an adapter to allow the use of ordinary
+// function as MemberDepositOrder mutator.
+type MemberDepositOrderFunc func(context.Context, *ent.MemberDepositOrderMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MemberDepositOrderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MemberDepositOrderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MemberDepositOrderMutation", m)
+}
+
+// The MemberDepositOrderAuditFunc type is an adapter to allow the use of ordinary
+// function as MemberDepositOrderAudit mutator.
+type MemberDepositOrderAuditFunc func(context.Context, *ent.MemberDepositOrderAuditMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MemberDepositOrderAuditFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MemberDepositOrderAuditMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MemberDepositOrderAuditMutation", m)
 }
 
 // The MemberFixedLevelFunc type is an adapter to allow the use of ordinary

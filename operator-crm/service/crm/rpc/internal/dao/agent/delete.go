@@ -29,6 +29,7 @@ func (s *Service) DeleteAgent(ctx context.Context, req *agentpb.DeleteAgentReq) 
 		return nil, err
 	}
 	opParams.targetAccount = row.Account
+	captureAuditAccount(ctx, row.Account)
 
 	if row.Level < 1 {
 		err = xerr.BadRequest(i18n.AgentCannotDeleteRoot)

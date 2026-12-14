@@ -6,6 +6,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
@@ -30,7 +31,10 @@ func NewCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateLogi
 }
 
 // Create 创建固定层级
-func (l *CreateLogic) Create(in *memberfixedlevelpb.CreateMemberFixedLevelRequest) (*memberfixedlevelpb.CreateMemberFixedLevelResponse, error) {
+func (l *CreateLogic) Create(in *memberfixedlevelpb.CreateMemberFixedLevelRequest) (auditResult *memberfixedlevelpb.CreateMemberFixedLevelResponse, auditErr error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.fixed-level.create", &auditErr, func(error) audit.Operation {
+		return audit.Resource(audit.TargetMemberFixedLevel, auditResult.GetId())
+	})()
 	if in == nil {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}

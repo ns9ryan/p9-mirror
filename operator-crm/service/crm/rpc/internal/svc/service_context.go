@@ -8,6 +8,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/zrpc"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/modules/fieldcrypto"
 	"oa.98ent.com/p9/core/common/coreadapt"
 	"oa.98ent.com/p9/core/common/middleware"
@@ -15,12 +16,15 @@ import (
 	corepb "oa.98ent.com/p9/core/rpc/types/core"
 	"oa.98ent.com/p9/integration/rpc/integrationclient"
 	"oa.98ent.com/p9/integration/rpc/types/integration"
+	logpb "oa.98ent.com/p9/log-center/rpc/types/logcenter"
+	"oa.98ent.com/p9/log-center/sdk"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/ent/migrate"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/config"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/agent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/auth"
+	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/finance"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/member"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/kafka"
 	"oa.98ent.com/p9/platform-base/rpc/client/defaultavatarframeservice"
@@ -30,6 +34,7 @@ import (
 
 // ServiceContext CRM RPC服务上下文
 type ServiceContext struct {
+	LogCenterRpc      audit.Reporter
 	ExportAuth        middleware.Client
 	IntegrationRpc    integrationclient.Integration
 	Nicknames         nicknameservice.NicknameService
@@ -42,15 +47,24 @@ type ServiceContext struct {
 	KafkaEventHandler *kafka.EventHandler   // Kafka事件处理器
 
 	// 业务数据访问
-	DAO    *dao.Group      // 通用业务DAO
-	Member *member.Service // 会员管理
-	Auth   *auth.Service   // 代理鉴权
-	Agent  *agent.Service  // 代理管理
+	DAO     *dao.Group       // 通用业务DAO
+	Member  *member.Service  // 会员管理
+	Auth    *auth.Service    // 代理鉴权
+	Agent   *agent.Service   // 代理管理
+	Finance *finance.Service // 财务（存款订单 + 流水）
 }
 
 // NewServiceContext 创建CRM RPC服务上下文
 func NewServiceContext(c config.Config) *ServiceContext {
 	zrpc.DontLogClientContentForMethod(corepb.Core_CheckToken_FullMethodName)
+	var logCenterRpc audit.Reporter
+	if len(c.LogCenterRpc.Endpoints) > 0 || c.LogCenterRpc.Target != "" || c.LogCenterRpc.Etcd.Key != "" {
+		zrpc.DontLogClientContentForMethod(logpb.LogCenter_ReportEvent_FullMethodName)
+		transport := zrpc.MustNewClient(c.LogCenterRpc)
+		var err error
+		logCenterRpc, err = sdk.New(logpb.NewLogCenterClient(transport.Conn()), "operator-crm", nil)
+		logx.Must(err)
+	}
 	var exportAuth middleware.Client
 	if len(c.OperatorCoreRpc.Endpoints) > 0 || c.OperatorCoreRpc.Target != "" || c.OperatorCoreRpc.Etcd.Key != "" {
 		exportAuth = coreadapt.Auth(coreclient.NewCore(zrpc.MustNewClient(c.OperatorCoreRpc)))
@@ -121,7 +135,10 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// 创建 Kafka 生产者
 	var kafkaProducer *kafka.Producer
 	if len(c.Kafka.Brokers) > 0 {
-		kafkaProducer = kafka.NewProducer(c.Kafka.Brokers)
+		kafkaProducer = kafka.NewProducer(c.Kafka.Brokers,
+			c.Kafka.Username,
+			c.Kafka.Password,
+			c.Kafka.CaFile)
 	}
 
 	// 创建事件处理器
@@ -134,6 +151,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		integrationRpc = integrationclient.NewIntegration(zrpc.MustNewClient(c.IntegrationRpc))
 	}
 	return &ServiceContext{
+		LogCenterRpc:   logCenterRpc,
 		ExportAuth:     exportAuth,
 		IntegrationRpc: integrationRpc,
 		Config:         c, Cryptor: cryptor, Avatars: avatars, AvatarFrames: frames, Nicknames: nicknames,
@@ -148,6 +166,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 			RefreshSecret: c.AgentAdminJwt.RefreshSecret,
 			RefreshExpire: c.AgentAdminJwt.RefreshExpire,
 		}),
-		Agent: agentServ,
+		Agent:   agentServ,
+		Finance: finance.New(db),
 	}
 }

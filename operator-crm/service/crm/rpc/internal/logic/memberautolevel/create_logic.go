@@ -6,6 +6,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
@@ -30,7 +31,10 @@ func NewCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateLogi
 }
 
 // Create 创建会员自动层级
-func (l *CreateLogic) Create(in *memberautolevelpb.CreateMemberAutoLevelRequest) (*memberautolevelpb.CreateMemberAutoLevelResponse, error) {
+func (l *CreateLogic) Create(in *memberautolevelpb.CreateMemberAutoLevelRequest) (auditResult *memberautolevelpb.CreateMemberAutoLevelResponse, auditErr error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.auto-level.create", &auditErr, func(error) audit.Operation {
+		return audit.Resource(audit.TargetMemberAutoLevel, auditResult.GetId())
+	})()
 	if in == nil {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}

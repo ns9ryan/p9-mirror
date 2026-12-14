@@ -35,3 +35,9 @@ func (s *TurnoverServiceServer) ListTurnovers(ctx context.Context, in *turnoverp
 	l := turnoverservicelogic.NewListTurnoversLogic(ctx, s.svcCtx)
 	return l.ListTurnovers(in)
 }
+
+// group: turnover 获取会员流水统计
+func (s *TurnoverServiceServer) GetMemberTurnoverStat(ctx context.Context, in *turnoverpb.GetMemberTurnoverStatReq) (*turnoverpb.GetMemberTurnoverStatResp, error) {
+	l := turnoverservicelogic.NewGetMemberTurnoverStatLogic(ctx, s.svcCtx)
+	return l.GetMemberTurnoverStat(in)
+}

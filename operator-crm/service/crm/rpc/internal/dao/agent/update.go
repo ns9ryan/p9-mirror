@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"entgo.io/ent/dialect/sql"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
@@ -24,6 +25,10 @@ const (
 
 // 重置登录密码 随机生成密码并返回
 func (s *Service) ResetLoginPassword(ctx context.Context, req *agentpb.ResetLoginPasswordReq) (*agentpb.ResetLoginPasswordResp, error) {
+	return s.ResetLoginPasswordWithAudit(ctx, req, nil)
+}
+
+func (s *Service) ResetLoginPasswordWithAudit(ctx context.Context, req *agentpb.ResetLoginPasswordReq, operation *audit.Operation) (*agentpb.ResetLoginPasswordResp, error) {
 	if req == nil {
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
@@ -44,6 +49,9 @@ func (s *Service) ResetLoginPassword(ctx context.Context, req *agentpb.ResetLogi
 	}
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	if operation != nil && row.Account != "" {
+		operation.TargetType, operation.TargetID = audit.TargetAgent, row.Account
+	}
 	// 生成随机密码
 	plain, err := utils.GenRandomPassword(16)
 	if err != nil {
@@ -63,11 +71,19 @@ func (s *Service) ResetLoginPassword(ctx context.Context, req *agentpb.ResetLogi
 		return nil, err
 	}
 	s.RecordOpOK(ctx, opParams)
+	if operation != nil {
+		operation.Before = map[string]bool{"credentialConfigured": row.LoginPasswordHash != ""}
+		operation.After = map[string]bool{"credentialConfigured": true}
+	}
 	return &agentpb.ResetLoginPasswordResp{Password: plain}, nil
 }
 
 // UpdateLoginPassword 当前代理修改登录密码。校验旧密码后只更新哈希，不改令牌盐。
 func (s *Service) UpdateLoginPassword(ctx context.Context, req *agentpb.UpdateLoginPasswordReq) (*agentpb.Empty, error) {
+	return s.UpdateLoginPasswordWithAudit(ctx, req, nil)
+}
+
+func (s *Service) UpdateLoginPasswordWithAudit(ctx context.Context, req *agentpb.UpdateLoginPasswordReq, operation *audit.Operation) (*agentpb.Empty, error) {
 	if req == nil {
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
@@ -97,6 +113,9 @@ func (s *Service) UpdateLoginPassword(ctx context.Context, req *agentpb.UpdateLo
 	}
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	if operation != nil && row.Account != "" {
+		operation.TargetType, operation.TargetID = audit.TargetAgent, row.Account
+	}
 	// 校验代理状态和盐值
 	if row.Status != statusNormal || row.Salt != c.Salt {
 		err = xerr.Unauthorized(i18n.Unauthorized)
@@ -121,11 +140,19 @@ func (s *Service) UpdateLoginPassword(ctx context.Context, req *agentpb.UpdateLo
 		return nil, err
 	}
 	s.RecordOpOK(ctx, opParams)
+	if operation != nil {
+		operation.Before = map[string]bool{"credentialConfigured": row.LoginPasswordHash != ""}
+		operation.After = map[string]bool{"credentialConfigured": true}
+	}
 	return &agentpb.Empty{}, nil
 }
 
 // 重置提现密码
 func (s *Service) UpdateWithdrawPassword(ctx context.Context, req *agentpb.UpdateWithdrawPasswordReq) (*agentpb.Empty, error) {
+	return s.UpdateWithdrawPasswordWithAudit(ctx, req, nil)
+}
+
+func (s *Service) UpdateWithdrawPasswordWithAudit(ctx context.Context, req *agentpb.UpdateWithdrawPasswordReq, operation *audit.Operation) (*agentpb.Empty, error) {
 	if req == nil || strings.TrimSpace(req.GetPassword()) == "" {
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
@@ -146,6 +173,9 @@ func (s *Service) UpdateWithdrawPassword(ctx context.Context, req *agentpb.Updat
 	}
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	if operation != nil && row.Account != "" {
+		operation.TargetType, operation.TargetID = audit.TargetAgent, row.Account
+	}
 	// 生成提现密码哈希
 	hashed, err := dao.HashPassword(strings.TrimSpace(req.GetPassword()))
 	if err != nil {
@@ -160,6 +190,10 @@ func (s *Service) UpdateWithdrawPassword(ctx context.Context, req *agentpb.Updat
 		return nil, err
 	}
 	s.RecordOpOK(ctx, opParams)
+	if operation != nil {
+		operation.Before = map[string]bool{"credentialConfigured": row.WithdrawPasswordHash != nil && *row.WithdrawPasswordHash != ""}
+		operation.After = map[string]bool{"credentialConfigured": true}
+	}
 	return &agentpb.Empty{}, nil
 }
 
@@ -191,6 +225,7 @@ func (s *Service) UpdateShareRate(ctx context.Context, req *agentpb.UpdateAgentS
 	opParams.before = formatInt64(row.ShareRate)
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	captureAuditAccount(ctx, row.Account)
 	if row.ParentID != nil {
 		parent, err := s.FecthAgentByID(ctx, *row.ParentID)
 		if err != nil {
@@ -231,6 +266,7 @@ func (s *Service) UpdateShareRate(ctx context.Context, req *agentpb.UpdateAgentS
 	if _, op, oerr := requireOperator(ctx); oerr == nil {
 		s.invalidateTree(op)
 	}
+	captureAuditField(ctx, "shareRate", row.ShareRate, share)
 	s.RecordOpOK(ctx, opParams)
 	return &agentpb.Empty{}, nil
 }
@@ -263,6 +299,7 @@ func (s *Service) UpdatePayoutRestricted(ctx context.Context, req *agentpb.Updat
 	opParams.before = formatInt64(row.PayoutRestricted)
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	captureAuditAccount(ctx, row.Account)
 	if err = s.DB.AgentUser.UpdateOneID(row.ID).
 		SetPayoutRestricted(v).
 		Exec(ctx); err != nil {
@@ -270,6 +307,7 @@ func (s *Service) UpdatePayoutRestricted(ctx context.Context, req *agentpb.Updat
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
+	captureAuditField(ctx, "payoutRestricted", row.PayoutRestricted, v)
 	s.RecordOpOK(ctx, opParams)
 	return &agentpb.Empty{}, nil
 }
@@ -302,6 +340,7 @@ func (s *Service) UpdateStatus(ctx context.Context, req *agentpb.UpdateAgentStat
 	opParams.before = formatInt64(row.Status)
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	captureAuditAccount(ctx, row.Account)
 	// 更新代理状态
 	if err = s.DB.AgentUser.UpdateOneID(row.ID).
 		SetStatus(v).
@@ -309,6 +348,10 @@ func (s *Service) UpdateStatus(ctx context.Context, req *agentpb.UpdateAgentStat
 		err = mapEntErr(err)
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
+	}
+	if snapshots, _ := ctx.Value(auditSnapshotsKey{}).(*AuditSnapshots); snapshots != nil {
+		snapshots.Before = agentStatusSnapshot(row.Status)
+		snapshots.After = agentStatusSnapshot(v)
 	}
 	s.RecordOpOK(ctx, opParams)
 	return &agentpb.Empty{}, nil
@@ -342,6 +385,7 @@ func (s *Service) UpdateRemark(ctx context.Context, req *agentpb.UpdateAgentRema
 	opParams.before = ptrStr(row.Remark)
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	captureAuditAccount(ctx, row.Account)
 	// 更新代理备注
 	upd := s.DB.AgentUser.UpdateOneID(row.ID)
 	if remark == "" {
@@ -354,6 +398,7 @@ func (s *Service) UpdateRemark(ctx context.Context, req *agentpb.UpdateAgentRema
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
+	captureAuditField(ctx, "remark", ptrStr(row.Remark), remark)
 	s.RecordOpOK(ctx, opParams)
 	return &agentpb.Empty{}, nil
 }

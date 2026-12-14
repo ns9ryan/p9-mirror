@@ -49,8 +49,13 @@ IntegrationRpc:
   Timeout: 30000
 
 Kafka:
+  ACLPrefix: "p9-operator-node01-"
   Brokers:
     - 127.0.0.1:9094
+  Username: ""
+  Password: ""
+  CaFile: ""
+
 # 会员导出在 RPC 边界重新验证分站登录令牌和权限。
 OperatorCoreRpc:
   Etcd:
@@ -59,3 +64,13 @@ OperatorCoreRpc:
     Key: operator-core-rpc
   NonBlock: true
   Timeout: 2000
+
+LogCenterRpc:
+  Endpoints:
+    - 127.0.0.1:19089
+  NonBlock: true
+
+# 批量创建需要逐个计算密码哈希并发布注册事件。
+MethodTimeouts:
+  - FullMethod: /crm.Member/BatchCreate
+    Timeout: 1m

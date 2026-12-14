@@ -19,11 +19,11 @@ import (
 
 type (
 	Vip interface {
-		// 获取VIP基础配置
+		// ==================== 基础配置 ====================
 		GetConfig(ctx context.Context, in *vipconfigpb.GetVipConfigRequest, opts ...grpc.CallOption) (*vipconfigpb.GetVipConfigResponse, error)
 		// 修改VIP基础配置
 		UpdateConfig(ctx context.Context, in *vipconfigpb.UpdateVipConfigRequest, opts ...grpc.CallOption) (*vipconfigpb.UpdateVipConfigResponse, error)
-		// 获取VIP等级列表
+		// ==================== 等级管理 ====================
 		ListLevels(ctx context.Context, in *viplevelpb.ListVipLevelsRequest, opts ...grpc.CallOption) (*viplevelpb.ListVipLevelsResponse, error)
 		// 获取VIP等级
 		GetLevel(ctx context.Context, in *viplevelpb.GetVipLevelRequest, opts ...grpc.CallOption) (*viplevelpb.GetVipLevelResponse, error)
@@ -52,7 +52,7 @@ func NewVip(cli zrpc.Client) Vip {
 	}
 }
 
-// 获取VIP基础配置
+// ==================== 基础配置 ====================
 func (m *defaultVip) GetConfig(ctx context.Context, in *vipconfigpb.GetVipConfigRequest, opts ...grpc.CallOption) (*vipconfigpb.GetVipConfigResponse, error) {
 	client := crmrpc.NewVipClient(m.cli.Conn())
 	return client.GetConfig(ctx, in, opts...)
@@ -64,7 +64,7 @@ func (m *defaultVip) UpdateConfig(ctx context.Context, in *vipconfigpb.UpdateVip
 	return client.UpdateConfig(ctx, in, opts...)
 }
 
-// 获取VIP等级列表
+// ==================== 等级管理 ====================
 func (m *defaultVip) ListLevels(ctx context.Context, in *viplevelpb.ListVipLevelsRequest, opts ...grpc.CallOption) (*viplevelpb.ListVipLevelsResponse, error) {
 	client := crmrpc.NewVipClient(m.cli.Conn())
 	return client.ListLevels(ctx, in, opts...)

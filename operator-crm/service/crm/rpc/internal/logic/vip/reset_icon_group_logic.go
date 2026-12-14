@@ -2,9 +2,11 @@ package viplogic
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
@@ -28,7 +30,10 @@ func NewResetIconGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Re
 }
 
 // ResetIconGroup 清空本站指定组的图片配置，后续查询使用总站实时默认图。
-func (l *ResetIconGroupLogic) ResetIconGroup(in *vipicongrouppb.ResetVipIconGroupRequest) (*vipicongrouppb.ResetVipIconGroupResponse, error) {
+func (l *ResetIconGroupLogic) ResetIconGroup(in *vipicongrouppb.ResetVipIconGroupRequest) (_ *vipicongrouppb.ResetVipIconGroupResponse, auditErr error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.vip.icon.reset", &auditErr, func(error) audit.Operation {
+		return audit.Operation{TargetType: audit.TargetMemberVIPIconGroup, TargetID: strconv.FormatInt(int64(in.GetGroupNo()), 10)}
+	})()
 	// 恢复归属取登录身份，拒绝总站、代理和预览身份操作本站图标。
 	if _, err := iconOperator(l.ctx); err != nil {
 		return nil, err

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"unicode/utf8"
 
@@ -20,6 +21,92 @@ import (
 
 // UpdateContact 在当前运营商范围内原子更新请求中提供的会员资料。
 func (s *Service) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberContactRequest, cryptor *fieldcrypto.Cryptor) error {
+	return s.updateContact(ctx, in, cryptor, nil)
+}
+
+// ContactUpdateResult holds the records captured in the update transaction.
+type ContactUpdateResult struct {
+	BeforeProfile *ent.MemberProfile
+	AfterProfile  *ent.MemberProfile
+	BeforeAuth    *ent.MemberAuth
+	AfterAuth     *ent.MemberAuth
+	Audit         AuditSnapshots
+}
+
+// UpdateContactWithResult returns the records after the transaction commits.
+func (s *Service) UpdateContactWithResult(ctx context.Context, in *memberpb.UpdateMemberContactRequest, cryptor *fieldcrypto.Cryptor) (ContactUpdateResult, error) {
+	var result ContactUpdateResult
+	if err := s.updateContact(ctx, in, cryptor, &result); err != nil {
+		return ContactUpdateResult{Audit: AuditSnapshots{TargetID: result.Audit.TargetID}}, err
+	}
+	snapshots := profileAuditSnapshots(result.BeforeProfile, result.AfterProfile, in)
+	snapshots.TargetID = result.Audit.TargetID
+	result.Audit = snapshots
+	if in.RealName != nil {
+		recordContactPresence(&result.Audit, "realName", result.BeforeProfile.RealNameCiphertext, result.AfterProfile.RealNameCiphertext)
+	}
+	if in.IdentityNumber != nil {
+		recordContactPresence(&result.Audit, "identityNumber", result.BeforeProfile.IdentityNumberCiphertext, result.AfterProfile.IdentityNumberCiphertext)
+	}
+	if in.RealName != nil && encryptedContactChanged(result.BeforeProfile.RealNameCiphertext, result.AfterProfile.RealNameCiphertext, cryptor) {
+		recordPrivateChange(&result.Audit, "realName")
+	}
+	if in.IdentityNumber != nil && encryptedContactChanged(result.BeforeProfile.IdentityNumberCiphertext, result.AfterProfile.IdentityNumberCiphertext, cryptor) {
+		recordPrivateChange(&result.Audit, "identityNumber")
+	}
+	if result.BeforeAuth != nil {
+		recordContactChange(&result.Audit, "phone", result.BeforeAuth.PhoneLookupHash, result.AfterAuth.PhoneLookupHash,
+			result.BeforeAuth.PhoneCiphertext, result.AfterAuth.PhoneCiphertext, cryptor)
+		recordContactChange(&result.Audit, "email", result.BeforeAuth.EmailLookupHash, result.AfterAuth.EmailLookupHash,
+			result.BeforeAuth.EmailCiphertext, result.AfterAuth.EmailCiphertext, cryptor)
+	}
+	return result, nil
+}
+
+func recordContactChange(s *AuditSnapshots, field string, beforeHash, afterHash, before, after *string, cryptor *fieldcrypto.Cryptor) {
+	if reflect.DeepEqual(beforeHash, afterHash) {
+		return
+	}
+	open := func(ciphertext *string) (string, bool) {
+		if ciphertext == nil {
+			return "", true
+		}
+		if cryptor == nil {
+			return "", false
+		}
+		value, err := cryptor.Open(*ciphertext)
+		return value, err == nil
+	}
+	oldValue, oldOK := open(before)
+	newValue, newOK := open(after)
+	if !oldOK || !newOK {
+		recordPrivateChange(s, field)
+		return
+	}
+	s.Before[field], s.After[field] = oldValue, newValue
+}
+
+func recordContactPresence(s *AuditSnapshots, field string, before, after *string) {
+	s.Before[field] = before != nil
+	s.After[field] = after != nil
+}
+
+func encryptedContactChanged(before, after *string, cryptor *fieldcrypto.Cryptor) bool {
+	if reflect.DeepEqual(before, after) {
+		return false
+	}
+	if before == nil || after == nil {
+		return true
+	}
+	oldValue, err := cryptor.Open(*before)
+	if err != nil {
+		return true
+	}
+	newValue, err := cryptor.Open(*after)
+	return err != nil || oldValue != newValue
+}
+
+func (s *Service) updateContact(ctx context.Context, in *memberpb.UpdateMemberContactRequest, cryptor *fieldcrypto.Cryptor, result *ContactUpdateResult) error {
 	bad := func() error { return xerr.BadRequest("common.invalidParam") }
 	if in == nil || (in.AvatarId == nil && in.AvatarFrameId == nil && in.Nickname == nil && in.RealName == nil && in.Phone == nil && in.IdentityNumber == nil && in.Email == nil) {
 		return bad()
@@ -111,7 +198,10 @@ func (s *Service) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberCo
 		return err
 	}
 	var invalidVerification bool
-	err = s.withMemberUpdateTx(ctx, in.MemberId, func(tx *ent.Tx) error {
+	err = s.withMemberUpdateTx(ctx, in.MemberId, func(tx *ent.Tx, record *ent.Member) error {
+		if result != nil {
+			result.Audit.TargetID = record.Code
+		}
 		driver := tx.DialectDriver()
 		var verifiedRecordIDs []int64
 		for _, contact := range contacts {
@@ -137,7 +227,7 @@ func (s *Service) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberCo
 				return err
 			}
 		}
-		p, e := tx.MemberProfile.Query().Where(memberprofile.MemberIDEQ(in.MemberId)).Only(ctx)
+		p, e := tx.MemberProfile.Query().Where(memberprofile.MemberIDEQ(in.MemberId), lockAuditSnapshot).Only(ctx)
 		if ent.IsNotFound(e) {
 			return bad()
 		}
@@ -169,12 +259,17 @@ func (s *Service) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberCo
 				u.SetIdentityNumberCiphertext(*identity)
 			}
 		}
-		if e = u.Exec(ctx); e != nil {
+		updatedProfile, e := u.Save(ctx)
+		if e != nil {
 			return e
+		}
+		if result != nil {
+			result.BeforeProfile = p
+			result.AfterProfile = updatedProfile
 		}
 		// 在同一事务内更新认证信息，密文和查找哈希一并写入。
 		if in.Phone != nil || in.Email != nil {
-			a, e := tx.MemberAuth.Query().Where(memberauth.MemberIDEQ(in.MemberId)).Only(ctx)
+			a, e := tx.MemberAuth.Query().Where(memberauth.MemberIDEQ(in.MemberId), lockAuditSnapshot).Only(ctx)
 			if ent.IsNotFound(e) {
 				return bad()
 			}
@@ -188,7 +283,14 @@ func (s *Service) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberCo
 			if in.Email != nil {
 				u.SetEmailCiphertext(*email).SetEmailLookupHash(*eh)
 			}
-			return u.Exec(ctx)
+			updatedAuth, e := u.Save(ctx)
+			if e != nil {
+				return e
+			}
+			if result != nil {
+				result.BeforeAuth = a
+				result.AfterAuth = updatedAuth
+			}
 		}
 		return nil
 	})
@@ -213,17 +315,4 @@ func contactUpdateError(err error) error {
 		return xerr.BadRequest("common.invalidParam")
 	}
 	return err
-}
-
-// 获取会员联系资料
-func (s *Service) GetMemberContact(ctx context.Context, memberID int64) (*ent.MemberProfile, *ent.MemberAuth, error, error) {
-	beforeProfile, beforeProfileErr := s.db.MemberProfile.Query().
-		Where(memberprofile.MemberIDEQ(memberID)).
-		Only(ctx)
-
-	beforeAuth, beforeAuthErr := s.db.MemberAuth.Query().
-		Where(memberauth.MemberIDEQ(memberID)).
-		Only(ctx)
-
-	return beforeProfile, beforeAuth, beforeProfileErr, beforeAuthErr
 }

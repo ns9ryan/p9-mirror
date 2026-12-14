@@ -26,7 +26,7 @@ func NewListTurnoversLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Lis
 
 // group: turnover 流水列表
 func (l *ListTurnoversLogic) ListTurnovers(in *turnoverpb.ListTurnoversReq) (*turnoverpb.ListTurnoversResp, error) {
-	resp, err := l.svcCtx.Agent.ListTurnovers(l.ctx, in)
+	resp, err := l.svcCtx.Finance.ListTurnovers(l.ctx, in)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

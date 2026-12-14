@@ -488,6 +488,125 @@ func (x *ListTurnoversResp) GetTotal() int64 {
 	return 0
 }
 
+// GetMemberTurnoverStatReq 获取会员流水统计请求
+type GetMemberTurnoverStatReq struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 会员ID
+	MemberId int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	// 开始时间 unix 秒
+	TimeStart int64 `protobuf:"varint,2,opt,name=time_start,json=timeStart,proto3" json:"time_start,omitempty"`
+	// 结束时间 unix 秒
+	TimeEnd       int64 `protobuf:"varint,3,opt,name=time_end,json=timeEnd,proto3" json:"time_end,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMemberTurnoverStatReq) Reset() {
+	*x = GetMemberTurnoverStatReq{}
+	mi := &file_types_turnover_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemberTurnoverStatReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemberTurnoverStatReq) ProtoMessage() {}
+
+func (x *GetMemberTurnoverStatReq) ProtoReflect() protoreflect.Message {
+	mi := &file_types_turnover_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemberTurnoverStatReq.ProtoReflect.Descriptor instead.
+func (*GetMemberTurnoverStatReq) Descriptor() ([]byte, []int) {
+	return file_types_turnover_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetMemberTurnoverStatReq) GetMemberId() int64 {
+	if x != nil {
+		return x.MemberId
+	}
+	return 0
+}
+
+func (x *GetMemberTurnoverStatReq) GetTimeStart() int64 {
+	if x != nil {
+		return x.TimeStart
+	}
+	return 0
+}
+
+func (x *GetMemberTurnoverStatReq) GetTimeEnd() int64 {
+	if x != nil {
+		return x.TimeEnd
+	}
+	return 0
+}
+
+// GetMemberTurnoverStatResp 获取会员流水统计响应
+type GetMemberTurnoverStatResp struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 流水笔数
+	TurnoverCount int64 `protobuf:"varint,1,opt,name=turnover_count,json=turnoverCount,proto3" json:"turnover_count,omitempty"`
+	// 流水总金额（分，绝对值累加）
+	TurnoverAmount int64 `protobuf:"varint,2,opt,name=turnover_amount,json=turnoverAmount,proto3" json:"turnover_amount,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetMemberTurnoverStatResp) Reset() {
+	*x = GetMemberTurnoverStatResp{}
+	mi := &file_types_turnover_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemberTurnoverStatResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemberTurnoverStatResp) ProtoMessage() {}
+
+func (x *GetMemberTurnoverStatResp) ProtoReflect() protoreflect.Message {
+	mi := &file_types_turnover_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemberTurnoverStatResp.ProtoReflect.Descriptor instead.
+func (*GetMemberTurnoverStatResp) Descriptor() ([]byte, []int) {
+	return file_types_turnover_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetMemberTurnoverStatResp) GetTurnoverCount() int64 {
+	if x != nil {
+		return x.TurnoverCount
+	}
+	return 0
+}
+
+func (x *GetMemberTurnoverStatResp) GetTurnoverAmount() int64 {
+	if x != nil {
+		return x.TurnoverAmount
+	}
+	return 0
+}
+
 var File_types_turnover_proto protoreflect.FileDescriptor
 
 const file_types_turnover_proto_rawDesc = "" +
@@ -541,7 +660,15 @@ const file_types_turnover_proto_rawDesc = "" +
 	"\btime_end\x18\x05 \x01(\x03R\atimeEnd\"]\n" +
 	"\x11ListTurnoversResp\x122\n" +
 	"\x04list\x18\x01 \x03(\v2\x1e.crm_turnover.TurnoverListItemR\x04list\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05totalBCZAoa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/turnoverpbb\x06proto3"
+	"\x05total\x18\x02 \x01(\x03R\x05total\"q\n" +
+	"\x18GetMemberTurnoverStatReq\x12\x1b\n" +
+	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12\x1d\n" +
+	"\n" +
+	"time_start\x18\x02 \x01(\x03R\ttimeStart\x12\x19\n" +
+	"\btime_end\x18\x03 \x01(\x03R\atimeEnd\"k\n" +
+	"\x19GetMemberTurnoverStatResp\x12%\n" +
+	"\x0eturnover_count\x18\x01 \x01(\x03R\rturnoverCount\x12'\n" +
+	"\x0fturnover_amount\x18\x02 \x01(\x03R\x0eturnoverAmountBCZAoa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/turnoverpbb\x06proto3"
 
 var (
 	file_types_turnover_proto_rawDescOnce sync.Once
@@ -555,13 +682,15 @@ func file_types_turnover_proto_rawDescGZIP() []byte {
 	return file_types_turnover_proto_rawDescData
 }
 
-var file_types_turnover_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_types_turnover_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_types_turnover_proto_goTypes = []any{
-	(*AddTurnoverReq)(nil),    // 0: crm_turnover.AddTurnoverReq
-	(*AddTurnoverResp)(nil),   // 1: crm_turnover.AddTurnoverResp
-	(*TurnoverListItem)(nil),  // 2: crm_turnover.TurnoverListItem
-	(*ListTurnoversReq)(nil),  // 3: crm_turnover.ListTurnoversReq
-	(*ListTurnoversResp)(nil), // 4: crm_turnover.ListTurnoversResp
+	(*AddTurnoverReq)(nil),            // 0: crm_turnover.AddTurnoverReq
+	(*AddTurnoverResp)(nil),           // 1: crm_turnover.AddTurnoverResp
+	(*TurnoverListItem)(nil),          // 2: crm_turnover.TurnoverListItem
+	(*ListTurnoversReq)(nil),          // 3: crm_turnover.ListTurnoversReq
+	(*ListTurnoversResp)(nil),         // 4: crm_turnover.ListTurnoversResp
+	(*GetMemberTurnoverStatReq)(nil),  // 5: crm_turnover.GetMemberTurnoverStatReq
+	(*GetMemberTurnoverStatResp)(nil), // 6: crm_turnover.GetMemberTurnoverStatResp
 }
 var file_types_turnover_proto_depIdxs = []int32{
 	2, // 0: crm_turnover.ListTurnoversResp.list:type_name -> crm_turnover.TurnoverListItem
@@ -585,7 +714,7 @@ func file_types_turnover_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_turnover_proto_rawDesc), len(file_types_turnover_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

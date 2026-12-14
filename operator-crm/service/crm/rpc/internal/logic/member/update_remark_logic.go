@@ -2,8 +2,11 @@ package memberlogic
 
 import (
 	"context"
-	"oa.98ent.com/p9/common/xerr"
 
+	"oa.98ent.com/p9/common/audit"
+
+	"oa.98ent.com/p9/common/xerr"
+	memberdao "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/member"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 
@@ -24,8 +27,13 @@ func NewUpdateRemarkLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upda
 	}
 }
 
-func (l *UpdateRemarkLogic) UpdateRemark(in *memberpb.UpdateMemberRemarkRequest) (*memberpb.MemberOperationResponse, error) {
-	if err := l.svcCtx.Member.UpdateRemark(l.ctx, in.GetMemberId(), in.GetRemark()); err != nil {
+func (l *UpdateRemarkLogic) UpdateRemark(in *memberpb.UpdateMemberRemarkRequest) (_ *memberpb.MemberOperationResponse, err error) {
+	var snapshots memberdao.AuditSnapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.remark.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation(audit.TargetMember, err)
+	})()
+	snapshots, err = l.svcCtx.Member.UpdateRemarkWithAudit(l.ctx, in.GetMemberId(), in.GetRemark())
+	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
 

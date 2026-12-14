@@ -15,8 +15,6 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/agentapply"
 	"oa.98ent.com/p9/operator-crm/ent/agentclosure"
 	"oa.98ent.com/p9/operator-crm/ent/agentconfig"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorder"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/agentlevel"
 	"oa.98ent.com/p9/operator-crm/ent/agentloginlog"
 	"oa.98ent.com/p9/operator-crm/ent/agentoplog"
@@ -26,6 +24,8 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/member"
 	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/memberautolevel"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorder"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevel"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevelassignment"
 	"oa.98ent.com/p9/operator-crm/ent/memberoauthidentity"
@@ -101,8 +101,6 @@ func checkColumn(t, c string) error {
 			agentapply.Table:                 agentapply.ValidColumn,
 			agentclosure.Table:               agentclosure.ValidColumn,
 			agentconfig.Table:                agentconfig.ValidColumn,
-			agentdepositorder.Table:          agentdepositorder.ValidColumn,
-			agentdepositorderaudit.Table:     agentdepositorderaudit.ValidColumn,
 			agentlevel.Table:                 agentlevel.ValidColumn,
 			agentloginlog.Table:              agentloginlog.ValidColumn,
 			agentoplog.Table:                 agentoplog.ValidColumn,
@@ -112,6 +110,8 @@ func checkColumn(t, c string) error {
 			member.Table:                     member.ValidColumn,
 			memberauth.Table:                 memberauth.ValidColumn,
 			memberautolevel.Table:            memberautolevel.ValidColumn,
+			memberdepositorder.Table:         memberdepositorder.ValidColumn,
+			memberdepositorderaudit.Table:    memberdepositorderaudit.ValidColumn,
 			memberfixedlevel.Table:           memberfixedlevel.ValidColumn,
 			memberfixedlevelassignment.Table: memberfixedlevelassignment.ValidColumn,
 			memberoauthidentity.Table:        memberoauthidentity.ValidColumn,

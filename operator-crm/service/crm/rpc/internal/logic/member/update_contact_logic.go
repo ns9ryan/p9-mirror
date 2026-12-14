@@ -3,8 +3,10 @@ package memberlogic
 import (
 	"context"
 
-	"oa.98ent.com/p9/common/xerr"
+	"oa.98ent.com/p9/common/audit"
 
+	"oa.98ent.com/p9/common/xerr"
+	memberdao "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/member"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 
@@ -25,7 +27,11 @@ func NewUpdateContactLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upd
 	}
 }
 
-func (l *UpdateContactLogic) UpdateContact(in *memberpb.UpdateMemberContactRequest) (*memberpb.MemberOperationResponse, error) {
+func (l *UpdateContactLogic) UpdateContact(in *memberpb.UpdateMemberContactRequest) (_ *memberpb.MemberOperationResponse, err error) {
+	var snapshots memberdao.AuditSnapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.contact.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation(audit.TargetMember, err)
+	})()
 	if in.AvatarId != nil || in.AvatarFrameId != nil {
 		images, err := NewListImagesLogic(l.ctx, l.svcCtx).ListImages(&memberpb.ListMemberImagesRequest{})
 		if err != nil {
@@ -44,41 +50,21 @@ func (l *UpdateContactLogic) UpdateContact(in *memberpb.UpdateMemberContactReque
 		}
 	}
 
-	// 更新前获取原始数据
-	beforeProfile, beforeAuth, beforeProfileErr, beforeAuthErr := l.svcCtx.Member.GetMemberContact(l.ctx, in.MemberId)
-	if beforeProfileErr != nil {
-		l.Errorf("获取更新前的会员资料失败: member_id=%d, err=%v", in.MemberId, beforeProfileErr)
-	}
-	if beforeAuthErr != nil {
-		l.Errorf("获取更新前的会员认证信息失败: member_id=%d, err=%v", in.MemberId, beforeAuthErr)
-	}
-
-	// 执行更新
-	if err := l.svcCtx.Member.UpdateContact(l.ctx, in, l.svcCtx.Cryptor); err != nil {
+	result, err := l.svcCtx.Member.UpdateContactWithResult(l.ctx, in, l.svcCtx.Cryptor)
+	snapshots = result.Audit
+	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
 
-	// 更新后获取新数据
-	afterProfile, afterAuth, afterProfileErr, afterAuthErr := l.svcCtx.Member.GetMemberContact(l.ctx, in.MemberId)
-
-	// 发送会员资料更新事件
-	if afterProfileErr != nil {
-		l.Errorf("获取更新后的会员资料失败: member_id=%d, err=%v", in.MemberId, afterProfileErr)
-	} else {
-		l.svcCtx.KafkaEventHandler.PublishMemberProfileUpdatedEvent(l.ctx, beforeProfile, afterProfile)
-	}
-
-	// 发送会员认证信息更新事件
-	if afterAuthErr != nil {
-		l.Errorf("获取更新后的会员认证信息失败: member_id=%d, err=%v", in.MemberId, afterAuthErr)
-	} else {
+	l.svcCtx.KafkaEventHandler.PublishMemberProfileUpdatedEvent(l.ctx, result.BeforeProfile, result.AfterProfile)
+	if result.BeforeAuth != nil {
 		l.svcCtx.KafkaEventHandler.PublishMemberAuthUpdatedEvent(
 			l.ctx,
 			in.MemberId,
-			beforeProfile.OperatorCode,
-			afterProfile.UpdatedAt,
-			beforeAuth,
-			afterAuth,
+			result.AfterProfile.OperatorCode,
+			result.AfterProfile.UpdatedAt,
+			result.BeforeAuth,
+			result.AfterAuth,
 		)
 	}
 

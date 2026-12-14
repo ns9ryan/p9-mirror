@@ -2,6 +2,7 @@ package agentservicelogic
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
 
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
@@ -24,8 +25,12 @@ func NewUpdateLoginPasswordLogic(ctx context.Context, svcCtx *svc.ServiceContext
 	}
 }
 
-func (l *UpdateLoginPasswordLogic) UpdateLoginPassword(in *agentpb.UpdateLoginPasswordReq) (*agentpb.Empty, error) {
-	resp, err := l.svcCtx.Agent.UpdateLoginPassword(l.ctx, in)
+func (l *UpdateLoginPasswordLogic) UpdateLoginPassword(in *agentpb.UpdateLoginPasswordReq) (_ *agentpb.Empty, err error) {
+	var operation audit.Operation
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "agent.password.update", &err, func(error) audit.Operation {
+		return operation
+	})()
+	resp, err := l.svcCtx.Agent.UpdateLoginPasswordWithAudit(l.ctx, in, &operation)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

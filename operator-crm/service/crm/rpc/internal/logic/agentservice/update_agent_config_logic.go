@@ -3,7 +3,10 @@ package agentservicelogic
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
+	agentdao "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/agent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpb"
 
@@ -25,8 +28,13 @@ func NewUpdateAgentConfigLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 }
 
 // UpdateAgentConfig 更新代理配置
-func (l *UpdateAgentConfigLogic) UpdateAgentConfig(in *agentpb.UpdateAgentConfigReq) (*agentpb.AgentConfigResp, error) {
-	resp, err := l.svcCtx.Agent.UpdateConfig(l.ctx, in)
+func (l *UpdateAgentConfigLogic) UpdateAgentConfig(in *agentpb.UpdateAgentConfigReq) (_ *agentpb.AgentConfigResp, err error) {
+	snapshots := agentdao.AuditSnapshots{TargetID: ctxdata.OperatorCodeFromCtx(l.ctx)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "agent.config.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation(audit.TargetAgentConfig, err)
+	})()
+	ctx := agentdao.WithAuditSnapshots(l.ctx, &snapshots)
+	resp, err := l.svcCtx.Agent.UpdateConfig(ctx, in)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

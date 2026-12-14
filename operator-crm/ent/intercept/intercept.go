@@ -11,8 +11,6 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/agentapply"
 	"oa.98ent.com/p9/operator-crm/ent/agentclosure"
 	"oa.98ent.com/p9/operator-crm/ent/agentconfig"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorder"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/agentlevel"
 	"oa.98ent.com/p9/operator-crm/ent/agentloginlog"
 	"oa.98ent.com/p9/operator-crm/ent/agentoplog"
@@ -22,6 +20,8 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/member"
 	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/memberautolevel"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorder"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevel"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevelassignment"
 	"oa.98ent.com/p9/operator-crm/ent/memberoauthidentity"
@@ -172,60 +172,6 @@ func (f TraverseAgentConfig) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.AgentConfigQuery", q)
-}
-
-// The AgentDepositOrderFunc type is an adapter to allow the use of ordinary function as a Querier.
-type AgentDepositOrderFunc func(context.Context, *ent.AgentDepositOrderQuery) (ent.Value, error)
-
-// Query calls f(ctx, q).
-func (f AgentDepositOrderFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
-	if q, ok := q.(*ent.AgentDepositOrderQuery); ok {
-		return f(ctx, q)
-	}
-	return nil, fmt.Errorf("unexpected query type %T. expect *ent.AgentDepositOrderQuery", q)
-}
-
-// The TraverseAgentDepositOrder type is an adapter to allow the use of ordinary function as Traverser.
-type TraverseAgentDepositOrder func(context.Context, *ent.AgentDepositOrderQuery) error
-
-// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
-func (f TraverseAgentDepositOrder) Intercept(next ent.Querier) ent.Querier {
-	return next
-}
-
-// Traverse calls f(ctx, q).
-func (f TraverseAgentDepositOrder) Traverse(ctx context.Context, q ent.Query) error {
-	if q, ok := q.(*ent.AgentDepositOrderQuery); ok {
-		return f(ctx, q)
-	}
-	return fmt.Errorf("unexpected query type %T. expect *ent.AgentDepositOrderQuery", q)
-}
-
-// The AgentDepositOrderAuditFunc type is an adapter to allow the use of ordinary function as a Querier.
-type AgentDepositOrderAuditFunc func(context.Context, *ent.AgentDepositOrderAuditQuery) (ent.Value, error)
-
-// Query calls f(ctx, q).
-func (f AgentDepositOrderAuditFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
-	if q, ok := q.(*ent.AgentDepositOrderAuditQuery); ok {
-		return f(ctx, q)
-	}
-	return nil, fmt.Errorf("unexpected query type %T. expect *ent.AgentDepositOrderAuditQuery", q)
-}
-
-// The TraverseAgentDepositOrderAudit type is an adapter to allow the use of ordinary function as Traverser.
-type TraverseAgentDepositOrderAudit func(context.Context, *ent.AgentDepositOrderAuditQuery) error
-
-// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
-func (f TraverseAgentDepositOrderAudit) Intercept(next ent.Querier) ent.Querier {
-	return next
-}
-
-// Traverse calls f(ctx, q).
-func (f TraverseAgentDepositOrderAudit) Traverse(ctx context.Context, q ent.Query) error {
-	if q, ok := q.(*ent.AgentDepositOrderAuditQuery); ok {
-		return f(ctx, q)
-	}
-	return fmt.Errorf("unexpected query type %T. expect *ent.AgentDepositOrderAuditQuery", q)
 }
 
 // The AgentLevelFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -469,6 +415,60 @@ func (f TraverseMemberAutoLevel) Traverse(ctx context.Context, q ent.Query) erro
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.MemberAutoLevelQuery", q)
+}
+
+// The MemberDepositOrderFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MemberDepositOrderFunc func(context.Context, *ent.MemberDepositOrderQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MemberDepositOrderFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MemberDepositOrderQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MemberDepositOrderQuery", q)
+}
+
+// The TraverseMemberDepositOrder type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMemberDepositOrder func(context.Context, *ent.MemberDepositOrderQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMemberDepositOrder) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMemberDepositOrder) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MemberDepositOrderQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MemberDepositOrderQuery", q)
+}
+
+// The MemberDepositOrderAuditFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MemberDepositOrderAuditFunc func(context.Context, *ent.MemberDepositOrderAuditQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MemberDepositOrderAuditFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MemberDepositOrderAuditQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MemberDepositOrderAuditQuery", q)
+}
+
+// The TraverseMemberDepositOrderAudit type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMemberDepositOrderAudit func(context.Context, *ent.MemberDepositOrderAuditQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMemberDepositOrderAudit) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMemberDepositOrderAudit) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MemberDepositOrderAuditQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MemberDepositOrderAuditQuery", q)
 }
 
 // The MemberFixedLevelFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -804,10 +804,6 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.AgentClosureQuery, predicate.AgentClosure, agentclosure.OrderOption]{typ: ent.TypeAgentClosure, tq: q}, nil
 	case *ent.AgentConfigQuery:
 		return &query[*ent.AgentConfigQuery, predicate.AgentConfig, agentconfig.OrderOption]{typ: ent.TypeAgentConfig, tq: q}, nil
-	case *ent.AgentDepositOrderQuery:
-		return &query[*ent.AgentDepositOrderQuery, predicate.AgentDepositOrder, agentdepositorder.OrderOption]{typ: ent.TypeAgentDepositOrder, tq: q}, nil
-	case *ent.AgentDepositOrderAuditQuery:
-		return &query[*ent.AgentDepositOrderAuditQuery, predicate.AgentDepositOrderAudit, agentdepositorderaudit.OrderOption]{typ: ent.TypeAgentDepositOrderAudit, tq: q}, nil
 	case *ent.AgentLevelQuery:
 		return &query[*ent.AgentLevelQuery, predicate.AgentLevel, agentlevel.OrderOption]{typ: ent.TypeAgentLevel, tq: q}, nil
 	case *ent.AgentLoginLogQuery:
@@ -826,6 +822,10 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.MemberAuthQuery, predicate.MemberAuth, memberauth.OrderOption]{typ: ent.TypeMemberAuth, tq: q}, nil
 	case *ent.MemberAutoLevelQuery:
 		return &query[*ent.MemberAutoLevelQuery, predicate.MemberAutoLevel, memberautolevel.OrderOption]{typ: ent.TypeMemberAutoLevel, tq: q}, nil
+	case *ent.MemberDepositOrderQuery:
+		return &query[*ent.MemberDepositOrderQuery, predicate.MemberDepositOrder, memberdepositorder.OrderOption]{typ: ent.TypeMemberDepositOrder, tq: q}, nil
+	case *ent.MemberDepositOrderAuditQuery:
+		return &query[*ent.MemberDepositOrderAuditQuery, predicate.MemberDepositOrderAudit, memberdepositorderaudit.OrderOption]{typ: ent.TypeMemberDepositOrderAudit, tq: q}, nil
 	case *ent.MemberFixedLevelQuery:
 		return &query[*ent.MemberFixedLevelQuery, predicate.MemberFixedLevel, memberfixedlevel.OrderOption]{typ: ent.TypeMemberFixedLevel, tq: q}, nil
 	case *ent.MemberFixedLevelAssignmentQuery:

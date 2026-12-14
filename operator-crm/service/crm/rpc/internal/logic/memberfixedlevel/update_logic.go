@@ -6,6 +6,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
@@ -30,7 +31,11 @@ func NewUpdateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateLogi
 }
 
 // Update 修改固定层级
-func (l *UpdateLogic) Update(in *memberfixedlevelpb.UpdateMemberFixedLevelRequest) (*memberfixedlevelpb.UpdateMemberFixedLevelResponse, error) {
+func (l *UpdateLogic) Update(in *memberfixedlevelpb.UpdateMemberFixedLevelRequest) (_ *memberfixedlevelpb.UpdateMemberFixedLevelResponse, auditErr error) {
+	operation := audit.Resource(audit.TargetMemberFixedLevel, in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.fixed-level.update", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
 	if in == nil || in.GetId() <= 0 {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}

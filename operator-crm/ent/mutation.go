@@ -15,8 +15,6 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/agentapply"
 	"oa.98ent.com/p9/operator-crm/ent/agentclosure"
 	"oa.98ent.com/p9/operator-crm/ent/agentconfig"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorder"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/agentlevel"
 	"oa.98ent.com/p9/operator-crm/ent/agentloginlog"
 	"oa.98ent.com/p9/operator-crm/ent/agentoplog"
@@ -26,6 +24,8 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/member"
 	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/memberautolevel"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorder"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevel"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevelassignment"
 	"oa.98ent.com/p9/operator-crm/ent/memberoauthidentity"
@@ -53,8 +53,6 @@ const (
 	TypeAgentApply                 = "AgentApply"
 	TypeAgentClosure               = "AgentClosure"
 	TypeAgentConfig                = "AgentConfig"
-	TypeAgentDepositOrder          = "AgentDepositOrder"
-	TypeAgentDepositOrderAudit     = "AgentDepositOrderAudit"
 	TypeAgentLevel                 = "AgentLevel"
 	TypeAgentLoginLog              = "AgentLoginLog"
 	TypeAgentOpLog                 = "AgentOpLog"
@@ -64,6 +62,8 @@ const (
 	TypeMember                     = "Member"
 	TypeMemberAuth                 = "MemberAuth"
 	TypeMemberAutoLevel            = "MemberAutoLevel"
+	TypeMemberDepositOrder         = "MemberDepositOrder"
+	TypeMemberDepositOrderAudit    = "MemberDepositOrderAudit"
 	TypeMemberFixedLevel           = "MemberFixedLevel"
 	TypeMemberFixedLevelAssignment = "MemberFixedLevelAssignment"
 	TypeMemberOAuthIdentity        = "MemberOAuthIdentity"
@@ -3548,4509 +3548,6 @@ func (m *AgentConfigMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AgentConfigMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AgentConfig edge %s", name)
-}
-
-// AgentDepositOrderMutation represents an operation that mutates the AgentDepositOrder nodes in the graph.
-type AgentDepositOrderMutation struct {
-	config
-	op                        Op
-	typ                       string
-	id                        *int64
-	created_at                *time.Time
-	updated_at                *time.Time
-	operator_code             *string
-	agent_type                *int8
-	addagent_type             *int8
-	agent_line_code           *string
-	agent_id                  *int64
-	addagent_id               *int64
-	status                    *int8
-	addstatus                 *int8
-	deposit_amount            *int64
-	adddeposit_amount         *int64
-	deposit_currency          *string
-	audit_stages              *int8
-	addaudit_stages           *int8
-	fee_rate                  *int64
-	addfee_rate               *int64
-	bonus_rate                *int64
-	addbonus_rate             *int64
-	fee_amount                *int64
-	addfee_amount             *int64
-	bonus_amount              *int64
-	addbonus_amount           *int64
-	received_amount           *int64
-	addreceived_amount        *int64
-	actual_received_amount    *int64
-	addactual_received_amount *int64
-	member_id                 *int64
-	addmember_id              *int64
-	fee_mode                  *int8
-	addfee_mode               *int8
-	rollover_multiplier       *int64
-	addrollover_multiplier    *int64
-	deposit_type              *int8
-	adddeposit_type           *int8
-	final_audited_at          *time.Time
-	create_ip                 *string
-	notes                     *string
-	order_no                  *string
-	site_currency             *string
-	third_party_order_no      *string
-	payment_receive_info      *string
-	payment_send_info         *string
-	creator_id                *int64
-	addcreator_id             *int64
-	creator_type              *int8
-	addcreator_type           *int8
-	updater_id                *int64
-	addupdater_id             *int64
-	updater_type              *int8
-	addupdater_type           *int8
-	reviewer_id               *int64
-	addreviewer_id            *int64
-	reviewer_utype            *int8
-	addreviewer_utype         *int8
-	claimed_at                *time.Time
-	paid_at                   *time.Time
-	clearedFields             map[string]struct{}
-	done                      bool
-	oldValue                  func(context.Context) (*AgentDepositOrder, error)
-	predicates                []predicate.AgentDepositOrder
-}
-
-var _ ent.Mutation = (*AgentDepositOrderMutation)(nil)
-
-// agentdepositorderOption allows management of the mutation configuration using functional options.
-type agentdepositorderOption func(*AgentDepositOrderMutation)
-
-// newAgentDepositOrderMutation creates new mutation for the AgentDepositOrder entity.
-func newAgentDepositOrderMutation(c config, op Op, opts ...agentdepositorderOption) *AgentDepositOrderMutation {
-	m := &AgentDepositOrderMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentDepositOrder,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentDepositOrderID sets the ID field of the mutation.
-func withAgentDepositOrderID(id int64) agentdepositorderOption {
-	return func(m *AgentDepositOrderMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentDepositOrder
-		)
-		m.oldValue = func(ctx context.Context) (*AgentDepositOrder, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentDepositOrder.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentDepositOrder sets the old AgentDepositOrder of the mutation.
-func withAgentDepositOrder(node *AgentDepositOrder) agentdepositorderOption {
-	return func(m *AgentDepositOrderMutation) {
-		m.oldValue = func(context.Context) (*AgentDepositOrder, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentDepositOrderMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentDepositOrderMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentDepositOrder entities.
-func (m *AgentDepositOrderMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentDepositOrderMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentDepositOrderMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentDepositOrder.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *AgentDepositOrderMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *AgentDepositOrderMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *AgentDepositOrderMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *AgentDepositOrderMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *AgentDepositOrderMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *AgentDepositOrderMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetOperatorCode sets the "operator_code" field.
-func (m *AgentDepositOrderMutation) SetOperatorCode(s string) {
-	m.operator_code = &s
-}
-
-// OperatorCode returns the value of the "operator_code" field in the mutation.
-func (m *AgentDepositOrderMutation) OperatorCode() (r string, exists bool) {
-	v := m.operator_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOperatorCode returns the old "operator_code" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
-	}
-	return oldValue.OperatorCode, nil
-}
-
-// ResetOperatorCode resets all changes to the "operator_code" field.
-func (m *AgentDepositOrderMutation) ResetOperatorCode() {
-	m.operator_code = nil
-}
-
-// SetAgentType sets the "agent_type" field.
-func (m *AgentDepositOrderMutation) SetAgentType(i int8) {
-	m.agent_type = &i
-	m.addagent_type = nil
-}
-
-// AgentType returns the value of the "agent_type" field in the mutation.
-func (m *AgentDepositOrderMutation) AgentType() (r int8, exists bool) {
-	v := m.agent_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAgentType returns the old "agent_type" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldAgentType(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAgentType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAgentType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAgentType: %w", err)
-	}
-	return oldValue.AgentType, nil
-}
-
-// AddAgentType adds i to the "agent_type" field.
-func (m *AgentDepositOrderMutation) AddAgentType(i int8) {
-	if m.addagent_type != nil {
-		*m.addagent_type += i
-	} else {
-		m.addagent_type = &i
-	}
-}
-
-// AddedAgentType returns the value that was added to the "agent_type" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedAgentType() (r int8, exists bool) {
-	v := m.addagent_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAgentType clears the value of the "agent_type" field.
-func (m *AgentDepositOrderMutation) ClearAgentType() {
-	m.agent_type = nil
-	m.addagent_type = nil
-	m.clearedFields[agentdepositorder.FieldAgentType] = struct{}{}
-}
-
-// AgentTypeCleared returns if the "agent_type" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) AgentTypeCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldAgentType]
-	return ok
-}
-
-// ResetAgentType resets all changes to the "agent_type" field.
-func (m *AgentDepositOrderMutation) ResetAgentType() {
-	m.agent_type = nil
-	m.addagent_type = nil
-	delete(m.clearedFields, agentdepositorder.FieldAgentType)
-}
-
-// SetAgentLineCode sets the "agent_line_code" field.
-func (m *AgentDepositOrderMutation) SetAgentLineCode(s string) {
-	m.agent_line_code = &s
-}
-
-// AgentLineCode returns the value of the "agent_line_code" field in the mutation.
-func (m *AgentDepositOrderMutation) AgentLineCode() (r string, exists bool) {
-	v := m.agent_line_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAgentLineCode returns the old "agent_line_code" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldAgentLineCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAgentLineCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAgentLineCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAgentLineCode: %w", err)
-	}
-	return oldValue.AgentLineCode, nil
-}
-
-// ResetAgentLineCode resets all changes to the "agent_line_code" field.
-func (m *AgentDepositOrderMutation) ResetAgentLineCode() {
-	m.agent_line_code = nil
-}
-
-// SetAgentID sets the "agent_id" field.
-func (m *AgentDepositOrderMutation) SetAgentID(i int64) {
-	m.agent_id = &i
-	m.addagent_id = nil
-}
-
-// AgentID returns the value of the "agent_id" field in the mutation.
-func (m *AgentDepositOrderMutation) AgentID() (r int64, exists bool) {
-	v := m.agent_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAgentID returns the old "agent_id" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldAgentID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAgentID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAgentID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAgentID: %w", err)
-	}
-	return oldValue.AgentID, nil
-}
-
-// AddAgentID adds i to the "agent_id" field.
-func (m *AgentDepositOrderMutation) AddAgentID(i int64) {
-	if m.addagent_id != nil {
-		*m.addagent_id += i
-	} else {
-		m.addagent_id = &i
-	}
-}
-
-// AddedAgentID returns the value that was added to the "agent_id" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedAgentID() (r int64, exists bool) {
-	v := m.addagent_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAgentID clears the value of the "agent_id" field.
-func (m *AgentDepositOrderMutation) ClearAgentID() {
-	m.agent_id = nil
-	m.addagent_id = nil
-	m.clearedFields[agentdepositorder.FieldAgentID] = struct{}{}
-}
-
-// AgentIDCleared returns if the "agent_id" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) AgentIDCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldAgentID]
-	return ok
-}
-
-// ResetAgentID resets all changes to the "agent_id" field.
-func (m *AgentDepositOrderMutation) ResetAgentID() {
-	m.agent_id = nil
-	m.addagent_id = nil
-	delete(m.clearedFields, agentdepositorder.FieldAgentID)
-}
-
-// SetStatus sets the "status" field.
-func (m *AgentDepositOrderMutation) SetStatus(i int8) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *AgentDepositOrderMutation) Status() (r int8, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldStatus(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *AgentDepositOrderMutation) AddStatus(i int8) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedStatus() (r int8, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearStatus clears the value of the "status" field.
-func (m *AgentDepositOrderMutation) ClearStatus() {
-	m.status = nil
-	m.addstatus = nil
-	m.clearedFields[agentdepositorder.FieldStatus] = struct{}{}
-}
-
-// StatusCleared returns if the "status" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) StatusCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldStatus]
-	return ok
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *AgentDepositOrderMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-	delete(m.clearedFields, agentdepositorder.FieldStatus)
-}
-
-// SetDepositAmount sets the "deposit_amount" field.
-func (m *AgentDepositOrderMutation) SetDepositAmount(i int64) {
-	m.deposit_amount = &i
-	m.adddeposit_amount = nil
-}
-
-// DepositAmount returns the value of the "deposit_amount" field in the mutation.
-func (m *AgentDepositOrderMutation) DepositAmount() (r int64, exists bool) {
-	v := m.deposit_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDepositAmount returns the old "deposit_amount" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldDepositAmount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDepositAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDepositAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDepositAmount: %w", err)
-	}
-	return oldValue.DepositAmount, nil
-}
-
-// AddDepositAmount adds i to the "deposit_amount" field.
-func (m *AgentDepositOrderMutation) AddDepositAmount(i int64) {
-	if m.adddeposit_amount != nil {
-		*m.adddeposit_amount += i
-	} else {
-		m.adddeposit_amount = &i
-	}
-}
-
-// AddedDepositAmount returns the value that was added to the "deposit_amount" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedDepositAmount() (r int64, exists bool) {
-	v := m.adddeposit_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearDepositAmount clears the value of the "deposit_amount" field.
-func (m *AgentDepositOrderMutation) ClearDepositAmount() {
-	m.deposit_amount = nil
-	m.adddeposit_amount = nil
-	m.clearedFields[agentdepositorder.FieldDepositAmount] = struct{}{}
-}
-
-// DepositAmountCleared returns if the "deposit_amount" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) DepositAmountCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldDepositAmount]
-	return ok
-}
-
-// ResetDepositAmount resets all changes to the "deposit_amount" field.
-func (m *AgentDepositOrderMutation) ResetDepositAmount() {
-	m.deposit_amount = nil
-	m.adddeposit_amount = nil
-	delete(m.clearedFields, agentdepositorder.FieldDepositAmount)
-}
-
-// SetDepositCurrency sets the "deposit_currency" field.
-func (m *AgentDepositOrderMutation) SetDepositCurrency(s string) {
-	m.deposit_currency = &s
-}
-
-// DepositCurrency returns the value of the "deposit_currency" field in the mutation.
-func (m *AgentDepositOrderMutation) DepositCurrency() (r string, exists bool) {
-	v := m.deposit_currency
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDepositCurrency returns the old "deposit_currency" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldDepositCurrency(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDepositCurrency is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDepositCurrency requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDepositCurrency: %w", err)
-	}
-	return oldValue.DepositCurrency, nil
-}
-
-// ClearDepositCurrency clears the value of the "deposit_currency" field.
-func (m *AgentDepositOrderMutation) ClearDepositCurrency() {
-	m.deposit_currency = nil
-	m.clearedFields[agentdepositorder.FieldDepositCurrency] = struct{}{}
-}
-
-// DepositCurrencyCleared returns if the "deposit_currency" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) DepositCurrencyCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldDepositCurrency]
-	return ok
-}
-
-// ResetDepositCurrency resets all changes to the "deposit_currency" field.
-func (m *AgentDepositOrderMutation) ResetDepositCurrency() {
-	m.deposit_currency = nil
-	delete(m.clearedFields, agentdepositorder.FieldDepositCurrency)
-}
-
-// SetAuditStages sets the "audit_stages" field.
-func (m *AgentDepositOrderMutation) SetAuditStages(i int8) {
-	m.audit_stages = &i
-	m.addaudit_stages = nil
-}
-
-// AuditStages returns the value of the "audit_stages" field in the mutation.
-func (m *AgentDepositOrderMutation) AuditStages() (r int8, exists bool) {
-	v := m.audit_stages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditStages returns the old "audit_stages" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldAuditStages(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditStages is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditStages requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditStages: %w", err)
-	}
-	return oldValue.AuditStages, nil
-}
-
-// AddAuditStages adds i to the "audit_stages" field.
-func (m *AgentDepositOrderMutation) AddAuditStages(i int8) {
-	if m.addaudit_stages != nil {
-		*m.addaudit_stages += i
-	} else {
-		m.addaudit_stages = &i
-	}
-}
-
-// AddedAuditStages returns the value that was added to the "audit_stages" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedAuditStages() (r int8, exists bool) {
-	v := m.addaudit_stages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAuditStages clears the value of the "audit_stages" field.
-func (m *AgentDepositOrderMutation) ClearAuditStages() {
-	m.audit_stages = nil
-	m.addaudit_stages = nil
-	m.clearedFields[agentdepositorder.FieldAuditStages] = struct{}{}
-}
-
-// AuditStagesCleared returns if the "audit_stages" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) AuditStagesCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldAuditStages]
-	return ok
-}
-
-// ResetAuditStages resets all changes to the "audit_stages" field.
-func (m *AgentDepositOrderMutation) ResetAuditStages() {
-	m.audit_stages = nil
-	m.addaudit_stages = nil
-	delete(m.clearedFields, agentdepositorder.FieldAuditStages)
-}
-
-// SetFeeRate sets the "fee_rate" field.
-func (m *AgentDepositOrderMutation) SetFeeRate(i int64) {
-	m.fee_rate = &i
-	m.addfee_rate = nil
-}
-
-// FeeRate returns the value of the "fee_rate" field in the mutation.
-func (m *AgentDepositOrderMutation) FeeRate() (r int64, exists bool) {
-	v := m.fee_rate
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeRate returns the old "fee_rate" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldFeeRate(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeRate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeRate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeRate: %w", err)
-	}
-	return oldValue.FeeRate, nil
-}
-
-// AddFeeRate adds i to the "fee_rate" field.
-func (m *AgentDepositOrderMutation) AddFeeRate(i int64) {
-	if m.addfee_rate != nil {
-		*m.addfee_rate += i
-	} else {
-		m.addfee_rate = &i
-	}
-}
-
-// AddedFeeRate returns the value that was added to the "fee_rate" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedFeeRate() (r int64, exists bool) {
-	v := m.addfee_rate
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearFeeRate clears the value of the "fee_rate" field.
-func (m *AgentDepositOrderMutation) ClearFeeRate() {
-	m.fee_rate = nil
-	m.addfee_rate = nil
-	m.clearedFields[agentdepositorder.FieldFeeRate] = struct{}{}
-}
-
-// FeeRateCleared returns if the "fee_rate" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) FeeRateCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldFeeRate]
-	return ok
-}
-
-// ResetFeeRate resets all changes to the "fee_rate" field.
-func (m *AgentDepositOrderMutation) ResetFeeRate() {
-	m.fee_rate = nil
-	m.addfee_rate = nil
-	delete(m.clearedFields, agentdepositorder.FieldFeeRate)
-}
-
-// SetBonusRate sets the "bonus_rate" field.
-func (m *AgentDepositOrderMutation) SetBonusRate(i int64) {
-	m.bonus_rate = &i
-	m.addbonus_rate = nil
-}
-
-// BonusRate returns the value of the "bonus_rate" field in the mutation.
-func (m *AgentDepositOrderMutation) BonusRate() (r int64, exists bool) {
-	v := m.bonus_rate
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBonusRate returns the old "bonus_rate" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldBonusRate(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBonusRate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBonusRate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBonusRate: %w", err)
-	}
-	return oldValue.BonusRate, nil
-}
-
-// AddBonusRate adds i to the "bonus_rate" field.
-func (m *AgentDepositOrderMutation) AddBonusRate(i int64) {
-	if m.addbonus_rate != nil {
-		*m.addbonus_rate += i
-	} else {
-		m.addbonus_rate = &i
-	}
-}
-
-// AddedBonusRate returns the value that was added to the "bonus_rate" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedBonusRate() (r int64, exists bool) {
-	v := m.addbonus_rate
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearBonusRate clears the value of the "bonus_rate" field.
-func (m *AgentDepositOrderMutation) ClearBonusRate() {
-	m.bonus_rate = nil
-	m.addbonus_rate = nil
-	m.clearedFields[agentdepositorder.FieldBonusRate] = struct{}{}
-}
-
-// BonusRateCleared returns if the "bonus_rate" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) BonusRateCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldBonusRate]
-	return ok
-}
-
-// ResetBonusRate resets all changes to the "bonus_rate" field.
-func (m *AgentDepositOrderMutation) ResetBonusRate() {
-	m.bonus_rate = nil
-	m.addbonus_rate = nil
-	delete(m.clearedFields, agentdepositorder.FieldBonusRate)
-}
-
-// SetFeeAmount sets the "fee_amount" field.
-func (m *AgentDepositOrderMutation) SetFeeAmount(i int64) {
-	m.fee_amount = &i
-	m.addfee_amount = nil
-}
-
-// FeeAmount returns the value of the "fee_amount" field in the mutation.
-func (m *AgentDepositOrderMutation) FeeAmount() (r int64, exists bool) {
-	v := m.fee_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeAmount returns the old "fee_amount" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldFeeAmount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeAmount: %w", err)
-	}
-	return oldValue.FeeAmount, nil
-}
-
-// AddFeeAmount adds i to the "fee_amount" field.
-func (m *AgentDepositOrderMutation) AddFeeAmount(i int64) {
-	if m.addfee_amount != nil {
-		*m.addfee_amount += i
-	} else {
-		m.addfee_amount = &i
-	}
-}
-
-// AddedFeeAmount returns the value that was added to the "fee_amount" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedFeeAmount() (r int64, exists bool) {
-	v := m.addfee_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFeeAmount resets all changes to the "fee_amount" field.
-func (m *AgentDepositOrderMutation) ResetFeeAmount() {
-	m.fee_amount = nil
-	m.addfee_amount = nil
-}
-
-// SetBonusAmount sets the "bonus_amount" field.
-func (m *AgentDepositOrderMutation) SetBonusAmount(i int64) {
-	m.bonus_amount = &i
-	m.addbonus_amount = nil
-}
-
-// BonusAmount returns the value of the "bonus_amount" field in the mutation.
-func (m *AgentDepositOrderMutation) BonusAmount() (r int64, exists bool) {
-	v := m.bonus_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBonusAmount returns the old "bonus_amount" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldBonusAmount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBonusAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBonusAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBonusAmount: %w", err)
-	}
-	return oldValue.BonusAmount, nil
-}
-
-// AddBonusAmount adds i to the "bonus_amount" field.
-func (m *AgentDepositOrderMutation) AddBonusAmount(i int64) {
-	if m.addbonus_amount != nil {
-		*m.addbonus_amount += i
-	} else {
-		m.addbonus_amount = &i
-	}
-}
-
-// AddedBonusAmount returns the value that was added to the "bonus_amount" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedBonusAmount() (r int64, exists bool) {
-	v := m.addbonus_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetBonusAmount resets all changes to the "bonus_amount" field.
-func (m *AgentDepositOrderMutation) ResetBonusAmount() {
-	m.bonus_amount = nil
-	m.addbonus_amount = nil
-}
-
-// SetReceivedAmount sets the "received_amount" field.
-func (m *AgentDepositOrderMutation) SetReceivedAmount(i int64) {
-	m.received_amount = &i
-	m.addreceived_amount = nil
-}
-
-// ReceivedAmount returns the value of the "received_amount" field in the mutation.
-func (m *AgentDepositOrderMutation) ReceivedAmount() (r int64, exists bool) {
-	v := m.received_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReceivedAmount returns the old "received_amount" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldReceivedAmount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReceivedAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReceivedAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReceivedAmount: %w", err)
-	}
-	return oldValue.ReceivedAmount, nil
-}
-
-// AddReceivedAmount adds i to the "received_amount" field.
-func (m *AgentDepositOrderMutation) AddReceivedAmount(i int64) {
-	if m.addreceived_amount != nil {
-		*m.addreceived_amount += i
-	} else {
-		m.addreceived_amount = &i
-	}
-}
-
-// AddedReceivedAmount returns the value that was added to the "received_amount" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedReceivedAmount() (r int64, exists bool) {
-	v := m.addreceived_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetReceivedAmount resets all changes to the "received_amount" field.
-func (m *AgentDepositOrderMutation) ResetReceivedAmount() {
-	m.received_amount = nil
-	m.addreceived_amount = nil
-}
-
-// SetActualReceivedAmount sets the "actual_received_amount" field.
-func (m *AgentDepositOrderMutation) SetActualReceivedAmount(i int64) {
-	m.actual_received_amount = &i
-	m.addactual_received_amount = nil
-}
-
-// ActualReceivedAmount returns the value of the "actual_received_amount" field in the mutation.
-func (m *AgentDepositOrderMutation) ActualReceivedAmount() (r int64, exists bool) {
-	v := m.actual_received_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldActualReceivedAmount returns the old "actual_received_amount" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldActualReceivedAmount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldActualReceivedAmount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldActualReceivedAmount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldActualReceivedAmount: %w", err)
-	}
-	return oldValue.ActualReceivedAmount, nil
-}
-
-// AddActualReceivedAmount adds i to the "actual_received_amount" field.
-func (m *AgentDepositOrderMutation) AddActualReceivedAmount(i int64) {
-	if m.addactual_received_amount != nil {
-		*m.addactual_received_amount += i
-	} else {
-		m.addactual_received_amount = &i
-	}
-}
-
-// AddedActualReceivedAmount returns the value that was added to the "actual_received_amount" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedActualReceivedAmount() (r int64, exists bool) {
-	v := m.addactual_received_amount
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetActualReceivedAmount resets all changes to the "actual_received_amount" field.
-func (m *AgentDepositOrderMutation) ResetActualReceivedAmount() {
-	m.actual_received_amount = nil
-	m.addactual_received_amount = nil
-}
-
-// SetMemberID sets the "member_id" field.
-func (m *AgentDepositOrderMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
-}
-
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *AgentDepositOrderMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMemberID returns the old "member_id" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldMemberID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
-	}
-	return oldValue.MemberID, nil
-}
-
-// AddMemberID adds i to the "member_id" field.
-func (m *AgentDepositOrderMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearMemberID clears the value of the "member_id" field.
-func (m *AgentDepositOrderMutation) ClearMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
-	m.clearedFields[agentdepositorder.FieldMemberID] = struct{}{}
-}
-
-// MemberIDCleared returns if the "member_id" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) MemberIDCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldMemberID]
-	return ok
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *AgentDepositOrderMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
-	delete(m.clearedFields, agentdepositorder.FieldMemberID)
-}
-
-// SetFeeMode sets the "fee_mode" field.
-func (m *AgentDepositOrderMutation) SetFeeMode(i int8) {
-	m.fee_mode = &i
-	m.addfee_mode = nil
-}
-
-// FeeMode returns the value of the "fee_mode" field in the mutation.
-func (m *AgentDepositOrderMutation) FeeMode() (r int8, exists bool) {
-	v := m.fee_mode
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFeeMode returns the old "fee_mode" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldFeeMode(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFeeMode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFeeMode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFeeMode: %w", err)
-	}
-	return oldValue.FeeMode, nil
-}
-
-// AddFeeMode adds i to the "fee_mode" field.
-func (m *AgentDepositOrderMutation) AddFeeMode(i int8) {
-	if m.addfee_mode != nil {
-		*m.addfee_mode += i
-	} else {
-		m.addfee_mode = &i
-	}
-}
-
-// AddedFeeMode returns the value that was added to the "fee_mode" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedFeeMode() (r int8, exists bool) {
-	v := m.addfee_mode
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFeeMode resets all changes to the "fee_mode" field.
-func (m *AgentDepositOrderMutation) ResetFeeMode() {
-	m.fee_mode = nil
-	m.addfee_mode = nil
-}
-
-// SetRolloverMultiplier sets the "rollover_multiplier" field.
-func (m *AgentDepositOrderMutation) SetRolloverMultiplier(i int64) {
-	m.rollover_multiplier = &i
-	m.addrollover_multiplier = nil
-}
-
-// RolloverMultiplier returns the value of the "rollover_multiplier" field in the mutation.
-func (m *AgentDepositOrderMutation) RolloverMultiplier() (r int64, exists bool) {
-	v := m.rollover_multiplier
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRolloverMultiplier returns the old "rollover_multiplier" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldRolloverMultiplier(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRolloverMultiplier is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRolloverMultiplier requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRolloverMultiplier: %w", err)
-	}
-	return oldValue.RolloverMultiplier, nil
-}
-
-// AddRolloverMultiplier adds i to the "rollover_multiplier" field.
-func (m *AgentDepositOrderMutation) AddRolloverMultiplier(i int64) {
-	if m.addrollover_multiplier != nil {
-		*m.addrollover_multiplier += i
-	} else {
-		m.addrollover_multiplier = &i
-	}
-}
-
-// AddedRolloverMultiplier returns the value that was added to the "rollover_multiplier" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedRolloverMultiplier() (r int64, exists bool) {
-	v := m.addrollover_multiplier
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRolloverMultiplier resets all changes to the "rollover_multiplier" field.
-func (m *AgentDepositOrderMutation) ResetRolloverMultiplier() {
-	m.rollover_multiplier = nil
-	m.addrollover_multiplier = nil
-}
-
-// SetDepositType sets the "deposit_type" field.
-func (m *AgentDepositOrderMutation) SetDepositType(i int8) {
-	m.deposit_type = &i
-	m.adddeposit_type = nil
-}
-
-// DepositType returns the value of the "deposit_type" field in the mutation.
-func (m *AgentDepositOrderMutation) DepositType() (r int8, exists bool) {
-	v := m.deposit_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDepositType returns the old "deposit_type" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldDepositType(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDepositType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDepositType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDepositType: %w", err)
-	}
-	return oldValue.DepositType, nil
-}
-
-// AddDepositType adds i to the "deposit_type" field.
-func (m *AgentDepositOrderMutation) AddDepositType(i int8) {
-	if m.adddeposit_type != nil {
-		*m.adddeposit_type += i
-	} else {
-		m.adddeposit_type = &i
-	}
-}
-
-// AddedDepositType returns the value that was added to the "deposit_type" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedDepositType() (r int8, exists bool) {
-	v := m.adddeposit_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetDepositType resets all changes to the "deposit_type" field.
-func (m *AgentDepositOrderMutation) ResetDepositType() {
-	m.deposit_type = nil
-	m.adddeposit_type = nil
-}
-
-// SetFinalAuditedAt sets the "final_audited_at" field.
-func (m *AgentDepositOrderMutation) SetFinalAuditedAt(t time.Time) {
-	m.final_audited_at = &t
-}
-
-// FinalAuditedAt returns the value of the "final_audited_at" field in the mutation.
-func (m *AgentDepositOrderMutation) FinalAuditedAt() (r time.Time, exists bool) {
-	v := m.final_audited_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFinalAuditedAt returns the old "final_audited_at" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldFinalAuditedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFinalAuditedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFinalAuditedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFinalAuditedAt: %w", err)
-	}
-	return oldValue.FinalAuditedAt, nil
-}
-
-// ClearFinalAuditedAt clears the value of the "final_audited_at" field.
-func (m *AgentDepositOrderMutation) ClearFinalAuditedAt() {
-	m.final_audited_at = nil
-	m.clearedFields[agentdepositorder.FieldFinalAuditedAt] = struct{}{}
-}
-
-// FinalAuditedAtCleared returns if the "final_audited_at" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) FinalAuditedAtCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldFinalAuditedAt]
-	return ok
-}
-
-// ResetFinalAuditedAt resets all changes to the "final_audited_at" field.
-func (m *AgentDepositOrderMutation) ResetFinalAuditedAt() {
-	m.final_audited_at = nil
-	delete(m.clearedFields, agentdepositorder.FieldFinalAuditedAt)
-}
-
-// SetCreateIP sets the "create_ip" field.
-func (m *AgentDepositOrderMutation) SetCreateIP(s string) {
-	m.create_ip = &s
-}
-
-// CreateIP returns the value of the "create_ip" field in the mutation.
-func (m *AgentDepositOrderMutation) CreateIP() (r string, exists bool) {
-	v := m.create_ip
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateIP returns the old "create_ip" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldCreateIP(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateIP is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateIP requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateIP: %w", err)
-	}
-	return oldValue.CreateIP, nil
-}
-
-// ClearCreateIP clears the value of the "create_ip" field.
-func (m *AgentDepositOrderMutation) ClearCreateIP() {
-	m.create_ip = nil
-	m.clearedFields[agentdepositorder.FieldCreateIP] = struct{}{}
-}
-
-// CreateIPCleared returns if the "create_ip" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) CreateIPCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldCreateIP]
-	return ok
-}
-
-// ResetCreateIP resets all changes to the "create_ip" field.
-func (m *AgentDepositOrderMutation) ResetCreateIP() {
-	m.create_ip = nil
-	delete(m.clearedFields, agentdepositorder.FieldCreateIP)
-}
-
-// SetNotes sets the "notes" field.
-func (m *AgentDepositOrderMutation) SetNotes(s string) {
-	m.notes = &s
-}
-
-// Notes returns the value of the "notes" field in the mutation.
-func (m *AgentDepositOrderMutation) Notes() (r string, exists bool) {
-	v := m.notes
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNotes returns the old "notes" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldNotes(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNotes is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNotes requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNotes: %w", err)
-	}
-	return oldValue.Notes, nil
-}
-
-// ClearNotes clears the value of the "notes" field.
-func (m *AgentDepositOrderMutation) ClearNotes() {
-	m.notes = nil
-	m.clearedFields[agentdepositorder.FieldNotes] = struct{}{}
-}
-
-// NotesCleared returns if the "notes" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) NotesCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldNotes]
-	return ok
-}
-
-// ResetNotes resets all changes to the "notes" field.
-func (m *AgentDepositOrderMutation) ResetNotes() {
-	m.notes = nil
-	delete(m.clearedFields, agentdepositorder.FieldNotes)
-}
-
-// SetOrderNo sets the "order_no" field.
-func (m *AgentDepositOrderMutation) SetOrderNo(s string) {
-	m.order_no = &s
-}
-
-// OrderNo returns the value of the "order_no" field in the mutation.
-func (m *AgentDepositOrderMutation) OrderNo() (r string, exists bool) {
-	v := m.order_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderNo returns the old "order_no" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldOrderNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
-	}
-	return oldValue.OrderNo, nil
-}
-
-// ClearOrderNo clears the value of the "order_no" field.
-func (m *AgentDepositOrderMutation) ClearOrderNo() {
-	m.order_no = nil
-	m.clearedFields[agentdepositorder.FieldOrderNo] = struct{}{}
-}
-
-// OrderNoCleared returns if the "order_no" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) OrderNoCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldOrderNo]
-	return ok
-}
-
-// ResetOrderNo resets all changes to the "order_no" field.
-func (m *AgentDepositOrderMutation) ResetOrderNo() {
-	m.order_no = nil
-	delete(m.clearedFields, agentdepositorder.FieldOrderNo)
-}
-
-// SetSiteCurrency sets the "site_currency" field.
-func (m *AgentDepositOrderMutation) SetSiteCurrency(s string) {
-	m.site_currency = &s
-}
-
-// SiteCurrency returns the value of the "site_currency" field in the mutation.
-func (m *AgentDepositOrderMutation) SiteCurrency() (r string, exists bool) {
-	v := m.site_currency
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSiteCurrency returns the old "site_currency" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldSiteCurrency(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSiteCurrency is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSiteCurrency requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSiteCurrency: %w", err)
-	}
-	return oldValue.SiteCurrency, nil
-}
-
-// ClearSiteCurrency clears the value of the "site_currency" field.
-func (m *AgentDepositOrderMutation) ClearSiteCurrency() {
-	m.site_currency = nil
-	m.clearedFields[agentdepositorder.FieldSiteCurrency] = struct{}{}
-}
-
-// SiteCurrencyCleared returns if the "site_currency" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) SiteCurrencyCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldSiteCurrency]
-	return ok
-}
-
-// ResetSiteCurrency resets all changes to the "site_currency" field.
-func (m *AgentDepositOrderMutation) ResetSiteCurrency() {
-	m.site_currency = nil
-	delete(m.clearedFields, agentdepositorder.FieldSiteCurrency)
-}
-
-// SetThirdPartyOrderNo sets the "third_party_order_no" field.
-func (m *AgentDepositOrderMutation) SetThirdPartyOrderNo(s string) {
-	m.third_party_order_no = &s
-}
-
-// ThirdPartyOrderNo returns the value of the "third_party_order_no" field in the mutation.
-func (m *AgentDepositOrderMutation) ThirdPartyOrderNo() (r string, exists bool) {
-	v := m.third_party_order_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldThirdPartyOrderNo returns the old "third_party_order_no" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldThirdPartyOrderNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldThirdPartyOrderNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldThirdPartyOrderNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldThirdPartyOrderNo: %w", err)
-	}
-	return oldValue.ThirdPartyOrderNo, nil
-}
-
-// ClearThirdPartyOrderNo clears the value of the "third_party_order_no" field.
-func (m *AgentDepositOrderMutation) ClearThirdPartyOrderNo() {
-	m.third_party_order_no = nil
-	m.clearedFields[agentdepositorder.FieldThirdPartyOrderNo] = struct{}{}
-}
-
-// ThirdPartyOrderNoCleared returns if the "third_party_order_no" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) ThirdPartyOrderNoCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldThirdPartyOrderNo]
-	return ok
-}
-
-// ResetThirdPartyOrderNo resets all changes to the "third_party_order_no" field.
-func (m *AgentDepositOrderMutation) ResetThirdPartyOrderNo() {
-	m.third_party_order_no = nil
-	delete(m.clearedFields, agentdepositorder.FieldThirdPartyOrderNo)
-}
-
-// SetPaymentReceiveInfo sets the "payment_receive_info" field.
-func (m *AgentDepositOrderMutation) SetPaymentReceiveInfo(s string) {
-	m.payment_receive_info = &s
-}
-
-// PaymentReceiveInfo returns the value of the "payment_receive_info" field in the mutation.
-func (m *AgentDepositOrderMutation) PaymentReceiveInfo() (r string, exists bool) {
-	v := m.payment_receive_info
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaymentReceiveInfo returns the old "payment_receive_info" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldPaymentReceiveInfo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaymentReceiveInfo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaymentReceiveInfo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaymentReceiveInfo: %w", err)
-	}
-	return oldValue.PaymentReceiveInfo, nil
-}
-
-// ClearPaymentReceiveInfo clears the value of the "payment_receive_info" field.
-func (m *AgentDepositOrderMutation) ClearPaymentReceiveInfo() {
-	m.payment_receive_info = nil
-	m.clearedFields[agentdepositorder.FieldPaymentReceiveInfo] = struct{}{}
-}
-
-// PaymentReceiveInfoCleared returns if the "payment_receive_info" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) PaymentReceiveInfoCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldPaymentReceiveInfo]
-	return ok
-}
-
-// ResetPaymentReceiveInfo resets all changes to the "payment_receive_info" field.
-func (m *AgentDepositOrderMutation) ResetPaymentReceiveInfo() {
-	m.payment_receive_info = nil
-	delete(m.clearedFields, agentdepositorder.FieldPaymentReceiveInfo)
-}
-
-// SetPaymentSendInfo sets the "payment_send_info" field.
-func (m *AgentDepositOrderMutation) SetPaymentSendInfo(s string) {
-	m.payment_send_info = &s
-}
-
-// PaymentSendInfo returns the value of the "payment_send_info" field in the mutation.
-func (m *AgentDepositOrderMutation) PaymentSendInfo() (r string, exists bool) {
-	v := m.payment_send_info
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaymentSendInfo returns the old "payment_send_info" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldPaymentSendInfo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaymentSendInfo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaymentSendInfo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaymentSendInfo: %w", err)
-	}
-	return oldValue.PaymentSendInfo, nil
-}
-
-// ClearPaymentSendInfo clears the value of the "payment_send_info" field.
-func (m *AgentDepositOrderMutation) ClearPaymentSendInfo() {
-	m.payment_send_info = nil
-	m.clearedFields[agentdepositorder.FieldPaymentSendInfo] = struct{}{}
-}
-
-// PaymentSendInfoCleared returns if the "payment_send_info" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) PaymentSendInfoCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldPaymentSendInfo]
-	return ok
-}
-
-// ResetPaymentSendInfo resets all changes to the "payment_send_info" field.
-func (m *AgentDepositOrderMutation) ResetPaymentSendInfo() {
-	m.payment_send_info = nil
-	delete(m.clearedFields, agentdepositorder.FieldPaymentSendInfo)
-}
-
-// SetCreatorID sets the "creator_id" field.
-func (m *AgentDepositOrderMutation) SetCreatorID(i int64) {
-	m.creator_id = &i
-	m.addcreator_id = nil
-}
-
-// CreatorID returns the value of the "creator_id" field in the mutation.
-func (m *AgentDepositOrderMutation) CreatorID() (r int64, exists bool) {
-	v := m.creator_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatorID returns the old "creator_id" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldCreatorID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatorID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatorID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatorID: %w", err)
-	}
-	return oldValue.CreatorID, nil
-}
-
-// AddCreatorID adds i to the "creator_id" field.
-func (m *AgentDepositOrderMutation) AddCreatorID(i int64) {
-	if m.addcreator_id != nil {
-		*m.addcreator_id += i
-	} else {
-		m.addcreator_id = &i
-	}
-}
-
-// AddedCreatorID returns the value that was added to the "creator_id" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedCreatorID() (r int64, exists bool) {
-	v := m.addcreator_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCreatorID resets all changes to the "creator_id" field.
-func (m *AgentDepositOrderMutation) ResetCreatorID() {
-	m.creator_id = nil
-	m.addcreator_id = nil
-}
-
-// SetCreatorType sets the "creator_type" field.
-func (m *AgentDepositOrderMutation) SetCreatorType(i int8) {
-	m.creator_type = &i
-	m.addcreator_type = nil
-}
-
-// CreatorType returns the value of the "creator_type" field in the mutation.
-func (m *AgentDepositOrderMutation) CreatorType() (r int8, exists bool) {
-	v := m.creator_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatorType returns the old "creator_type" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldCreatorType(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatorType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatorType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatorType: %w", err)
-	}
-	return oldValue.CreatorType, nil
-}
-
-// AddCreatorType adds i to the "creator_type" field.
-func (m *AgentDepositOrderMutation) AddCreatorType(i int8) {
-	if m.addcreator_type != nil {
-		*m.addcreator_type += i
-	} else {
-		m.addcreator_type = &i
-	}
-}
-
-// AddedCreatorType returns the value that was added to the "creator_type" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedCreatorType() (r int8, exists bool) {
-	v := m.addcreator_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCreatorType resets all changes to the "creator_type" field.
-func (m *AgentDepositOrderMutation) ResetCreatorType() {
-	m.creator_type = nil
-	m.addcreator_type = nil
-}
-
-// SetUpdaterID sets the "updater_id" field.
-func (m *AgentDepositOrderMutation) SetUpdaterID(i int64) {
-	m.updater_id = &i
-	m.addupdater_id = nil
-}
-
-// UpdaterID returns the value of the "updater_id" field in the mutation.
-func (m *AgentDepositOrderMutation) UpdaterID() (r int64, exists bool) {
-	v := m.updater_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdaterID returns the old "updater_id" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldUpdaterID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdaterID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdaterID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdaterID: %w", err)
-	}
-	return oldValue.UpdaterID, nil
-}
-
-// AddUpdaterID adds i to the "updater_id" field.
-func (m *AgentDepositOrderMutation) AddUpdaterID(i int64) {
-	if m.addupdater_id != nil {
-		*m.addupdater_id += i
-	} else {
-		m.addupdater_id = &i
-	}
-}
-
-// AddedUpdaterID returns the value that was added to the "updater_id" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedUpdaterID() (r int64, exists bool) {
-	v := m.addupdater_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUpdaterID resets all changes to the "updater_id" field.
-func (m *AgentDepositOrderMutation) ResetUpdaterID() {
-	m.updater_id = nil
-	m.addupdater_id = nil
-}
-
-// SetUpdaterType sets the "updater_type" field.
-func (m *AgentDepositOrderMutation) SetUpdaterType(i int8) {
-	m.updater_type = &i
-	m.addupdater_type = nil
-}
-
-// UpdaterType returns the value of the "updater_type" field in the mutation.
-func (m *AgentDepositOrderMutation) UpdaterType() (r int8, exists bool) {
-	v := m.updater_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdaterType returns the old "updater_type" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldUpdaterType(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdaterType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdaterType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdaterType: %w", err)
-	}
-	return oldValue.UpdaterType, nil
-}
-
-// AddUpdaterType adds i to the "updater_type" field.
-func (m *AgentDepositOrderMutation) AddUpdaterType(i int8) {
-	if m.addupdater_type != nil {
-		*m.addupdater_type += i
-	} else {
-		m.addupdater_type = &i
-	}
-}
-
-// AddedUpdaterType returns the value that was added to the "updater_type" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedUpdaterType() (r int8, exists bool) {
-	v := m.addupdater_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUpdaterType resets all changes to the "updater_type" field.
-func (m *AgentDepositOrderMutation) ResetUpdaterType() {
-	m.updater_type = nil
-	m.addupdater_type = nil
-}
-
-// SetReviewerID sets the "reviewer_id" field.
-func (m *AgentDepositOrderMutation) SetReviewerID(i int64) {
-	m.reviewer_id = &i
-	m.addreviewer_id = nil
-}
-
-// ReviewerID returns the value of the "reviewer_id" field in the mutation.
-func (m *AgentDepositOrderMutation) ReviewerID() (r int64, exists bool) {
-	v := m.reviewer_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReviewerID returns the old "reviewer_id" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldReviewerID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReviewerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReviewerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReviewerID: %w", err)
-	}
-	return oldValue.ReviewerID, nil
-}
-
-// AddReviewerID adds i to the "reviewer_id" field.
-func (m *AgentDepositOrderMutation) AddReviewerID(i int64) {
-	if m.addreviewer_id != nil {
-		*m.addreviewer_id += i
-	} else {
-		m.addreviewer_id = &i
-	}
-}
-
-// AddedReviewerID returns the value that was added to the "reviewer_id" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedReviewerID() (r int64, exists bool) {
-	v := m.addreviewer_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetReviewerID resets all changes to the "reviewer_id" field.
-func (m *AgentDepositOrderMutation) ResetReviewerID() {
-	m.reviewer_id = nil
-	m.addreviewer_id = nil
-}
-
-// SetReviewerUtype sets the "reviewer_utype" field.
-func (m *AgentDepositOrderMutation) SetReviewerUtype(i int8) {
-	m.reviewer_utype = &i
-	m.addreviewer_utype = nil
-}
-
-// ReviewerUtype returns the value of the "reviewer_utype" field in the mutation.
-func (m *AgentDepositOrderMutation) ReviewerUtype() (r int8, exists bool) {
-	v := m.reviewer_utype
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReviewerUtype returns the old "reviewer_utype" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldReviewerUtype(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReviewerUtype is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReviewerUtype requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReviewerUtype: %w", err)
-	}
-	return oldValue.ReviewerUtype, nil
-}
-
-// AddReviewerUtype adds i to the "reviewer_utype" field.
-func (m *AgentDepositOrderMutation) AddReviewerUtype(i int8) {
-	if m.addreviewer_utype != nil {
-		*m.addreviewer_utype += i
-	} else {
-		m.addreviewer_utype = &i
-	}
-}
-
-// AddedReviewerUtype returns the value that was added to the "reviewer_utype" field in this mutation.
-func (m *AgentDepositOrderMutation) AddedReviewerUtype() (r int8, exists bool) {
-	v := m.addreviewer_utype
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetReviewerUtype resets all changes to the "reviewer_utype" field.
-func (m *AgentDepositOrderMutation) ResetReviewerUtype() {
-	m.reviewer_utype = nil
-	m.addreviewer_utype = nil
-}
-
-// SetClaimedAt sets the "claimed_at" field.
-func (m *AgentDepositOrderMutation) SetClaimedAt(t time.Time) {
-	m.claimed_at = &t
-}
-
-// ClaimedAt returns the value of the "claimed_at" field in the mutation.
-func (m *AgentDepositOrderMutation) ClaimedAt() (r time.Time, exists bool) {
-	v := m.claimed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldClaimedAt returns the old "claimed_at" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldClaimedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldClaimedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldClaimedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldClaimedAt: %w", err)
-	}
-	return oldValue.ClaimedAt, nil
-}
-
-// ClearClaimedAt clears the value of the "claimed_at" field.
-func (m *AgentDepositOrderMutation) ClearClaimedAt() {
-	m.claimed_at = nil
-	m.clearedFields[agentdepositorder.FieldClaimedAt] = struct{}{}
-}
-
-// ClaimedAtCleared returns if the "claimed_at" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) ClaimedAtCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldClaimedAt]
-	return ok
-}
-
-// ResetClaimedAt resets all changes to the "claimed_at" field.
-func (m *AgentDepositOrderMutation) ResetClaimedAt() {
-	m.claimed_at = nil
-	delete(m.clearedFields, agentdepositorder.FieldClaimedAt)
-}
-
-// SetPaidAt sets the "paid_at" field.
-func (m *AgentDepositOrderMutation) SetPaidAt(t time.Time) {
-	m.paid_at = &t
-}
-
-// PaidAt returns the value of the "paid_at" field in the mutation.
-func (m *AgentDepositOrderMutation) PaidAt() (r time.Time, exists bool) {
-	v := m.paid_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPaidAt returns the old "paid_at" field's value of the AgentDepositOrder entity.
-// If the AgentDepositOrder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderMutation) OldPaidAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPaidAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPaidAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPaidAt: %w", err)
-	}
-	return oldValue.PaidAt, nil
-}
-
-// ClearPaidAt clears the value of the "paid_at" field.
-func (m *AgentDepositOrderMutation) ClearPaidAt() {
-	m.paid_at = nil
-	m.clearedFields[agentdepositorder.FieldPaidAt] = struct{}{}
-}
-
-// PaidAtCleared returns if the "paid_at" field was cleared in this mutation.
-func (m *AgentDepositOrderMutation) PaidAtCleared() bool {
-	_, ok := m.clearedFields[agentdepositorder.FieldPaidAt]
-	return ok
-}
-
-// ResetPaidAt resets all changes to the "paid_at" field.
-func (m *AgentDepositOrderMutation) ResetPaidAt() {
-	m.paid_at = nil
-	delete(m.clearedFields, agentdepositorder.FieldPaidAt)
-}
-
-// Where appends a list predicates to the AgentDepositOrderMutation builder.
-func (m *AgentDepositOrderMutation) Where(ps ...predicate.AgentDepositOrder) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentDepositOrderMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentDepositOrderMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentDepositOrder, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentDepositOrderMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentDepositOrderMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentDepositOrder).
-func (m *AgentDepositOrderMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentDepositOrderMutation) Fields() []string {
-	fields := make([]string, 0, 36)
-	if m.created_at != nil {
-		fields = append(fields, agentdepositorder.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, agentdepositorder.FieldUpdatedAt)
-	}
-	if m.operator_code != nil {
-		fields = append(fields, agentdepositorder.FieldOperatorCode)
-	}
-	if m.agent_type != nil {
-		fields = append(fields, agentdepositorder.FieldAgentType)
-	}
-	if m.agent_line_code != nil {
-		fields = append(fields, agentdepositorder.FieldAgentLineCode)
-	}
-	if m.agent_id != nil {
-		fields = append(fields, agentdepositorder.FieldAgentID)
-	}
-	if m.status != nil {
-		fields = append(fields, agentdepositorder.FieldStatus)
-	}
-	if m.deposit_amount != nil {
-		fields = append(fields, agentdepositorder.FieldDepositAmount)
-	}
-	if m.deposit_currency != nil {
-		fields = append(fields, agentdepositorder.FieldDepositCurrency)
-	}
-	if m.audit_stages != nil {
-		fields = append(fields, agentdepositorder.FieldAuditStages)
-	}
-	if m.fee_rate != nil {
-		fields = append(fields, agentdepositorder.FieldFeeRate)
-	}
-	if m.bonus_rate != nil {
-		fields = append(fields, agentdepositorder.FieldBonusRate)
-	}
-	if m.fee_amount != nil {
-		fields = append(fields, agentdepositorder.FieldFeeAmount)
-	}
-	if m.bonus_amount != nil {
-		fields = append(fields, agentdepositorder.FieldBonusAmount)
-	}
-	if m.received_amount != nil {
-		fields = append(fields, agentdepositorder.FieldReceivedAmount)
-	}
-	if m.actual_received_amount != nil {
-		fields = append(fields, agentdepositorder.FieldActualReceivedAmount)
-	}
-	if m.member_id != nil {
-		fields = append(fields, agentdepositorder.FieldMemberID)
-	}
-	if m.fee_mode != nil {
-		fields = append(fields, agentdepositorder.FieldFeeMode)
-	}
-	if m.rollover_multiplier != nil {
-		fields = append(fields, agentdepositorder.FieldRolloverMultiplier)
-	}
-	if m.deposit_type != nil {
-		fields = append(fields, agentdepositorder.FieldDepositType)
-	}
-	if m.final_audited_at != nil {
-		fields = append(fields, agentdepositorder.FieldFinalAuditedAt)
-	}
-	if m.create_ip != nil {
-		fields = append(fields, agentdepositorder.FieldCreateIP)
-	}
-	if m.notes != nil {
-		fields = append(fields, agentdepositorder.FieldNotes)
-	}
-	if m.order_no != nil {
-		fields = append(fields, agentdepositorder.FieldOrderNo)
-	}
-	if m.site_currency != nil {
-		fields = append(fields, agentdepositorder.FieldSiteCurrency)
-	}
-	if m.third_party_order_no != nil {
-		fields = append(fields, agentdepositorder.FieldThirdPartyOrderNo)
-	}
-	if m.payment_receive_info != nil {
-		fields = append(fields, agentdepositorder.FieldPaymentReceiveInfo)
-	}
-	if m.payment_send_info != nil {
-		fields = append(fields, agentdepositorder.FieldPaymentSendInfo)
-	}
-	if m.creator_id != nil {
-		fields = append(fields, agentdepositorder.FieldCreatorID)
-	}
-	if m.creator_type != nil {
-		fields = append(fields, agentdepositorder.FieldCreatorType)
-	}
-	if m.updater_id != nil {
-		fields = append(fields, agentdepositorder.FieldUpdaterID)
-	}
-	if m.updater_type != nil {
-		fields = append(fields, agentdepositorder.FieldUpdaterType)
-	}
-	if m.reviewer_id != nil {
-		fields = append(fields, agentdepositorder.FieldReviewerID)
-	}
-	if m.reviewer_utype != nil {
-		fields = append(fields, agentdepositorder.FieldReviewerUtype)
-	}
-	if m.claimed_at != nil {
-		fields = append(fields, agentdepositorder.FieldClaimedAt)
-	}
-	if m.paid_at != nil {
-		fields = append(fields, agentdepositorder.FieldPaidAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentDepositOrderMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentdepositorder.FieldCreatedAt:
-		return m.CreatedAt()
-	case agentdepositorder.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case agentdepositorder.FieldOperatorCode:
-		return m.OperatorCode()
-	case agentdepositorder.FieldAgentType:
-		return m.AgentType()
-	case agentdepositorder.FieldAgentLineCode:
-		return m.AgentLineCode()
-	case agentdepositorder.FieldAgentID:
-		return m.AgentID()
-	case agentdepositorder.FieldStatus:
-		return m.Status()
-	case agentdepositorder.FieldDepositAmount:
-		return m.DepositAmount()
-	case agentdepositorder.FieldDepositCurrency:
-		return m.DepositCurrency()
-	case agentdepositorder.FieldAuditStages:
-		return m.AuditStages()
-	case agentdepositorder.FieldFeeRate:
-		return m.FeeRate()
-	case agentdepositorder.FieldBonusRate:
-		return m.BonusRate()
-	case agentdepositorder.FieldFeeAmount:
-		return m.FeeAmount()
-	case agentdepositorder.FieldBonusAmount:
-		return m.BonusAmount()
-	case agentdepositorder.FieldReceivedAmount:
-		return m.ReceivedAmount()
-	case agentdepositorder.FieldActualReceivedAmount:
-		return m.ActualReceivedAmount()
-	case agentdepositorder.FieldMemberID:
-		return m.MemberID()
-	case agentdepositorder.FieldFeeMode:
-		return m.FeeMode()
-	case agentdepositorder.FieldRolloverMultiplier:
-		return m.RolloverMultiplier()
-	case agentdepositorder.FieldDepositType:
-		return m.DepositType()
-	case agentdepositorder.FieldFinalAuditedAt:
-		return m.FinalAuditedAt()
-	case agentdepositorder.FieldCreateIP:
-		return m.CreateIP()
-	case agentdepositorder.FieldNotes:
-		return m.Notes()
-	case agentdepositorder.FieldOrderNo:
-		return m.OrderNo()
-	case agentdepositorder.FieldSiteCurrency:
-		return m.SiteCurrency()
-	case agentdepositorder.FieldThirdPartyOrderNo:
-		return m.ThirdPartyOrderNo()
-	case agentdepositorder.FieldPaymentReceiveInfo:
-		return m.PaymentReceiveInfo()
-	case agentdepositorder.FieldPaymentSendInfo:
-		return m.PaymentSendInfo()
-	case agentdepositorder.FieldCreatorID:
-		return m.CreatorID()
-	case agentdepositorder.FieldCreatorType:
-		return m.CreatorType()
-	case agentdepositorder.FieldUpdaterID:
-		return m.UpdaterID()
-	case agentdepositorder.FieldUpdaterType:
-		return m.UpdaterType()
-	case agentdepositorder.FieldReviewerID:
-		return m.ReviewerID()
-	case agentdepositorder.FieldReviewerUtype:
-		return m.ReviewerUtype()
-	case agentdepositorder.FieldClaimedAt:
-		return m.ClaimedAt()
-	case agentdepositorder.FieldPaidAt:
-		return m.PaidAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentDepositOrderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentdepositorder.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case agentdepositorder.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case agentdepositorder.FieldOperatorCode:
-		return m.OldOperatorCode(ctx)
-	case agentdepositorder.FieldAgentType:
-		return m.OldAgentType(ctx)
-	case agentdepositorder.FieldAgentLineCode:
-		return m.OldAgentLineCode(ctx)
-	case agentdepositorder.FieldAgentID:
-		return m.OldAgentID(ctx)
-	case agentdepositorder.FieldStatus:
-		return m.OldStatus(ctx)
-	case agentdepositorder.FieldDepositAmount:
-		return m.OldDepositAmount(ctx)
-	case agentdepositorder.FieldDepositCurrency:
-		return m.OldDepositCurrency(ctx)
-	case agentdepositorder.FieldAuditStages:
-		return m.OldAuditStages(ctx)
-	case agentdepositorder.FieldFeeRate:
-		return m.OldFeeRate(ctx)
-	case agentdepositorder.FieldBonusRate:
-		return m.OldBonusRate(ctx)
-	case agentdepositorder.FieldFeeAmount:
-		return m.OldFeeAmount(ctx)
-	case agentdepositorder.FieldBonusAmount:
-		return m.OldBonusAmount(ctx)
-	case agentdepositorder.FieldReceivedAmount:
-		return m.OldReceivedAmount(ctx)
-	case agentdepositorder.FieldActualReceivedAmount:
-		return m.OldActualReceivedAmount(ctx)
-	case agentdepositorder.FieldMemberID:
-		return m.OldMemberID(ctx)
-	case agentdepositorder.FieldFeeMode:
-		return m.OldFeeMode(ctx)
-	case agentdepositorder.FieldRolloverMultiplier:
-		return m.OldRolloverMultiplier(ctx)
-	case agentdepositorder.FieldDepositType:
-		return m.OldDepositType(ctx)
-	case agentdepositorder.FieldFinalAuditedAt:
-		return m.OldFinalAuditedAt(ctx)
-	case agentdepositorder.FieldCreateIP:
-		return m.OldCreateIP(ctx)
-	case agentdepositorder.FieldNotes:
-		return m.OldNotes(ctx)
-	case agentdepositorder.FieldOrderNo:
-		return m.OldOrderNo(ctx)
-	case agentdepositorder.FieldSiteCurrency:
-		return m.OldSiteCurrency(ctx)
-	case agentdepositorder.FieldThirdPartyOrderNo:
-		return m.OldThirdPartyOrderNo(ctx)
-	case agentdepositorder.FieldPaymentReceiveInfo:
-		return m.OldPaymentReceiveInfo(ctx)
-	case agentdepositorder.FieldPaymentSendInfo:
-		return m.OldPaymentSendInfo(ctx)
-	case agentdepositorder.FieldCreatorID:
-		return m.OldCreatorID(ctx)
-	case agentdepositorder.FieldCreatorType:
-		return m.OldCreatorType(ctx)
-	case agentdepositorder.FieldUpdaterID:
-		return m.OldUpdaterID(ctx)
-	case agentdepositorder.FieldUpdaterType:
-		return m.OldUpdaterType(ctx)
-	case agentdepositorder.FieldReviewerID:
-		return m.OldReviewerID(ctx)
-	case agentdepositorder.FieldReviewerUtype:
-		return m.OldReviewerUtype(ctx)
-	case agentdepositorder.FieldClaimedAt:
-		return m.OldClaimedAt(ctx)
-	case agentdepositorder.FieldPaidAt:
-		return m.OldPaidAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentDepositOrder field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentDepositOrderMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentdepositorder.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case agentdepositorder.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case agentdepositorder.FieldOperatorCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOperatorCode(v)
-		return nil
-	case agentdepositorder.FieldAgentType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAgentType(v)
-		return nil
-	case agentdepositorder.FieldAgentLineCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAgentLineCode(v)
-		return nil
-	case agentdepositorder.FieldAgentID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAgentID(v)
-		return nil
-	case agentdepositorder.FieldStatus:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case agentdepositorder.FieldDepositAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDepositAmount(v)
-		return nil
-	case agentdepositorder.FieldDepositCurrency:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDepositCurrency(v)
-		return nil
-	case agentdepositorder.FieldAuditStages:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditStages(v)
-		return nil
-	case agentdepositorder.FieldFeeRate:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeRate(v)
-		return nil
-	case agentdepositorder.FieldBonusRate:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBonusRate(v)
-		return nil
-	case agentdepositorder.FieldFeeAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeAmount(v)
-		return nil
-	case agentdepositorder.FieldBonusAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBonusAmount(v)
-		return nil
-	case agentdepositorder.FieldReceivedAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReceivedAmount(v)
-		return nil
-	case agentdepositorder.FieldActualReceivedAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetActualReceivedAmount(v)
-		return nil
-	case agentdepositorder.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMemberID(v)
-		return nil
-	case agentdepositorder.FieldFeeMode:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFeeMode(v)
-		return nil
-	case agentdepositorder.FieldRolloverMultiplier:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRolloverMultiplier(v)
-		return nil
-	case agentdepositorder.FieldDepositType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDepositType(v)
-		return nil
-	case agentdepositorder.FieldFinalAuditedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFinalAuditedAt(v)
-		return nil
-	case agentdepositorder.FieldCreateIP:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateIP(v)
-		return nil
-	case agentdepositorder.FieldNotes:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNotes(v)
-		return nil
-	case agentdepositorder.FieldOrderNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderNo(v)
-		return nil
-	case agentdepositorder.FieldSiteCurrency:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSiteCurrency(v)
-		return nil
-	case agentdepositorder.FieldThirdPartyOrderNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetThirdPartyOrderNo(v)
-		return nil
-	case agentdepositorder.FieldPaymentReceiveInfo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaymentReceiveInfo(v)
-		return nil
-	case agentdepositorder.FieldPaymentSendInfo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaymentSendInfo(v)
-		return nil
-	case agentdepositorder.FieldCreatorID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatorID(v)
-		return nil
-	case agentdepositorder.FieldCreatorType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatorType(v)
-		return nil
-	case agentdepositorder.FieldUpdaterID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdaterID(v)
-		return nil
-	case agentdepositorder.FieldUpdaterType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdaterType(v)
-		return nil
-	case agentdepositorder.FieldReviewerID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReviewerID(v)
-		return nil
-	case agentdepositorder.FieldReviewerUtype:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReviewerUtype(v)
-		return nil
-	case agentdepositorder.FieldClaimedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetClaimedAt(v)
-		return nil
-	case agentdepositorder.FieldPaidAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPaidAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrder field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentDepositOrderMutation) AddedFields() []string {
-	var fields []string
-	if m.addagent_type != nil {
-		fields = append(fields, agentdepositorder.FieldAgentType)
-	}
-	if m.addagent_id != nil {
-		fields = append(fields, agentdepositorder.FieldAgentID)
-	}
-	if m.addstatus != nil {
-		fields = append(fields, agentdepositorder.FieldStatus)
-	}
-	if m.adddeposit_amount != nil {
-		fields = append(fields, agentdepositorder.FieldDepositAmount)
-	}
-	if m.addaudit_stages != nil {
-		fields = append(fields, agentdepositorder.FieldAuditStages)
-	}
-	if m.addfee_rate != nil {
-		fields = append(fields, agentdepositorder.FieldFeeRate)
-	}
-	if m.addbonus_rate != nil {
-		fields = append(fields, agentdepositorder.FieldBonusRate)
-	}
-	if m.addfee_amount != nil {
-		fields = append(fields, agentdepositorder.FieldFeeAmount)
-	}
-	if m.addbonus_amount != nil {
-		fields = append(fields, agentdepositorder.FieldBonusAmount)
-	}
-	if m.addreceived_amount != nil {
-		fields = append(fields, agentdepositorder.FieldReceivedAmount)
-	}
-	if m.addactual_received_amount != nil {
-		fields = append(fields, agentdepositorder.FieldActualReceivedAmount)
-	}
-	if m.addmember_id != nil {
-		fields = append(fields, agentdepositorder.FieldMemberID)
-	}
-	if m.addfee_mode != nil {
-		fields = append(fields, agentdepositorder.FieldFeeMode)
-	}
-	if m.addrollover_multiplier != nil {
-		fields = append(fields, agentdepositorder.FieldRolloverMultiplier)
-	}
-	if m.adddeposit_type != nil {
-		fields = append(fields, agentdepositorder.FieldDepositType)
-	}
-	if m.addcreator_id != nil {
-		fields = append(fields, agentdepositorder.FieldCreatorID)
-	}
-	if m.addcreator_type != nil {
-		fields = append(fields, agentdepositorder.FieldCreatorType)
-	}
-	if m.addupdater_id != nil {
-		fields = append(fields, agentdepositorder.FieldUpdaterID)
-	}
-	if m.addupdater_type != nil {
-		fields = append(fields, agentdepositorder.FieldUpdaterType)
-	}
-	if m.addreviewer_id != nil {
-		fields = append(fields, agentdepositorder.FieldReviewerID)
-	}
-	if m.addreviewer_utype != nil {
-		fields = append(fields, agentdepositorder.FieldReviewerUtype)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentDepositOrderMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case agentdepositorder.FieldAgentType:
-		return m.AddedAgentType()
-	case agentdepositorder.FieldAgentID:
-		return m.AddedAgentID()
-	case agentdepositorder.FieldStatus:
-		return m.AddedStatus()
-	case agentdepositorder.FieldDepositAmount:
-		return m.AddedDepositAmount()
-	case agentdepositorder.FieldAuditStages:
-		return m.AddedAuditStages()
-	case agentdepositorder.FieldFeeRate:
-		return m.AddedFeeRate()
-	case agentdepositorder.FieldBonusRate:
-		return m.AddedBonusRate()
-	case agentdepositorder.FieldFeeAmount:
-		return m.AddedFeeAmount()
-	case agentdepositorder.FieldBonusAmount:
-		return m.AddedBonusAmount()
-	case agentdepositorder.FieldReceivedAmount:
-		return m.AddedReceivedAmount()
-	case agentdepositorder.FieldActualReceivedAmount:
-		return m.AddedActualReceivedAmount()
-	case agentdepositorder.FieldMemberID:
-		return m.AddedMemberID()
-	case agentdepositorder.FieldFeeMode:
-		return m.AddedFeeMode()
-	case agentdepositorder.FieldRolloverMultiplier:
-		return m.AddedRolloverMultiplier()
-	case agentdepositorder.FieldDepositType:
-		return m.AddedDepositType()
-	case agentdepositorder.FieldCreatorID:
-		return m.AddedCreatorID()
-	case agentdepositorder.FieldCreatorType:
-		return m.AddedCreatorType()
-	case agentdepositorder.FieldUpdaterID:
-		return m.AddedUpdaterID()
-	case agentdepositorder.FieldUpdaterType:
-		return m.AddedUpdaterType()
-	case agentdepositorder.FieldReviewerID:
-		return m.AddedReviewerID()
-	case agentdepositorder.FieldReviewerUtype:
-		return m.AddedReviewerUtype()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentDepositOrderMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case agentdepositorder.FieldAgentType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAgentType(v)
-		return nil
-	case agentdepositorder.FieldAgentID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAgentID(v)
-		return nil
-	case agentdepositorder.FieldStatus:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStatus(v)
-		return nil
-	case agentdepositorder.FieldDepositAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddDepositAmount(v)
-		return nil
-	case agentdepositorder.FieldAuditStages:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAuditStages(v)
-		return nil
-	case agentdepositorder.FieldFeeRate:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFeeRate(v)
-		return nil
-	case agentdepositorder.FieldBonusRate:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddBonusRate(v)
-		return nil
-	case agentdepositorder.FieldFeeAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFeeAmount(v)
-		return nil
-	case agentdepositorder.FieldBonusAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddBonusAmount(v)
-		return nil
-	case agentdepositorder.FieldReceivedAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddReceivedAmount(v)
-		return nil
-	case agentdepositorder.FieldActualReceivedAmount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddActualReceivedAmount(v)
-		return nil
-	case agentdepositorder.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
-		return nil
-	case agentdepositorder.FieldFeeMode:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddFeeMode(v)
-		return nil
-	case agentdepositorder.FieldRolloverMultiplier:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRolloverMultiplier(v)
-		return nil
-	case agentdepositorder.FieldDepositType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddDepositType(v)
-		return nil
-	case agentdepositorder.FieldCreatorID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCreatorID(v)
-		return nil
-	case agentdepositorder.FieldCreatorType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCreatorType(v)
-		return nil
-	case agentdepositorder.FieldUpdaterID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUpdaterID(v)
-		return nil
-	case agentdepositorder.FieldUpdaterType:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUpdaterType(v)
-		return nil
-	case agentdepositorder.FieldReviewerID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddReviewerID(v)
-		return nil
-	case agentdepositorder.FieldReviewerUtype:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddReviewerUtype(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrder numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentDepositOrderMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentdepositorder.FieldAgentType) {
-		fields = append(fields, agentdepositorder.FieldAgentType)
-	}
-	if m.FieldCleared(agentdepositorder.FieldAgentID) {
-		fields = append(fields, agentdepositorder.FieldAgentID)
-	}
-	if m.FieldCleared(agentdepositorder.FieldStatus) {
-		fields = append(fields, agentdepositorder.FieldStatus)
-	}
-	if m.FieldCleared(agentdepositorder.FieldDepositAmount) {
-		fields = append(fields, agentdepositorder.FieldDepositAmount)
-	}
-	if m.FieldCleared(agentdepositorder.FieldDepositCurrency) {
-		fields = append(fields, agentdepositorder.FieldDepositCurrency)
-	}
-	if m.FieldCleared(agentdepositorder.FieldAuditStages) {
-		fields = append(fields, agentdepositorder.FieldAuditStages)
-	}
-	if m.FieldCleared(agentdepositorder.FieldFeeRate) {
-		fields = append(fields, agentdepositorder.FieldFeeRate)
-	}
-	if m.FieldCleared(agentdepositorder.FieldBonusRate) {
-		fields = append(fields, agentdepositorder.FieldBonusRate)
-	}
-	if m.FieldCleared(agentdepositorder.FieldMemberID) {
-		fields = append(fields, agentdepositorder.FieldMemberID)
-	}
-	if m.FieldCleared(agentdepositorder.FieldFinalAuditedAt) {
-		fields = append(fields, agentdepositorder.FieldFinalAuditedAt)
-	}
-	if m.FieldCleared(agentdepositorder.FieldCreateIP) {
-		fields = append(fields, agentdepositorder.FieldCreateIP)
-	}
-	if m.FieldCleared(agentdepositorder.FieldNotes) {
-		fields = append(fields, agentdepositorder.FieldNotes)
-	}
-	if m.FieldCleared(agentdepositorder.FieldOrderNo) {
-		fields = append(fields, agentdepositorder.FieldOrderNo)
-	}
-	if m.FieldCleared(agentdepositorder.FieldSiteCurrency) {
-		fields = append(fields, agentdepositorder.FieldSiteCurrency)
-	}
-	if m.FieldCleared(agentdepositorder.FieldThirdPartyOrderNo) {
-		fields = append(fields, agentdepositorder.FieldThirdPartyOrderNo)
-	}
-	if m.FieldCleared(agentdepositorder.FieldPaymentReceiveInfo) {
-		fields = append(fields, agentdepositorder.FieldPaymentReceiveInfo)
-	}
-	if m.FieldCleared(agentdepositorder.FieldPaymentSendInfo) {
-		fields = append(fields, agentdepositorder.FieldPaymentSendInfo)
-	}
-	if m.FieldCleared(agentdepositorder.FieldClaimedAt) {
-		fields = append(fields, agentdepositorder.FieldClaimedAt)
-	}
-	if m.FieldCleared(agentdepositorder.FieldPaidAt) {
-		fields = append(fields, agentdepositorder.FieldPaidAt)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentDepositOrderMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentDepositOrderMutation) ClearField(name string) error {
-	switch name {
-	case agentdepositorder.FieldAgentType:
-		m.ClearAgentType()
-		return nil
-	case agentdepositorder.FieldAgentID:
-		m.ClearAgentID()
-		return nil
-	case agentdepositorder.FieldStatus:
-		m.ClearStatus()
-		return nil
-	case agentdepositorder.FieldDepositAmount:
-		m.ClearDepositAmount()
-		return nil
-	case agentdepositorder.FieldDepositCurrency:
-		m.ClearDepositCurrency()
-		return nil
-	case agentdepositorder.FieldAuditStages:
-		m.ClearAuditStages()
-		return nil
-	case agentdepositorder.FieldFeeRate:
-		m.ClearFeeRate()
-		return nil
-	case agentdepositorder.FieldBonusRate:
-		m.ClearBonusRate()
-		return nil
-	case agentdepositorder.FieldMemberID:
-		m.ClearMemberID()
-		return nil
-	case agentdepositorder.FieldFinalAuditedAt:
-		m.ClearFinalAuditedAt()
-		return nil
-	case agentdepositorder.FieldCreateIP:
-		m.ClearCreateIP()
-		return nil
-	case agentdepositorder.FieldNotes:
-		m.ClearNotes()
-		return nil
-	case agentdepositorder.FieldOrderNo:
-		m.ClearOrderNo()
-		return nil
-	case agentdepositorder.FieldSiteCurrency:
-		m.ClearSiteCurrency()
-		return nil
-	case agentdepositorder.FieldThirdPartyOrderNo:
-		m.ClearThirdPartyOrderNo()
-		return nil
-	case agentdepositorder.FieldPaymentReceiveInfo:
-		m.ClearPaymentReceiveInfo()
-		return nil
-	case agentdepositorder.FieldPaymentSendInfo:
-		m.ClearPaymentSendInfo()
-		return nil
-	case agentdepositorder.FieldClaimedAt:
-		m.ClearClaimedAt()
-		return nil
-	case agentdepositorder.FieldPaidAt:
-		m.ClearPaidAt()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrder nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentDepositOrderMutation) ResetField(name string) error {
-	switch name {
-	case agentdepositorder.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case agentdepositorder.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case agentdepositorder.FieldOperatorCode:
-		m.ResetOperatorCode()
-		return nil
-	case agentdepositorder.FieldAgentType:
-		m.ResetAgentType()
-		return nil
-	case agentdepositorder.FieldAgentLineCode:
-		m.ResetAgentLineCode()
-		return nil
-	case agentdepositorder.FieldAgentID:
-		m.ResetAgentID()
-		return nil
-	case agentdepositorder.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case agentdepositorder.FieldDepositAmount:
-		m.ResetDepositAmount()
-		return nil
-	case agentdepositorder.FieldDepositCurrency:
-		m.ResetDepositCurrency()
-		return nil
-	case agentdepositorder.FieldAuditStages:
-		m.ResetAuditStages()
-		return nil
-	case agentdepositorder.FieldFeeRate:
-		m.ResetFeeRate()
-		return nil
-	case agentdepositorder.FieldBonusRate:
-		m.ResetBonusRate()
-		return nil
-	case agentdepositorder.FieldFeeAmount:
-		m.ResetFeeAmount()
-		return nil
-	case agentdepositorder.FieldBonusAmount:
-		m.ResetBonusAmount()
-		return nil
-	case agentdepositorder.FieldReceivedAmount:
-		m.ResetReceivedAmount()
-		return nil
-	case agentdepositorder.FieldActualReceivedAmount:
-		m.ResetActualReceivedAmount()
-		return nil
-	case agentdepositorder.FieldMemberID:
-		m.ResetMemberID()
-		return nil
-	case agentdepositorder.FieldFeeMode:
-		m.ResetFeeMode()
-		return nil
-	case agentdepositorder.FieldRolloverMultiplier:
-		m.ResetRolloverMultiplier()
-		return nil
-	case agentdepositorder.FieldDepositType:
-		m.ResetDepositType()
-		return nil
-	case agentdepositorder.FieldFinalAuditedAt:
-		m.ResetFinalAuditedAt()
-		return nil
-	case agentdepositorder.FieldCreateIP:
-		m.ResetCreateIP()
-		return nil
-	case agentdepositorder.FieldNotes:
-		m.ResetNotes()
-		return nil
-	case agentdepositorder.FieldOrderNo:
-		m.ResetOrderNo()
-		return nil
-	case agentdepositorder.FieldSiteCurrency:
-		m.ResetSiteCurrency()
-		return nil
-	case agentdepositorder.FieldThirdPartyOrderNo:
-		m.ResetThirdPartyOrderNo()
-		return nil
-	case agentdepositorder.FieldPaymentReceiveInfo:
-		m.ResetPaymentReceiveInfo()
-		return nil
-	case agentdepositorder.FieldPaymentSendInfo:
-		m.ResetPaymentSendInfo()
-		return nil
-	case agentdepositorder.FieldCreatorID:
-		m.ResetCreatorID()
-		return nil
-	case agentdepositorder.FieldCreatorType:
-		m.ResetCreatorType()
-		return nil
-	case agentdepositorder.FieldUpdaterID:
-		m.ResetUpdaterID()
-		return nil
-	case agentdepositorder.FieldUpdaterType:
-		m.ResetUpdaterType()
-		return nil
-	case agentdepositorder.FieldReviewerID:
-		m.ResetReviewerID()
-		return nil
-	case agentdepositorder.FieldReviewerUtype:
-		m.ResetReviewerUtype()
-		return nil
-	case agentdepositorder.FieldClaimedAt:
-		m.ResetClaimedAt()
-		return nil
-	case agentdepositorder.FieldPaidAt:
-		m.ResetPaidAt()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrder field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentDepositOrderMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentDepositOrderMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentDepositOrderMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentDepositOrderMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentDepositOrderMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentDepositOrderMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentDepositOrderMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentDepositOrder unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentDepositOrderMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentDepositOrder edge %s", name)
-}
-
-// AgentDepositOrderAuditMutation represents an operation that mutates the AgentDepositOrderAudit nodes in the graph.
-type AgentDepositOrderAuditMutation struct {
-	config
-	op             Op
-	typ            string
-	id             *int64
-	created_at     *time.Time
-	updated_at     *time.Time
-	operator_code  *string
-	order_id       *int64
-	addorder_id    *int64
-	action         *int8
-	addaction      *int8
-	stage          *int8
-	addstage       *int8
-	audit_utype    *int8
-	addaudit_utype *int8
-	audit_uid      *int64
-	addaudit_uid   *int64
-	audit_at       *time.Time
-	audit_ip       *string
-	audit_notes    *string
-	audit_username *string
-	clearedFields  map[string]struct{}
-	done           bool
-	oldValue       func(context.Context) (*AgentDepositOrderAudit, error)
-	predicates     []predicate.AgentDepositOrderAudit
-}
-
-var _ ent.Mutation = (*AgentDepositOrderAuditMutation)(nil)
-
-// agentdepositorderauditOption allows management of the mutation configuration using functional options.
-type agentdepositorderauditOption func(*AgentDepositOrderAuditMutation)
-
-// newAgentDepositOrderAuditMutation creates new mutation for the AgentDepositOrderAudit entity.
-func newAgentDepositOrderAuditMutation(c config, op Op, opts ...agentdepositorderauditOption) *AgentDepositOrderAuditMutation {
-	m := &AgentDepositOrderAuditMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentDepositOrderAudit,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentDepositOrderAuditID sets the ID field of the mutation.
-func withAgentDepositOrderAuditID(id int64) agentdepositorderauditOption {
-	return func(m *AgentDepositOrderAuditMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentDepositOrderAudit
-		)
-		m.oldValue = func(ctx context.Context) (*AgentDepositOrderAudit, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentDepositOrderAudit.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentDepositOrderAudit sets the old AgentDepositOrderAudit of the mutation.
-func withAgentDepositOrderAudit(node *AgentDepositOrderAudit) agentdepositorderauditOption {
-	return func(m *AgentDepositOrderAuditMutation) {
-		m.oldValue = func(context.Context) (*AgentDepositOrderAudit, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentDepositOrderAuditMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentDepositOrderAuditMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentDepositOrderAudit entities.
-func (m *AgentDepositOrderAuditMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentDepositOrderAuditMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentDepositOrderAuditMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentDepositOrderAudit.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *AgentDepositOrderAuditMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *AgentDepositOrderAuditMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *AgentDepositOrderAuditMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *AgentDepositOrderAuditMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetOperatorCode sets the "operator_code" field.
-func (m *AgentDepositOrderAuditMutation) SetOperatorCode(s string) {
-	m.operator_code = &s
-}
-
-// OperatorCode returns the value of the "operator_code" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) OperatorCode() (r string, exists bool) {
-	v := m.operator_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOperatorCode returns the old "operator_code" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
-	}
-	return oldValue.OperatorCode, nil
-}
-
-// ResetOperatorCode resets all changes to the "operator_code" field.
-func (m *AgentDepositOrderAuditMutation) ResetOperatorCode() {
-	m.operator_code = nil
-}
-
-// SetOrderID sets the "order_id" field.
-func (m *AgentDepositOrderAuditMutation) SetOrderID(i int64) {
-	m.order_id = &i
-	m.addorder_id = nil
-}
-
-// OrderID returns the value of the "order_id" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) OrderID() (r int64, exists bool) {
-	v := m.order_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrderID returns the old "order_id" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldOrderID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
-	}
-	return oldValue.OrderID, nil
-}
-
-// AddOrderID adds i to the "order_id" field.
-func (m *AgentDepositOrderAuditMutation) AddOrderID(i int64) {
-	if m.addorder_id != nil {
-		*m.addorder_id += i
-	} else {
-		m.addorder_id = &i
-	}
-}
-
-// AddedOrderID returns the value that was added to the "order_id" field in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedOrderID() (r int64, exists bool) {
-	v := m.addorder_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOrderID resets all changes to the "order_id" field.
-func (m *AgentDepositOrderAuditMutation) ResetOrderID() {
-	m.order_id = nil
-	m.addorder_id = nil
-}
-
-// SetAction sets the "action" field.
-func (m *AgentDepositOrderAuditMutation) SetAction(i int8) {
-	m.action = &i
-	m.addaction = nil
-}
-
-// Action returns the value of the "action" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) Action() (r int8, exists bool) {
-	v := m.action
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAction returns the old "action" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAction(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAction is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAction requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAction: %w", err)
-	}
-	return oldValue.Action, nil
-}
-
-// AddAction adds i to the "action" field.
-func (m *AgentDepositOrderAuditMutation) AddAction(i int8) {
-	if m.addaction != nil {
-		*m.addaction += i
-	} else {
-		m.addaction = &i
-	}
-}
-
-// AddedAction returns the value that was added to the "action" field in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedAction() (r int8, exists bool) {
-	v := m.addaction
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetAction resets all changes to the "action" field.
-func (m *AgentDepositOrderAuditMutation) ResetAction() {
-	m.action = nil
-	m.addaction = nil
-}
-
-// SetStage sets the "stage" field.
-func (m *AgentDepositOrderAuditMutation) SetStage(i int8) {
-	m.stage = &i
-	m.addstage = nil
-}
-
-// Stage returns the value of the "stage" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) Stage() (r int8, exists bool) {
-	v := m.stage
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStage returns the old "stage" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldStage(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStage is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStage requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStage: %w", err)
-	}
-	return oldValue.Stage, nil
-}
-
-// AddStage adds i to the "stage" field.
-func (m *AgentDepositOrderAuditMutation) AddStage(i int8) {
-	if m.addstage != nil {
-		*m.addstage += i
-	} else {
-		m.addstage = &i
-	}
-}
-
-// AddedStage returns the value that was added to the "stage" field in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedStage() (r int8, exists bool) {
-	v := m.addstage
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStage resets all changes to the "stage" field.
-func (m *AgentDepositOrderAuditMutation) ResetStage() {
-	m.stage = nil
-	m.addstage = nil
-}
-
-// SetAuditUtype sets the "audit_utype" field.
-func (m *AgentDepositOrderAuditMutation) SetAuditUtype(i int8) {
-	m.audit_utype = &i
-	m.addaudit_utype = nil
-}
-
-// AuditUtype returns the value of the "audit_utype" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) AuditUtype() (r int8, exists bool) {
-	v := m.audit_utype
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditUtype returns the old "audit_utype" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAuditUtype(ctx context.Context) (v int8, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditUtype is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditUtype requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditUtype: %w", err)
-	}
-	return oldValue.AuditUtype, nil
-}
-
-// AddAuditUtype adds i to the "audit_utype" field.
-func (m *AgentDepositOrderAuditMutation) AddAuditUtype(i int8) {
-	if m.addaudit_utype != nil {
-		*m.addaudit_utype += i
-	} else {
-		m.addaudit_utype = &i
-	}
-}
-
-// AddedAuditUtype returns the value that was added to the "audit_utype" field in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedAuditUtype() (r int8, exists bool) {
-	v := m.addaudit_utype
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAuditUtype clears the value of the "audit_utype" field.
-func (m *AgentDepositOrderAuditMutation) ClearAuditUtype() {
-	m.audit_utype = nil
-	m.addaudit_utype = nil
-	m.clearedFields[agentdepositorderaudit.FieldAuditUtype] = struct{}{}
-}
-
-// AuditUtypeCleared returns if the "audit_utype" field was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) AuditUtypeCleared() bool {
-	_, ok := m.clearedFields[agentdepositorderaudit.FieldAuditUtype]
-	return ok
-}
-
-// ResetAuditUtype resets all changes to the "audit_utype" field.
-func (m *AgentDepositOrderAuditMutation) ResetAuditUtype() {
-	m.audit_utype = nil
-	m.addaudit_utype = nil
-	delete(m.clearedFields, agentdepositorderaudit.FieldAuditUtype)
-}
-
-// SetAuditUID sets the "audit_uid" field.
-func (m *AgentDepositOrderAuditMutation) SetAuditUID(i int64) {
-	m.audit_uid = &i
-	m.addaudit_uid = nil
-}
-
-// AuditUID returns the value of the "audit_uid" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) AuditUID() (r int64, exists bool) {
-	v := m.audit_uid
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditUID returns the old "audit_uid" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAuditUID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditUID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditUID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditUID: %w", err)
-	}
-	return oldValue.AuditUID, nil
-}
-
-// AddAuditUID adds i to the "audit_uid" field.
-func (m *AgentDepositOrderAuditMutation) AddAuditUID(i int64) {
-	if m.addaudit_uid != nil {
-		*m.addaudit_uid += i
-	} else {
-		m.addaudit_uid = &i
-	}
-}
-
-// AddedAuditUID returns the value that was added to the "audit_uid" field in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedAuditUID() (r int64, exists bool) {
-	v := m.addaudit_uid
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearAuditUID clears the value of the "audit_uid" field.
-func (m *AgentDepositOrderAuditMutation) ClearAuditUID() {
-	m.audit_uid = nil
-	m.addaudit_uid = nil
-	m.clearedFields[agentdepositorderaudit.FieldAuditUID] = struct{}{}
-}
-
-// AuditUIDCleared returns if the "audit_uid" field was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) AuditUIDCleared() bool {
-	_, ok := m.clearedFields[agentdepositorderaudit.FieldAuditUID]
-	return ok
-}
-
-// ResetAuditUID resets all changes to the "audit_uid" field.
-func (m *AgentDepositOrderAuditMutation) ResetAuditUID() {
-	m.audit_uid = nil
-	m.addaudit_uid = nil
-	delete(m.clearedFields, agentdepositorderaudit.FieldAuditUID)
-}
-
-// SetAuditAt sets the "audit_at" field.
-func (m *AgentDepositOrderAuditMutation) SetAuditAt(t time.Time) {
-	m.audit_at = &t
-}
-
-// AuditAt returns the value of the "audit_at" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) AuditAt() (r time.Time, exists bool) {
-	v := m.audit_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditAt returns the old "audit_at" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAuditAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditAt: %w", err)
-	}
-	return oldValue.AuditAt, nil
-}
-
-// ClearAuditAt clears the value of the "audit_at" field.
-func (m *AgentDepositOrderAuditMutation) ClearAuditAt() {
-	m.audit_at = nil
-	m.clearedFields[agentdepositorderaudit.FieldAuditAt] = struct{}{}
-}
-
-// AuditAtCleared returns if the "audit_at" field was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) AuditAtCleared() bool {
-	_, ok := m.clearedFields[agentdepositorderaudit.FieldAuditAt]
-	return ok
-}
-
-// ResetAuditAt resets all changes to the "audit_at" field.
-func (m *AgentDepositOrderAuditMutation) ResetAuditAt() {
-	m.audit_at = nil
-	delete(m.clearedFields, agentdepositorderaudit.FieldAuditAt)
-}
-
-// SetAuditIP sets the "audit_ip" field.
-func (m *AgentDepositOrderAuditMutation) SetAuditIP(s string) {
-	m.audit_ip = &s
-}
-
-// AuditIP returns the value of the "audit_ip" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) AuditIP() (r string, exists bool) {
-	v := m.audit_ip
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditIP returns the old "audit_ip" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAuditIP(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditIP is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditIP requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditIP: %w", err)
-	}
-	return oldValue.AuditIP, nil
-}
-
-// ClearAuditIP clears the value of the "audit_ip" field.
-func (m *AgentDepositOrderAuditMutation) ClearAuditIP() {
-	m.audit_ip = nil
-	m.clearedFields[agentdepositorderaudit.FieldAuditIP] = struct{}{}
-}
-
-// AuditIPCleared returns if the "audit_ip" field was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) AuditIPCleared() bool {
-	_, ok := m.clearedFields[agentdepositorderaudit.FieldAuditIP]
-	return ok
-}
-
-// ResetAuditIP resets all changes to the "audit_ip" field.
-func (m *AgentDepositOrderAuditMutation) ResetAuditIP() {
-	m.audit_ip = nil
-	delete(m.clearedFields, agentdepositorderaudit.FieldAuditIP)
-}
-
-// SetAuditNotes sets the "audit_notes" field.
-func (m *AgentDepositOrderAuditMutation) SetAuditNotes(s string) {
-	m.audit_notes = &s
-}
-
-// AuditNotes returns the value of the "audit_notes" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) AuditNotes() (r string, exists bool) {
-	v := m.audit_notes
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditNotes returns the old "audit_notes" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAuditNotes(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditNotes is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditNotes requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditNotes: %w", err)
-	}
-	return oldValue.AuditNotes, nil
-}
-
-// ClearAuditNotes clears the value of the "audit_notes" field.
-func (m *AgentDepositOrderAuditMutation) ClearAuditNotes() {
-	m.audit_notes = nil
-	m.clearedFields[agentdepositorderaudit.FieldAuditNotes] = struct{}{}
-}
-
-// AuditNotesCleared returns if the "audit_notes" field was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) AuditNotesCleared() bool {
-	_, ok := m.clearedFields[agentdepositorderaudit.FieldAuditNotes]
-	return ok
-}
-
-// ResetAuditNotes resets all changes to the "audit_notes" field.
-func (m *AgentDepositOrderAuditMutation) ResetAuditNotes() {
-	m.audit_notes = nil
-	delete(m.clearedFields, agentdepositorderaudit.FieldAuditNotes)
-}
-
-// SetAuditUsername sets the "audit_username" field.
-func (m *AgentDepositOrderAuditMutation) SetAuditUsername(s string) {
-	m.audit_username = &s
-}
-
-// AuditUsername returns the value of the "audit_username" field in the mutation.
-func (m *AgentDepositOrderAuditMutation) AuditUsername() (r string, exists bool) {
-	v := m.audit_username
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuditUsername returns the old "audit_username" field's value of the AgentDepositOrderAudit entity.
-// If the AgentDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentDepositOrderAuditMutation) OldAuditUsername(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuditUsername is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuditUsername requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuditUsername: %w", err)
-	}
-	return oldValue.AuditUsername, nil
-}
-
-// ClearAuditUsername clears the value of the "audit_username" field.
-func (m *AgentDepositOrderAuditMutation) ClearAuditUsername() {
-	m.audit_username = nil
-	m.clearedFields[agentdepositorderaudit.FieldAuditUsername] = struct{}{}
-}
-
-// AuditUsernameCleared returns if the "audit_username" field was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) AuditUsernameCleared() bool {
-	_, ok := m.clearedFields[agentdepositorderaudit.FieldAuditUsername]
-	return ok
-}
-
-// ResetAuditUsername resets all changes to the "audit_username" field.
-func (m *AgentDepositOrderAuditMutation) ResetAuditUsername() {
-	m.audit_username = nil
-	delete(m.clearedFields, agentdepositorderaudit.FieldAuditUsername)
-}
-
-// Where appends a list predicates to the AgentDepositOrderAuditMutation builder.
-func (m *AgentDepositOrderAuditMutation) Where(ps ...predicate.AgentDepositOrderAudit) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentDepositOrderAuditMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentDepositOrderAuditMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentDepositOrderAudit, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentDepositOrderAuditMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentDepositOrderAuditMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentDepositOrderAudit).
-func (m *AgentDepositOrderAuditMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentDepositOrderAuditMutation) Fields() []string {
-	fields := make([]string, 0, 12)
-	if m.created_at != nil {
-		fields = append(fields, agentdepositorderaudit.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, agentdepositorderaudit.FieldUpdatedAt)
-	}
-	if m.operator_code != nil {
-		fields = append(fields, agentdepositorderaudit.FieldOperatorCode)
-	}
-	if m.order_id != nil {
-		fields = append(fields, agentdepositorderaudit.FieldOrderID)
-	}
-	if m.action != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAction)
-	}
-	if m.stage != nil {
-		fields = append(fields, agentdepositorderaudit.FieldStage)
-	}
-	if m.audit_utype != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUtype)
-	}
-	if m.audit_uid != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUID)
-	}
-	if m.audit_at != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditAt)
-	}
-	if m.audit_ip != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditIP)
-	}
-	if m.audit_notes != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditNotes)
-	}
-	if m.audit_username != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUsername)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentDepositOrderAuditMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentdepositorderaudit.FieldCreatedAt:
-		return m.CreatedAt()
-	case agentdepositorderaudit.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case agentdepositorderaudit.FieldOperatorCode:
-		return m.OperatorCode()
-	case agentdepositorderaudit.FieldOrderID:
-		return m.OrderID()
-	case agentdepositorderaudit.FieldAction:
-		return m.Action()
-	case agentdepositorderaudit.FieldStage:
-		return m.Stage()
-	case agentdepositorderaudit.FieldAuditUtype:
-		return m.AuditUtype()
-	case agentdepositorderaudit.FieldAuditUID:
-		return m.AuditUID()
-	case agentdepositorderaudit.FieldAuditAt:
-		return m.AuditAt()
-	case agentdepositorderaudit.FieldAuditIP:
-		return m.AuditIP()
-	case agentdepositorderaudit.FieldAuditNotes:
-		return m.AuditNotes()
-	case agentdepositorderaudit.FieldAuditUsername:
-		return m.AuditUsername()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentDepositOrderAuditMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentdepositorderaudit.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case agentdepositorderaudit.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case agentdepositorderaudit.FieldOperatorCode:
-		return m.OldOperatorCode(ctx)
-	case agentdepositorderaudit.FieldOrderID:
-		return m.OldOrderID(ctx)
-	case agentdepositorderaudit.FieldAction:
-		return m.OldAction(ctx)
-	case agentdepositorderaudit.FieldStage:
-		return m.OldStage(ctx)
-	case agentdepositorderaudit.FieldAuditUtype:
-		return m.OldAuditUtype(ctx)
-	case agentdepositorderaudit.FieldAuditUID:
-		return m.OldAuditUID(ctx)
-	case agentdepositorderaudit.FieldAuditAt:
-		return m.OldAuditAt(ctx)
-	case agentdepositorderaudit.FieldAuditIP:
-		return m.OldAuditIP(ctx)
-	case agentdepositorderaudit.FieldAuditNotes:
-		return m.OldAuditNotes(ctx)
-	case agentdepositorderaudit.FieldAuditUsername:
-		return m.OldAuditUsername(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentDepositOrderAudit field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentDepositOrderAuditMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentdepositorderaudit.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case agentdepositorderaudit.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case agentdepositorderaudit.FieldOperatorCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOperatorCode(v)
-		return nil
-	case agentdepositorderaudit.FieldOrderID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderID(v)
-		return nil
-	case agentdepositorderaudit.FieldAction:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAction(v)
-		return nil
-	case agentdepositorderaudit.FieldStage:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStage(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditUtype:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditUtype(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditUID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditUID(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditAt(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditIP:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditIP(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditNotes:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditNotes(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditUsername:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuditUsername(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrderAudit field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedFields() []string {
-	var fields []string
-	if m.addorder_id != nil {
-		fields = append(fields, agentdepositorderaudit.FieldOrderID)
-	}
-	if m.addaction != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAction)
-	}
-	if m.addstage != nil {
-		fields = append(fields, agentdepositorderaudit.FieldStage)
-	}
-	if m.addaudit_utype != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUtype)
-	}
-	if m.addaudit_uid != nil {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUID)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentDepositOrderAuditMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case agentdepositorderaudit.FieldOrderID:
-		return m.AddedOrderID()
-	case agentdepositorderaudit.FieldAction:
-		return m.AddedAction()
-	case agentdepositorderaudit.FieldStage:
-		return m.AddedStage()
-	case agentdepositorderaudit.FieldAuditUtype:
-		return m.AddedAuditUtype()
-	case agentdepositorderaudit.FieldAuditUID:
-		return m.AddedAuditUID()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentDepositOrderAuditMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case agentdepositorderaudit.FieldOrderID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOrderID(v)
-		return nil
-	case agentdepositorderaudit.FieldAction:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAction(v)
-		return nil
-	case agentdepositorderaudit.FieldStage:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStage(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditUtype:
-		v, ok := value.(int8)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAuditUtype(v)
-		return nil
-	case agentdepositorderaudit.FieldAuditUID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAuditUID(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrderAudit numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentDepositOrderAuditMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentdepositorderaudit.FieldAuditUtype) {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUtype)
-	}
-	if m.FieldCleared(agentdepositorderaudit.FieldAuditUID) {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUID)
-	}
-	if m.FieldCleared(agentdepositorderaudit.FieldAuditAt) {
-		fields = append(fields, agentdepositorderaudit.FieldAuditAt)
-	}
-	if m.FieldCleared(agentdepositorderaudit.FieldAuditIP) {
-		fields = append(fields, agentdepositorderaudit.FieldAuditIP)
-	}
-	if m.FieldCleared(agentdepositorderaudit.FieldAuditNotes) {
-		fields = append(fields, agentdepositorderaudit.FieldAuditNotes)
-	}
-	if m.FieldCleared(agentdepositorderaudit.FieldAuditUsername) {
-		fields = append(fields, agentdepositorderaudit.FieldAuditUsername)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentDepositOrderAuditMutation) ClearField(name string) error {
-	switch name {
-	case agentdepositorderaudit.FieldAuditUtype:
-		m.ClearAuditUtype()
-		return nil
-	case agentdepositorderaudit.FieldAuditUID:
-		m.ClearAuditUID()
-		return nil
-	case agentdepositorderaudit.FieldAuditAt:
-		m.ClearAuditAt()
-		return nil
-	case agentdepositorderaudit.FieldAuditIP:
-		m.ClearAuditIP()
-		return nil
-	case agentdepositorderaudit.FieldAuditNotes:
-		m.ClearAuditNotes()
-		return nil
-	case agentdepositorderaudit.FieldAuditUsername:
-		m.ClearAuditUsername()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrderAudit nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentDepositOrderAuditMutation) ResetField(name string) error {
-	switch name {
-	case agentdepositorderaudit.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case agentdepositorderaudit.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case agentdepositorderaudit.FieldOperatorCode:
-		m.ResetOperatorCode()
-		return nil
-	case agentdepositorderaudit.FieldOrderID:
-		m.ResetOrderID()
-		return nil
-	case agentdepositorderaudit.FieldAction:
-		m.ResetAction()
-		return nil
-	case agentdepositorderaudit.FieldStage:
-		m.ResetStage()
-		return nil
-	case agentdepositorderaudit.FieldAuditUtype:
-		m.ResetAuditUtype()
-		return nil
-	case agentdepositorderaudit.FieldAuditUID:
-		m.ResetAuditUID()
-		return nil
-	case agentdepositorderaudit.FieldAuditAt:
-		m.ResetAuditAt()
-		return nil
-	case agentdepositorderaudit.FieldAuditIP:
-		m.ResetAuditIP()
-		return nil
-	case agentdepositorderaudit.FieldAuditNotes:
-		m.ResetAuditNotes()
-		return nil
-	case agentdepositorderaudit.FieldAuditUsername:
-		m.ResetAuditUsername()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentDepositOrderAudit field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentDepositOrderAuditMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentDepositOrderAuditMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentDepositOrderAuditMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentDepositOrderAuditMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentDepositOrderAuditMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentDepositOrderAudit unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentDepositOrderAuditMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentDepositOrderAudit edge %s", name)
 }
 
 // AgentLevelMutation represents an operation that mutates the AgentLevel nodes in the graph.
@@ -21961,6 +17458,4669 @@ func (m *MemberAutoLevelMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *MemberAutoLevelMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown MemberAutoLevel edge %s", name)
+}
+
+// MemberDepositOrderMutation represents an operation that mutates the MemberDepositOrder nodes in the graph.
+type MemberDepositOrderMutation struct {
+	config
+	op                        Op
+	typ                       string
+	id                        *int64
+	created_at                *time.Time
+	updated_at                *time.Time
+	operator_code             *string
+	agent_type                *int8
+	addagent_type             *int8
+	agent_line_code           *string
+	agent_id                  *int64
+	addagent_id               *int64
+	status                    *int8
+	addstatus                 *int8
+	deposit_amount            *int64
+	adddeposit_amount         *int64
+	deposit_currency          *string
+	audit_stages              *int8
+	addaudit_stages           *int8
+	fee_rate                  *int64
+	addfee_rate               *int64
+	bonus_rate                *int64
+	addbonus_rate             *int64
+	fee_amount                *int64
+	addfee_amount             *int64
+	bonus_amount              *int64
+	addbonus_amount           *int64
+	received_amount           *int64
+	addreceived_amount        *int64
+	actual_received_amount    *int64
+	addactual_received_amount *int64
+	member_id                 *int64
+	addmember_id              *int64
+	fee_mode                  *int8
+	addfee_mode               *int8
+	rollover_multiplier       *int64
+	addrollover_multiplier    *int64
+	deposit_type              *int8
+	adddeposit_type           *int8
+	final_audited_at          *time.Time
+	create_ip                 *string
+	notes                     *string
+	order_no                  *string
+	site_currency             *string
+	third_party_order_no      *string
+	payment_receive_info      *string
+	payment_send_info         *string
+	creator_id                *int64
+	addcreator_id             *int64
+	creator_type              *int8
+	addcreator_type           *int8
+	updater_id                *int64
+	addupdater_id             *int64
+	updater_type              *int8
+	addupdater_type           *int8
+	reviewer_id               *int64
+	addreviewer_id            *int64
+	reviewer_utype            *int8
+	addreviewer_utype         *int8
+	claimed_at                *time.Time
+	paid_at                   *time.Time
+	wallet_credit_status      *int8
+	addwallet_credit_status   *int8
+	wallet_credited_at        *time.Time
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*MemberDepositOrder, error)
+	predicates                []predicate.MemberDepositOrder
+}
+
+var _ ent.Mutation = (*MemberDepositOrderMutation)(nil)
+
+// memberdepositorderOption allows management of the mutation configuration using functional options.
+type memberdepositorderOption func(*MemberDepositOrderMutation)
+
+// newMemberDepositOrderMutation creates new mutation for the MemberDepositOrder entity.
+func newMemberDepositOrderMutation(c config, op Op, opts ...memberdepositorderOption) *MemberDepositOrderMutation {
+	m := &MemberDepositOrderMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMemberDepositOrder,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMemberDepositOrderID sets the ID field of the mutation.
+func withMemberDepositOrderID(id int64) memberdepositorderOption {
+	return func(m *MemberDepositOrderMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MemberDepositOrder
+		)
+		m.oldValue = func(ctx context.Context) (*MemberDepositOrder, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MemberDepositOrder.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMemberDepositOrder sets the old MemberDepositOrder of the mutation.
+func withMemberDepositOrder(node *MemberDepositOrder) memberdepositorderOption {
+	return func(m *MemberDepositOrderMutation) {
+		m.oldValue = func(context.Context) (*MemberDepositOrder, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MemberDepositOrderMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MemberDepositOrderMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MemberDepositOrder entities.
+func (m *MemberDepositOrderMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MemberDepositOrderMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MemberDepositOrderMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MemberDepositOrder.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MemberDepositOrderMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MemberDepositOrderMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MemberDepositOrderMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MemberDepositOrderMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MemberDepositOrderMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MemberDepositOrderMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *MemberDepositOrderMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *MemberDepositOrderMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *MemberDepositOrderMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetAgentType sets the "agent_type" field.
+func (m *MemberDepositOrderMutation) SetAgentType(i int8) {
+	m.agent_type = &i
+	m.addagent_type = nil
+}
+
+// AgentType returns the value of the "agent_type" field in the mutation.
+func (m *MemberDepositOrderMutation) AgentType() (r int8, exists bool) {
+	v := m.agent_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgentType returns the old "agent_type" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldAgentType(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgentType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgentType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgentType: %w", err)
+	}
+	return oldValue.AgentType, nil
+}
+
+// AddAgentType adds i to the "agent_type" field.
+func (m *MemberDepositOrderMutation) AddAgentType(i int8) {
+	if m.addagent_type != nil {
+		*m.addagent_type += i
+	} else {
+		m.addagent_type = &i
+	}
+}
+
+// AddedAgentType returns the value that was added to the "agent_type" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedAgentType() (r int8, exists bool) {
+	v := m.addagent_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAgentType clears the value of the "agent_type" field.
+func (m *MemberDepositOrderMutation) ClearAgentType() {
+	m.agent_type = nil
+	m.addagent_type = nil
+	m.clearedFields[memberdepositorder.FieldAgentType] = struct{}{}
+}
+
+// AgentTypeCleared returns if the "agent_type" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) AgentTypeCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldAgentType]
+	return ok
+}
+
+// ResetAgentType resets all changes to the "agent_type" field.
+func (m *MemberDepositOrderMutation) ResetAgentType() {
+	m.agent_type = nil
+	m.addagent_type = nil
+	delete(m.clearedFields, memberdepositorder.FieldAgentType)
+}
+
+// SetAgentLineCode sets the "agent_line_code" field.
+func (m *MemberDepositOrderMutation) SetAgentLineCode(s string) {
+	m.agent_line_code = &s
+}
+
+// AgentLineCode returns the value of the "agent_line_code" field in the mutation.
+func (m *MemberDepositOrderMutation) AgentLineCode() (r string, exists bool) {
+	v := m.agent_line_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgentLineCode returns the old "agent_line_code" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldAgentLineCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgentLineCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgentLineCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgentLineCode: %w", err)
+	}
+	return oldValue.AgentLineCode, nil
+}
+
+// ResetAgentLineCode resets all changes to the "agent_line_code" field.
+func (m *MemberDepositOrderMutation) ResetAgentLineCode() {
+	m.agent_line_code = nil
+}
+
+// SetAgentID sets the "agent_id" field.
+func (m *MemberDepositOrderMutation) SetAgentID(i int64) {
+	m.agent_id = &i
+	m.addagent_id = nil
+}
+
+// AgentID returns the value of the "agent_id" field in the mutation.
+func (m *MemberDepositOrderMutation) AgentID() (r int64, exists bool) {
+	v := m.agent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgentID returns the old "agent_id" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldAgentID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgentID: %w", err)
+	}
+	return oldValue.AgentID, nil
+}
+
+// AddAgentID adds i to the "agent_id" field.
+func (m *MemberDepositOrderMutation) AddAgentID(i int64) {
+	if m.addagent_id != nil {
+		*m.addagent_id += i
+	} else {
+		m.addagent_id = &i
+	}
+}
+
+// AddedAgentID returns the value that was added to the "agent_id" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedAgentID() (r int64, exists bool) {
+	v := m.addagent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAgentID clears the value of the "agent_id" field.
+func (m *MemberDepositOrderMutation) ClearAgentID() {
+	m.agent_id = nil
+	m.addagent_id = nil
+	m.clearedFields[memberdepositorder.FieldAgentID] = struct{}{}
+}
+
+// AgentIDCleared returns if the "agent_id" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) AgentIDCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldAgentID]
+	return ok
+}
+
+// ResetAgentID resets all changes to the "agent_id" field.
+func (m *MemberDepositOrderMutation) ResetAgentID() {
+	m.agent_id = nil
+	m.addagent_id = nil
+	delete(m.clearedFields, memberdepositorder.FieldAgentID)
+}
+
+// SetStatus sets the "status" field.
+func (m *MemberDepositOrderMutation) SetStatus(i int8) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *MemberDepositOrderMutation) Status() (r int8, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldStatus(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *MemberDepositOrderMutation) AddStatus(i int8) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedStatus() (r int8, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearStatus clears the value of the "status" field.
+func (m *MemberDepositOrderMutation) ClearStatus() {
+	m.status = nil
+	m.addstatus = nil
+	m.clearedFields[memberdepositorder.FieldStatus] = struct{}{}
+}
+
+// StatusCleared returns if the "status" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) StatusCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldStatus]
+	return ok
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *MemberDepositOrderMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+	delete(m.clearedFields, memberdepositorder.FieldStatus)
+}
+
+// SetDepositAmount sets the "deposit_amount" field.
+func (m *MemberDepositOrderMutation) SetDepositAmount(i int64) {
+	m.deposit_amount = &i
+	m.adddeposit_amount = nil
+}
+
+// DepositAmount returns the value of the "deposit_amount" field in the mutation.
+func (m *MemberDepositOrderMutation) DepositAmount() (r int64, exists bool) {
+	v := m.deposit_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDepositAmount returns the old "deposit_amount" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldDepositAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDepositAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDepositAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDepositAmount: %w", err)
+	}
+	return oldValue.DepositAmount, nil
+}
+
+// AddDepositAmount adds i to the "deposit_amount" field.
+func (m *MemberDepositOrderMutation) AddDepositAmount(i int64) {
+	if m.adddeposit_amount != nil {
+		*m.adddeposit_amount += i
+	} else {
+		m.adddeposit_amount = &i
+	}
+}
+
+// AddedDepositAmount returns the value that was added to the "deposit_amount" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedDepositAmount() (r int64, exists bool) {
+	v := m.adddeposit_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDepositAmount clears the value of the "deposit_amount" field.
+func (m *MemberDepositOrderMutation) ClearDepositAmount() {
+	m.deposit_amount = nil
+	m.adddeposit_amount = nil
+	m.clearedFields[memberdepositorder.FieldDepositAmount] = struct{}{}
+}
+
+// DepositAmountCleared returns if the "deposit_amount" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) DepositAmountCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldDepositAmount]
+	return ok
+}
+
+// ResetDepositAmount resets all changes to the "deposit_amount" field.
+func (m *MemberDepositOrderMutation) ResetDepositAmount() {
+	m.deposit_amount = nil
+	m.adddeposit_amount = nil
+	delete(m.clearedFields, memberdepositorder.FieldDepositAmount)
+}
+
+// SetDepositCurrency sets the "deposit_currency" field.
+func (m *MemberDepositOrderMutation) SetDepositCurrency(s string) {
+	m.deposit_currency = &s
+}
+
+// DepositCurrency returns the value of the "deposit_currency" field in the mutation.
+func (m *MemberDepositOrderMutation) DepositCurrency() (r string, exists bool) {
+	v := m.deposit_currency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDepositCurrency returns the old "deposit_currency" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldDepositCurrency(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDepositCurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDepositCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDepositCurrency: %w", err)
+	}
+	return oldValue.DepositCurrency, nil
+}
+
+// ClearDepositCurrency clears the value of the "deposit_currency" field.
+func (m *MemberDepositOrderMutation) ClearDepositCurrency() {
+	m.deposit_currency = nil
+	m.clearedFields[memberdepositorder.FieldDepositCurrency] = struct{}{}
+}
+
+// DepositCurrencyCleared returns if the "deposit_currency" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) DepositCurrencyCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldDepositCurrency]
+	return ok
+}
+
+// ResetDepositCurrency resets all changes to the "deposit_currency" field.
+func (m *MemberDepositOrderMutation) ResetDepositCurrency() {
+	m.deposit_currency = nil
+	delete(m.clearedFields, memberdepositorder.FieldDepositCurrency)
+}
+
+// SetAuditStages sets the "audit_stages" field.
+func (m *MemberDepositOrderMutation) SetAuditStages(i int8) {
+	m.audit_stages = &i
+	m.addaudit_stages = nil
+}
+
+// AuditStages returns the value of the "audit_stages" field in the mutation.
+func (m *MemberDepositOrderMutation) AuditStages() (r int8, exists bool) {
+	v := m.audit_stages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditStages returns the old "audit_stages" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldAuditStages(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditStages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditStages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditStages: %w", err)
+	}
+	return oldValue.AuditStages, nil
+}
+
+// AddAuditStages adds i to the "audit_stages" field.
+func (m *MemberDepositOrderMutation) AddAuditStages(i int8) {
+	if m.addaudit_stages != nil {
+		*m.addaudit_stages += i
+	} else {
+		m.addaudit_stages = &i
+	}
+}
+
+// AddedAuditStages returns the value that was added to the "audit_stages" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedAuditStages() (r int8, exists bool) {
+	v := m.addaudit_stages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAuditStages clears the value of the "audit_stages" field.
+func (m *MemberDepositOrderMutation) ClearAuditStages() {
+	m.audit_stages = nil
+	m.addaudit_stages = nil
+	m.clearedFields[memberdepositorder.FieldAuditStages] = struct{}{}
+}
+
+// AuditStagesCleared returns if the "audit_stages" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) AuditStagesCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldAuditStages]
+	return ok
+}
+
+// ResetAuditStages resets all changes to the "audit_stages" field.
+func (m *MemberDepositOrderMutation) ResetAuditStages() {
+	m.audit_stages = nil
+	m.addaudit_stages = nil
+	delete(m.clearedFields, memberdepositorder.FieldAuditStages)
+}
+
+// SetFeeRate sets the "fee_rate" field.
+func (m *MemberDepositOrderMutation) SetFeeRate(i int64) {
+	m.fee_rate = &i
+	m.addfee_rate = nil
+}
+
+// FeeRate returns the value of the "fee_rate" field in the mutation.
+func (m *MemberDepositOrderMutation) FeeRate() (r int64, exists bool) {
+	v := m.fee_rate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFeeRate returns the old "fee_rate" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldFeeRate(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFeeRate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFeeRate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeeRate: %w", err)
+	}
+	return oldValue.FeeRate, nil
+}
+
+// AddFeeRate adds i to the "fee_rate" field.
+func (m *MemberDepositOrderMutation) AddFeeRate(i int64) {
+	if m.addfee_rate != nil {
+		*m.addfee_rate += i
+	} else {
+		m.addfee_rate = &i
+	}
+}
+
+// AddedFeeRate returns the value that was added to the "fee_rate" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedFeeRate() (r int64, exists bool) {
+	v := m.addfee_rate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFeeRate clears the value of the "fee_rate" field.
+func (m *MemberDepositOrderMutation) ClearFeeRate() {
+	m.fee_rate = nil
+	m.addfee_rate = nil
+	m.clearedFields[memberdepositorder.FieldFeeRate] = struct{}{}
+}
+
+// FeeRateCleared returns if the "fee_rate" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) FeeRateCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldFeeRate]
+	return ok
+}
+
+// ResetFeeRate resets all changes to the "fee_rate" field.
+func (m *MemberDepositOrderMutation) ResetFeeRate() {
+	m.fee_rate = nil
+	m.addfee_rate = nil
+	delete(m.clearedFields, memberdepositorder.FieldFeeRate)
+}
+
+// SetBonusRate sets the "bonus_rate" field.
+func (m *MemberDepositOrderMutation) SetBonusRate(i int64) {
+	m.bonus_rate = &i
+	m.addbonus_rate = nil
+}
+
+// BonusRate returns the value of the "bonus_rate" field in the mutation.
+func (m *MemberDepositOrderMutation) BonusRate() (r int64, exists bool) {
+	v := m.bonus_rate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBonusRate returns the old "bonus_rate" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldBonusRate(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBonusRate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBonusRate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBonusRate: %w", err)
+	}
+	return oldValue.BonusRate, nil
+}
+
+// AddBonusRate adds i to the "bonus_rate" field.
+func (m *MemberDepositOrderMutation) AddBonusRate(i int64) {
+	if m.addbonus_rate != nil {
+		*m.addbonus_rate += i
+	} else {
+		m.addbonus_rate = &i
+	}
+}
+
+// AddedBonusRate returns the value that was added to the "bonus_rate" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedBonusRate() (r int64, exists bool) {
+	v := m.addbonus_rate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBonusRate clears the value of the "bonus_rate" field.
+func (m *MemberDepositOrderMutation) ClearBonusRate() {
+	m.bonus_rate = nil
+	m.addbonus_rate = nil
+	m.clearedFields[memberdepositorder.FieldBonusRate] = struct{}{}
+}
+
+// BonusRateCleared returns if the "bonus_rate" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) BonusRateCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldBonusRate]
+	return ok
+}
+
+// ResetBonusRate resets all changes to the "bonus_rate" field.
+func (m *MemberDepositOrderMutation) ResetBonusRate() {
+	m.bonus_rate = nil
+	m.addbonus_rate = nil
+	delete(m.clearedFields, memberdepositorder.FieldBonusRate)
+}
+
+// SetFeeAmount sets the "fee_amount" field.
+func (m *MemberDepositOrderMutation) SetFeeAmount(i int64) {
+	m.fee_amount = &i
+	m.addfee_amount = nil
+}
+
+// FeeAmount returns the value of the "fee_amount" field in the mutation.
+func (m *MemberDepositOrderMutation) FeeAmount() (r int64, exists bool) {
+	v := m.fee_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFeeAmount returns the old "fee_amount" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldFeeAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFeeAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFeeAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeeAmount: %w", err)
+	}
+	return oldValue.FeeAmount, nil
+}
+
+// AddFeeAmount adds i to the "fee_amount" field.
+func (m *MemberDepositOrderMutation) AddFeeAmount(i int64) {
+	if m.addfee_amount != nil {
+		*m.addfee_amount += i
+	} else {
+		m.addfee_amount = &i
+	}
+}
+
+// AddedFeeAmount returns the value that was added to the "fee_amount" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedFeeAmount() (r int64, exists bool) {
+	v := m.addfee_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFeeAmount resets all changes to the "fee_amount" field.
+func (m *MemberDepositOrderMutation) ResetFeeAmount() {
+	m.fee_amount = nil
+	m.addfee_amount = nil
+}
+
+// SetBonusAmount sets the "bonus_amount" field.
+func (m *MemberDepositOrderMutation) SetBonusAmount(i int64) {
+	m.bonus_amount = &i
+	m.addbonus_amount = nil
+}
+
+// BonusAmount returns the value of the "bonus_amount" field in the mutation.
+func (m *MemberDepositOrderMutation) BonusAmount() (r int64, exists bool) {
+	v := m.bonus_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBonusAmount returns the old "bonus_amount" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldBonusAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBonusAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBonusAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBonusAmount: %w", err)
+	}
+	return oldValue.BonusAmount, nil
+}
+
+// AddBonusAmount adds i to the "bonus_amount" field.
+func (m *MemberDepositOrderMutation) AddBonusAmount(i int64) {
+	if m.addbonus_amount != nil {
+		*m.addbonus_amount += i
+	} else {
+		m.addbonus_amount = &i
+	}
+}
+
+// AddedBonusAmount returns the value that was added to the "bonus_amount" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedBonusAmount() (r int64, exists bool) {
+	v := m.addbonus_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBonusAmount resets all changes to the "bonus_amount" field.
+func (m *MemberDepositOrderMutation) ResetBonusAmount() {
+	m.bonus_amount = nil
+	m.addbonus_amount = nil
+}
+
+// SetReceivedAmount sets the "received_amount" field.
+func (m *MemberDepositOrderMutation) SetReceivedAmount(i int64) {
+	m.received_amount = &i
+	m.addreceived_amount = nil
+}
+
+// ReceivedAmount returns the value of the "received_amount" field in the mutation.
+func (m *MemberDepositOrderMutation) ReceivedAmount() (r int64, exists bool) {
+	v := m.received_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReceivedAmount returns the old "received_amount" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldReceivedAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReceivedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReceivedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReceivedAmount: %w", err)
+	}
+	return oldValue.ReceivedAmount, nil
+}
+
+// AddReceivedAmount adds i to the "received_amount" field.
+func (m *MemberDepositOrderMutation) AddReceivedAmount(i int64) {
+	if m.addreceived_amount != nil {
+		*m.addreceived_amount += i
+	} else {
+		m.addreceived_amount = &i
+	}
+}
+
+// AddedReceivedAmount returns the value that was added to the "received_amount" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedReceivedAmount() (r int64, exists bool) {
+	v := m.addreceived_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetReceivedAmount resets all changes to the "received_amount" field.
+func (m *MemberDepositOrderMutation) ResetReceivedAmount() {
+	m.received_amount = nil
+	m.addreceived_amount = nil
+}
+
+// SetActualReceivedAmount sets the "actual_received_amount" field.
+func (m *MemberDepositOrderMutation) SetActualReceivedAmount(i int64) {
+	m.actual_received_amount = &i
+	m.addactual_received_amount = nil
+}
+
+// ActualReceivedAmount returns the value of the "actual_received_amount" field in the mutation.
+func (m *MemberDepositOrderMutation) ActualReceivedAmount() (r int64, exists bool) {
+	v := m.actual_received_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActualReceivedAmount returns the old "actual_received_amount" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldActualReceivedAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActualReceivedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActualReceivedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActualReceivedAmount: %w", err)
+	}
+	return oldValue.ActualReceivedAmount, nil
+}
+
+// AddActualReceivedAmount adds i to the "actual_received_amount" field.
+func (m *MemberDepositOrderMutation) AddActualReceivedAmount(i int64) {
+	if m.addactual_received_amount != nil {
+		*m.addactual_received_amount += i
+	} else {
+		m.addactual_received_amount = &i
+	}
+}
+
+// AddedActualReceivedAmount returns the value that was added to the "actual_received_amount" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedActualReceivedAmount() (r int64, exists bool) {
+	v := m.addactual_received_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActualReceivedAmount resets all changes to the "actual_received_amount" field.
+func (m *MemberDepositOrderMutation) ResetActualReceivedAmount() {
+	m.actual_received_amount = nil
+	m.addactual_received_amount = nil
+}
+
+// SetMemberID sets the "member_id" field.
+func (m *MemberDepositOrderMutation) SetMemberID(i int64) {
+	m.member_id = &i
+	m.addmember_id = nil
+}
+
+// MemberID returns the value of the "member_id" field in the mutation.
+func (m *MemberDepositOrderMutation) MemberID() (r int64, exists bool) {
+	v := m.member_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemberID returns the old "member_id" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemberID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+	}
+	return oldValue.MemberID, nil
+}
+
+// AddMemberID adds i to the "member_id" field.
+func (m *MemberDepositOrderMutation) AddMemberID(i int64) {
+	if m.addmember_id != nil {
+		*m.addmember_id += i
+	} else {
+		m.addmember_id = &i
+	}
+}
+
+// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedMemberID() (r int64, exists bool) {
+	v := m.addmember_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMemberID clears the value of the "member_id" field.
+func (m *MemberDepositOrderMutation) ClearMemberID() {
+	m.member_id = nil
+	m.addmember_id = nil
+	m.clearedFields[memberdepositorder.FieldMemberID] = struct{}{}
+}
+
+// MemberIDCleared returns if the "member_id" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) MemberIDCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldMemberID]
+	return ok
+}
+
+// ResetMemberID resets all changes to the "member_id" field.
+func (m *MemberDepositOrderMutation) ResetMemberID() {
+	m.member_id = nil
+	m.addmember_id = nil
+	delete(m.clearedFields, memberdepositorder.FieldMemberID)
+}
+
+// SetFeeMode sets the "fee_mode" field.
+func (m *MemberDepositOrderMutation) SetFeeMode(i int8) {
+	m.fee_mode = &i
+	m.addfee_mode = nil
+}
+
+// FeeMode returns the value of the "fee_mode" field in the mutation.
+func (m *MemberDepositOrderMutation) FeeMode() (r int8, exists bool) {
+	v := m.fee_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFeeMode returns the old "fee_mode" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldFeeMode(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFeeMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFeeMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeeMode: %w", err)
+	}
+	return oldValue.FeeMode, nil
+}
+
+// AddFeeMode adds i to the "fee_mode" field.
+func (m *MemberDepositOrderMutation) AddFeeMode(i int8) {
+	if m.addfee_mode != nil {
+		*m.addfee_mode += i
+	} else {
+		m.addfee_mode = &i
+	}
+}
+
+// AddedFeeMode returns the value that was added to the "fee_mode" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedFeeMode() (r int8, exists bool) {
+	v := m.addfee_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFeeMode resets all changes to the "fee_mode" field.
+func (m *MemberDepositOrderMutation) ResetFeeMode() {
+	m.fee_mode = nil
+	m.addfee_mode = nil
+}
+
+// SetRolloverMultiplier sets the "rollover_multiplier" field.
+func (m *MemberDepositOrderMutation) SetRolloverMultiplier(i int64) {
+	m.rollover_multiplier = &i
+	m.addrollover_multiplier = nil
+}
+
+// RolloverMultiplier returns the value of the "rollover_multiplier" field in the mutation.
+func (m *MemberDepositOrderMutation) RolloverMultiplier() (r int64, exists bool) {
+	v := m.rollover_multiplier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRolloverMultiplier returns the old "rollover_multiplier" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldRolloverMultiplier(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRolloverMultiplier is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRolloverMultiplier requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRolloverMultiplier: %w", err)
+	}
+	return oldValue.RolloverMultiplier, nil
+}
+
+// AddRolloverMultiplier adds i to the "rollover_multiplier" field.
+func (m *MemberDepositOrderMutation) AddRolloverMultiplier(i int64) {
+	if m.addrollover_multiplier != nil {
+		*m.addrollover_multiplier += i
+	} else {
+		m.addrollover_multiplier = &i
+	}
+}
+
+// AddedRolloverMultiplier returns the value that was added to the "rollover_multiplier" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedRolloverMultiplier() (r int64, exists bool) {
+	v := m.addrollover_multiplier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRolloverMultiplier resets all changes to the "rollover_multiplier" field.
+func (m *MemberDepositOrderMutation) ResetRolloverMultiplier() {
+	m.rollover_multiplier = nil
+	m.addrollover_multiplier = nil
+}
+
+// SetDepositType sets the "deposit_type" field.
+func (m *MemberDepositOrderMutation) SetDepositType(i int8) {
+	m.deposit_type = &i
+	m.adddeposit_type = nil
+}
+
+// DepositType returns the value of the "deposit_type" field in the mutation.
+func (m *MemberDepositOrderMutation) DepositType() (r int8, exists bool) {
+	v := m.deposit_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDepositType returns the old "deposit_type" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldDepositType(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDepositType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDepositType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDepositType: %w", err)
+	}
+	return oldValue.DepositType, nil
+}
+
+// AddDepositType adds i to the "deposit_type" field.
+func (m *MemberDepositOrderMutation) AddDepositType(i int8) {
+	if m.adddeposit_type != nil {
+		*m.adddeposit_type += i
+	} else {
+		m.adddeposit_type = &i
+	}
+}
+
+// AddedDepositType returns the value that was added to the "deposit_type" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedDepositType() (r int8, exists bool) {
+	v := m.adddeposit_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDepositType resets all changes to the "deposit_type" field.
+func (m *MemberDepositOrderMutation) ResetDepositType() {
+	m.deposit_type = nil
+	m.adddeposit_type = nil
+}
+
+// SetFinalAuditedAt sets the "final_audited_at" field.
+func (m *MemberDepositOrderMutation) SetFinalAuditedAt(t time.Time) {
+	m.final_audited_at = &t
+}
+
+// FinalAuditedAt returns the value of the "final_audited_at" field in the mutation.
+func (m *MemberDepositOrderMutation) FinalAuditedAt() (r time.Time, exists bool) {
+	v := m.final_audited_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFinalAuditedAt returns the old "final_audited_at" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldFinalAuditedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFinalAuditedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFinalAuditedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFinalAuditedAt: %w", err)
+	}
+	return oldValue.FinalAuditedAt, nil
+}
+
+// ClearFinalAuditedAt clears the value of the "final_audited_at" field.
+func (m *MemberDepositOrderMutation) ClearFinalAuditedAt() {
+	m.final_audited_at = nil
+	m.clearedFields[memberdepositorder.FieldFinalAuditedAt] = struct{}{}
+}
+
+// FinalAuditedAtCleared returns if the "final_audited_at" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) FinalAuditedAtCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldFinalAuditedAt]
+	return ok
+}
+
+// ResetFinalAuditedAt resets all changes to the "final_audited_at" field.
+func (m *MemberDepositOrderMutation) ResetFinalAuditedAt() {
+	m.final_audited_at = nil
+	delete(m.clearedFields, memberdepositorder.FieldFinalAuditedAt)
+}
+
+// SetCreateIP sets the "create_ip" field.
+func (m *MemberDepositOrderMutation) SetCreateIP(s string) {
+	m.create_ip = &s
+}
+
+// CreateIP returns the value of the "create_ip" field in the mutation.
+func (m *MemberDepositOrderMutation) CreateIP() (r string, exists bool) {
+	v := m.create_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateIP returns the old "create_ip" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldCreateIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateIP: %w", err)
+	}
+	return oldValue.CreateIP, nil
+}
+
+// ClearCreateIP clears the value of the "create_ip" field.
+func (m *MemberDepositOrderMutation) ClearCreateIP() {
+	m.create_ip = nil
+	m.clearedFields[memberdepositorder.FieldCreateIP] = struct{}{}
+}
+
+// CreateIPCleared returns if the "create_ip" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) CreateIPCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldCreateIP]
+	return ok
+}
+
+// ResetCreateIP resets all changes to the "create_ip" field.
+func (m *MemberDepositOrderMutation) ResetCreateIP() {
+	m.create_ip = nil
+	delete(m.clearedFields, memberdepositorder.FieldCreateIP)
+}
+
+// SetNotes sets the "notes" field.
+func (m *MemberDepositOrderMutation) SetNotes(s string) {
+	m.notes = &s
+}
+
+// Notes returns the value of the "notes" field in the mutation.
+func (m *MemberDepositOrderMutation) Notes() (r string, exists bool) {
+	v := m.notes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNotes returns the old "notes" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldNotes(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNotes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNotes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotes: %w", err)
+	}
+	return oldValue.Notes, nil
+}
+
+// ClearNotes clears the value of the "notes" field.
+func (m *MemberDepositOrderMutation) ClearNotes() {
+	m.notes = nil
+	m.clearedFields[memberdepositorder.FieldNotes] = struct{}{}
+}
+
+// NotesCleared returns if the "notes" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) NotesCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldNotes]
+	return ok
+}
+
+// ResetNotes resets all changes to the "notes" field.
+func (m *MemberDepositOrderMutation) ResetNotes() {
+	m.notes = nil
+	delete(m.clearedFields, memberdepositorder.FieldNotes)
+}
+
+// SetOrderNo sets the "order_no" field.
+func (m *MemberDepositOrderMutation) SetOrderNo(s string) {
+	m.order_no = &s
+}
+
+// OrderNo returns the value of the "order_no" field in the mutation.
+func (m *MemberDepositOrderMutation) OrderNo() (r string, exists bool) {
+	v := m.order_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderNo returns the old "order_no" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldOrderNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
+	}
+	return oldValue.OrderNo, nil
+}
+
+// ClearOrderNo clears the value of the "order_no" field.
+func (m *MemberDepositOrderMutation) ClearOrderNo() {
+	m.order_no = nil
+	m.clearedFields[memberdepositorder.FieldOrderNo] = struct{}{}
+}
+
+// OrderNoCleared returns if the "order_no" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) OrderNoCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldOrderNo]
+	return ok
+}
+
+// ResetOrderNo resets all changes to the "order_no" field.
+func (m *MemberDepositOrderMutation) ResetOrderNo() {
+	m.order_no = nil
+	delete(m.clearedFields, memberdepositorder.FieldOrderNo)
+}
+
+// SetSiteCurrency sets the "site_currency" field.
+func (m *MemberDepositOrderMutation) SetSiteCurrency(s string) {
+	m.site_currency = &s
+}
+
+// SiteCurrency returns the value of the "site_currency" field in the mutation.
+func (m *MemberDepositOrderMutation) SiteCurrency() (r string, exists bool) {
+	v := m.site_currency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSiteCurrency returns the old "site_currency" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldSiteCurrency(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSiteCurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSiteCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSiteCurrency: %w", err)
+	}
+	return oldValue.SiteCurrency, nil
+}
+
+// ClearSiteCurrency clears the value of the "site_currency" field.
+func (m *MemberDepositOrderMutation) ClearSiteCurrency() {
+	m.site_currency = nil
+	m.clearedFields[memberdepositorder.FieldSiteCurrency] = struct{}{}
+}
+
+// SiteCurrencyCleared returns if the "site_currency" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) SiteCurrencyCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldSiteCurrency]
+	return ok
+}
+
+// ResetSiteCurrency resets all changes to the "site_currency" field.
+func (m *MemberDepositOrderMutation) ResetSiteCurrency() {
+	m.site_currency = nil
+	delete(m.clearedFields, memberdepositorder.FieldSiteCurrency)
+}
+
+// SetThirdPartyOrderNo sets the "third_party_order_no" field.
+func (m *MemberDepositOrderMutation) SetThirdPartyOrderNo(s string) {
+	m.third_party_order_no = &s
+}
+
+// ThirdPartyOrderNo returns the value of the "third_party_order_no" field in the mutation.
+func (m *MemberDepositOrderMutation) ThirdPartyOrderNo() (r string, exists bool) {
+	v := m.third_party_order_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThirdPartyOrderNo returns the old "third_party_order_no" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldThirdPartyOrderNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThirdPartyOrderNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThirdPartyOrderNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThirdPartyOrderNo: %w", err)
+	}
+	return oldValue.ThirdPartyOrderNo, nil
+}
+
+// ClearThirdPartyOrderNo clears the value of the "third_party_order_no" field.
+func (m *MemberDepositOrderMutation) ClearThirdPartyOrderNo() {
+	m.third_party_order_no = nil
+	m.clearedFields[memberdepositorder.FieldThirdPartyOrderNo] = struct{}{}
+}
+
+// ThirdPartyOrderNoCleared returns if the "third_party_order_no" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) ThirdPartyOrderNoCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldThirdPartyOrderNo]
+	return ok
+}
+
+// ResetThirdPartyOrderNo resets all changes to the "third_party_order_no" field.
+func (m *MemberDepositOrderMutation) ResetThirdPartyOrderNo() {
+	m.third_party_order_no = nil
+	delete(m.clearedFields, memberdepositorder.FieldThirdPartyOrderNo)
+}
+
+// SetPaymentReceiveInfo sets the "payment_receive_info" field.
+func (m *MemberDepositOrderMutation) SetPaymentReceiveInfo(s string) {
+	m.payment_receive_info = &s
+}
+
+// PaymentReceiveInfo returns the value of the "payment_receive_info" field in the mutation.
+func (m *MemberDepositOrderMutation) PaymentReceiveInfo() (r string, exists bool) {
+	v := m.payment_receive_info
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentReceiveInfo returns the old "payment_receive_info" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldPaymentReceiveInfo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentReceiveInfo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentReceiveInfo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentReceiveInfo: %w", err)
+	}
+	return oldValue.PaymentReceiveInfo, nil
+}
+
+// ClearPaymentReceiveInfo clears the value of the "payment_receive_info" field.
+func (m *MemberDepositOrderMutation) ClearPaymentReceiveInfo() {
+	m.payment_receive_info = nil
+	m.clearedFields[memberdepositorder.FieldPaymentReceiveInfo] = struct{}{}
+}
+
+// PaymentReceiveInfoCleared returns if the "payment_receive_info" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) PaymentReceiveInfoCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldPaymentReceiveInfo]
+	return ok
+}
+
+// ResetPaymentReceiveInfo resets all changes to the "payment_receive_info" field.
+func (m *MemberDepositOrderMutation) ResetPaymentReceiveInfo() {
+	m.payment_receive_info = nil
+	delete(m.clearedFields, memberdepositorder.FieldPaymentReceiveInfo)
+}
+
+// SetPaymentSendInfo sets the "payment_send_info" field.
+func (m *MemberDepositOrderMutation) SetPaymentSendInfo(s string) {
+	m.payment_send_info = &s
+}
+
+// PaymentSendInfo returns the value of the "payment_send_info" field in the mutation.
+func (m *MemberDepositOrderMutation) PaymentSendInfo() (r string, exists bool) {
+	v := m.payment_send_info
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentSendInfo returns the old "payment_send_info" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldPaymentSendInfo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentSendInfo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentSendInfo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentSendInfo: %w", err)
+	}
+	return oldValue.PaymentSendInfo, nil
+}
+
+// ClearPaymentSendInfo clears the value of the "payment_send_info" field.
+func (m *MemberDepositOrderMutation) ClearPaymentSendInfo() {
+	m.payment_send_info = nil
+	m.clearedFields[memberdepositorder.FieldPaymentSendInfo] = struct{}{}
+}
+
+// PaymentSendInfoCleared returns if the "payment_send_info" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) PaymentSendInfoCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldPaymentSendInfo]
+	return ok
+}
+
+// ResetPaymentSendInfo resets all changes to the "payment_send_info" field.
+func (m *MemberDepositOrderMutation) ResetPaymentSendInfo() {
+	m.payment_send_info = nil
+	delete(m.clearedFields, memberdepositorder.FieldPaymentSendInfo)
+}
+
+// SetCreatorID sets the "creator_id" field.
+func (m *MemberDepositOrderMutation) SetCreatorID(i int64) {
+	m.creator_id = &i
+	m.addcreator_id = nil
+}
+
+// CreatorID returns the value of the "creator_id" field in the mutation.
+func (m *MemberDepositOrderMutation) CreatorID() (r int64, exists bool) {
+	v := m.creator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatorID returns the old "creator_id" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldCreatorID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatorID: %w", err)
+	}
+	return oldValue.CreatorID, nil
+}
+
+// AddCreatorID adds i to the "creator_id" field.
+func (m *MemberDepositOrderMutation) AddCreatorID(i int64) {
+	if m.addcreator_id != nil {
+		*m.addcreator_id += i
+	} else {
+		m.addcreator_id = &i
+	}
+}
+
+// AddedCreatorID returns the value that was added to the "creator_id" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedCreatorID() (r int64, exists bool) {
+	v := m.addcreator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCreatorID resets all changes to the "creator_id" field.
+func (m *MemberDepositOrderMutation) ResetCreatorID() {
+	m.creator_id = nil
+	m.addcreator_id = nil
+}
+
+// SetCreatorType sets the "creator_type" field.
+func (m *MemberDepositOrderMutation) SetCreatorType(i int8) {
+	m.creator_type = &i
+	m.addcreator_type = nil
+}
+
+// CreatorType returns the value of the "creator_type" field in the mutation.
+func (m *MemberDepositOrderMutation) CreatorType() (r int8, exists bool) {
+	v := m.creator_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatorType returns the old "creator_type" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldCreatorType(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatorType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatorType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatorType: %w", err)
+	}
+	return oldValue.CreatorType, nil
+}
+
+// AddCreatorType adds i to the "creator_type" field.
+func (m *MemberDepositOrderMutation) AddCreatorType(i int8) {
+	if m.addcreator_type != nil {
+		*m.addcreator_type += i
+	} else {
+		m.addcreator_type = &i
+	}
+}
+
+// AddedCreatorType returns the value that was added to the "creator_type" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedCreatorType() (r int8, exists bool) {
+	v := m.addcreator_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCreatorType resets all changes to the "creator_type" field.
+func (m *MemberDepositOrderMutation) ResetCreatorType() {
+	m.creator_type = nil
+	m.addcreator_type = nil
+}
+
+// SetUpdaterID sets the "updater_id" field.
+func (m *MemberDepositOrderMutation) SetUpdaterID(i int64) {
+	m.updater_id = &i
+	m.addupdater_id = nil
+}
+
+// UpdaterID returns the value of the "updater_id" field in the mutation.
+func (m *MemberDepositOrderMutation) UpdaterID() (r int64, exists bool) {
+	v := m.updater_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdaterID returns the old "updater_id" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldUpdaterID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdaterID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdaterID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdaterID: %w", err)
+	}
+	return oldValue.UpdaterID, nil
+}
+
+// AddUpdaterID adds i to the "updater_id" field.
+func (m *MemberDepositOrderMutation) AddUpdaterID(i int64) {
+	if m.addupdater_id != nil {
+		*m.addupdater_id += i
+	} else {
+		m.addupdater_id = &i
+	}
+}
+
+// AddedUpdaterID returns the value that was added to the "updater_id" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedUpdaterID() (r int64, exists bool) {
+	v := m.addupdater_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdaterID resets all changes to the "updater_id" field.
+func (m *MemberDepositOrderMutation) ResetUpdaterID() {
+	m.updater_id = nil
+	m.addupdater_id = nil
+}
+
+// SetUpdaterType sets the "updater_type" field.
+func (m *MemberDepositOrderMutation) SetUpdaterType(i int8) {
+	m.updater_type = &i
+	m.addupdater_type = nil
+}
+
+// UpdaterType returns the value of the "updater_type" field in the mutation.
+func (m *MemberDepositOrderMutation) UpdaterType() (r int8, exists bool) {
+	v := m.updater_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdaterType returns the old "updater_type" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldUpdaterType(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdaterType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdaterType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdaterType: %w", err)
+	}
+	return oldValue.UpdaterType, nil
+}
+
+// AddUpdaterType adds i to the "updater_type" field.
+func (m *MemberDepositOrderMutation) AddUpdaterType(i int8) {
+	if m.addupdater_type != nil {
+		*m.addupdater_type += i
+	} else {
+		m.addupdater_type = &i
+	}
+}
+
+// AddedUpdaterType returns the value that was added to the "updater_type" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedUpdaterType() (r int8, exists bool) {
+	v := m.addupdater_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdaterType resets all changes to the "updater_type" field.
+func (m *MemberDepositOrderMutation) ResetUpdaterType() {
+	m.updater_type = nil
+	m.addupdater_type = nil
+}
+
+// SetReviewerID sets the "reviewer_id" field.
+func (m *MemberDepositOrderMutation) SetReviewerID(i int64) {
+	m.reviewer_id = &i
+	m.addreviewer_id = nil
+}
+
+// ReviewerID returns the value of the "reviewer_id" field in the mutation.
+func (m *MemberDepositOrderMutation) ReviewerID() (r int64, exists bool) {
+	v := m.reviewer_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewerID returns the old "reviewer_id" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldReviewerID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewerID: %w", err)
+	}
+	return oldValue.ReviewerID, nil
+}
+
+// AddReviewerID adds i to the "reviewer_id" field.
+func (m *MemberDepositOrderMutation) AddReviewerID(i int64) {
+	if m.addreviewer_id != nil {
+		*m.addreviewer_id += i
+	} else {
+		m.addreviewer_id = &i
+	}
+}
+
+// AddedReviewerID returns the value that was added to the "reviewer_id" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedReviewerID() (r int64, exists bool) {
+	v := m.addreviewer_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetReviewerID resets all changes to the "reviewer_id" field.
+func (m *MemberDepositOrderMutation) ResetReviewerID() {
+	m.reviewer_id = nil
+	m.addreviewer_id = nil
+}
+
+// SetReviewerUtype sets the "reviewer_utype" field.
+func (m *MemberDepositOrderMutation) SetReviewerUtype(i int8) {
+	m.reviewer_utype = &i
+	m.addreviewer_utype = nil
+}
+
+// ReviewerUtype returns the value of the "reviewer_utype" field in the mutation.
+func (m *MemberDepositOrderMutation) ReviewerUtype() (r int8, exists bool) {
+	v := m.reviewer_utype
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewerUtype returns the old "reviewer_utype" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldReviewerUtype(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewerUtype is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewerUtype requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewerUtype: %w", err)
+	}
+	return oldValue.ReviewerUtype, nil
+}
+
+// AddReviewerUtype adds i to the "reviewer_utype" field.
+func (m *MemberDepositOrderMutation) AddReviewerUtype(i int8) {
+	if m.addreviewer_utype != nil {
+		*m.addreviewer_utype += i
+	} else {
+		m.addreviewer_utype = &i
+	}
+}
+
+// AddedReviewerUtype returns the value that was added to the "reviewer_utype" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedReviewerUtype() (r int8, exists bool) {
+	v := m.addreviewer_utype
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetReviewerUtype resets all changes to the "reviewer_utype" field.
+func (m *MemberDepositOrderMutation) ResetReviewerUtype() {
+	m.reviewer_utype = nil
+	m.addreviewer_utype = nil
+}
+
+// SetClaimedAt sets the "claimed_at" field.
+func (m *MemberDepositOrderMutation) SetClaimedAt(t time.Time) {
+	m.claimed_at = &t
+}
+
+// ClaimedAt returns the value of the "claimed_at" field in the mutation.
+func (m *MemberDepositOrderMutation) ClaimedAt() (r time.Time, exists bool) {
+	v := m.claimed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimedAt returns the old "claimed_at" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldClaimedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimedAt: %w", err)
+	}
+	return oldValue.ClaimedAt, nil
+}
+
+// ClearClaimedAt clears the value of the "claimed_at" field.
+func (m *MemberDepositOrderMutation) ClearClaimedAt() {
+	m.claimed_at = nil
+	m.clearedFields[memberdepositorder.FieldClaimedAt] = struct{}{}
+}
+
+// ClaimedAtCleared returns if the "claimed_at" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) ClaimedAtCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldClaimedAt]
+	return ok
+}
+
+// ResetClaimedAt resets all changes to the "claimed_at" field.
+func (m *MemberDepositOrderMutation) ResetClaimedAt() {
+	m.claimed_at = nil
+	delete(m.clearedFields, memberdepositorder.FieldClaimedAt)
+}
+
+// SetPaidAt sets the "paid_at" field.
+func (m *MemberDepositOrderMutation) SetPaidAt(t time.Time) {
+	m.paid_at = &t
+}
+
+// PaidAt returns the value of the "paid_at" field in the mutation.
+func (m *MemberDepositOrderMutation) PaidAt() (r time.Time, exists bool) {
+	v := m.paid_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidAt returns the old "paid_at" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldPaidAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidAt: %w", err)
+	}
+	return oldValue.PaidAt, nil
+}
+
+// ClearPaidAt clears the value of the "paid_at" field.
+func (m *MemberDepositOrderMutation) ClearPaidAt() {
+	m.paid_at = nil
+	m.clearedFields[memberdepositorder.FieldPaidAt] = struct{}{}
+}
+
+// PaidAtCleared returns if the "paid_at" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) PaidAtCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldPaidAt]
+	return ok
+}
+
+// ResetPaidAt resets all changes to the "paid_at" field.
+func (m *MemberDepositOrderMutation) ResetPaidAt() {
+	m.paid_at = nil
+	delete(m.clearedFields, memberdepositorder.FieldPaidAt)
+}
+
+// SetWalletCreditStatus sets the "wallet_credit_status" field.
+func (m *MemberDepositOrderMutation) SetWalletCreditStatus(i int8) {
+	m.wallet_credit_status = &i
+	m.addwallet_credit_status = nil
+}
+
+// WalletCreditStatus returns the value of the "wallet_credit_status" field in the mutation.
+func (m *MemberDepositOrderMutation) WalletCreditStatus() (r int8, exists bool) {
+	v := m.wallet_credit_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWalletCreditStatus returns the old "wallet_credit_status" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldWalletCreditStatus(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWalletCreditStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWalletCreditStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWalletCreditStatus: %w", err)
+	}
+	return oldValue.WalletCreditStatus, nil
+}
+
+// AddWalletCreditStatus adds i to the "wallet_credit_status" field.
+func (m *MemberDepositOrderMutation) AddWalletCreditStatus(i int8) {
+	if m.addwallet_credit_status != nil {
+		*m.addwallet_credit_status += i
+	} else {
+		m.addwallet_credit_status = &i
+	}
+}
+
+// AddedWalletCreditStatus returns the value that was added to the "wallet_credit_status" field in this mutation.
+func (m *MemberDepositOrderMutation) AddedWalletCreditStatus() (r int8, exists bool) {
+	v := m.addwallet_credit_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWalletCreditStatus resets all changes to the "wallet_credit_status" field.
+func (m *MemberDepositOrderMutation) ResetWalletCreditStatus() {
+	m.wallet_credit_status = nil
+	m.addwallet_credit_status = nil
+}
+
+// SetWalletCreditedAt sets the "wallet_credited_at" field.
+func (m *MemberDepositOrderMutation) SetWalletCreditedAt(t time.Time) {
+	m.wallet_credited_at = &t
+}
+
+// WalletCreditedAt returns the value of the "wallet_credited_at" field in the mutation.
+func (m *MemberDepositOrderMutation) WalletCreditedAt() (r time.Time, exists bool) {
+	v := m.wallet_credited_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWalletCreditedAt returns the old "wallet_credited_at" field's value of the MemberDepositOrder entity.
+// If the MemberDepositOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderMutation) OldWalletCreditedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWalletCreditedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWalletCreditedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWalletCreditedAt: %w", err)
+	}
+	return oldValue.WalletCreditedAt, nil
+}
+
+// ClearWalletCreditedAt clears the value of the "wallet_credited_at" field.
+func (m *MemberDepositOrderMutation) ClearWalletCreditedAt() {
+	m.wallet_credited_at = nil
+	m.clearedFields[memberdepositorder.FieldWalletCreditedAt] = struct{}{}
+}
+
+// WalletCreditedAtCleared returns if the "wallet_credited_at" field was cleared in this mutation.
+func (m *MemberDepositOrderMutation) WalletCreditedAtCleared() bool {
+	_, ok := m.clearedFields[memberdepositorder.FieldWalletCreditedAt]
+	return ok
+}
+
+// ResetWalletCreditedAt resets all changes to the "wallet_credited_at" field.
+func (m *MemberDepositOrderMutation) ResetWalletCreditedAt() {
+	m.wallet_credited_at = nil
+	delete(m.clearedFields, memberdepositorder.FieldWalletCreditedAt)
+}
+
+// Where appends a list predicates to the MemberDepositOrderMutation builder.
+func (m *MemberDepositOrderMutation) Where(ps ...predicate.MemberDepositOrder) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MemberDepositOrderMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MemberDepositOrderMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MemberDepositOrder, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MemberDepositOrderMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MemberDepositOrderMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MemberDepositOrder).
+func (m *MemberDepositOrderMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MemberDepositOrderMutation) Fields() []string {
+	fields := make([]string, 0, 38)
+	if m.created_at != nil {
+		fields = append(fields, memberdepositorder.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, memberdepositorder.FieldUpdatedAt)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, memberdepositorder.FieldOperatorCode)
+	}
+	if m.agent_type != nil {
+		fields = append(fields, memberdepositorder.FieldAgentType)
+	}
+	if m.agent_line_code != nil {
+		fields = append(fields, memberdepositorder.FieldAgentLineCode)
+	}
+	if m.agent_id != nil {
+		fields = append(fields, memberdepositorder.FieldAgentID)
+	}
+	if m.status != nil {
+		fields = append(fields, memberdepositorder.FieldStatus)
+	}
+	if m.deposit_amount != nil {
+		fields = append(fields, memberdepositorder.FieldDepositAmount)
+	}
+	if m.deposit_currency != nil {
+		fields = append(fields, memberdepositorder.FieldDepositCurrency)
+	}
+	if m.audit_stages != nil {
+		fields = append(fields, memberdepositorder.FieldAuditStages)
+	}
+	if m.fee_rate != nil {
+		fields = append(fields, memberdepositorder.FieldFeeRate)
+	}
+	if m.bonus_rate != nil {
+		fields = append(fields, memberdepositorder.FieldBonusRate)
+	}
+	if m.fee_amount != nil {
+		fields = append(fields, memberdepositorder.FieldFeeAmount)
+	}
+	if m.bonus_amount != nil {
+		fields = append(fields, memberdepositorder.FieldBonusAmount)
+	}
+	if m.received_amount != nil {
+		fields = append(fields, memberdepositorder.FieldReceivedAmount)
+	}
+	if m.actual_received_amount != nil {
+		fields = append(fields, memberdepositorder.FieldActualReceivedAmount)
+	}
+	if m.member_id != nil {
+		fields = append(fields, memberdepositorder.FieldMemberID)
+	}
+	if m.fee_mode != nil {
+		fields = append(fields, memberdepositorder.FieldFeeMode)
+	}
+	if m.rollover_multiplier != nil {
+		fields = append(fields, memberdepositorder.FieldRolloverMultiplier)
+	}
+	if m.deposit_type != nil {
+		fields = append(fields, memberdepositorder.FieldDepositType)
+	}
+	if m.final_audited_at != nil {
+		fields = append(fields, memberdepositorder.FieldFinalAuditedAt)
+	}
+	if m.create_ip != nil {
+		fields = append(fields, memberdepositorder.FieldCreateIP)
+	}
+	if m.notes != nil {
+		fields = append(fields, memberdepositorder.FieldNotes)
+	}
+	if m.order_no != nil {
+		fields = append(fields, memberdepositorder.FieldOrderNo)
+	}
+	if m.site_currency != nil {
+		fields = append(fields, memberdepositorder.FieldSiteCurrency)
+	}
+	if m.third_party_order_no != nil {
+		fields = append(fields, memberdepositorder.FieldThirdPartyOrderNo)
+	}
+	if m.payment_receive_info != nil {
+		fields = append(fields, memberdepositorder.FieldPaymentReceiveInfo)
+	}
+	if m.payment_send_info != nil {
+		fields = append(fields, memberdepositorder.FieldPaymentSendInfo)
+	}
+	if m.creator_id != nil {
+		fields = append(fields, memberdepositorder.FieldCreatorID)
+	}
+	if m.creator_type != nil {
+		fields = append(fields, memberdepositorder.FieldCreatorType)
+	}
+	if m.updater_id != nil {
+		fields = append(fields, memberdepositorder.FieldUpdaterID)
+	}
+	if m.updater_type != nil {
+		fields = append(fields, memberdepositorder.FieldUpdaterType)
+	}
+	if m.reviewer_id != nil {
+		fields = append(fields, memberdepositorder.FieldReviewerID)
+	}
+	if m.reviewer_utype != nil {
+		fields = append(fields, memberdepositorder.FieldReviewerUtype)
+	}
+	if m.claimed_at != nil {
+		fields = append(fields, memberdepositorder.FieldClaimedAt)
+	}
+	if m.paid_at != nil {
+		fields = append(fields, memberdepositorder.FieldPaidAt)
+	}
+	if m.wallet_credit_status != nil {
+		fields = append(fields, memberdepositorder.FieldWalletCreditStatus)
+	}
+	if m.wallet_credited_at != nil {
+		fields = append(fields, memberdepositorder.FieldWalletCreditedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MemberDepositOrderMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case memberdepositorder.FieldCreatedAt:
+		return m.CreatedAt()
+	case memberdepositorder.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case memberdepositorder.FieldOperatorCode:
+		return m.OperatorCode()
+	case memberdepositorder.FieldAgentType:
+		return m.AgentType()
+	case memberdepositorder.FieldAgentLineCode:
+		return m.AgentLineCode()
+	case memberdepositorder.FieldAgentID:
+		return m.AgentID()
+	case memberdepositorder.FieldStatus:
+		return m.Status()
+	case memberdepositorder.FieldDepositAmount:
+		return m.DepositAmount()
+	case memberdepositorder.FieldDepositCurrency:
+		return m.DepositCurrency()
+	case memberdepositorder.FieldAuditStages:
+		return m.AuditStages()
+	case memberdepositorder.FieldFeeRate:
+		return m.FeeRate()
+	case memberdepositorder.FieldBonusRate:
+		return m.BonusRate()
+	case memberdepositorder.FieldFeeAmount:
+		return m.FeeAmount()
+	case memberdepositorder.FieldBonusAmount:
+		return m.BonusAmount()
+	case memberdepositorder.FieldReceivedAmount:
+		return m.ReceivedAmount()
+	case memberdepositorder.FieldActualReceivedAmount:
+		return m.ActualReceivedAmount()
+	case memberdepositorder.FieldMemberID:
+		return m.MemberID()
+	case memberdepositorder.FieldFeeMode:
+		return m.FeeMode()
+	case memberdepositorder.FieldRolloverMultiplier:
+		return m.RolloverMultiplier()
+	case memberdepositorder.FieldDepositType:
+		return m.DepositType()
+	case memberdepositorder.FieldFinalAuditedAt:
+		return m.FinalAuditedAt()
+	case memberdepositorder.FieldCreateIP:
+		return m.CreateIP()
+	case memberdepositorder.FieldNotes:
+		return m.Notes()
+	case memberdepositorder.FieldOrderNo:
+		return m.OrderNo()
+	case memberdepositorder.FieldSiteCurrency:
+		return m.SiteCurrency()
+	case memberdepositorder.FieldThirdPartyOrderNo:
+		return m.ThirdPartyOrderNo()
+	case memberdepositorder.FieldPaymentReceiveInfo:
+		return m.PaymentReceiveInfo()
+	case memberdepositorder.FieldPaymentSendInfo:
+		return m.PaymentSendInfo()
+	case memberdepositorder.FieldCreatorID:
+		return m.CreatorID()
+	case memberdepositorder.FieldCreatorType:
+		return m.CreatorType()
+	case memberdepositorder.FieldUpdaterID:
+		return m.UpdaterID()
+	case memberdepositorder.FieldUpdaterType:
+		return m.UpdaterType()
+	case memberdepositorder.FieldReviewerID:
+		return m.ReviewerID()
+	case memberdepositorder.FieldReviewerUtype:
+		return m.ReviewerUtype()
+	case memberdepositorder.FieldClaimedAt:
+		return m.ClaimedAt()
+	case memberdepositorder.FieldPaidAt:
+		return m.PaidAt()
+	case memberdepositorder.FieldWalletCreditStatus:
+		return m.WalletCreditStatus()
+	case memberdepositorder.FieldWalletCreditedAt:
+		return m.WalletCreditedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MemberDepositOrderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case memberdepositorder.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case memberdepositorder.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case memberdepositorder.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case memberdepositorder.FieldAgentType:
+		return m.OldAgentType(ctx)
+	case memberdepositorder.FieldAgentLineCode:
+		return m.OldAgentLineCode(ctx)
+	case memberdepositorder.FieldAgentID:
+		return m.OldAgentID(ctx)
+	case memberdepositorder.FieldStatus:
+		return m.OldStatus(ctx)
+	case memberdepositorder.FieldDepositAmount:
+		return m.OldDepositAmount(ctx)
+	case memberdepositorder.FieldDepositCurrency:
+		return m.OldDepositCurrency(ctx)
+	case memberdepositorder.FieldAuditStages:
+		return m.OldAuditStages(ctx)
+	case memberdepositorder.FieldFeeRate:
+		return m.OldFeeRate(ctx)
+	case memberdepositorder.FieldBonusRate:
+		return m.OldBonusRate(ctx)
+	case memberdepositorder.FieldFeeAmount:
+		return m.OldFeeAmount(ctx)
+	case memberdepositorder.FieldBonusAmount:
+		return m.OldBonusAmount(ctx)
+	case memberdepositorder.FieldReceivedAmount:
+		return m.OldReceivedAmount(ctx)
+	case memberdepositorder.FieldActualReceivedAmount:
+		return m.OldActualReceivedAmount(ctx)
+	case memberdepositorder.FieldMemberID:
+		return m.OldMemberID(ctx)
+	case memberdepositorder.FieldFeeMode:
+		return m.OldFeeMode(ctx)
+	case memberdepositorder.FieldRolloverMultiplier:
+		return m.OldRolloverMultiplier(ctx)
+	case memberdepositorder.FieldDepositType:
+		return m.OldDepositType(ctx)
+	case memberdepositorder.FieldFinalAuditedAt:
+		return m.OldFinalAuditedAt(ctx)
+	case memberdepositorder.FieldCreateIP:
+		return m.OldCreateIP(ctx)
+	case memberdepositorder.FieldNotes:
+		return m.OldNotes(ctx)
+	case memberdepositorder.FieldOrderNo:
+		return m.OldOrderNo(ctx)
+	case memberdepositorder.FieldSiteCurrency:
+		return m.OldSiteCurrency(ctx)
+	case memberdepositorder.FieldThirdPartyOrderNo:
+		return m.OldThirdPartyOrderNo(ctx)
+	case memberdepositorder.FieldPaymentReceiveInfo:
+		return m.OldPaymentReceiveInfo(ctx)
+	case memberdepositorder.FieldPaymentSendInfo:
+		return m.OldPaymentSendInfo(ctx)
+	case memberdepositorder.FieldCreatorID:
+		return m.OldCreatorID(ctx)
+	case memberdepositorder.FieldCreatorType:
+		return m.OldCreatorType(ctx)
+	case memberdepositorder.FieldUpdaterID:
+		return m.OldUpdaterID(ctx)
+	case memberdepositorder.FieldUpdaterType:
+		return m.OldUpdaterType(ctx)
+	case memberdepositorder.FieldReviewerID:
+		return m.OldReviewerID(ctx)
+	case memberdepositorder.FieldReviewerUtype:
+		return m.OldReviewerUtype(ctx)
+	case memberdepositorder.FieldClaimedAt:
+		return m.OldClaimedAt(ctx)
+	case memberdepositorder.FieldPaidAt:
+		return m.OldPaidAt(ctx)
+	case memberdepositorder.FieldWalletCreditStatus:
+		return m.OldWalletCreditStatus(ctx)
+	case memberdepositorder.FieldWalletCreditedAt:
+		return m.OldWalletCreditedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MemberDepositOrder field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MemberDepositOrderMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case memberdepositorder.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case memberdepositorder.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case memberdepositorder.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case memberdepositorder.FieldAgentType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgentType(v)
+		return nil
+	case memberdepositorder.FieldAgentLineCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgentLineCode(v)
+		return nil
+	case memberdepositorder.FieldAgentID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgentID(v)
+		return nil
+	case memberdepositorder.FieldStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case memberdepositorder.FieldDepositAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDepositAmount(v)
+		return nil
+	case memberdepositorder.FieldDepositCurrency:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDepositCurrency(v)
+		return nil
+	case memberdepositorder.FieldAuditStages:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditStages(v)
+		return nil
+	case memberdepositorder.FieldFeeRate:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFeeRate(v)
+		return nil
+	case memberdepositorder.FieldBonusRate:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBonusRate(v)
+		return nil
+	case memberdepositorder.FieldFeeAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFeeAmount(v)
+		return nil
+	case memberdepositorder.FieldBonusAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBonusAmount(v)
+		return nil
+	case memberdepositorder.FieldReceivedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReceivedAmount(v)
+		return nil
+	case memberdepositorder.FieldActualReceivedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActualReceivedAmount(v)
+		return nil
+	case memberdepositorder.FieldMemberID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemberID(v)
+		return nil
+	case memberdepositorder.FieldFeeMode:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFeeMode(v)
+		return nil
+	case memberdepositorder.FieldRolloverMultiplier:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRolloverMultiplier(v)
+		return nil
+	case memberdepositorder.FieldDepositType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDepositType(v)
+		return nil
+	case memberdepositorder.FieldFinalAuditedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFinalAuditedAt(v)
+		return nil
+	case memberdepositorder.FieldCreateIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateIP(v)
+		return nil
+	case memberdepositorder.FieldNotes:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNotes(v)
+		return nil
+	case memberdepositorder.FieldOrderNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderNo(v)
+		return nil
+	case memberdepositorder.FieldSiteCurrency:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSiteCurrency(v)
+		return nil
+	case memberdepositorder.FieldThirdPartyOrderNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThirdPartyOrderNo(v)
+		return nil
+	case memberdepositorder.FieldPaymentReceiveInfo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentReceiveInfo(v)
+		return nil
+	case memberdepositorder.FieldPaymentSendInfo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentSendInfo(v)
+		return nil
+	case memberdepositorder.FieldCreatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatorID(v)
+		return nil
+	case memberdepositorder.FieldCreatorType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatorType(v)
+		return nil
+	case memberdepositorder.FieldUpdaterID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdaterID(v)
+		return nil
+	case memberdepositorder.FieldUpdaterType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdaterType(v)
+		return nil
+	case memberdepositorder.FieldReviewerID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewerID(v)
+		return nil
+	case memberdepositorder.FieldReviewerUtype:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewerUtype(v)
+		return nil
+	case memberdepositorder.FieldClaimedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimedAt(v)
+		return nil
+	case memberdepositorder.FieldPaidAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidAt(v)
+		return nil
+	case memberdepositorder.FieldWalletCreditStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWalletCreditStatus(v)
+		return nil
+	case memberdepositorder.FieldWalletCreditedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWalletCreditedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrder field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MemberDepositOrderMutation) AddedFields() []string {
+	var fields []string
+	if m.addagent_type != nil {
+		fields = append(fields, memberdepositorder.FieldAgentType)
+	}
+	if m.addagent_id != nil {
+		fields = append(fields, memberdepositorder.FieldAgentID)
+	}
+	if m.addstatus != nil {
+		fields = append(fields, memberdepositorder.FieldStatus)
+	}
+	if m.adddeposit_amount != nil {
+		fields = append(fields, memberdepositorder.FieldDepositAmount)
+	}
+	if m.addaudit_stages != nil {
+		fields = append(fields, memberdepositorder.FieldAuditStages)
+	}
+	if m.addfee_rate != nil {
+		fields = append(fields, memberdepositorder.FieldFeeRate)
+	}
+	if m.addbonus_rate != nil {
+		fields = append(fields, memberdepositorder.FieldBonusRate)
+	}
+	if m.addfee_amount != nil {
+		fields = append(fields, memberdepositorder.FieldFeeAmount)
+	}
+	if m.addbonus_amount != nil {
+		fields = append(fields, memberdepositorder.FieldBonusAmount)
+	}
+	if m.addreceived_amount != nil {
+		fields = append(fields, memberdepositorder.FieldReceivedAmount)
+	}
+	if m.addactual_received_amount != nil {
+		fields = append(fields, memberdepositorder.FieldActualReceivedAmount)
+	}
+	if m.addmember_id != nil {
+		fields = append(fields, memberdepositorder.FieldMemberID)
+	}
+	if m.addfee_mode != nil {
+		fields = append(fields, memberdepositorder.FieldFeeMode)
+	}
+	if m.addrollover_multiplier != nil {
+		fields = append(fields, memberdepositorder.FieldRolloverMultiplier)
+	}
+	if m.adddeposit_type != nil {
+		fields = append(fields, memberdepositorder.FieldDepositType)
+	}
+	if m.addcreator_id != nil {
+		fields = append(fields, memberdepositorder.FieldCreatorID)
+	}
+	if m.addcreator_type != nil {
+		fields = append(fields, memberdepositorder.FieldCreatorType)
+	}
+	if m.addupdater_id != nil {
+		fields = append(fields, memberdepositorder.FieldUpdaterID)
+	}
+	if m.addupdater_type != nil {
+		fields = append(fields, memberdepositorder.FieldUpdaterType)
+	}
+	if m.addreviewer_id != nil {
+		fields = append(fields, memberdepositorder.FieldReviewerID)
+	}
+	if m.addreviewer_utype != nil {
+		fields = append(fields, memberdepositorder.FieldReviewerUtype)
+	}
+	if m.addwallet_credit_status != nil {
+		fields = append(fields, memberdepositorder.FieldWalletCreditStatus)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MemberDepositOrderMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case memberdepositorder.FieldAgentType:
+		return m.AddedAgentType()
+	case memberdepositorder.FieldAgentID:
+		return m.AddedAgentID()
+	case memberdepositorder.FieldStatus:
+		return m.AddedStatus()
+	case memberdepositorder.FieldDepositAmount:
+		return m.AddedDepositAmount()
+	case memberdepositorder.FieldAuditStages:
+		return m.AddedAuditStages()
+	case memberdepositorder.FieldFeeRate:
+		return m.AddedFeeRate()
+	case memberdepositorder.FieldBonusRate:
+		return m.AddedBonusRate()
+	case memberdepositorder.FieldFeeAmount:
+		return m.AddedFeeAmount()
+	case memberdepositorder.FieldBonusAmount:
+		return m.AddedBonusAmount()
+	case memberdepositorder.FieldReceivedAmount:
+		return m.AddedReceivedAmount()
+	case memberdepositorder.FieldActualReceivedAmount:
+		return m.AddedActualReceivedAmount()
+	case memberdepositorder.FieldMemberID:
+		return m.AddedMemberID()
+	case memberdepositorder.FieldFeeMode:
+		return m.AddedFeeMode()
+	case memberdepositorder.FieldRolloverMultiplier:
+		return m.AddedRolloverMultiplier()
+	case memberdepositorder.FieldDepositType:
+		return m.AddedDepositType()
+	case memberdepositorder.FieldCreatorID:
+		return m.AddedCreatorID()
+	case memberdepositorder.FieldCreatorType:
+		return m.AddedCreatorType()
+	case memberdepositorder.FieldUpdaterID:
+		return m.AddedUpdaterID()
+	case memberdepositorder.FieldUpdaterType:
+		return m.AddedUpdaterType()
+	case memberdepositorder.FieldReviewerID:
+		return m.AddedReviewerID()
+	case memberdepositorder.FieldReviewerUtype:
+		return m.AddedReviewerUtype()
+	case memberdepositorder.FieldWalletCreditStatus:
+		return m.AddedWalletCreditStatus()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MemberDepositOrderMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case memberdepositorder.FieldAgentType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAgentType(v)
+		return nil
+	case memberdepositorder.FieldAgentID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAgentID(v)
+		return nil
+	case memberdepositorder.FieldStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStatus(v)
+		return nil
+	case memberdepositorder.FieldDepositAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDepositAmount(v)
+		return nil
+	case memberdepositorder.FieldAuditStages:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAuditStages(v)
+		return nil
+	case memberdepositorder.FieldFeeRate:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFeeRate(v)
+		return nil
+	case memberdepositorder.FieldBonusRate:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBonusRate(v)
+		return nil
+	case memberdepositorder.FieldFeeAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFeeAmount(v)
+		return nil
+	case memberdepositorder.FieldBonusAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBonusAmount(v)
+		return nil
+	case memberdepositorder.FieldReceivedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddReceivedAmount(v)
+		return nil
+	case memberdepositorder.FieldActualReceivedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActualReceivedAmount(v)
+		return nil
+	case memberdepositorder.FieldMemberID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMemberID(v)
+		return nil
+	case memberdepositorder.FieldFeeMode:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFeeMode(v)
+		return nil
+	case memberdepositorder.FieldRolloverMultiplier:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRolloverMultiplier(v)
+		return nil
+	case memberdepositorder.FieldDepositType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDepositType(v)
+		return nil
+	case memberdepositorder.FieldCreatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCreatorID(v)
+		return nil
+	case memberdepositorder.FieldCreatorType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCreatorType(v)
+		return nil
+	case memberdepositorder.FieldUpdaterID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdaterID(v)
+		return nil
+	case memberdepositorder.FieldUpdaterType:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdaterType(v)
+		return nil
+	case memberdepositorder.FieldReviewerID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddReviewerID(v)
+		return nil
+	case memberdepositorder.FieldReviewerUtype:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddReviewerUtype(v)
+		return nil
+	case memberdepositorder.FieldWalletCreditStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWalletCreditStatus(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrder numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MemberDepositOrderMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(memberdepositorder.FieldAgentType) {
+		fields = append(fields, memberdepositorder.FieldAgentType)
+	}
+	if m.FieldCleared(memberdepositorder.FieldAgentID) {
+		fields = append(fields, memberdepositorder.FieldAgentID)
+	}
+	if m.FieldCleared(memberdepositorder.FieldStatus) {
+		fields = append(fields, memberdepositorder.FieldStatus)
+	}
+	if m.FieldCleared(memberdepositorder.FieldDepositAmount) {
+		fields = append(fields, memberdepositorder.FieldDepositAmount)
+	}
+	if m.FieldCleared(memberdepositorder.FieldDepositCurrency) {
+		fields = append(fields, memberdepositorder.FieldDepositCurrency)
+	}
+	if m.FieldCleared(memberdepositorder.FieldAuditStages) {
+		fields = append(fields, memberdepositorder.FieldAuditStages)
+	}
+	if m.FieldCleared(memberdepositorder.FieldFeeRate) {
+		fields = append(fields, memberdepositorder.FieldFeeRate)
+	}
+	if m.FieldCleared(memberdepositorder.FieldBonusRate) {
+		fields = append(fields, memberdepositorder.FieldBonusRate)
+	}
+	if m.FieldCleared(memberdepositorder.FieldMemberID) {
+		fields = append(fields, memberdepositorder.FieldMemberID)
+	}
+	if m.FieldCleared(memberdepositorder.FieldFinalAuditedAt) {
+		fields = append(fields, memberdepositorder.FieldFinalAuditedAt)
+	}
+	if m.FieldCleared(memberdepositorder.FieldCreateIP) {
+		fields = append(fields, memberdepositorder.FieldCreateIP)
+	}
+	if m.FieldCleared(memberdepositorder.FieldNotes) {
+		fields = append(fields, memberdepositorder.FieldNotes)
+	}
+	if m.FieldCleared(memberdepositorder.FieldOrderNo) {
+		fields = append(fields, memberdepositorder.FieldOrderNo)
+	}
+	if m.FieldCleared(memberdepositorder.FieldSiteCurrency) {
+		fields = append(fields, memberdepositorder.FieldSiteCurrency)
+	}
+	if m.FieldCleared(memberdepositorder.FieldThirdPartyOrderNo) {
+		fields = append(fields, memberdepositorder.FieldThirdPartyOrderNo)
+	}
+	if m.FieldCleared(memberdepositorder.FieldPaymentReceiveInfo) {
+		fields = append(fields, memberdepositorder.FieldPaymentReceiveInfo)
+	}
+	if m.FieldCleared(memberdepositorder.FieldPaymentSendInfo) {
+		fields = append(fields, memberdepositorder.FieldPaymentSendInfo)
+	}
+	if m.FieldCleared(memberdepositorder.FieldClaimedAt) {
+		fields = append(fields, memberdepositorder.FieldClaimedAt)
+	}
+	if m.FieldCleared(memberdepositorder.FieldPaidAt) {
+		fields = append(fields, memberdepositorder.FieldPaidAt)
+	}
+	if m.FieldCleared(memberdepositorder.FieldWalletCreditedAt) {
+		fields = append(fields, memberdepositorder.FieldWalletCreditedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MemberDepositOrderMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MemberDepositOrderMutation) ClearField(name string) error {
+	switch name {
+	case memberdepositorder.FieldAgentType:
+		m.ClearAgentType()
+		return nil
+	case memberdepositorder.FieldAgentID:
+		m.ClearAgentID()
+		return nil
+	case memberdepositorder.FieldStatus:
+		m.ClearStatus()
+		return nil
+	case memberdepositorder.FieldDepositAmount:
+		m.ClearDepositAmount()
+		return nil
+	case memberdepositorder.FieldDepositCurrency:
+		m.ClearDepositCurrency()
+		return nil
+	case memberdepositorder.FieldAuditStages:
+		m.ClearAuditStages()
+		return nil
+	case memberdepositorder.FieldFeeRate:
+		m.ClearFeeRate()
+		return nil
+	case memberdepositorder.FieldBonusRate:
+		m.ClearBonusRate()
+		return nil
+	case memberdepositorder.FieldMemberID:
+		m.ClearMemberID()
+		return nil
+	case memberdepositorder.FieldFinalAuditedAt:
+		m.ClearFinalAuditedAt()
+		return nil
+	case memberdepositorder.FieldCreateIP:
+		m.ClearCreateIP()
+		return nil
+	case memberdepositorder.FieldNotes:
+		m.ClearNotes()
+		return nil
+	case memberdepositorder.FieldOrderNo:
+		m.ClearOrderNo()
+		return nil
+	case memberdepositorder.FieldSiteCurrency:
+		m.ClearSiteCurrency()
+		return nil
+	case memberdepositorder.FieldThirdPartyOrderNo:
+		m.ClearThirdPartyOrderNo()
+		return nil
+	case memberdepositorder.FieldPaymentReceiveInfo:
+		m.ClearPaymentReceiveInfo()
+		return nil
+	case memberdepositorder.FieldPaymentSendInfo:
+		m.ClearPaymentSendInfo()
+		return nil
+	case memberdepositorder.FieldClaimedAt:
+		m.ClearClaimedAt()
+		return nil
+	case memberdepositorder.FieldPaidAt:
+		m.ClearPaidAt()
+		return nil
+	case memberdepositorder.FieldWalletCreditedAt:
+		m.ClearWalletCreditedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrder nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MemberDepositOrderMutation) ResetField(name string) error {
+	switch name {
+	case memberdepositorder.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case memberdepositorder.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case memberdepositorder.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case memberdepositorder.FieldAgentType:
+		m.ResetAgentType()
+		return nil
+	case memberdepositorder.FieldAgentLineCode:
+		m.ResetAgentLineCode()
+		return nil
+	case memberdepositorder.FieldAgentID:
+		m.ResetAgentID()
+		return nil
+	case memberdepositorder.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case memberdepositorder.FieldDepositAmount:
+		m.ResetDepositAmount()
+		return nil
+	case memberdepositorder.FieldDepositCurrency:
+		m.ResetDepositCurrency()
+		return nil
+	case memberdepositorder.FieldAuditStages:
+		m.ResetAuditStages()
+		return nil
+	case memberdepositorder.FieldFeeRate:
+		m.ResetFeeRate()
+		return nil
+	case memberdepositorder.FieldBonusRate:
+		m.ResetBonusRate()
+		return nil
+	case memberdepositorder.FieldFeeAmount:
+		m.ResetFeeAmount()
+		return nil
+	case memberdepositorder.FieldBonusAmount:
+		m.ResetBonusAmount()
+		return nil
+	case memberdepositorder.FieldReceivedAmount:
+		m.ResetReceivedAmount()
+		return nil
+	case memberdepositorder.FieldActualReceivedAmount:
+		m.ResetActualReceivedAmount()
+		return nil
+	case memberdepositorder.FieldMemberID:
+		m.ResetMemberID()
+		return nil
+	case memberdepositorder.FieldFeeMode:
+		m.ResetFeeMode()
+		return nil
+	case memberdepositorder.FieldRolloverMultiplier:
+		m.ResetRolloverMultiplier()
+		return nil
+	case memberdepositorder.FieldDepositType:
+		m.ResetDepositType()
+		return nil
+	case memberdepositorder.FieldFinalAuditedAt:
+		m.ResetFinalAuditedAt()
+		return nil
+	case memberdepositorder.FieldCreateIP:
+		m.ResetCreateIP()
+		return nil
+	case memberdepositorder.FieldNotes:
+		m.ResetNotes()
+		return nil
+	case memberdepositorder.FieldOrderNo:
+		m.ResetOrderNo()
+		return nil
+	case memberdepositorder.FieldSiteCurrency:
+		m.ResetSiteCurrency()
+		return nil
+	case memberdepositorder.FieldThirdPartyOrderNo:
+		m.ResetThirdPartyOrderNo()
+		return nil
+	case memberdepositorder.FieldPaymentReceiveInfo:
+		m.ResetPaymentReceiveInfo()
+		return nil
+	case memberdepositorder.FieldPaymentSendInfo:
+		m.ResetPaymentSendInfo()
+		return nil
+	case memberdepositorder.FieldCreatorID:
+		m.ResetCreatorID()
+		return nil
+	case memberdepositorder.FieldCreatorType:
+		m.ResetCreatorType()
+		return nil
+	case memberdepositorder.FieldUpdaterID:
+		m.ResetUpdaterID()
+		return nil
+	case memberdepositorder.FieldUpdaterType:
+		m.ResetUpdaterType()
+		return nil
+	case memberdepositorder.FieldReviewerID:
+		m.ResetReviewerID()
+		return nil
+	case memberdepositorder.FieldReviewerUtype:
+		m.ResetReviewerUtype()
+		return nil
+	case memberdepositorder.FieldClaimedAt:
+		m.ResetClaimedAt()
+		return nil
+	case memberdepositorder.FieldPaidAt:
+		m.ResetPaidAt()
+		return nil
+	case memberdepositorder.FieldWalletCreditStatus:
+		m.ResetWalletCreditStatus()
+		return nil
+	case memberdepositorder.FieldWalletCreditedAt:
+		m.ResetWalletCreditedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrder field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MemberDepositOrderMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MemberDepositOrderMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MemberDepositOrderMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MemberDepositOrderMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MemberDepositOrderMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MemberDepositOrderMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MemberDepositOrderMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MemberDepositOrder unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MemberDepositOrderMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MemberDepositOrder edge %s", name)
+}
+
+// MemberDepositOrderAuditMutation represents an operation that mutates the MemberDepositOrderAudit nodes in the graph.
+type MemberDepositOrderAuditMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *int64
+	created_at     *time.Time
+	updated_at     *time.Time
+	operator_code  *string
+	order_id       *int64
+	addorder_id    *int64
+	action         *int8
+	addaction      *int8
+	stage          *int8
+	addstage       *int8
+	audit_utype    *int8
+	addaudit_utype *int8
+	audit_uid      *int64
+	addaudit_uid   *int64
+	audit_at       *time.Time
+	audit_ip       *string
+	audit_notes    *string
+	audit_username *string
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*MemberDepositOrderAudit, error)
+	predicates     []predicate.MemberDepositOrderAudit
+}
+
+var _ ent.Mutation = (*MemberDepositOrderAuditMutation)(nil)
+
+// memberdepositorderauditOption allows management of the mutation configuration using functional options.
+type memberdepositorderauditOption func(*MemberDepositOrderAuditMutation)
+
+// newMemberDepositOrderAuditMutation creates new mutation for the MemberDepositOrderAudit entity.
+func newMemberDepositOrderAuditMutation(c config, op Op, opts ...memberdepositorderauditOption) *MemberDepositOrderAuditMutation {
+	m := &MemberDepositOrderAuditMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMemberDepositOrderAudit,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMemberDepositOrderAuditID sets the ID field of the mutation.
+func withMemberDepositOrderAuditID(id int64) memberdepositorderauditOption {
+	return func(m *MemberDepositOrderAuditMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MemberDepositOrderAudit
+		)
+		m.oldValue = func(ctx context.Context) (*MemberDepositOrderAudit, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MemberDepositOrderAudit.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMemberDepositOrderAudit sets the old MemberDepositOrderAudit of the mutation.
+func withMemberDepositOrderAudit(node *MemberDepositOrderAudit) memberdepositorderauditOption {
+	return func(m *MemberDepositOrderAuditMutation) {
+		m.oldValue = func(context.Context) (*MemberDepositOrderAudit, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MemberDepositOrderAuditMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MemberDepositOrderAuditMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MemberDepositOrderAudit entities.
+func (m *MemberDepositOrderAuditMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MemberDepositOrderAuditMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MemberDepositOrderAuditMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MemberDepositOrderAudit.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MemberDepositOrderAuditMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MemberDepositOrderAuditMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MemberDepositOrderAuditMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MemberDepositOrderAuditMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *MemberDepositOrderAuditMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *MemberDepositOrderAuditMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *MemberDepositOrderAuditMutation) SetOrderID(i int64) {
+	m.order_id = &i
+	m.addorder_id = nil
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) OrderID() (r int64, exists bool) {
+	v := m.order_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldOrderID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// AddOrderID adds i to the "order_id" field.
+func (m *MemberDepositOrderAuditMutation) AddOrderID(i int64) {
+	if m.addorder_id != nil {
+		*m.addorder_id += i
+	} else {
+		m.addorder_id = &i
+	}
+}
+
+// AddedOrderID returns the value that was added to the "order_id" field in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedOrderID() (r int64, exists bool) {
+	v := m.addorder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *MemberDepositOrderAuditMutation) ResetOrderID() {
+	m.order_id = nil
+	m.addorder_id = nil
+}
+
+// SetAction sets the "action" field.
+func (m *MemberDepositOrderAuditMutation) SetAction(i int8) {
+	m.action = &i
+	m.addaction = nil
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) Action() (r int8, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAction(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// AddAction adds i to the "action" field.
+func (m *MemberDepositOrderAuditMutation) AddAction(i int8) {
+	if m.addaction != nil {
+		*m.addaction += i
+	} else {
+		m.addaction = &i
+	}
+}
+
+// AddedAction returns the value that was added to the "action" field in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedAction() (r int8, exists bool) {
+	v := m.addaction
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *MemberDepositOrderAuditMutation) ResetAction() {
+	m.action = nil
+	m.addaction = nil
+}
+
+// SetStage sets the "stage" field.
+func (m *MemberDepositOrderAuditMutation) SetStage(i int8) {
+	m.stage = &i
+	m.addstage = nil
+}
+
+// Stage returns the value of the "stage" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) Stage() (r int8, exists bool) {
+	v := m.stage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStage returns the old "stage" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldStage(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStage: %w", err)
+	}
+	return oldValue.Stage, nil
+}
+
+// AddStage adds i to the "stage" field.
+func (m *MemberDepositOrderAuditMutation) AddStage(i int8) {
+	if m.addstage != nil {
+		*m.addstage += i
+	} else {
+		m.addstage = &i
+	}
+}
+
+// AddedStage returns the value that was added to the "stage" field in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedStage() (r int8, exists bool) {
+	v := m.addstage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStage resets all changes to the "stage" field.
+func (m *MemberDepositOrderAuditMutation) ResetStage() {
+	m.stage = nil
+	m.addstage = nil
+}
+
+// SetAuditUtype sets the "audit_utype" field.
+func (m *MemberDepositOrderAuditMutation) SetAuditUtype(i int8) {
+	m.audit_utype = &i
+	m.addaudit_utype = nil
+}
+
+// AuditUtype returns the value of the "audit_utype" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) AuditUtype() (r int8, exists bool) {
+	v := m.audit_utype
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditUtype returns the old "audit_utype" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAuditUtype(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditUtype is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditUtype requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditUtype: %w", err)
+	}
+	return oldValue.AuditUtype, nil
+}
+
+// AddAuditUtype adds i to the "audit_utype" field.
+func (m *MemberDepositOrderAuditMutation) AddAuditUtype(i int8) {
+	if m.addaudit_utype != nil {
+		*m.addaudit_utype += i
+	} else {
+		m.addaudit_utype = &i
+	}
+}
+
+// AddedAuditUtype returns the value that was added to the "audit_utype" field in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedAuditUtype() (r int8, exists bool) {
+	v := m.addaudit_utype
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAuditUtype clears the value of the "audit_utype" field.
+func (m *MemberDepositOrderAuditMutation) ClearAuditUtype() {
+	m.audit_utype = nil
+	m.addaudit_utype = nil
+	m.clearedFields[memberdepositorderaudit.FieldAuditUtype] = struct{}{}
+}
+
+// AuditUtypeCleared returns if the "audit_utype" field was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) AuditUtypeCleared() bool {
+	_, ok := m.clearedFields[memberdepositorderaudit.FieldAuditUtype]
+	return ok
+}
+
+// ResetAuditUtype resets all changes to the "audit_utype" field.
+func (m *MemberDepositOrderAuditMutation) ResetAuditUtype() {
+	m.audit_utype = nil
+	m.addaudit_utype = nil
+	delete(m.clearedFields, memberdepositorderaudit.FieldAuditUtype)
+}
+
+// SetAuditUID sets the "audit_uid" field.
+func (m *MemberDepositOrderAuditMutation) SetAuditUID(i int64) {
+	m.audit_uid = &i
+	m.addaudit_uid = nil
+}
+
+// AuditUID returns the value of the "audit_uid" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) AuditUID() (r int64, exists bool) {
+	v := m.audit_uid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditUID returns the old "audit_uid" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAuditUID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditUID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditUID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditUID: %w", err)
+	}
+	return oldValue.AuditUID, nil
+}
+
+// AddAuditUID adds i to the "audit_uid" field.
+func (m *MemberDepositOrderAuditMutation) AddAuditUID(i int64) {
+	if m.addaudit_uid != nil {
+		*m.addaudit_uid += i
+	} else {
+		m.addaudit_uid = &i
+	}
+}
+
+// AddedAuditUID returns the value that was added to the "audit_uid" field in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedAuditUID() (r int64, exists bool) {
+	v := m.addaudit_uid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAuditUID clears the value of the "audit_uid" field.
+func (m *MemberDepositOrderAuditMutation) ClearAuditUID() {
+	m.audit_uid = nil
+	m.addaudit_uid = nil
+	m.clearedFields[memberdepositorderaudit.FieldAuditUID] = struct{}{}
+}
+
+// AuditUIDCleared returns if the "audit_uid" field was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) AuditUIDCleared() bool {
+	_, ok := m.clearedFields[memberdepositorderaudit.FieldAuditUID]
+	return ok
+}
+
+// ResetAuditUID resets all changes to the "audit_uid" field.
+func (m *MemberDepositOrderAuditMutation) ResetAuditUID() {
+	m.audit_uid = nil
+	m.addaudit_uid = nil
+	delete(m.clearedFields, memberdepositorderaudit.FieldAuditUID)
+}
+
+// SetAuditAt sets the "audit_at" field.
+func (m *MemberDepositOrderAuditMutation) SetAuditAt(t time.Time) {
+	m.audit_at = &t
+}
+
+// AuditAt returns the value of the "audit_at" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) AuditAt() (r time.Time, exists bool) {
+	v := m.audit_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditAt returns the old "audit_at" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAuditAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditAt: %w", err)
+	}
+	return oldValue.AuditAt, nil
+}
+
+// ClearAuditAt clears the value of the "audit_at" field.
+func (m *MemberDepositOrderAuditMutation) ClearAuditAt() {
+	m.audit_at = nil
+	m.clearedFields[memberdepositorderaudit.FieldAuditAt] = struct{}{}
+}
+
+// AuditAtCleared returns if the "audit_at" field was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) AuditAtCleared() bool {
+	_, ok := m.clearedFields[memberdepositorderaudit.FieldAuditAt]
+	return ok
+}
+
+// ResetAuditAt resets all changes to the "audit_at" field.
+func (m *MemberDepositOrderAuditMutation) ResetAuditAt() {
+	m.audit_at = nil
+	delete(m.clearedFields, memberdepositorderaudit.FieldAuditAt)
+}
+
+// SetAuditIP sets the "audit_ip" field.
+func (m *MemberDepositOrderAuditMutation) SetAuditIP(s string) {
+	m.audit_ip = &s
+}
+
+// AuditIP returns the value of the "audit_ip" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) AuditIP() (r string, exists bool) {
+	v := m.audit_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditIP returns the old "audit_ip" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAuditIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditIP: %w", err)
+	}
+	return oldValue.AuditIP, nil
+}
+
+// ClearAuditIP clears the value of the "audit_ip" field.
+func (m *MemberDepositOrderAuditMutation) ClearAuditIP() {
+	m.audit_ip = nil
+	m.clearedFields[memberdepositorderaudit.FieldAuditIP] = struct{}{}
+}
+
+// AuditIPCleared returns if the "audit_ip" field was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) AuditIPCleared() bool {
+	_, ok := m.clearedFields[memberdepositorderaudit.FieldAuditIP]
+	return ok
+}
+
+// ResetAuditIP resets all changes to the "audit_ip" field.
+func (m *MemberDepositOrderAuditMutation) ResetAuditIP() {
+	m.audit_ip = nil
+	delete(m.clearedFields, memberdepositorderaudit.FieldAuditIP)
+}
+
+// SetAuditNotes sets the "audit_notes" field.
+func (m *MemberDepositOrderAuditMutation) SetAuditNotes(s string) {
+	m.audit_notes = &s
+}
+
+// AuditNotes returns the value of the "audit_notes" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) AuditNotes() (r string, exists bool) {
+	v := m.audit_notes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditNotes returns the old "audit_notes" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAuditNotes(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditNotes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditNotes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditNotes: %w", err)
+	}
+	return oldValue.AuditNotes, nil
+}
+
+// ClearAuditNotes clears the value of the "audit_notes" field.
+func (m *MemberDepositOrderAuditMutation) ClearAuditNotes() {
+	m.audit_notes = nil
+	m.clearedFields[memberdepositorderaudit.FieldAuditNotes] = struct{}{}
+}
+
+// AuditNotesCleared returns if the "audit_notes" field was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) AuditNotesCleared() bool {
+	_, ok := m.clearedFields[memberdepositorderaudit.FieldAuditNotes]
+	return ok
+}
+
+// ResetAuditNotes resets all changes to the "audit_notes" field.
+func (m *MemberDepositOrderAuditMutation) ResetAuditNotes() {
+	m.audit_notes = nil
+	delete(m.clearedFields, memberdepositorderaudit.FieldAuditNotes)
+}
+
+// SetAuditUsername sets the "audit_username" field.
+func (m *MemberDepositOrderAuditMutation) SetAuditUsername(s string) {
+	m.audit_username = &s
+}
+
+// AuditUsername returns the value of the "audit_username" field in the mutation.
+func (m *MemberDepositOrderAuditMutation) AuditUsername() (r string, exists bool) {
+	v := m.audit_username
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuditUsername returns the old "audit_username" field's value of the MemberDepositOrderAudit entity.
+// If the MemberDepositOrderAudit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberDepositOrderAuditMutation) OldAuditUsername(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuditUsername is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuditUsername requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuditUsername: %w", err)
+	}
+	return oldValue.AuditUsername, nil
+}
+
+// ClearAuditUsername clears the value of the "audit_username" field.
+func (m *MemberDepositOrderAuditMutation) ClearAuditUsername() {
+	m.audit_username = nil
+	m.clearedFields[memberdepositorderaudit.FieldAuditUsername] = struct{}{}
+}
+
+// AuditUsernameCleared returns if the "audit_username" field was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) AuditUsernameCleared() bool {
+	_, ok := m.clearedFields[memberdepositorderaudit.FieldAuditUsername]
+	return ok
+}
+
+// ResetAuditUsername resets all changes to the "audit_username" field.
+func (m *MemberDepositOrderAuditMutation) ResetAuditUsername() {
+	m.audit_username = nil
+	delete(m.clearedFields, memberdepositorderaudit.FieldAuditUsername)
+}
+
+// Where appends a list predicates to the MemberDepositOrderAuditMutation builder.
+func (m *MemberDepositOrderAuditMutation) Where(ps ...predicate.MemberDepositOrderAudit) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MemberDepositOrderAuditMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MemberDepositOrderAuditMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MemberDepositOrderAudit, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MemberDepositOrderAuditMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MemberDepositOrderAuditMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MemberDepositOrderAudit).
+func (m *MemberDepositOrderAuditMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MemberDepositOrderAuditMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, memberdepositorderaudit.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, memberdepositorderaudit.FieldUpdatedAt)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, memberdepositorderaudit.FieldOperatorCode)
+	}
+	if m.order_id != nil {
+		fields = append(fields, memberdepositorderaudit.FieldOrderID)
+	}
+	if m.action != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAction)
+	}
+	if m.stage != nil {
+		fields = append(fields, memberdepositorderaudit.FieldStage)
+	}
+	if m.audit_utype != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUtype)
+	}
+	if m.audit_uid != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUID)
+	}
+	if m.audit_at != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditAt)
+	}
+	if m.audit_ip != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditIP)
+	}
+	if m.audit_notes != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditNotes)
+	}
+	if m.audit_username != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUsername)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MemberDepositOrderAuditMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case memberdepositorderaudit.FieldCreatedAt:
+		return m.CreatedAt()
+	case memberdepositorderaudit.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case memberdepositorderaudit.FieldOperatorCode:
+		return m.OperatorCode()
+	case memberdepositorderaudit.FieldOrderID:
+		return m.OrderID()
+	case memberdepositorderaudit.FieldAction:
+		return m.Action()
+	case memberdepositorderaudit.FieldStage:
+		return m.Stage()
+	case memberdepositorderaudit.FieldAuditUtype:
+		return m.AuditUtype()
+	case memberdepositorderaudit.FieldAuditUID:
+		return m.AuditUID()
+	case memberdepositorderaudit.FieldAuditAt:
+		return m.AuditAt()
+	case memberdepositorderaudit.FieldAuditIP:
+		return m.AuditIP()
+	case memberdepositorderaudit.FieldAuditNotes:
+		return m.AuditNotes()
+	case memberdepositorderaudit.FieldAuditUsername:
+		return m.AuditUsername()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MemberDepositOrderAuditMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case memberdepositorderaudit.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case memberdepositorderaudit.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case memberdepositorderaudit.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case memberdepositorderaudit.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case memberdepositorderaudit.FieldAction:
+		return m.OldAction(ctx)
+	case memberdepositorderaudit.FieldStage:
+		return m.OldStage(ctx)
+	case memberdepositorderaudit.FieldAuditUtype:
+		return m.OldAuditUtype(ctx)
+	case memberdepositorderaudit.FieldAuditUID:
+		return m.OldAuditUID(ctx)
+	case memberdepositorderaudit.FieldAuditAt:
+		return m.OldAuditAt(ctx)
+	case memberdepositorderaudit.FieldAuditIP:
+		return m.OldAuditIP(ctx)
+	case memberdepositorderaudit.FieldAuditNotes:
+		return m.OldAuditNotes(ctx)
+	case memberdepositorderaudit.FieldAuditUsername:
+		return m.OldAuditUsername(ctx)
+	}
+	return nil, fmt.Errorf("unknown MemberDepositOrderAudit field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MemberDepositOrderAuditMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case memberdepositorderaudit.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case memberdepositorderaudit.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case memberdepositorderaudit.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case memberdepositorderaudit.FieldOrderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case memberdepositorderaudit.FieldAction:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case memberdepositorderaudit.FieldStage:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStage(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditUtype:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditUtype(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditUID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditUID(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditAt(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditIP(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditNotes:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditNotes(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditUsername:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuditUsername(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrderAudit field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedFields() []string {
+	var fields []string
+	if m.addorder_id != nil {
+		fields = append(fields, memberdepositorderaudit.FieldOrderID)
+	}
+	if m.addaction != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAction)
+	}
+	if m.addstage != nil {
+		fields = append(fields, memberdepositorderaudit.FieldStage)
+	}
+	if m.addaudit_utype != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUtype)
+	}
+	if m.addaudit_uid != nil {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MemberDepositOrderAuditMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case memberdepositorderaudit.FieldOrderID:
+		return m.AddedOrderID()
+	case memberdepositorderaudit.FieldAction:
+		return m.AddedAction()
+	case memberdepositorderaudit.FieldStage:
+		return m.AddedStage()
+	case memberdepositorderaudit.FieldAuditUtype:
+		return m.AddedAuditUtype()
+	case memberdepositorderaudit.FieldAuditUID:
+		return m.AddedAuditUID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MemberDepositOrderAuditMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case memberdepositorderaudit.FieldOrderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOrderID(v)
+		return nil
+	case memberdepositorderaudit.FieldAction:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAction(v)
+		return nil
+	case memberdepositorderaudit.FieldStage:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStage(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditUtype:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAuditUtype(v)
+		return nil
+	case memberdepositorderaudit.FieldAuditUID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAuditUID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrderAudit numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MemberDepositOrderAuditMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(memberdepositorderaudit.FieldAuditUtype) {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUtype)
+	}
+	if m.FieldCleared(memberdepositorderaudit.FieldAuditUID) {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUID)
+	}
+	if m.FieldCleared(memberdepositorderaudit.FieldAuditAt) {
+		fields = append(fields, memberdepositorderaudit.FieldAuditAt)
+	}
+	if m.FieldCleared(memberdepositorderaudit.FieldAuditIP) {
+		fields = append(fields, memberdepositorderaudit.FieldAuditIP)
+	}
+	if m.FieldCleared(memberdepositorderaudit.FieldAuditNotes) {
+		fields = append(fields, memberdepositorderaudit.FieldAuditNotes)
+	}
+	if m.FieldCleared(memberdepositorderaudit.FieldAuditUsername) {
+		fields = append(fields, memberdepositorderaudit.FieldAuditUsername)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MemberDepositOrderAuditMutation) ClearField(name string) error {
+	switch name {
+	case memberdepositorderaudit.FieldAuditUtype:
+		m.ClearAuditUtype()
+		return nil
+	case memberdepositorderaudit.FieldAuditUID:
+		m.ClearAuditUID()
+		return nil
+	case memberdepositorderaudit.FieldAuditAt:
+		m.ClearAuditAt()
+		return nil
+	case memberdepositorderaudit.FieldAuditIP:
+		m.ClearAuditIP()
+		return nil
+	case memberdepositorderaudit.FieldAuditNotes:
+		m.ClearAuditNotes()
+		return nil
+	case memberdepositorderaudit.FieldAuditUsername:
+		m.ClearAuditUsername()
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrderAudit nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MemberDepositOrderAuditMutation) ResetField(name string) error {
+	switch name {
+	case memberdepositorderaudit.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case memberdepositorderaudit.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case memberdepositorderaudit.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case memberdepositorderaudit.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case memberdepositorderaudit.FieldAction:
+		m.ResetAction()
+		return nil
+	case memberdepositorderaudit.FieldStage:
+		m.ResetStage()
+		return nil
+	case memberdepositorderaudit.FieldAuditUtype:
+		m.ResetAuditUtype()
+		return nil
+	case memberdepositorderaudit.FieldAuditUID:
+		m.ResetAuditUID()
+		return nil
+	case memberdepositorderaudit.FieldAuditAt:
+		m.ResetAuditAt()
+		return nil
+	case memberdepositorderaudit.FieldAuditIP:
+		m.ResetAuditIP()
+		return nil
+	case memberdepositorderaudit.FieldAuditNotes:
+		m.ResetAuditNotes()
+		return nil
+	case memberdepositorderaudit.FieldAuditUsername:
+		m.ResetAuditUsername()
+		return nil
+	}
+	return fmt.Errorf("unknown MemberDepositOrderAudit field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MemberDepositOrderAuditMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MemberDepositOrderAuditMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MemberDepositOrderAuditMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MemberDepositOrderAuditMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MemberDepositOrderAuditMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MemberDepositOrderAudit unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MemberDepositOrderAuditMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MemberDepositOrderAudit edge %s", name)
 }
 
 // MemberFixedLevelMutation represents an operation that mutates the MemberFixedLevel nodes in the graph.

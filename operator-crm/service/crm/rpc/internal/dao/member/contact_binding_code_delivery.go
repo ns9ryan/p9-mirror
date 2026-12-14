@@ -58,10 +58,11 @@ func contactBindingCodeDigest(cryptor *fieldcrypto.Cryptor, operatorCode string,
 }
 
 type PendingContactBindingCode struct {
-	RecordID  int64
-	Target    string
-	Code      string
-	ExpiresAt time.Time
+	RecordID   int64
+	MemberCode string
+	Target     string
+	Code       string
+	ExpiresAt  time.Time
 }
 
 func (service *Service) CreateContactBindingCode(ctx context.Context, memberID int64, channel int32, target string, cryptor *fieldcrypto.Cryptor) (PendingContactBindingCode, error) {
@@ -84,7 +85,8 @@ func (service *Service) CreateContactBindingCode(ctx context.Context, memberID i
 	}
 	pending.Target = target
 	pending.Code = fmt.Sprintf("%06d", randomCode.Int64())
-	err = service.withMemberUpdateTx(ctx, memberID, func(transaction *ent.Tx) error {
+	err = service.withMemberUpdateTx(ctx, memberID, func(transaction *ent.Tx, record *ent.Member) error {
+		pending.MemberCode = record.Code
 		driver := transaction.DialectDriver()
 		lockKey := fmt.Sprintf("member-contact-binding:%s:%d:%d", operatorCode, memberID, channel)
 		if err := driver.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", []any{lockKey}, nil); err != nil {

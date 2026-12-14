@@ -5,6 +5,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
@@ -29,7 +30,11 @@ func NewDeleteLevelLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Delet
 }
 
 // DeleteLevel 删除VIP等级
-func (l *DeleteLevelLogic) DeleteLevel(in *viplevelpb.DeleteVipLevelRequest) (*viplevelpb.DeleteVipLevelResponse, error) {
+func (l *DeleteLevelLogic) DeleteLevel(in *viplevelpb.DeleteVipLevelRequest) (_ *viplevelpb.DeleteVipLevelResponse, auditErr error) {
+	operation := audit.Resource(audit.TargetMemberVIPLevel, in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.vip.level.delete", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
 	if in == nil || in.GetId() <= 0 {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}

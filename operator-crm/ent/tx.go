@@ -18,10 +18,6 @@ type Tx struct {
 	AgentClosure *AgentClosureClient
 	// AgentConfig is the client for interacting with the AgentConfig builders.
 	AgentConfig *AgentConfigClient
-	// AgentDepositOrder is the client for interacting with the AgentDepositOrder builders.
-	AgentDepositOrder *AgentDepositOrderClient
-	// AgentDepositOrderAudit is the client for interacting with the AgentDepositOrderAudit builders.
-	AgentDepositOrderAudit *AgentDepositOrderAuditClient
 	// AgentLevel is the client for interacting with the AgentLevel builders.
 	AgentLevel *AgentLevelClient
 	// AgentLoginLog is the client for interacting with the AgentLoginLog builders.
@@ -40,6 +36,10 @@ type Tx struct {
 	MemberAuth *MemberAuthClient
 	// MemberAutoLevel is the client for interacting with the MemberAutoLevel builders.
 	MemberAutoLevel *MemberAutoLevelClient
+	// MemberDepositOrder is the client for interacting with the MemberDepositOrder builders.
+	MemberDepositOrder *MemberDepositOrderClient
+	// MemberDepositOrderAudit is the client for interacting with the MemberDepositOrderAudit builders.
+	MemberDepositOrderAudit *MemberDepositOrderAuditClient
 	// MemberFixedLevel is the client for interacting with the MemberFixedLevel builders.
 	MemberFixedLevel *MemberFixedLevelClient
 	// MemberFixedLevelAssignment is the client for interacting with the MemberFixedLevelAssignment builders.
@@ -198,8 +198,6 @@ func (tx *Tx) init() {
 	tx.AgentApply = NewAgentApplyClient(tx.config)
 	tx.AgentClosure = NewAgentClosureClient(tx.config)
 	tx.AgentConfig = NewAgentConfigClient(tx.config)
-	tx.AgentDepositOrder = NewAgentDepositOrderClient(tx.config)
-	tx.AgentDepositOrderAudit = NewAgentDepositOrderAuditClient(tx.config)
 	tx.AgentLevel = NewAgentLevelClient(tx.config)
 	tx.AgentLoginLog = NewAgentLoginLogClient(tx.config)
 	tx.AgentOpLog = NewAgentOpLogClient(tx.config)
@@ -209,6 +207,8 @@ func (tx *Tx) init() {
 	tx.Member = NewMemberClient(tx.config)
 	tx.MemberAuth = NewMemberAuthClient(tx.config)
 	tx.MemberAutoLevel = NewMemberAutoLevelClient(tx.config)
+	tx.MemberDepositOrder = NewMemberDepositOrderClient(tx.config)
+	tx.MemberDepositOrderAudit = NewMemberDepositOrderAuditClient(tx.config)
 	tx.MemberFixedLevel = NewMemberFixedLevelClient(tx.config)
 	tx.MemberFixedLevelAssignment = NewMemberFixedLevelAssignmentClient(tx.config)
 	tx.MemberOAuthIdentity = NewMemberOAuthIdentityClient(tx.config)

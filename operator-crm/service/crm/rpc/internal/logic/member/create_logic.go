@@ -15,6 +15,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
@@ -28,6 +29,7 @@ import (
 )
 
 const (
+	memberCreateAction             = "member.create"
 	memberCodeMin            int64 = 100_000_000_000 // 12位会员编号的最小值
 	memberCodeRange          int64 = 900_000_000_000 // 12位会员编号的取值范围
 	memberCodeAttempts             = 10              // 会员编号生成重试次数
@@ -36,9 +38,17 @@ const (
 
 	defaultMemberAvatarID      int64 = 0 // 0表示尚未选择总站头像资源
 	defaultMemberAvatarFrameID int64 = 0 // 0表示尚未选择总站头像框资源
+)
 
-	registerMethodAccount = "account" // TODO: 注册方式枚举统一后替换临时值
-	registerChannelAdmin  = "admin"   // TODO: 注册渠道枚举统一后替换临时值
+const (
+	registerMethodAccount = "account"
+	registerMethodPhone   = "phone"
+	registerMethodEmail   = "email"
+)
+
+const (
+	registerChannelAdmin = "admin"
+	registerChannelH5    = "h5"
 )
 
 // 会员账号仅允许英文字母, 数字, 横杠和下横杠
@@ -64,7 +74,7 @@ func NewCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateLogi
 }
 
 // Create 创建会员
-func (l *CreateLogic) Create(in *memberpb.CreateMemberRequest) (*memberpb.CreateMemberResponse, error) {
+func (l *CreateLogic) Create(in *memberpb.CreateMemberRequest) (resp *memberpb.CreateMemberResponse, err error) {
 	// 校验分站运营身份和当前厅
 	if _, ok := ctxdata.OperatorClaimsFromCtx(l.ctx); !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
@@ -72,13 +82,25 @@ func (l *CreateLogic) Create(in *memberpb.CreateMemberRequest) (*memberpb.Create
 
 	// 规范化并校验输入
 	account := strings.TrimSpace(in.GetAccount())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, memberCreateAction, &err, func(error) audit.Operation {
+		var operation audit.Operation
+		if resp != nil {
+			operation = memberAuditTarget(resp.GetCode())
+			operation.After = map[string]string{
+				"memberId":   strconv.FormatInt(resp.GetId(), 10),
+				"memberCode": resp.GetCode(),
+				"agentId":    strconv.FormatInt(in.GetAgentId(), 10),
+			}
+		}
+		return operation
+	})()
 	password := in.GetPassword()
 	if !validMemberAccount(account) || !validMemberPassword(password) || in.GetAgentId() <= 0 {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}
 
 	// 处理会员昵称
-	nickname, err := l.resolveNickname(in.GetNickname(), account)
+	nickname, err := resolveNickname(l.svcCtx, in.GetNickname(), account)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +131,8 @@ func (l *CreateLogic) Create(in *memberpb.CreateMemberRequest) (*memberpb.Create
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
-
+	udid := ctxdata.UdidFromCtx(l.ctx)
+	clientIP := ctxdata.ClientIPFromCtx(l.ctx)
 	// 会员及代理统计必须在同一事务中更新
 	var created *ent.Member
 	err = dao.WithTx(l.ctx, l.svcCtx.DB, func(tx *ent.Tx) error {
@@ -123,15 +146,17 @@ func (l *CreateLogic) Create(in *memberpb.CreateMemberRequest) (*memberpb.Create
 		}
 
 		createdMember, err := l.createMemberTx(tx, memberdao.CreateParams{
-			AgentID:         in.GetAgentId(),            // 会员所属分层代理ID
-			Account:         &account,                   // 会员登录账号
-			PasswordHash:    &passwordHash,              // 登录密码单向哈希
-			Nickname:        nickname,                   // 会员昵称
-			AvatarID:        defaultMemberAvatarID,      // 会员头像URL
-			AvatarFrameID:   defaultMemberAvatarFrameID, // 会员头像框URL
-			Remark:          remark,                     // 后台会员备注
-			RegisterMethod:  registerMethodAccount,      // 注册方式
-			RegisterChannel: registerChannelAdmin,       // 注册渠道
+			AgentID:            in.GetAgentId(),            // 会员所属分层代理ID
+			Account:            &account,                   // 会员登录账号
+			PasswordHash:       &passwordHash,              // 登录密码单向哈希
+			Nickname:           nickname,                   // 会员昵称
+			AvatarID:           defaultMemberAvatarID,      // 会员头像URL
+			AvatarFrameID:      defaultMemberAvatarFrameID, // 会员头像框URL
+			Remark:             remark,                     // 后台会员备注
+			RegisterMethod:     registerMethodAccount,      // 注册方式
+			RegisterChannel:    registerChannelAdmin,       // 注册渠道
+			RegisterIP:         &clientIP,                  // 注册IP
+			RegisterDeviceCode: &udid,                      // 设备唯一标识
 		})
 		if err != nil {
 			return err
@@ -211,14 +236,18 @@ func generateMemberInviteCode(ctx context.Context, tx *ent.Tx, memberDAO *member
 }
 
 // 显式传入的昵称会保留，空值才查询昵称池
-func (l *CreateLogic) resolveNickname(value, account string) (string, error) {
+func resolveNickname(svcCtx *svc.ServiceContext, value, account string) (string, error) {
+	return resolveNicknameWithContext(context.Background(), svcCtx, value, account)
+}
+
+func resolveNicknameWithContext(ctx context.Context, svcCtx *svc.ServiceContext, value, account string) (string, error) {
 	nickname := strings.TrimSpace(value)
 	if nickname == "" {
 		// 昵称库为空时沿用账号兜底，RPC 异常明确返回。
-		if l.svcCtx.Nicknames == nil {
+		if svcCtx.Nicknames == nil {
 			return "", status.Error(codes.Unavailable, "platform-base nickname RPC is not configured")
 		}
-		result, err := l.svcCtx.Nicknames.Random(l.ctx, &nicknamepb.RandomNicknameRequest{})
+		result, err := svcCtx.Nicknames.Random(ctx, &nicknamepb.RandomNicknameRequest{})
 		if err != nil {
 			if status.Code(err) != codes.NotFound {
 				return "", err

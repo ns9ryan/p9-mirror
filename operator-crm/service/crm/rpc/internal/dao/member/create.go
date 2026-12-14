@@ -61,6 +61,20 @@ func (*Service) UsernameExistsTx(ctx context.Context, tx *ent.Tx, account string
 		Exist(ctx)
 }
 
+// EmailExistsTx 检查当前厅的会员邮箱是否存在
+func (*Service) EmailExistsTx(ctx context.Context, tx *ent.Tx, emailLookupHash string) (bool, error) {
+	return tx.MemberAuth.Query().
+		Where(memberauth.EmailLookupHashEQ(emailLookupHash)).
+		Exist(ctx)
+}
+
+// MobileExistsTx 检查当前厅的会员手机号是否存在
+func (*Service) MobileExistsTx(ctx context.Context, tx *ent.Tx, phoneLookupHash string) (bool, error) {
+	return tx.MemberAuth.Query().
+		Where(memberauth.PhoneLookupHashEQ(phoneLookupHash)).
+		Exist(ctx)
+}
+
 // CreateTx 在事务中创建会员及初始业务记录
 func (s *Service) CreateTx(ctx context.Context, tx *ent.Tx, in CreateParams) (*ent.Member, error) {
 	m, err := s.CreateIdentityTx(ctx, tx, in)

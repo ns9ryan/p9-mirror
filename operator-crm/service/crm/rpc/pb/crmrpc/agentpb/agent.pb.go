@@ -2164,14 +2164,10 @@ type AddAgentApplyReq struct {
 	RegisterSource int32 `protobuf:"varint,4,opt,name=register_source,json=registerSource,proto3" json:"register_source,omitempty"`
 	// 申请占成比例，百分比 0~100
 	ApplyShareRate int32 `protobuf:"varint,5,opt,name=apply_share_rate,json=applyShareRate,proto3" json:"apply_share_rate,omitempty"`
-	// 使用会员账号
-	MemberAccount string `protobuf:"bytes,6,opt,name=member_account,json=memberAccount,proto3" json:"member_account,omitempty"`
 	// 使用会员编码
 	MemberCode string `protobuf:"bytes,7,opt,name=member_code,json=memberCode,proto3" json:"member_code,omitempty"`
 	// 申请备注，可选
-	ApplyRemark string `protobuf:"bytes,8,opt,name=apply_remark,json=applyRemark,proto3" json:"apply_remark,omitempty"`
-	// 注册 IP，必填
-	RegisterIp    string `protobuf:"bytes,9,opt,name=register_ip,json=registerIp,proto3" json:"register_ip,omitempty"`
+	ApplyRemark   string `protobuf:"bytes,8,opt,name=apply_remark,json=applyRemark,proto3" json:"apply_remark,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2241,13 +2237,6 @@ func (x *AddAgentApplyReq) GetApplyShareRate() int32 {
 	return 0
 }
 
-func (x *AddAgentApplyReq) GetMemberAccount() string {
-	if x != nil {
-		return x.MemberAccount
-	}
-	return ""
-}
-
 func (x *AddAgentApplyReq) GetMemberCode() string {
 	if x != nil {
 		return x.MemberCode
@@ -2258,13 +2247,6 @@ func (x *AddAgentApplyReq) GetMemberCode() string {
 func (x *AddAgentApplyReq) GetApplyRemark() string {
 	if x != nil {
 		return x.ApplyRemark
-	}
-	return ""
-}
-
-func (x *AddAgentApplyReq) GetRegisterIp() string {
-	if x != nil {
-		return x.RegisterIp
 	}
 	return ""
 }
@@ -4752,19 +4734,16 @@ const file_types_agent_proto_rawDesc = "" +
 	"levelAlias\x12,\n" +
 	"\x12direct_agent_count\x18\x06 \x01(\x03R\x10directAgentCount\"F\n" +
 	"\x12TreeNodeAgentsResp\x120\n" +
-	"\x04list\x18\x01 \x03(\v2\x1c.crm_agent.TreeNodeAgentItemR\x04list\"\xbf\x02\n" +
+	"\x04list\x18\x01 \x03(\v2\x1c.crm_agent.TreeNodeAgentItemR\x04list\"\xf7\x01\n" +
 	"\x10AddAgentApplyReq\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x1a\n" +
 	"\brealname\x18\x02 \x01(\tR\brealname\x12\x16\n" +
 	"\x06mobile\x18\x03 \x01(\tR\x06mobile\x12'\n" +
 	"\x0fregister_source\x18\x04 \x01(\x05R\x0eregisterSource\x12(\n" +
-	"\x10apply_share_rate\x18\x05 \x01(\x05R\x0eapplyShareRate\x12%\n" +
-	"\x0emember_account\x18\x06 \x01(\tR\rmemberAccount\x12\x1f\n" +
+	"\x10apply_share_rate\x18\x05 \x01(\x05R\x0eapplyShareRate\x12\x1f\n" +
 	"\vmember_code\x18\a \x01(\tR\n" +
 	"memberCode\x12!\n" +
-	"\fapply_remark\x18\b \x01(\tR\vapplyRemark\x12\x1f\n" +
-	"\vregister_ip\x18\t \x01(\tR\n" +
-	"registerIp\"\x86\x04\n" +
+	"\fapply_remark\x18\b \x01(\tR\vapplyRemark\"\x86\x04\n" +
 	"\x0eAgentApplyItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x1a\n" +

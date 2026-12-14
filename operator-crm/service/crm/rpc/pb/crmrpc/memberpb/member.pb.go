@@ -853,13 +853,37 @@ func (x *CreateMemberResponse) GetMemberGlobalId() string {
 
 // 会员 H5 账号注册请求
 type RegisterMemberRequest struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	Account  string                 `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
-	Password string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	// H5 API 在服务端解析的所属代理 ID。
-	AgentId       int64 `protobuf:"varint,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 登录密码, sha256 哈希值 **必填**
+	Password string `protobuf:"bytes,1,opt,name=password,proto3" json:"password,omitempty"`
+	// 用户名即账号, 可选参数 **非必填**
+	Username *string `protobuf:"bytes,2,opt,name=username,proto3,oneof" json:"username,omitempty"`
+	// 推广码, 用于确定真正的上级代理 **非必填**
+	PromoCode *string `protobuf:"bytes,4,opt,name=promo_code,json=promoCode,proto3,oneof" json:"promo_code,omitempty"`
+	// 邮箱地址 **非必填**
+	Email *string `protobuf:"bytes,5,opt,name=email,proto3,oneof" json:"email,omitempty"`
+	// 手机号国家区号(如: +1, +86) **非必填**
+	PhoneCc *string `protobuf:"bytes,6,opt,name=phone_cc,json=phoneCc,proto3,oneof" json:"phone_cc,omitempty"`
+	// 手机号码 **非必填**
+	PhoneNo *string `protobuf:"bytes,7,opt,name=phone_no,json=phoneNo,proto3,oneof" json:"phone_no,omitempty"`
+	// 安全验证码(邮箱或手机号验证码) **非必填**  已取消手机、邮箱验证，保留接口注释
+	// optional string security_code = 8;
+	// 验证码 ID, 用于图形验证码 **非必填**
+	CaptchaId *string `protobuf:"bytes,10,opt,name=captcha_id,json=captchaId,proto3,oneof" json:"captcha_id,omitempty"`
+	// 验证码值, 用于图形验证码 **非必填**
+	CaptchaValue *string `protobuf:"bytes,11,opt,name=captcha_value,json=captchaValue,proto3,oneof" json:"captcha_value,omitempty"`
+	// 注册渠道, 如 h5, app 等 **非必填**
+	RegisterChannel *string `protobuf:"bytes,16,opt,name=register_channel,json=registerChannel,proto3,oneof" json:"register_channel,omitempty"`
+	// 注册域名, 如 h5.example.com **非必填**
+	RegisterDomain *string `protobuf:"bytes,17,opt,name=register_domain,json=registerDomain,proto3,oneof" json:"register_domain,omitempty"`
+	// IP 注册限制
+	IpMemberRegisterLimit int32 `protobuf:"varint,20,opt,name=ip_member_register_limit,json=ipMemberRegisterLimit,proto3" json:"ip_member_register_limit,omitempty"`
+	// 注册验证码模式
+	RegisterCaptchaMode int32 `protobuf:"varint,21,opt,name=register_captcha_mode,json=registerCaptchaMode,proto3" json:"register_captcha_mode,omitempty"`
+	// 代理可管理的会员数上限，默认 0 表示不限制
+	AgentMemberLimit int32 `protobuf:"varint,22,opt,name=agent_member_limit,json=agentMemberLimit,proto3" json:"agent_member_limit,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RegisterMemberRequest) Reset() {
@@ -892,13 +916,6 @@ func (*RegisterMemberRequest) Descriptor() ([]byte, []int) {
 	return file_types_member_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *RegisterMemberRequest) GetAccount() string {
-	if x != nil {
-		return x.Account
-	}
-	return ""
-}
-
 func (x *RegisterMemberRequest) GetPassword() string {
 	if x != nil {
 		return x.Password
@@ -906,20 +923,99 @@ func (x *RegisterMemberRequest) GetPassword() string {
 	return ""
 }
 
-func (x *RegisterMemberRequest) GetAgentId() int64 {
+func (x *RegisterMemberRequest) GetUsername() string {
+	if x != nil && x.Username != nil {
+		return *x.Username
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetPromoCode() string {
+	if x != nil && x.PromoCode != nil {
+		return *x.PromoCode
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetEmail() string {
+	if x != nil && x.Email != nil {
+		return *x.Email
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetPhoneCc() string {
+	if x != nil && x.PhoneCc != nil {
+		return *x.PhoneCc
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetPhoneNo() string {
+	if x != nil && x.PhoneNo != nil {
+		return *x.PhoneNo
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetCaptchaId() string {
+	if x != nil && x.CaptchaId != nil {
+		return *x.CaptchaId
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetCaptchaValue() string {
+	if x != nil && x.CaptchaValue != nil {
+		return *x.CaptchaValue
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetRegisterChannel() string {
+	if x != nil && x.RegisterChannel != nil {
+		return *x.RegisterChannel
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetRegisterDomain() string {
+	if x != nil && x.RegisterDomain != nil {
+		return *x.RegisterDomain
+	}
+	return ""
+}
+
+func (x *RegisterMemberRequest) GetIpMemberRegisterLimit() int32 {
 	if x != nil {
-		return x.AgentId
+		return x.IpMemberRegisterLimit
+	}
+	return 0
+}
+
+func (x *RegisterMemberRequest) GetRegisterCaptchaMode() int32 {
+	if x != nil {
+		return x.RegisterCaptchaMode
+	}
+	return 0
+}
+
+func (x *RegisterMemberRequest) GetAgentMemberLimit() int32 {
+	if x != nil {
+		return x.AgentMemberLimit
 	}
 	return 0
 }
 
 // 会员 H5 注册响应
 type RegisterMemberResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 会员数据库主键
-	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	MemberGlobalId string                 `protobuf:"bytes,2,opt,name=member_global_id,json=memberGlobalId,proto3" json:"member_global_id,omitempty"`
 	// 12 位会员对外编号
-	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Code string `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	// 一次性登录凭证
+	Token         string `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -961,9 +1057,23 @@ func (x *RegisterMemberResponse) GetId() int64 {
 	return 0
 }
 
+func (x *RegisterMemberResponse) GetMemberGlobalId() string {
+	if x != nil {
+		return x.MemberGlobalId
+	}
+	return ""
+}
+
 func (x *RegisterMemberResponse) GetCode() string {
 	if x != nil {
 		return x.Code
+	}
+	return ""
+}
+
+func (x *RegisterMemberResponse) GetToken() string {
+	if x != nil {
+		return x.Token
 	}
 	return ""
 }
@@ -1470,7 +1580,9 @@ func (x *ListMembersResponse) GetList() []*MemberListItem {
 type GetMemberDetailRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 会员数据库主键
-	MemberId      int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	MemberId int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	// 12 位会员对外编号
+	MemberCode    *string `protobuf:"bytes,2,opt,name=member_code,json=memberCode,proto3,oneof" json:"member_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1510,6 +1622,13 @@ func (x *GetMemberDetailRequest) GetMemberId() int64 {
 		return x.MemberId
 	}
 	return 0
+}
+
+func (x *GetMemberDetailRequest) GetMemberCode() string {
+	if x != nil && x.MemberCode != nil {
+		return *x.MemberCode
+	}
+	return ""
 }
 
 // 获取会员详情响应
@@ -2641,8 +2760,12 @@ type GetMemberBasicInfoResponse struct {
 	Code               string                 `protobuf:"bytes,9,opt,name=code,proto3" json:"code,omitempty"`
 	Id                 int64                  `protobuf:"varint,10,opt,name=id,proto3" json:"id,omitempty"`
 	GlobalId           string                 `protobuf:"bytes,11,opt,name=global_id,json=globalId,proto3" json:"global_id,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// VIP 等级编号（member.vip_level_id → member_vip_level.level 解析值，未关联时为 0）
+	VipLevel int64 `protobuf:"varint,12,opt,name=vip_level,json=vipLevel,proto3" json:"vip_level,omitempty"`
+	// 注册时间，Unix 毫秒时间戳（member.created_at）
+	RegisteredAt  int64 `protobuf:"varint,13,opt,name=registered_at,json=registeredAt,proto3" json:"registered_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetMemberBasicInfoResponse) Reset() {
@@ -2750,6 +2873,20 @@ func (x *GetMemberBasicInfoResponse) GetGlobalId() string {
 		return x.GlobalId
 	}
 	return ""
+}
+
+func (x *GetMemberBasicInfoResponse) GetVipLevel() int64 {
+	if x != nil {
+		return x.VipLevel
+	}
+	return 0
+}
+
+func (x *GetMemberBasicInfoResponse) GetRegisteredAt() int64 {
+	if x != nil {
+		return x.RegisteredAt
+	}
+	return 0
 }
 
 type GetMemberVerificationStatusResponse struct {
@@ -2897,12 +3034,13 @@ func (x *BatchCreateMembersRequest) GetAgentId() int64 {
 }
 
 type BatchCreatedMember struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
-	Account       string                 `protobuf:"bytes,3,opt,name=account,proto3" json:"account,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Code           string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Account        string                 `protobuf:"bytes,3,opt,name=account,proto3" json:"account,omitempty"`
+	MemberGlobalId string                 `protobuf:"bytes,4,opt,name=member_global_id,json=memberGlobalId,proto3" json:"member_global_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *BatchCreatedMember) Reset() {
@@ -2952,6 +3090,13 @@ func (x *BatchCreatedMember) GetCode() string {
 func (x *BatchCreatedMember) GetAccount() string {
 	if x != nil {
 		return x.Account
+	}
+	return ""
+}
+
+func (x *BatchCreatedMember) GetMemberGlobalId() string {
+	if x != nil {
+		return x.MemberGlobalId
 	}
 	return ""
 }
@@ -3565,11 +3710,9 @@ type TaskGlobalConfig struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	AutoLevelIds     []int64                `protobuf:"varint,1,rep,packed,name=auto_level_ids,json=autoLevelIds,proto3" json:"auto_level_ids,omitempty"`    // 会员自动层级过滤条件，使用自动层级ID列表
 	FixedLevelIds    []int64                `protobuf:"varint,2,rep,packed,name=fixed_level_ids,json=fixedLevelIds,proto3" json:"fixed_level_ids,omitempty"` // 会员固定层级过滤条件，使用固定层级ID列表
-	MemberTagIds     []int64                `protobuf:"varint,3,rep,packed,name=member_tag_ids,json=memberTagIds,proto3" json:"member_tag_ids,omitempty"`    // 会员标签过滤条件，使用标签ID列表
+	ClientTypes      []int64                `protobuf:"varint,3,rep,packed,name=client_types,json=clientTypes,proto3" json:"client_types,omitempty"`         // 客户端类型过滤条件，使用客户端类型ID列表
 	TurnoverMultiple int32                  `protobuf:"varint,4,opt,name=turnover_multiple,json=turnoverMultiple,proto3" json:"turnover_multiple,omitempty"` // 完成任务需要的洗码倍数要求
-	ClientTypes      int32                  `protobuf:"varint,5,opt,name=client_types,json=clientTypes,proto3" json:"client_types,omitempty"`                // 支持的客户端类型（位运算）：1=PC_WEB，2=MOBILE_WEB，4=ANDROID_APP，8=IOS_APP
-	LimitsApply      string                 `protobuf:"bytes,6,opt,name=limits_apply,json=limitsApply,proto3" json:"limits_apply,omitempty"`                 // 终端限制：NONE=不限制，DEVICE_ID=同设备号限领取一次，BROWSER=同浏览器限领取一次，ALL=全选
-	CostIncluded     bool                   `protobuf:"varint,7,opt,name=cost_included,json=costIncluded,proto3" json:"cost_included,omitempty"`             // 任务奖励是否计入成本：true=计入，false=不计入
+	LimitDevice      bool                   `protobuf:"varint,5,opt,name=limit_device,json=limitDevice,proto3" json:"limit_device,omitempty"`                // 设备限制：true=限制，false=不限制
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -3618,9 +3761,9 @@ func (x *TaskGlobalConfig) GetFixedLevelIds() []int64 {
 	return nil
 }
 
-func (x *TaskGlobalConfig) GetMemberTagIds() []int64 {
+func (x *TaskGlobalConfig) GetClientTypes() []int64 {
 	if x != nil {
-		return x.MemberTagIds
+		return x.ClientTypes
 	}
 	return nil
 }
@@ -3632,23 +3775,9 @@ func (x *TaskGlobalConfig) GetTurnoverMultiple() int32 {
 	return 0
 }
 
-func (x *TaskGlobalConfig) GetClientTypes() int32 {
+func (x *TaskGlobalConfig) GetLimitDevice() bool {
 	if x != nil {
-		return x.ClientTypes
-	}
-	return 0
-}
-
-func (x *TaskGlobalConfig) GetLimitsApply() string {
-	if x != nil {
-		return x.LimitsApply
-	}
-	return ""
-}
-
-func (x *TaskGlobalConfig) GetCostIncluded() bool {
-	if x != nil {
-		return x.CostIncluded
+		return x.LimitDevice
 	}
 	return false
 }
@@ -3767,6 +3896,455 @@ func (x *CheckMemberTaskGlobalConfigResp) GetReason() string {
 	return ""
 }
 
+// MemberLoginRequest 会员登录请求
+type MemberLoginRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 登录账号
+	Account string `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	// 登录密码（sha256 哈希值）
+	Password      string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemberLoginRequest) Reset() {
+	*x = MemberLoginRequest{}
+	mi := &file_types_member_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemberLoginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemberLoginRequest) ProtoMessage() {}
+
+func (x *MemberLoginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemberLoginRequest.ProtoReflect.Descriptor instead.
+func (*MemberLoginRequest) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *MemberLoginRequest) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+func (x *MemberLoginRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+// MemberTokenInfo 会员访问令牌与刷新令牌
+type MemberTokenInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	Expire        int64                  `protobuf:"varint,3,opt,name=expire,proto3" json:"expire,omitempty"`
+	RefreshExpire int64                  `protobuf:"varint,4,opt,name=refresh_expire,json=refreshExpire,proto3" json:"refresh_expire,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemberTokenInfo) Reset() {
+	*x = MemberTokenInfo{}
+	mi := &file_types_member_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemberTokenInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemberTokenInfo) ProtoMessage() {}
+
+func (x *MemberTokenInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemberTokenInfo.ProtoReflect.Descriptor instead.
+func (*MemberTokenInfo) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *MemberTokenInfo) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *MemberTokenInfo) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+func (x *MemberTokenInfo) GetExpire() int64 {
+	if x != nil {
+		return x.Expire
+	}
+	return 0
+}
+
+func (x *MemberTokenInfo) GetRefreshExpire() int64 {
+	if x != nil {
+		return x.RefreshExpire
+	}
+	return 0
+}
+
+// MemberPublic 登录后返回的会员公开信息
+type MemberPublic struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Account        string                 `protobuf:"bytes,2,opt,name=account,proto3" json:"account,omitempty"`
+	Code           string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	Nickname       string                 `protobuf:"bytes,4,opt,name=nickname,proto3" json:"nickname,omitempty"`
+	Status         int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
+	OperatorCode   string                 `protobuf:"bytes,6,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"`
+	CreatedAt      int64                  `protobuf:"varint,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	LastLoginAt    int64                  `protobuf:"varint,8,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
+	Phone          *string                `protobuf:"bytes,9,opt,name=phone,proto3,oneof" json:"phone,omitempty"`
+	Email          *string                `protobuf:"bytes,10,opt,name=email,proto3,oneof" json:"email,omitempty"`
+	MemberGlobalId string                 `protobuf:"bytes,11,opt,name=member_global_id,json=memberGlobalId,proto3" json:"member_global_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MemberPublic) Reset() {
+	*x = MemberPublic{}
+	mi := &file_types_member_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemberPublic) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemberPublic) ProtoMessage() {}
+
+func (x *MemberPublic) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemberPublic.ProtoReflect.Descriptor instead.
+func (*MemberPublic) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *MemberPublic) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *MemberPublic) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+func (x *MemberPublic) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *MemberPublic) GetNickname() string {
+	if x != nil {
+		return x.Nickname
+	}
+	return ""
+}
+
+func (x *MemberPublic) GetStatus() int32 {
+	if x != nil {
+		return x.Status
+	}
+	return 0
+}
+
+func (x *MemberPublic) GetOperatorCode() string {
+	if x != nil {
+		return x.OperatorCode
+	}
+	return ""
+}
+
+func (x *MemberPublic) GetCreatedAt() int64 {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return 0
+}
+
+func (x *MemberPublic) GetLastLoginAt() int64 {
+	if x != nil {
+		return x.LastLoginAt
+	}
+	return 0
+}
+
+func (x *MemberPublic) GetPhone() string {
+	if x != nil && x.Phone != nil {
+		return *x.Phone
+	}
+	return ""
+}
+
+func (x *MemberPublic) GetEmail() string {
+	if x != nil && x.Email != nil {
+		return *x.Email
+	}
+	return ""
+}
+
+func (x *MemberPublic) GetMemberGlobalId() string {
+	if x != nil {
+		return x.MemberGlobalId
+	}
+	return ""
+}
+
+// MemberLoginResponse 会员登录响应
+type MemberLoginResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         *MemberTokenInfo       `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	Member        *MemberPublic          `protobuf:"bytes,2,opt,name=member,proto3" json:"member,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemberLoginResponse) Reset() {
+	*x = MemberLoginResponse{}
+	mi := &file_types_member_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemberLoginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemberLoginResponse) ProtoMessage() {}
+
+func (x *MemberLoginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemberLoginResponse.ProtoReflect.Descriptor instead.
+func (*MemberLoginResponse) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *MemberLoginResponse) GetToken() *MemberTokenInfo {
+	if x != nil {
+		return x.Token
+	}
+	return nil
+}
+
+func (x *MemberLoginResponse) GetMember() *MemberPublic {
+	if x != nil {
+		return x.Member
+	}
+	return nil
+}
+
+// 批量查询会员对外编号请求
+type BatchGetMemberCodesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// CRM 会员数据库主键列表, 最多 100 个
+	MemberIds     []int64 `protobuf:"varint,1,rep,packed,name=member_ids,json=memberIds,proto3" json:"member_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetMemberCodesRequest) Reset() {
+	*x = BatchGetMemberCodesRequest{}
+	mi := &file_types_member_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetMemberCodesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetMemberCodesRequest) ProtoMessage() {}
+
+func (x *BatchGetMemberCodesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetMemberCodesRequest.ProtoReflect.Descriptor instead.
+func (*BatchGetMemberCodesRequest) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *BatchGetMemberCodesRequest) GetMemberIds() []int64 {
+	if x != nil {
+		return x.MemberIds
+	}
+	return nil
+}
+
+// 会员编号信息
+type MemberCodeItem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// CRM 会员数据库主键
+	MemberId int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	// 会员对外编号
+	MemberCode    string `protobuf:"bytes,2,opt,name=member_code,json=memberCode,proto3" json:"member_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemberCodeItem) Reset() {
+	*x = MemberCodeItem{}
+	mi := &file_types_member_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemberCodeItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemberCodeItem) ProtoMessage() {}
+
+func (x *MemberCodeItem) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemberCodeItem.ProtoReflect.Descriptor instead.
+func (*MemberCodeItem) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *MemberCodeItem) GetMemberId() int64 {
+	if x != nil {
+		return x.MemberId
+	}
+	return 0
+}
+
+func (x *MemberCodeItem) GetMemberCode() string {
+	if x != nil {
+		return x.MemberCode
+	}
+	return ""
+}
+
+// 批量查询会员对外编号响应
+type BatchGetMemberCodesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 查询到的会员, 未找到的 ID 不返回, 不保证顺序
+	Members       []*MemberCodeItem `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetMemberCodesResponse) Reset() {
+	*x = BatchGetMemberCodesResponse{}
+	mi := &file_types_member_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetMemberCodesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetMemberCodesResponse) ProtoMessage() {}
+
+func (x *BatchGetMemberCodesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_types_member_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetMemberCodesResponse.ProtoReflect.Descriptor instead.
+func (*BatchGetMemberCodesResponse) Descriptor() ([]byte, []int) {
+	return file_types_member_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *BatchGetMemberCodesResponse) GetMembers() []*MemberCodeItem {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
 var File_types_member_proto protoreflect.FileDescriptor
 
 const file_types_member_proto_rawDesc = "" +
@@ -3821,14 +4399,38 @@ const file_types_member_proto_rawDesc = "" +
 	"\x14CreateMemberResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12(\n" +
-	"\x10member_global_id\x18\x03 \x01(\tR\x0ememberGlobalId\"h\n" +
-	"\x15RegisterMemberRequest\x12\x18\n" +
-	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\x19\n" +
-	"\bagent_id\x18\x03 \x01(\x03R\aagentId\"<\n" +
+	"\x10member_global_id\x18\x03 \x01(\tR\x0ememberGlobalId\"\xa4\x05\n" +
+	"\x15RegisterMemberRequest\x12\x1a\n" +
+	"\bpassword\x18\x01 \x01(\tR\bpassword\x12\x1f\n" +
+	"\busername\x18\x02 \x01(\tH\x00R\busername\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"promo_code\x18\x04 \x01(\tH\x01R\tpromoCode\x88\x01\x01\x12\x19\n" +
+	"\x05email\x18\x05 \x01(\tH\x02R\x05email\x88\x01\x01\x12\x1e\n" +
+	"\bphone_cc\x18\x06 \x01(\tH\x03R\aphoneCc\x88\x01\x01\x12\x1e\n" +
+	"\bphone_no\x18\a \x01(\tH\x04R\aphoneNo\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"captcha_id\x18\n" +
+	" \x01(\tH\x05R\tcaptchaId\x88\x01\x01\x12(\n" +
+	"\rcaptcha_value\x18\v \x01(\tH\x06R\fcaptchaValue\x88\x01\x01\x12.\n" +
+	"\x10register_channel\x18\x10 \x01(\tH\aR\x0fregisterChannel\x88\x01\x01\x12,\n" +
+	"\x0fregister_domain\x18\x11 \x01(\tH\bR\x0eregisterDomain\x88\x01\x01\x127\n" +
+	"\x18ip_member_register_limit\x18\x14 \x01(\x05R\x15ipMemberRegisterLimit\x122\n" +
+	"\x15register_captcha_mode\x18\x15 \x01(\x05R\x13registerCaptchaMode\x12,\n" +
+	"\x12agent_member_limit\x18\x16 \x01(\x05R\x10agentMemberLimitB\v\n" +
+	"\t_usernameB\r\n" +
+	"\v_promo_codeB\b\n" +
+	"\x06_emailB\v\n" +
+	"\t_phone_ccB\v\n" +
+	"\t_phone_noB\r\n" +
+	"\v_captcha_idB\x10\n" +
+	"\x0e_captcha_valueB\x13\n" +
+	"\x11_register_channelB\x12\n" +
+	"\x10_register_domain\"|\n" +
 	"\x16RegisterMemberResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\tR\x04code\"\xd7\x06\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12(\n" +
+	"\x10member_global_id\x18\x02 \x01(\tR\x0ememberGlobalId\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12\x14\n" +
+	"\x05token\x18\x04 \x01(\tR\x05token\"\xd7\x06\n" +
 	"\x12ListMembersRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x03R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x03R\bpageSize\x12\x18\n" +
@@ -3892,9 +4494,12 @@ const file_types_member_proto_rawDesc = "" +
 	"\a_remark\"[\n" +
 	"\x13ListMembersResponse\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12.\n" +
-	"\x04list\x18\x02 \x03(\v2\x1a.crm_member.MemberListItemR\x04list\"5\n" +
+	"\x04list\x18\x02 \x03(\v2\x1a.crm_member.MemberListItemR\x04list\"k\n" +
 	"\x16GetMemberDetailRequest\x12\x1b\n" +
-	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\"\xf8\t\n" +
+	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12$\n" +
+	"\vmember_code\x18\x02 \x01(\tH\x00R\n" +
+	"memberCode\x88\x01\x01B\x0e\n" +
+	"\f_member_code\"\xf8\t\n" +
 	"\x17GetMemberDetailResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12(\n" +
 	"\x10member_global_id\x18\x02 \x01(\tR\x0ememberGlobalId\x12\x12\n" +
@@ -4001,7 +4606,7 @@ const file_types_member_proto_rawDesc = "" +
 	"\x17GetMemberContextRequest\x12\x1b\n" +
 	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12\x1f\n" +
 	"\vmember_code\x18\x02 \x01(\tR\n" +
-	"memberCode\"\xf0\x03\n" +
+	"memberCode\"\xb2\x04\n" +
 	"\x1aGetMemberBasicInfoResponse\x12\x1d\n" +
 	"\n" +
 	"auto_level\x18\x01 \x01(\x03R\tautoLevel\x12!\n" +
@@ -4016,7 +4621,9 @@ const file_types_member_proto_rawDesc = "" +
 	"\x04code\x18\t \x01(\tR\x04code\x12\x0e\n" +
 	"\x02id\x18\n" +
 	" \x01(\x03R\x02id\x12\x1b\n" +
-	"\tglobal_id\x18\v \x01(\tR\bglobalIdB\x0e\n" +
+	"\tglobal_id\x18\v \x01(\tR\bglobalId\x12\x1b\n" +
+	"\tvip_level\x18\f \x01(\x03R\bvipLevel\x12#\n" +
+	"\rregistered_at\x18\r \x01(\x03R\fregisteredAtB\x0e\n" +
 	"\f_register_ipB\x17\n" +
 	"\x15_register_device_codeB\x13\n" +
 	"\x11_agent_account_idB\x14\n" +
@@ -4034,11 +4641,12 @@ const file_types_member_proto_rawDesc = "" +
 	"\x0eaccount_prefix\x18\x01 \x01(\tR\raccountPrefix\x12%\n" +
 	"\x0eaccount_suffix\x18\x02 \x01(\tR\raccountSuffix\x12\x14\n" +
 	"\x05count\x18\x03 \x01(\x05R\x05count\x12\x19\n" +
-	"\bagent_id\x18\x04 \x01(\x03R\aagentId\"R\n" +
+	"\bagent_id\x18\x04 \x01(\x03R\aagentId\"|\n" +
 	"\x12BatchCreatedMember\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x18\n" +
-	"\aaccount\x18\x03 \x01(\tR\aaccount\"V\n" +
+	"\aaccount\x18\x03 \x01(\tR\aaccount\x12(\n" +
+	"\x10member_global_id\x18\x04 \x01(\tR\x0ememberGlobalId\"V\n" +
 	"\x1aBatchCreateMembersResponse\x128\n" +
 	"\amembers\x18\x01 \x03(\v2\x1e.crm_member.BatchCreatedMemberR\amembers\"H\n" +
 	"\x16SearchMembersByCodeReq\x12\x18\n" +
@@ -4084,15 +4692,13 @@ const file_types_member_proto_rawDesc = "" +
 	"\x1cGetParentAgentMemberResponse\x123\n" +
 	"\x16parent_agent_member_id\x18\x01 \x01(\x03R\x13parentAgentMemberId\x12&\n" +
 	"\x0fparent_agent_id\x18\x02 \x01(\x03R\rparentAgentId\x12@\n" +
-	"\x1dparent_agent_member_global_id\x18\x03 \x01(\tR\x19parentAgentMemberGlobalId\"\x9e\x02\n" +
+	"\x1dparent_agent_member_global_id\x18\x03 \x01(\tR\x19parentAgentMemberGlobalId\"\xd3\x01\n" +
 	"\x10TaskGlobalConfig\x12$\n" +
 	"\x0eauto_level_ids\x18\x01 \x03(\x03R\fautoLevelIds\x12&\n" +
-	"\x0ffixed_level_ids\x18\x02 \x03(\x03R\rfixedLevelIds\x12$\n" +
-	"\x0emember_tag_ids\x18\x03 \x03(\x03R\fmemberTagIds\x12+\n" +
+	"\x0ffixed_level_ids\x18\x02 \x03(\x03R\rfixedLevelIds\x12!\n" +
+	"\fclient_types\x18\x03 \x03(\x03R\vclientTypes\x12+\n" +
 	"\x11turnover_multiple\x18\x04 \x01(\x05R\x10turnoverMultiple\x12!\n" +
-	"\fclient_types\x18\x05 \x01(\x05R\vclientTypes\x12!\n" +
-	"\flimits_apply\x18\x06 \x01(\tR\vlimitsApply\x12#\n" +
-	"\rcost_included\x18\a \x01(\bR\fcostIncluded\"\x98\x01\n" +
+	"\flimit_device\x18\x05 \x01(\bR\vlimitDevice\"\x98\x01\n" +
 	"\x1eCheckMemberTaskGlobalConfigReq\x12\x1b\n" +
 	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12#\n" +
 	"\roperator_code\x18\x02 \x01(\tR\foperatorCode\x124\n" +
@@ -4100,7 +4706,43 @@ const file_types_member_proto_rawDesc = "" +
 	"\x1fCheckMemberTaskGlobalConfigResp\x12\x1f\n" +
 	"\vis_eligible\x18\x01 \x01(\bR\n" +
 	"isEligible\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason*r\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"J\n" +
+	"\x12MemberLoginRequest\x12\x18\n" +
+	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x98\x01\n" +
+	"\x0fMemberTokenInfo\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x16\n" +
+	"\x06expire\x18\x03 \x01(\x03R\x06expire\x12%\n" +
+	"\x0erefresh_expire\x18\x04 \x01(\x03R\rrefreshExpire\"\xdc\x02\n" +
+	"\fMemberPublic\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
+	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12\x1a\n" +
+	"\bnickname\x18\x04 \x01(\tR\bnickname\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\x05R\x06status\x12#\n" +
+	"\roperator_code\x18\x06 \x01(\tR\foperatorCode\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\a \x01(\x03R\tcreatedAt\x12\"\n" +
+	"\rlast_login_at\x18\b \x01(\x03R\vlastLoginAt\x12\x19\n" +
+	"\x05phone\x18\t \x01(\tH\x00R\x05phone\x88\x01\x01\x12\x19\n" +
+	"\x05email\x18\n" +
+	" \x01(\tH\x01R\x05email\x88\x01\x01\x12(\n" +
+	"\x10member_global_id\x18\v \x01(\tR\x0ememberGlobalIdB\b\n" +
+	"\x06_phoneB\b\n" +
+	"\x06_email\"z\n" +
+	"\x13MemberLoginResponse\x121\n" +
+	"\x05token\x18\x01 \x01(\v2\x1b.crm_member.MemberTokenInfoR\x05token\x120\n" +
+	"\x06member\x18\x02 \x01(\v2\x18.crm_member.MemberPublicR\x06member\";\n" +
+	"\x1aBatchGetMemberCodesRequest\x12\x1d\n" +
+	"\n" +
+	"member_ids\x18\x01 \x03(\x03R\tmemberIds\"N\n" +
+	"\x0eMemberCodeItem\x12\x1b\n" +
+	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12\x1f\n" +
+	"\vmember_code\x18\x02 \x01(\tR\n" +
+	"memberCode\"S\n" +
+	"\x1bBatchGetMemberCodesResponse\x124\n" +
+	"\amembers\x18\x01 \x03(\v2\x1a.crm_member.MemberCodeItemR\amembers*r\n" +
 	"\x0eMemberTimeType\x12 \n" +
 	"\x1cMEMBER_TIME_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19MEMBER_TIME_TYPE_REGISTER\x10\x01\x12\x1f\n" +
@@ -4118,9 +4760,7 @@ const file_types_member_proto_rawDesc = "" +
 	"\x14MemberSensitiveField\x12&\n" +
 	"\"MEMBER_SENSITIVE_FIELD_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cMEMBER_SENSITIVE_FIELD_PHONE\x10\x01\x12 \n" +
-	"\x1cMEMBER_SENSITIVE_FIELD_EMAIL\x10\x022\x97\x01\n" +
-	"\x1dMemberTaskGlobalConfigService\x12v\n" +
-	"\x1bcheckMemberTaskGlobalConfig\x12*.crm_member.CheckMemberTaskGlobalConfigReq\x1a+.crm_member.CheckMemberTaskGlobalConfigRespBAZ?oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpbb\x06proto3"
+	"\x1cMEMBER_SENSITIVE_FIELD_EMAIL\x10\x02BAZ?oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpbb\x06proto3"
 
 var (
 	file_types_member_proto_rawDescOnce sync.Once
@@ -4135,7 +4775,7 @@ func file_types_member_proto_rawDescGZIP() []byte {
 }
 
 var file_types_member_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_types_member_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_types_member_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_types_member_proto_goTypes = []any{
 	(MemberTimeType)(0),                           // 0: crm_member.MemberTimeType
 	(MemberSortField)(0),                          // 1: crm_member.MemberSortField
@@ -4187,6 +4827,13 @@ var file_types_member_proto_goTypes = []any{
 	(*TaskGlobalConfig)(nil),                      // 47: crm_member.TaskGlobalConfig
 	(*CheckMemberTaskGlobalConfigReq)(nil),        // 48: crm_member.CheckMemberTaskGlobalConfigReq
 	(*CheckMemberTaskGlobalConfigResp)(nil),       // 49: crm_member.CheckMemberTaskGlobalConfigResp
+	(*MemberLoginRequest)(nil),                    // 50: crm_member.MemberLoginRequest
+	(*MemberTokenInfo)(nil),                       // 51: crm_member.MemberTokenInfo
+	(*MemberPublic)(nil),                          // 52: crm_member.MemberPublic
+	(*MemberLoginResponse)(nil),                   // 53: crm_member.MemberLoginResponse
+	(*BatchGetMemberCodesRequest)(nil),            // 54: crm_member.BatchGetMemberCodesRequest
+	(*MemberCodeItem)(nil),                        // 55: crm_member.MemberCodeItem
+	(*BatchGetMemberCodesResponse)(nil),           // 56: crm_member.BatchGetMemberCodesResponse
 }
 var file_types_member_proto_depIdxs = []int32{
 	7,  // 0: crm_member.MemberLevelInfo.fixed_levels:type_name -> crm_member.MemberFixedLevelInfo
@@ -4207,13 +4854,14 @@ var file_types_member_proto_depIdxs = []int32{
 	40, // 15: crm_member.SearchMembersByCodeResp.list:type_name -> crm_member.SearchMembersByCodeItem
 	43, // 16: crm_member.ListMemberContactBindingCodesResponse.list:type_name -> crm_member.MemberContactBindingCodeItem
 	47, // 17: crm_member.CheckMemberTaskGlobalConfigReq.config:type_name -> crm_member.TaskGlobalConfig
-	48, // 18: crm_member.MemberTaskGlobalConfigService.checkMemberTaskGlobalConfig:input_type -> crm_member.CheckMemberTaskGlobalConfigReq
-	49, // 19: crm_member.MemberTaskGlobalConfigService.checkMemberTaskGlobalConfig:output_type -> crm_member.CheckMemberTaskGlobalConfigResp
-	19, // [19:20] is the sub-list for method output_type
-	18, // [18:19] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	51, // 18: crm_member.MemberLoginResponse.token:type_name -> crm_member.MemberTokenInfo
+	52, // 19: crm_member.MemberLoginResponse.member:type_name -> crm_member.MemberPublic
+	55, // 20: crm_member.BatchGetMemberCodesResponse.members:type_name -> crm_member.MemberCodeItem
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_types_member_proto_init() }
@@ -4223,23 +4871,26 @@ func file_types_member_proto_init() {
 	}
 	file_types_member_proto_msgTypes[5].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[6].OneofWrappers = []any{}
+	file_types_member_proto_msgTypes[8].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[10].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[11].OneofWrappers = []any{}
+	file_types_member_proto_msgTypes[13].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[14].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[20].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[22].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[30].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[31].OneofWrappers = []any{}
 	file_types_member_proto_msgTypes[38].OneofWrappers = []any{}
+	file_types_member_proto_msgTypes[48].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_member_proto_rawDesc), len(file_types_member_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   46,
+			NumMessages:   53,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   0,
 		},
 		GoTypes:           file_types_member_proto_goTypes,
 		DependencyIndexes: file_types_member_proto_depIdxs,

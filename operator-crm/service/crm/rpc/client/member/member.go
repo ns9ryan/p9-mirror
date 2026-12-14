@@ -17,26 +17,37 @@ import (
 
 type (
 	Member interface {
+		// 批量创建会员
 		BatchCreate(ctx context.Context, in *memberpb.BatchCreateMembersRequest, opts ...grpc.CallOption) (*memberpb.BatchCreateMembersResponse, error)
 		// 查询会员基本信息、自动层级和全部固定层级
 		GetBasicInfo(ctx context.Context, in *memberpb.GetMemberContextRequest, opts ...grpc.CallOption) (*memberpb.GetMemberBasicInfoResponse, error)
 		// 查询上游权限判断使用的验证条件状态，按对应字段是否设置判断
 		GetVerificationStatus(ctx context.Context, in *memberpb.GetMemberContextRequest, opts ...grpc.CallOption) (*memberpb.GetMemberVerificationStatusResponse, error)
+		// 分页查询会员联系方式绑定验证码记录
 		ListMemberContactBindingCodes(ctx context.Context, in *memberpb.ListMemberContactBindingCodesRequest, opts ...grpc.CallOption) (*memberpb.ListMemberContactBindingCodesResponse, error)
+		// 发送会员手机号或邮箱绑定验证码
 		SendMemberContactBindingCode(ctx context.Context, in *memberpb.SendMemberContactBindingCodeRequest, opts ...grpc.CallOption) (*memberpb.SendMemberContactBindingCodeResponse, error)
+		// 更新会员头像、昵称及联系方式等资料
 		UpdateContact(ctx context.Context, in *memberpb.UpdateMemberContactRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// 查询会员可用的头像和头像框
 		ListImages(ctx context.Context, in *memberpb.ListMemberImagesRequest, opts ...grpc.CallOption) (*memberpb.ListMemberImagesResponse, error)
+		// 更新会员账号状态
 		UpdateStatus(ctx context.Context, in *memberpb.UpdateMemberStatusRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// 清零会员指定验证项的错误次数
 		ResetAuthErrors(ctx context.Context, in *memberpb.ResetMemberAuthErrorsRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// 更新会员备注
 		UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// 设置会员的聊天禁用状态
 		UpdateChat(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// 设置会员的投注禁用状态
 		UpdateBetting(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// 设置会员的提现禁用状态
 		UpdateWithdrawal(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
 		// 修改会员关联的自动层级
 		UpdateAutoLevel(ctx context.Context, in *memberpb.UpdateMemberAutoLevelRequest, opts ...grpc.CallOption) (*memberpb.UpdateMemberLevelsResponse, error)
 		// 全量替换会员固定层级
 		UpdateFixedLevels(ctx context.Context, in *memberpb.UpdateMemberFixedLevelsRequest, opts ...grpc.CallOption) (*memberpb.UpdateMemberLevelsResponse, error)
-		// 创建会员
+		// ==================== 会员管理 ====================
 		Create(ctx context.Context, in *memberpb.CreateMemberRequest, opts ...grpc.CallOption) (*memberpb.CreateMemberResponse, error)
 		// 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。
 		Register(ctx context.Context, in *memberpb.RegisterMemberRequest, opts ...grpc.CallOption) (*memberpb.RegisterMemberResponse, error)
@@ -52,6 +63,10 @@ type (
 		SearchByCode(ctx context.Context, in *memberpb.SearchMembersByCodeReq, opts ...grpc.CallOption) (*memberpb.SearchMembersByCodeResp, error)
 		// 检查会员是否符合当前全局任务配置
 		CheckMemberTaskGlobalConfig(ctx context.Context, in *memberpb.CheckMemberTaskGlobalConfigReq, opts ...grpc.CallOption) (*memberpb.CheckMemberTaskGlobalConfigResp, error)
+		// 会员登录
+		MemberLogin(ctx context.Context, in *memberpb.MemberLoginRequest, opts ...grpc.CallOption) (*memberpb.MemberLoginResponse, error)
+		// 批量查询会员对外编号
+		BatchGetMemberCodes(ctx context.Context, in *memberpb.BatchGetMemberCodesRequest, opts ...grpc.CallOption) (*memberpb.BatchGetMemberCodesResponse, error)
 	}
 
 	defaultMember struct {
@@ -65,6 +80,7 @@ func NewMember(cli zrpc.Client) Member {
 	}
 }
 
+// 批量创建会员
 func (m *defaultMember) BatchCreate(ctx context.Context, in *memberpb.BatchCreateMembersRequest, opts ...grpc.CallOption) (*memberpb.BatchCreateMembersResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.BatchCreate(ctx, in, opts...)
@@ -82,51 +98,61 @@ func (m *defaultMember) GetVerificationStatus(ctx context.Context, in *memberpb.
 	return client.GetVerificationStatus(ctx, in, opts...)
 }
 
+// 分页查询会员联系方式绑定验证码记录
 func (m *defaultMember) ListMemberContactBindingCodes(ctx context.Context, in *memberpb.ListMemberContactBindingCodesRequest, opts ...grpc.CallOption) (*memberpb.ListMemberContactBindingCodesResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.ListMemberContactBindingCodes(ctx, in, opts...)
 }
 
+// 发送会员手机号或邮箱绑定验证码
 func (m *defaultMember) SendMemberContactBindingCode(ctx context.Context, in *memberpb.SendMemberContactBindingCodeRequest, opts ...grpc.CallOption) (*memberpb.SendMemberContactBindingCodeResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.SendMemberContactBindingCode(ctx, in, opts...)
 }
 
+// 更新会员头像、昵称及联系方式等资料
 func (m *defaultMember) UpdateContact(ctx context.Context, in *memberpb.UpdateMemberContactRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.UpdateContact(ctx, in, opts...)
 }
 
+// 查询会员可用的头像和头像框
 func (m *defaultMember) ListImages(ctx context.Context, in *memberpb.ListMemberImagesRequest, opts ...grpc.CallOption) (*memberpb.ListMemberImagesResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.ListImages(ctx, in, opts...)
 }
 
+// 更新会员账号状态
 func (m *defaultMember) UpdateStatus(ctx context.Context, in *memberpb.UpdateMemberStatusRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.UpdateStatus(ctx, in, opts...)
 }
 
+// 清零会员指定验证项的错误次数
 func (m *defaultMember) ResetAuthErrors(ctx context.Context, in *memberpb.ResetMemberAuthErrorsRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.ResetAuthErrors(ctx, in, opts...)
 }
 
+// 更新会员备注
 func (m *defaultMember) UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.UpdateRemark(ctx, in, opts...)
 }
 
+// 设置会员的聊天禁用状态
 func (m *defaultMember) UpdateChat(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.UpdateChat(ctx, in, opts...)
 }
 
+// 设置会员的投注禁用状态
 func (m *defaultMember) UpdateBetting(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.UpdateBetting(ctx, in, opts...)
 }
 
+// 设置会员的提现禁用状态
 func (m *defaultMember) UpdateWithdrawal(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.UpdateWithdrawal(ctx, in, opts...)
@@ -144,7 +170,7 @@ func (m *defaultMember) UpdateFixedLevels(ctx context.Context, in *memberpb.Upda
 	return client.UpdateFixedLevels(ctx, in, opts...)
 }
 
-// 创建会员
+// ==================== 会员管理 ====================
 func (m *defaultMember) Create(ctx context.Context, in *memberpb.CreateMemberRequest, opts ...grpc.CallOption) (*memberpb.CreateMemberResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.Create(ctx, in, opts...)
@@ -190,4 +216,16 @@ func (m *defaultMember) SearchByCode(ctx context.Context, in *memberpb.SearchMem
 func (m *defaultMember) CheckMemberTaskGlobalConfig(ctx context.Context, in *memberpb.CheckMemberTaskGlobalConfigReq, opts ...grpc.CallOption) (*memberpb.CheckMemberTaskGlobalConfigResp, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.CheckMemberTaskGlobalConfig(ctx, in, opts...)
+}
+
+// 会员登录
+func (m *defaultMember) MemberLogin(ctx context.Context, in *memberpb.MemberLoginRequest, opts ...grpc.CallOption) (*memberpb.MemberLoginResponse, error) {
+	client := crmrpc.NewMemberClient(m.cli.Conn())
+	return client.MemberLogin(ctx, in, opts...)
+}
+
+// 批量查询会员对外编号
+func (m *defaultMember) BatchGetMemberCodes(ctx context.Context, in *memberpb.BatchGetMemberCodesRequest, opts ...grpc.CallOption) (*memberpb.BatchGetMemberCodesResponse, error) {
+	client := crmrpc.NewMemberClient(m.cli.Conn())
+	return client.BatchGetMemberCodes(ctx, in, opts...)
 }

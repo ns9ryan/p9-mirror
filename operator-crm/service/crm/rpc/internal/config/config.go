@@ -8,6 +8,7 @@ import (
 )
 
 type Config struct {
+	LogCenterRpc    zrpc.RpcClientConf `json:",optional"`
 	OperatorCoreRpc zrpc.RpcClientConf `json:",optional"`
 	IntegrationRpc  zrpc.RpcClientConf `json:",optional"`
 	PlatformBaseRpc zrpc.RpcClientConf `json:",optional"`
@@ -34,9 +35,13 @@ type Config struct {
 		Pass string
 		DB   int
 	}
-	// Kafka brokers 配置
+	// Kafka 配置
 	Kafka struct {
-		Brokers []string
+		ACLPrefix string   // Kafka ACL前缀
+		Brokers   []string // Kafka brokers列表
+		Username  string   // Kafka username
+		Password  string   // Kafka password
+		CaFile    string   // Kafka CA证书文件路径
 	} `json:",optional"`
 }
 

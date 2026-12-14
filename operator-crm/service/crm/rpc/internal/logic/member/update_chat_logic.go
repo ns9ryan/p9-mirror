@@ -2,8 +2,11 @@ package memberlogic
 
 import (
 	"context"
-	"oa.98ent.com/p9/common/xerr"
 
+	"oa.98ent.com/p9/common/audit"
+
+	"oa.98ent.com/p9/common/xerr"
+	memberdao "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/member"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 
@@ -24,11 +27,16 @@ func NewUpdateChatLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Update
 	}
 }
 
-func (l *UpdateChatLogic) UpdateChat(in *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error) {
+func (l *UpdateChatLogic) UpdateChat(in *memberpb.UpdateMemberSwitchRequest) (_ *memberpb.MemberOperationResponse, err error) {
+	var snapshots memberdao.AuditSnapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.chat.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation(audit.TargetMember, err)
+	})()
 	if in.Disabled == nil {
 		return nil, xerr.RpcErr(xerr.BadRequest("common.invalidParam"))
 	}
-	if err := l.svcCtx.Member.SetChatDisabled(l.ctx, in.GetMemberId(), in.GetDisabled()); err != nil {
+	snapshots, err = l.svcCtx.Member.SetChatDisabledWithAudit(l.ctx, in.GetMemberId(), in.GetDisabled())
+	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
 

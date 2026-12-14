@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/integration/rpc/integrationclient"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/member"
@@ -30,11 +31,16 @@ func NewSendMemberContactBindingCodeLogic(ctx context.Context, svcCtx *svc.Servi
 	}
 }
 
-func (logic *SendMemberContactBindingCodeLogic) SendMemberContactBindingCode(request *memberpb.SendMemberContactBindingCodeRequest) (*memberpb.SendMemberContactBindingCodeResponse, error) {
+func (logic *SendMemberContactBindingCodeLogic) SendMemberContactBindingCode(request *memberpb.SendMemberContactBindingCodeRequest) (_ *memberpb.SendMemberContactBindingCodeResponse, auditErr error) {
+	var memberCode string
+	defer audit.Change(logic.ctx, logic.svcCtx.LogCenterRpc, "member.contact.binding-codes.send", &auditErr, func(error) audit.Operation {
+		return memberAuditTarget(memberCode)
+	})()
 	if logic.svcCtx.IntegrationRpc == nil {
 		return nil, xerr.RpcErr(xerr.InternalServerError("member.contactBindingCodeSendFailed"))
 	}
 	pending, err := logic.svcCtx.Member.CreateContactBindingCode(logic.ctx, request.GetMemberId(), request.GetChannel(), request.GetTarget(), logic.svcCtx.Cryptor)
+	memberCode = pending.MemberCode
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

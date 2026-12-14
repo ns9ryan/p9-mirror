@@ -3,6 +3,7 @@ package memberlogic
 import (
 	"context"
 	"math/rand/v2"
+	"runtime"
 	"strconv"
 	"strings"
 
@@ -10,6 +11,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
@@ -23,7 +25,7 @@ import (
 )
 
 const (
-	batchMemberLimit           = 2000
+	batchMemberLimit           = 200
 	batchMemberPassword        = "12345678"
 	batchMemberAccountAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789"
 	batchMemberAccountAttempts = 32
@@ -39,10 +41,20 @@ func NewBatchCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Batch
 }
 
 // BatchCreate 批量创建当前分站会员。
-func (l *BatchCreateLogic) BatchCreate(in *memberpb.BatchCreateMembersRequest) (*memberpb.BatchCreateMembersResponse, error) {
+func (l *BatchCreateLogic) BatchCreate(in *memberpb.BatchCreateMembersRequest) (resp *memberpb.BatchCreateMembersResponse, err error) {
 	if _, ok := ctxdata.OperatorClaimsFromCtx(l.ctx); !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.batch.create", &err, func(_ error) audit.Operation {
+		var operation audit.Operation
+		if resp != nil {
+			operation.After = map[string]any{
+				"agentId":      strconv.FormatInt(in.GetAgentId(), 10),
+				"createdCount": len(resp.GetMembers()),
+			}
+		}
+		return operation
+	})()
 
 	// 校验前后缀和创建数量，并为随机字符预留至少 4 位。
 	prefix, suffix := in.GetAccountPrefix(), in.GetAccountSuffix()
@@ -96,7 +108,9 @@ func (l *BatchCreateLogic) BatchCreate(in *memberpb.BatchCreateMembersRequest) (
 	}
 	result := make([]*memberpb.BatchCreatedMember, len(members))
 	for i, member := range members {
-		result[i] = &memberpb.BatchCreatedMember{Id: member.ID, Code: member.Code, Account: *params[i].Account}
+		result[i] = &memberpb.BatchCreatedMember{Id: member.ID, Code: member.Code, Account: *params[i].Account, MemberGlobalId: member.GlobalID.String()}
+		// 发送会员注册事件到 Kafka
+		l.svcCtx.KafkaEventHandler.PublishMemberRegisteredEvent(l.ctx, member)
 	}
 	return &memberpb.BatchCreateMembersResponse{Members: result}, nil
 }
@@ -104,16 +118,15 @@ func (l *BatchCreateLogic) BatchCreate(in *memberpb.BatchCreateMembersRequest) (
 func (l *BatchCreateLogic) prepareMembers(count int32, agentID int64) ([]memberdao.CreateParams, error) {
 	params := make([]memberdao.CreateParams, count)
 	group, ctx := errgroup.WithContext(l.ctx)
-	// 最多四个并发任务，每个任务负责不同的下标，避免同时写同一条记录。
-	workers := min(4, len(params))
+	// 昵称查询会等待 RPC，至少保留四个 worker；按可用 CPU 扩展，最多八个。
+	workers := min(len(params), min(8, max(4, runtime.GOMAXPROCS(0))))
 	for worker := range workers {
 		group.Go(func() error {
-			create := NewCreateLogic(ctx, l.svcCtx)
 			for i := worker; i < len(params); i += workers {
 				if err := ctx.Err(); err != nil {
 					return status.FromContextError(err).Err()
 				}
-				nickname, err := create.resolveNickname("", "")
+				nickname, err := resolveNicknameWithContext(ctx, l.svcCtx, "", "")
 				if err != nil {
 					return err
 				}

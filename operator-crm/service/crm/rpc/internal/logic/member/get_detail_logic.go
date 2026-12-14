@@ -33,23 +33,37 @@ func NewGetDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDeta
 // GetDetail 获取会员详情
 func (l *GetDetailLogic) GetDetail(in *memberpb.GetMemberDetailRequest) (*memberpb.GetMemberDetailResponse, error) {
 	// 校验分站运营身份和当前厅
-	if _, ok := ctxdata.OperatorClaimsFromCtx(l.ctx); !ok {
+	claim, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
 
 	// 校验会员ID
-	if in.GetMemberId() <= 0 {
+	if in.GetMemberId() <= 0 && in.GetMemberCode() == "" {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}
-
-	// 查询会员详情及关联信息
-	m, err := l.svcCtx.Member.GetDetail(l.ctx, in.GetMemberId())
-	if err != nil {
-		if ent.IsNotFound(err) {
-			// 会员不存在或不属于当前厅
-			return nil, xerr.RpcErr(xerr.EntNotFound(i18n.InvalidParam, err))
+	var m *ent.Member
+	var err error
+	if in.GetMemberId() > 0 {
+		// 查询会员详情及关联信息
+		m, err = l.svcCtx.Member.GetDetail(l.ctx, in.GetMemberId())
+		if err != nil {
+			if ent.IsNotFound(err) {
+				// 会员不存在或不属于当前厅
+				return nil, xerr.RpcErr(xerr.EntNotFound(i18n.InvalidParam, err))
+			}
+			return nil, xerr.RpcErr(err)
 		}
-		return nil, xerr.RpcErr(err)
+	} else if in.GetMemberCode() != "" {
+		// 根据会员编号查询会员详情及关联信息
+		m, err = l.svcCtx.Member.GetMemberByCode(l.ctx, claim.OperatorCode, in.GetMemberCode())
+		if err != nil {
+			if ent.IsNotFound(err) {
+				// 会员不存在或不属于当前厅
+				return nil, xerr.RpcErr(xerr.EntNotFound(i18n.InvalidParam, err))
+			}
+			return nil, xerr.RpcErr(err)
+		}
 	}
 
 	return memberDetailResponse(m), nil

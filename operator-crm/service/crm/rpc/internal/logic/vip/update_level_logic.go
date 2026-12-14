@@ -5,6 +5,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao"
@@ -30,7 +31,11 @@ func NewUpdateLevelLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Updat
 }
 
 // UpdateLevel 修改VIP等级
-func (l *UpdateLevelLogic) UpdateLevel(in *viplevelpb.UpdateVipLevelRequest) (*viplevelpb.UpdateVipLevelResponse, error) {
+func (l *UpdateLevelLogic) UpdateLevel(in *viplevelpb.UpdateVipLevelRequest) (_ *viplevelpb.UpdateVipLevelResponse, auditErr error) {
+	operation := audit.Resource(audit.TargetMemberVIPLevel, in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.vip.level.update", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
 	if in == nil || in.GetId() <= 0 {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}

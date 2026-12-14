@@ -313,14 +313,10 @@ message AddAgentApplyReq {
   int32 register_source = 4;
   // 申请占成比例，百分比 0~100
   int32 apply_share_rate = 5;
-  // 使用会员账号
-  string member_account = 6;
   // 使用会员编码
   string member_code = 7;
   // 申请备注，可选
   string apply_remark = 8;
-  // 注册 IP，必填
-  string register_ip = 9;
 }
 
 // AgentApplyItem 代理申请项

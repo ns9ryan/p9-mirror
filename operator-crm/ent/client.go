@@ -18,8 +18,6 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/agentapply"
 	"oa.98ent.com/p9/operator-crm/ent/agentclosure"
 	"oa.98ent.com/p9/operator-crm/ent/agentconfig"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorder"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/agentlevel"
 	"oa.98ent.com/p9/operator-crm/ent/agentloginlog"
 	"oa.98ent.com/p9/operator-crm/ent/agentoplog"
@@ -29,6 +27,8 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/member"
 	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/memberautolevel"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorder"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevel"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevelassignment"
 	"oa.98ent.com/p9/operator-crm/ent/memberoauthidentity"
@@ -54,10 +54,6 @@ type Client struct {
 	AgentClosure *AgentClosureClient
 	// AgentConfig is the client for interacting with the AgentConfig builders.
 	AgentConfig *AgentConfigClient
-	// AgentDepositOrder is the client for interacting with the AgentDepositOrder builders.
-	AgentDepositOrder *AgentDepositOrderClient
-	// AgentDepositOrderAudit is the client for interacting with the AgentDepositOrderAudit builders.
-	AgentDepositOrderAudit *AgentDepositOrderAuditClient
 	// AgentLevel is the client for interacting with the AgentLevel builders.
 	AgentLevel *AgentLevelClient
 	// AgentLoginLog is the client for interacting with the AgentLoginLog builders.
@@ -76,6 +72,10 @@ type Client struct {
 	MemberAuth *MemberAuthClient
 	// MemberAutoLevel is the client for interacting with the MemberAutoLevel builders.
 	MemberAutoLevel *MemberAutoLevelClient
+	// MemberDepositOrder is the client for interacting with the MemberDepositOrder builders.
+	MemberDepositOrder *MemberDepositOrderClient
+	// MemberDepositOrderAudit is the client for interacting with the MemberDepositOrderAudit builders.
+	MemberDepositOrderAudit *MemberDepositOrderAuditClient
 	// MemberFixedLevel is the client for interacting with the MemberFixedLevel builders.
 	MemberFixedLevel *MemberFixedLevelClient
 	// MemberFixedLevelAssignment is the client for interacting with the MemberFixedLevelAssignment builders.
@@ -114,8 +114,6 @@ func (c *Client) init() {
 	c.AgentApply = NewAgentApplyClient(c.config)
 	c.AgentClosure = NewAgentClosureClient(c.config)
 	c.AgentConfig = NewAgentConfigClient(c.config)
-	c.AgentDepositOrder = NewAgentDepositOrderClient(c.config)
-	c.AgentDepositOrderAudit = NewAgentDepositOrderAuditClient(c.config)
 	c.AgentLevel = NewAgentLevelClient(c.config)
 	c.AgentLoginLog = NewAgentLoginLogClient(c.config)
 	c.AgentOpLog = NewAgentOpLogClient(c.config)
@@ -125,6 +123,8 @@ func (c *Client) init() {
 	c.Member = NewMemberClient(c.config)
 	c.MemberAuth = NewMemberAuthClient(c.config)
 	c.MemberAutoLevel = NewMemberAutoLevelClient(c.config)
+	c.MemberDepositOrder = NewMemberDepositOrderClient(c.config)
+	c.MemberDepositOrderAudit = NewMemberDepositOrderAuditClient(c.config)
 	c.MemberFixedLevel = NewMemberFixedLevelClient(c.config)
 	c.MemberFixedLevelAssignment = NewMemberFixedLevelAssignmentClient(c.config)
 	c.MemberOAuthIdentity = NewMemberOAuthIdentityClient(c.config)
@@ -232,8 +232,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AgentApply:                 NewAgentApplyClient(cfg),
 		AgentClosure:               NewAgentClosureClient(cfg),
 		AgentConfig:                NewAgentConfigClient(cfg),
-		AgentDepositOrder:          NewAgentDepositOrderClient(cfg),
-		AgentDepositOrderAudit:     NewAgentDepositOrderAuditClient(cfg),
 		AgentLevel:                 NewAgentLevelClient(cfg),
 		AgentLoginLog:              NewAgentLoginLogClient(cfg),
 		AgentOpLog:                 NewAgentOpLogClient(cfg),
@@ -243,6 +241,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Member:                     NewMemberClient(cfg),
 		MemberAuth:                 NewMemberAuthClient(cfg),
 		MemberAutoLevel:            NewMemberAutoLevelClient(cfg),
+		MemberDepositOrder:         NewMemberDepositOrderClient(cfg),
+		MemberDepositOrderAudit:    NewMemberDepositOrderAuditClient(cfg),
 		MemberFixedLevel:           NewMemberFixedLevelClient(cfg),
 		MemberFixedLevelAssignment: NewMemberFixedLevelAssignmentClient(cfg),
 		MemberOAuthIdentity:        NewMemberOAuthIdentityClient(cfg),
@@ -277,8 +277,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AgentApply:                 NewAgentApplyClient(cfg),
 		AgentClosure:               NewAgentClosureClient(cfg),
 		AgentConfig:                NewAgentConfigClient(cfg),
-		AgentDepositOrder:          NewAgentDepositOrderClient(cfg),
-		AgentDepositOrderAudit:     NewAgentDepositOrderAuditClient(cfg),
 		AgentLevel:                 NewAgentLevelClient(cfg),
 		AgentLoginLog:              NewAgentLoginLogClient(cfg),
 		AgentOpLog:                 NewAgentOpLogClient(cfg),
@@ -288,6 +286,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Member:                     NewMemberClient(cfg),
 		MemberAuth:                 NewMemberAuthClient(cfg),
 		MemberAutoLevel:            NewMemberAutoLevelClient(cfg),
+		MemberDepositOrder:         NewMemberDepositOrderClient(cfg),
+		MemberDepositOrderAudit:    NewMemberDepositOrderAuditClient(cfg),
 		MemberFixedLevel:           NewMemberFixedLevelClient(cfg),
 		MemberFixedLevelAssignment: NewMemberFixedLevelAssignmentClient(cfg),
 		MemberOAuthIdentity:        NewMemberOAuthIdentityClient(cfg),
@@ -329,10 +329,10 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AgentApply, c.AgentClosure, c.AgentConfig, c.AgentDepositOrder,
-		c.AgentDepositOrderAudit, c.AgentLevel, c.AgentLoginLog, c.AgentOpLog,
-		c.AgentProfile, c.AgentStats, c.AgentUser, c.Member, c.MemberAuth,
-		c.MemberAutoLevel, c.MemberFixedLevel, c.MemberFixedLevelAssignment,
+		c.AgentApply, c.AgentClosure, c.AgentConfig, c.AgentLevel, c.AgentLoginLog,
+		c.AgentOpLog, c.AgentProfile, c.AgentStats, c.AgentUser, c.Member,
+		c.MemberAuth, c.MemberAutoLevel, c.MemberDepositOrder,
+		c.MemberDepositOrderAudit, c.MemberFixedLevel, c.MemberFixedLevelAssignment,
 		c.MemberOAuthIdentity, c.MemberPeriodStats, c.MemberProfile, c.MemberStats,
 		c.MemberVipConfig, c.MemberVipIconGroup, c.MemberVipLevel,
 		c.MemberVipLevelRecord, c.MemberVipProgress, c.Turnover,
@@ -345,10 +345,10 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AgentApply, c.AgentClosure, c.AgentConfig, c.AgentDepositOrder,
-		c.AgentDepositOrderAudit, c.AgentLevel, c.AgentLoginLog, c.AgentOpLog,
-		c.AgentProfile, c.AgentStats, c.AgentUser, c.Member, c.MemberAuth,
-		c.MemberAutoLevel, c.MemberFixedLevel, c.MemberFixedLevelAssignment,
+		c.AgentApply, c.AgentClosure, c.AgentConfig, c.AgentLevel, c.AgentLoginLog,
+		c.AgentOpLog, c.AgentProfile, c.AgentStats, c.AgentUser, c.Member,
+		c.MemberAuth, c.MemberAutoLevel, c.MemberDepositOrder,
+		c.MemberDepositOrderAudit, c.MemberFixedLevel, c.MemberFixedLevelAssignment,
 		c.MemberOAuthIdentity, c.MemberPeriodStats, c.MemberProfile, c.MemberStats,
 		c.MemberVipConfig, c.MemberVipIconGroup, c.MemberVipLevel,
 		c.MemberVipLevelRecord, c.MemberVipProgress, c.Turnover,
@@ -366,10 +366,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AgentClosure.mutate(ctx, m)
 	case *AgentConfigMutation:
 		return c.AgentConfig.mutate(ctx, m)
-	case *AgentDepositOrderMutation:
-		return c.AgentDepositOrder.mutate(ctx, m)
-	case *AgentDepositOrderAuditMutation:
-		return c.AgentDepositOrderAudit.mutate(ctx, m)
 	case *AgentLevelMutation:
 		return c.AgentLevel.mutate(ctx, m)
 	case *AgentLoginLogMutation:
@@ -388,6 +384,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MemberAuth.mutate(ctx, m)
 	case *MemberAutoLevelMutation:
 		return c.MemberAutoLevel.mutate(ctx, m)
+	case *MemberDepositOrderMutation:
+		return c.MemberDepositOrder.mutate(ctx, m)
+	case *MemberDepositOrderAuditMutation:
+		return c.MemberDepositOrderAudit.mutate(ctx, m)
 	case *MemberFixedLevelMutation:
 		return c.MemberFixedLevel.mutate(ctx, m)
 	case *MemberFixedLevelAssignmentMutation:
@@ -802,276 +802,6 @@ func (c *AgentConfigClient) mutate(ctx context.Context, m *AgentConfigMutation) 
 		return (&AgentConfigDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AgentConfig mutation op: %q", m.Op())
-	}
-}
-
-// AgentDepositOrderClient is a client for the AgentDepositOrder schema.
-type AgentDepositOrderClient struct {
-	config
-}
-
-// NewAgentDepositOrderClient returns a client for the AgentDepositOrder from the given config.
-func NewAgentDepositOrderClient(c config) *AgentDepositOrderClient {
-	return &AgentDepositOrderClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentdepositorder.Hooks(f(g(h())))`.
-func (c *AgentDepositOrderClient) Use(hooks ...Hook) {
-	c.hooks.AgentDepositOrder = append(c.hooks.AgentDepositOrder, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentdepositorder.Intercept(f(g(h())))`.
-func (c *AgentDepositOrderClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentDepositOrder = append(c.inters.AgentDepositOrder, interceptors...)
-}
-
-// Create returns a builder for creating a AgentDepositOrder entity.
-func (c *AgentDepositOrderClient) Create() *AgentDepositOrderCreate {
-	mutation := newAgentDepositOrderMutation(c.config, OpCreate)
-	return &AgentDepositOrderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AgentDepositOrder entities.
-func (c *AgentDepositOrderClient) CreateBulk(builders ...*AgentDepositOrderCreate) *AgentDepositOrderCreateBulk {
-	return &AgentDepositOrderCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AgentDepositOrderClient) MapCreateBulk(slice any, setFunc func(*AgentDepositOrderCreate, int)) *AgentDepositOrderCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AgentDepositOrderCreateBulk{err: fmt.Errorf("calling to AgentDepositOrderClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AgentDepositOrderCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AgentDepositOrderCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AgentDepositOrder.
-func (c *AgentDepositOrderClient) Update() *AgentDepositOrderUpdate {
-	mutation := newAgentDepositOrderMutation(c.config, OpUpdate)
-	return &AgentDepositOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AgentDepositOrderClient) UpdateOne(_m *AgentDepositOrder) *AgentDepositOrderUpdateOne {
-	mutation := newAgentDepositOrderMutation(c.config, OpUpdateOne, withAgentDepositOrder(_m))
-	return &AgentDepositOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AgentDepositOrderClient) UpdateOneID(id int64) *AgentDepositOrderUpdateOne {
-	mutation := newAgentDepositOrderMutation(c.config, OpUpdateOne, withAgentDepositOrderID(id))
-	return &AgentDepositOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AgentDepositOrder.
-func (c *AgentDepositOrderClient) Delete() *AgentDepositOrderDelete {
-	mutation := newAgentDepositOrderMutation(c.config, OpDelete)
-	return &AgentDepositOrderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AgentDepositOrderClient) DeleteOne(_m *AgentDepositOrder) *AgentDepositOrderDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentDepositOrderClient) DeleteOneID(id int64) *AgentDepositOrderDeleteOne {
-	builder := c.Delete().Where(agentdepositorder.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AgentDepositOrderDeleteOne{builder}
-}
-
-// Query returns a query builder for AgentDepositOrder.
-func (c *AgentDepositOrderClient) Query() *AgentDepositOrderQuery {
-	return &AgentDepositOrderQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentDepositOrder},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AgentDepositOrder entity by its id.
-func (c *AgentDepositOrderClient) Get(ctx context.Context, id int64) (*AgentDepositOrder, error) {
-	return c.Query().Where(agentdepositorder.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AgentDepositOrderClient) GetX(ctx context.Context, id int64) *AgentDepositOrder {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *AgentDepositOrderClient) Hooks() []Hook {
-	hooks := c.hooks.AgentDepositOrder
-	return append(hooks[:len(hooks):len(hooks)], agentdepositorder.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *AgentDepositOrderClient) Interceptors() []Interceptor {
-	inters := c.inters.AgentDepositOrder
-	return append(inters[:len(inters):len(inters)], agentdepositorder.Interceptors[:]...)
-}
-
-func (c *AgentDepositOrderClient) mutate(ctx context.Context, m *AgentDepositOrderMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AgentDepositOrderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AgentDepositOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AgentDepositOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AgentDepositOrderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown AgentDepositOrder mutation op: %q", m.Op())
-	}
-}
-
-// AgentDepositOrderAuditClient is a client for the AgentDepositOrderAudit schema.
-type AgentDepositOrderAuditClient struct {
-	config
-}
-
-// NewAgentDepositOrderAuditClient returns a client for the AgentDepositOrderAudit from the given config.
-func NewAgentDepositOrderAuditClient(c config) *AgentDepositOrderAuditClient {
-	return &AgentDepositOrderAuditClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentdepositorderaudit.Hooks(f(g(h())))`.
-func (c *AgentDepositOrderAuditClient) Use(hooks ...Hook) {
-	c.hooks.AgentDepositOrderAudit = append(c.hooks.AgentDepositOrderAudit, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentdepositorderaudit.Intercept(f(g(h())))`.
-func (c *AgentDepositOrderAuditClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentDepositOrderAudit = append(c.inters.AgentDepositOrderAudit, interceptors...)
-}
-
-// Create returns a builder for creating a AgentDepositOrderAudit entity.
-func (c *AgentDepositOrderAuditClient) Create() *AgentDepositOrderAuditCreate {
-	mutation := newAgentDepositOrderAuditMutation(c.config, OpCreate)
-	return &AgentDepositOrderAuditCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AgentDepositOrderAudit entities.
-func (c *AgentDepositOrderAuditClient) CreateBulk(builders ...*AgentDepositOrderAuditCreate) *AgentDepositOrderAuditCreateBulk {
-	return &AgentDepositOrderAuditCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AgentDepositOrderAuditClient) MapCreateBulk(slice any, setFunc func(*AgentDepositOrderAuditCreate, int)) *AgentDepositOrderAuditCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AgentDepositOrderAuditCreateBulk{err: fmt.Errorf("calling to AgentDepositOrderAuditClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AgentDepositOrderAuditCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AgentDepositOrderAuditCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AgentDepositOrderAudit.
-func (c *AgentDepositOrderAuditClient) Update() *AgentDepositOrderAuditUpdate {
-	mutation := newAgentDepositOrderAuditMutation(c.config, OpUpdate)
-	return &AgentDepositOrderAuditUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AgentDepositOrderAuditClient) UpdateOne(_m *AgentDepositOrderAudit) *AgentDepositOrderAuditUpdateOne {
-	mutation := newAgentDepositOrderAuditMutation(c.config, OpUpdateOne, withAgentDepositOrderAudit(_m))
-	return &AgentDepositOrderAuditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AgentDepositOrderAuditClient) UpdateOneID(id int64) *AgentDepositOrderAuditUpdateOne {
-	mutation := newAgentDepositOrderAuditMutation(c.config, OpUpdateOne, withAgentDepositOrderAuditID(id))
-	return &AgentDepositOrderAuditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AgentDepositOrderAudit.
-func (c *AgentDepositOrderAuditClient) Delete() *AgentDepositOrderAuditDelete {
-	mutation := newAgentDepositOrderAuditMutation(c.config, OpDelete)
-	return &AgentDepositOrderAuditDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AgentDepositOrderAuditClient) DeleteOne(_m *AgentDepositOrderAudit) *AgentDepositOrderAuditDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentDepositOrderAuditClient) DeleteOneID(id int64) *AgentDepositOrderAuditDeleteOne {
-	builder := c.Delete().Where(agentdepositorderaudit.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AgentDepositOrderAuditDeleteOne{builder}
-}
-
-// Query returns a query builder for AgentDepositOrderAudit.
-func (c *AgentDepositOrderAuditClient) Query() *AgentDepositOrderAuditQuery {
-	return &AgentDepositOrderAuditQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentDepositOrderAudit},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AgentDepositOrderAudit entity by its id.
-func (c *AgentDepositOrderAuditClient) Get(ctx context.Context, id int64) (*AgentDepositOrderAudit, error) {
-	return c.Query().Where(agentdepositorderaudit.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AgentDepositOrderAuditClient) GetX(ctx context.Context, id int64) *AgentDepositOrderAudit {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *AgentDepositOrderAuditClient) Hooks() []Hook {
-	hooks := c.hooks.AgentDepositOrderAudit
-	return append(hooks[:len(hooks):len(hooks)], agentdepositorderaudit.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *AgentDepositOrderAuditClient) Interceptors() []Interceptor {
-	inters := c.inters.AgentDepositOrderAudit
-	return append(inters[:len(inters):len(inters)], agentdepositorderaudit.Interceptors[:]...)
-}
-
-func (c *AgentDepositOrderAuditClient) mutate(ctx context.Context, m *AgentDepositOrderAuditMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AgentDepositOrderAuditCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AgentDepositOrderAuditUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AgentDepositOrderAuditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AgentDepositOrderAuditDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown AgentDepositOrderAudit mutation op: %q", m.Op())
 	}
 }
 
@@ -2719,6 +2449,276 @@ func (c *MemberAutoLevelClient) mutate(ctx context.Context, m *MemberAutoLevelMu
 		return (&MemberAutoLevelDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown MemberAutoLevel mutation op: %q", m.Op())
+	}
+}
+
+// MemberDepositOrderClient is a client for the MemberDepositOrder schema.
+type MemberDepositOrderClient struct {
+	config
+}
+
+// NewMemberDepositOrderClient returns a client for the MemberDepositOrder from the given config.
+func NewMemberDepositOrderClient(c config) *MemberDepositOrderClient {
+	return &MemberDepositOrderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `memberdepositorder.Hooks(f(g(h())))`.
+func (c *MemberDepositOrderClient) Use(hooks ...Hook) {
+	c.hooks.MemberDepositOrder = append(c.hooks.MemberDepositOrder, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `memberdepositorder.Intercept(f(g(h())))`.
+func (c *MemberDepositOrderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MemberDepositOrder = append(c.inters.MemberDepositOrder, interceptors...)
+}
+
+// Create returns a builder for creating a MemberDepositOrder entity.
+func (c *MemberDepositOrderClient) Create() *MemberDepositOrderCreate {
+	mutation := newMemberDepositOrderMutation(c.config, OpCreate)
+	return &MemberDepositOrderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MemberDepositOrder entities.
+func (c *MemberDepositOrderClient) CreateBulk(builders ...*MemberDepositOrderCreate) *MemberDepositOrderCreateBulk {
+	return &MemberDepositOrderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MemberDepositOrderClient) MapCreateBulk(slice any, setFunc func(*MemberDepositOrderCreate, int)) *MemberDepositOrderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MemberDepositOrderCreateBulk{err: fmt.Errorf("calling to MemberDepositOrderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MemberDepositOrderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MemberDepositOrderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MemberDepositOrder.
+func (c *MemberDepositOrderClient) Update() *MemberDepositOrderUpdate {
+	mutation := newMemberDepositOrderMutation(c.config, OpUpdate)
+	return &MemberDepositOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MemberDepositOrderClient) UpdateOne(_m *MemberDepositOrder) *MemberDepositOrderUpdateOne {
+	mutation := newMemberDepositOrderMutation(c.config, OpUpdateOne, withMemberDepositOrder(_m))
+	return &MemberDepositOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MemberDepositOrderClient) UpdateOneID(id int64) *MemberDepositOrderUpdateOne {
+	mutation := newMemberDepositOrderMutation(c.config, OpUpdateOne, withMemberDepositOrderID(id))
+	return &MemberDepositOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MemberDepositOrder.
+func (c *MemberDepositOrderClient) Delete() *MemberDepositOrderDelete {
+	mutation := newMemberDepositOrderMutation(c.config, OpDelete)
+	return &MemberDepositOrderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MemberDepositOrderClient) DeleteOne(_m *MemberDepositOrder) *MemberDepositOrderDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MemberDepositOrderClient) DeleteOneID(id int64) *MemberDepositOrderDeleteOne {
+	builder := c.Delete().Where(memberdepositorder.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MemberDepositOrderDeleteOne{builder}
+}
+
+// Query returns a query builder for MemberDepositOrder.
+func (c *MemberDepositOrderClient) Query() *MemberDepositOrderQuery {
+	return &MemberDepositOrderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMemberDepositOrder},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MemberDepositOrder entity by its id.
+func (c *MemberDepositOrderClient) Get(ctx context.Context, id int64) (*MemberDepositOrder, error) {
+	return c.Query().Where(memberdepositorder.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MemberDepositOrderClient) GetX(ctx context.Context, id int64) *MemberDepositOrder {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MemberDepositOrderClient) Hooks() []Hook {
+	hooks := c.hooks.MemberDepositOrder
+	return append(hooks[:len(hooks):len(hooks)], memberdepositorder.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *MemberDepositOrderClient) Interceptors() []Interceptor {
+	inters := c.inters.MemberDepositOrder
+	return append(inters[:len(inters):len(inters)], memberdepositorder.Interceptors[:]...)
+}
+
+func (c *MemberDepositOrderClient) mutate(ctx context.Context, m *MemberDepositOrderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MemberDepositOrderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MemberDepositOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MemberDepositOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MemberDepositOrderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MemberDepositOrder mutation op: %q", m.Op())
+	}
+}
+
+// MemberDepositOrderAuditClient is a client for the MemberDepositOrderAudit schema.
+type MemberDepositOrderAuditClient struct {
+	config
+}
+
+// NewMemberDepositOrderAuditClient returns a client for the MemberDepositOrderAudit from the given config.
+func NewMemberDepositOrderAuditClient(c config) *MemberDepositOrderAuditClient {
+	return &MemberDepositOrderAuditClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `memberdepositorderaudit.Hooks(f(g(h())))`.
+func (c *MemberDepositOrderAuditClient) Use(hooks ...Hook) {
+	c.hooks.MemberDepositOrderAudit = append(c.hooks.MemberDepositOrderAudit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `memberdepositorderaudit.Intercept(f(g(h())))`.
+func (c *MemberDepositOrderAuditClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MemberDepositOrderAudit = append(c.inters.MemberDepositOrderAudit, interceptors...)
+}
+
+// Create returns a builder for creating a MemberDepositOrderAudit entity.
+func (c *MemberDepositOrderAuditClient) Create() *MemberDepositOrderAuditCreate {
+	mutation := newMemberDepositOrderAuditMutation(c.config, OpCreate)
+	return &MemberDepositOrderAuditCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MemberDepositOrderAudit entities.
+func (c *MemberDepositOrderAuditClient) CreateBulk(builders ...*MemberDepositOrderAuditCreate) *MemberDepositOrderAuditCreateBulk {
+	return &MemberDepositOrderAuditCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MemberDepositOrderAuditClient) MapCreateBulk(slice any, setFunc func(*MemberDepositOrderAuditCreate, int)) *MemberDepositOrderAuditCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MemberDepositOrderAuditCreateBulk{err: fmt.Errorf("calling to MemberDepositOrderAuditClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MemberDepositOrderAuditCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MemberDepositOrderAuditCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MemberDepositOrderAudit.
+func (c *MemberDepositOrderAuditClient) Update() *MemberDepositOrderAuditUpdate {
+	mutation := newMemberDepositOrderAuditMutation(c.config, OpUpdate)
+	return &MemberDepositOrderAuditUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MemberDepositOrderAuditClient) UpdateOne(_m *MemberDepositOrderAudit) *MemberDepositOrderAuditUpdateOne {
+	mutation := newMemberDepositOrderAuditMutation(c.config, OpUpdateOne, withMemberDepositOrderAudit(_m))
+	return &MemberDepositOrderAuditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MemberDepositOrderAuditClient) UpdateOneID(id int64) *MemberDepositOrderAuditUpdateOne {
+	mutation := newMemberDepositOrderAuditMutation(c.config, OpUpdateOne, withMemberDepositOrderAuditID(id))
+	return &MemberDepositOrderAuditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MemberDepositOrderAudit.
+func (c *MemberDepositOrderAuditClient) Delete() *MemberDepositOrderAuditDelete {
+	mutation := newMemberDepositOrderAuditMutation(c.config, OpDelete)
+	return &MemberDepositOrderAuditDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MemberDepositOrderAuditClient) DeleteOne(_m *MemberDepositOrderAudit) *MemberDepositOrderAuditDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MemberDepositOrderAuditClient) DeleteOneID(id int64) *MemberDepositOrderAuditDeleteOne {
+	builder := c.Delete().Where(memberdepositorderaudit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MemberDepositOrderAuditDeleteOne{builder}
+}
+
+// Query returns a query builder for MemberDepositOrderAudit.
+func (c *MemberDepositOrderAuditClient) Query() *MemberDepositOrderAuditQuery {
+	return &MemberDepositOrderAuditQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMemberDepositOrderAudit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MemberDepositOrderAudit entity by its id.
+func (c *MemberDepositOrderAuditClient) Get(ctx context.Context, id int64) (*MemberDepositOrderAudit, error) {
+	return c.Query().Where(memberdepositorderaudit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MemberDepositOrderAuditClient) GetX(ctx context.Context, id int64) *MemberDepositOrderAudit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MemberDepositOrderAuditClient) Hooks() []Hook {
+	hooks := c.hooks.MemberDepositOrderAudit
+	return append(hooks[:len(hooks):len(hooks)], memberdepositorderaudit.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *MemberDepositOrderAuditClient) Interceptors() []Interceptor {
+	inters := c.inters.MemberDepositOrderAudit
+	return append(inters[:len(inters):len(inters)], memberdepositorderaudit.Interceptors[:]...)
+}
+
+func (c *MemberDepositOrderAuditClient) mutate(ctx context.Context, m *MemberDepositOrderAuditMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MemberDepositOrderAuditCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MemberDepositOrderAuditUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MemberDepositOrderAuditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MemberDepositOrderAuditDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MemberDepositOrderAudit mutation op: %q", m.Op())
 	}
 }
 
@@ -4487,17 +4487,17 @@ func (c *TurnoverClient) mutate(ctx context.Context, m *TurnoverMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AgentApply, AgentClosure, AgentConfig, AgentDepositOrder,
-		AgentDepositOrderAudit, AgentLevel, AgentLoginLog, AgentOpLog, AgentProfile,
-		AgentStats, AgentUser, Member, MemberAuth, MemberAutoLevel, MemberFixedLevel,
+		AgentApply, AgentClosure, AgentConfig, AgentLevel, AgentLoginLog, AgentOpLog,
+		AgentProfile, AgentStats, AgentUser, Member, MemberAuth, MemberAutoLevel,
+		MemberDepositOrder, MemberDepositOrderAudit, MemberFixedLevel,
 		MemberFixedLevelAssignment, MemberOAuthIdentity, MemberPeriodStats,
 		MemberProfile, MemberStats, MemberVipConfig, MemberVipIconGroup,
 		MemberVipLevel, MemberVipLevelRecord, MemberVipProgress, Turnover []ent.Hook
 	}
 	inters struct {
-		AgentApply, AgentClosure, AgentConfig, AgentDepositOrder,
-		AgentDepositOrderAudit, AgentLevel, AgentLoginLog, AgentOpLog, AgentProfile,
-		AgentStats, AgentUser, Member, MemberAuth, MemberAutoLevel, MemberFixedLevel,
+		AgentApply, AgentClosure, AgentConfig, AgentLevel, AgentLoginLog, AgentOpLog,
+		AgentProfile, AgentStats, AgentUser, Member, MemberAuth, MemberAutoLevel,
+		MemberDepositOrder, MemberDepositOrderAudit, MemberFixedLevel,
 		MemberFixedLevelAssignment, MemberOAuthIdentity, MemberPeriodStats,
 		MemberProfile, MemberStats, MemberVipConfig, MemberVipIconGroup,
 		MemberVipLevel, MemberVipLevelRecord, MemberVipProgress,

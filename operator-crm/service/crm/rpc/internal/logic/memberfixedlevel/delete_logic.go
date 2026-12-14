@@ -5,6 +5,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
@@ -29,7 +30,11 @@ func NewDeleteLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteLogi
 }
 
 // Delete 删除固定层级
-func (l *DeleteLogic) Delete(in *memberfixedlevelpb.DeleteMemberFixedLevelRequest) (*memberfixedlevelpb.DeleteMemberFixedLevelResponse, error) {
+func (l *DeleteLogic) Delete(in *memberfixedlevelpb.DeleteMemberFixedLevelRequest) (_ *memberfixedlevelpb.DeleteMemberFixedLevelResponse, auditErr error) {
+	operation := audit.Resource(audit.TargetMemberFixedLevel, in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.fixed-level.delete", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
 	if in == nil || in.GetId() <= 0 {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}

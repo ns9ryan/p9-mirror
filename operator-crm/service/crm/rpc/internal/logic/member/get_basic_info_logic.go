@@ -52,11 +52,16 @@ func (l *GetBasicInfoLogic) GetBasicInfo(in *memberpb.GetMemberContextRequest) (
 			return nil, xerr.RpcErr(err)
 		}
 	}
+	vipLevel := int64(0)
+	if m.Edges.VipLevel != nil {
+		vipLevel = m.Edges.VipLevel.Level
+	}
 	resp := &memberpb.GetMemberBasicInfoResponse{
 		Id:                 m.ID,
 		Code:               m.Code,
 		GlobalId:           m.GlobalID.String(),
 		AutoLevel:          m.AutoLevelID,
+		VipLevel:           vipLevel,
 		OperatorCode:       m.OperatorCode,
 		RegisterIp:         m.RegisterIP,
 		RegisterDeviceCode: m.RegisterDeviceCode,
@@ -64,6 +69,7 @@ func (l *GetBasicInfoLogic) GetBasicInfo(in *memberpb.GetMemberContextRequest) (
 		AgentAccountId:     m.AgentAccountID,
 		InviterMemberId:    m.InviterMemberID,
 		FixedLevels:        make([]int64, 0),
+		RegisteredAt:       m.CreatedAt.UnixMilli(),
 	}
 	for _, assignment := range m.Edges.FixedLevelAssignments {
 		resp.FixedLevels = append(resp.FixedLevels, assignment.FixedLevelID)

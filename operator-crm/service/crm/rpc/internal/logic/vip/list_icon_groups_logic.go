@@ -4,11 +4,14 @@ import (
 	"context"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/vipicongrouppb"
+	"oa.98ent.com/p9/platform-base/pkg/resourceurl"
 )
 
 // ListIconGroupsLogic VIP图标组列表逻辑
@@ -63,12 +66,18 @@ func toIconGroupList(groups []*ent.MemberVipIconGroup, operatorCode, baseURL str
 			IconUrl:        "",             // 本站未保存时为空，由API层补默认图。
 		}
 	}
-	// 保留本站已有图片及审计信息；复用Key拼接与归属校验，不重写旧URL或识别旧初始化图。
+	// 数据范围由本站查询限定；只拼接图片地址，不再检查OSS目录或等级，不改写历史数据。
 	for _, group := range groups {
+		// 非空的记录站点必须与登录站点一致，不因地址转换放宽业务数据隔离。
+		if group.OperatorCode != "" && group.OperatorCode != operatorCode {
+			return nil, status.Error(codes.PermissionDenied, "common.forbidden") // 保留业务记录的站点隔离。
+		}
+		// 响应固定十组，历史记录中的越界组不生成额外条目，也不在查询时修复数据库。
 		if group.GroupNo < 0 || group.GroupNo >= int64(len(list)) {
 			continue
 		}
-		_, accessURL, err := iconValue(group.IconURL, operatorCode, group.GroupNo, baseURL)
+		// 复用本地Key/URL转换补展示地址，不调用OSS、不查询总站，也不改写记录值。
+		_, accessURL, err := resourceurl.Value(group.IconURL, baseURL)
 		if err != nil {
 			return nil, err
 		}

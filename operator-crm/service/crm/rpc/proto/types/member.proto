@@ -174,18 +174,61 @@ message CreateMemberResponse {
 
 // 会员 H5 账号注册请求
 message RegisterMemberRequest {
-  string account = 1;
-  string password = 2;
-  // H5 API 在服务端解析的所属代理 ID。
-  int64 agent_id = 3;
+  // ==================== 账号密码 ====================
+
+  // 登录密码, sha256 哈希值 **必填**
+  string password = 1;
+  // 用户名即账号, 可选参数 **非必填**
+  optional string username = 2;
+
+  // ==================== 代理信息 ====================
+
+  // 推广码, 用于确定真正的上级代理 **非必填**
+  optional string promo_code = 4;
+
+  // ==================== 邮箱和手机号 ====================
+
+  // 邮箱地址 **非必填**
+  optional string email = 5;
+  // 手机号国家区号(如: +1, +86) **非必填**
+  optional string phone_cc = 6;
+  // 手机号码 **非必填**
+  optional string phone_no = 7;
+
+  // ==================== 验证信息 ====================
+
+  // 安全验证码(邮箱或手机号验证码) **非必填**  已取消手机、邮箱验证，保留接口注释
+  // optional string security_code = 8;
+  // 验证码 ID, 用于图形验证码 **非必填**
+  optional string captcha_id = 10;
+  // 验证码值, 用于图形验证码 **非必填**
+  optional string captcha_value = 11;
+
+  // ==================== 注册设备和页面信息 ====================
+
+  // 注册渠道, 如 h5, app 等 **非必填**
+  optional string register_channel = 16;
+  // 注册域名, 如 h5.example.com **非必填**
+  optional string register_domain = 17;
+
+  // ==================== 注册配置 ====================
+
+  // IP 注册限制
+  int32 ip_member_register_limit = 20;
+  // 注册验证码模式
+  int32 register_captcha_mode = 21;
+  // 代理可管理的会员数上限，默认 0 表示不限制
+  int32 agent_member_limit = 22;
 }
 
 // 会员 H5 注册响应
 message RegisterMemberResponse {
-  // 会员数据库主键
   int64 id = 1;
+  string member_global_id = 2;
   // 12 位会员对外编号
-  string code = 2;
+  string code = 3;
+  // 一次性登录凭证
+  string token = 4;
 }
 
 // ==================== 会员列表 ====================
@@ -331,6 +374,8 @@ message ListMembersResponse {
 message GetMemberDetailRequest {
   // 会员数据库主键
   int64 member_id = 1;
+  // 12 位会员对外编号
+  optional string member_code = 2;
 }
 
 // 获取会员详情响应
@@ -505,6 +550,10 @@ message GetMemberBasicInfoResponse {
   string code = 9;
   int64 id = 10;
   string global_id = 11;
+  // VIP 等级编号（member.vip_level_id → member_vip_level.level 解析值，未关联时为 0）
+  int64 vip_level = 12;
+  // 注册时间，Unix 毫秒时间戳（member.created_at）
+  int64 registered_at = 13;
 }
 message GetMemberVerificationStatusResponse {
   bool has_email = 1;
@@ -525,6 +574,7 @@ message BatchCreatedMember {
   int64 id = 1;
   string code = 2;
   string account = 3;
+  string member_global_id = 4;
 }
 
 message BatchCreateMembersResponse {
@@ -608,11 +658,9 @@ message GetParentAgentMemberResponse {
 message TaskGlobalConfig {
   repeated int64 auto_level_ids = 1;      // 会员自动层级过滤条件，使用自动层级ID列表
   repeated int64 fixed_level_ids = 2;     // 会员固定层级过滤条件，使用固定层级ID列表
-  repeated int64 member_tag_ids = 3;     // 会员标签过滤条件，使用标签ID列表
+  repeated int64 client_types = 3;     // 客户端类型过滤条件，使用客户端类型ID列表
   int32 turnover_multiple = 4;           // 完成任务需要的洗码倍数要求
-  int32 client_types = 5;                // 支持的客户端类型（位运算）：1=PC_WEB，2=MOBILE_WEB，4=ANDROID_APP，8=IOS_APP
-  string limits_apply = 6;               // 终端限制：NONE=不限制，DEVICE_ID=同设备号限领取一次，BROWSER=同浏览器限领取一次，ALL=全选
-  bool cost_included = 7;                // 任务奖励是否计入成本：true=计入，false=不计入
+  bool limit_device = 5;                // 设备限制：true=限制，false=不限制
 }
 
 // CheckMemberTaskGlobalConfigReq 检查会员是否符合全局任务配置的请求
@@ -628,11 +676,61 @@ message CheckMemberTaskGlobalConfigResp {
   string reason = 2;                     // 不符合原因（如果不符合时才有值）
 }
 
-// ==================== 服务定义 ====================
+// ==================== 会员登录 ====================
 
-// MemberTaskGlobalConfigService 会员任务全局配置服务
-service MemberTaskGlobalConfigService {
-  // 检查会员是否符合当前全局任务配置
-  // group: member_task_global_config
-  rpc checkMemberTaskGlobalConfig(CheckMemberTaskGlobalConfigReq) returns (CheckMemberTaskGlobalConfigResp);
+// MemberLoginRequest 会员登录请求
+message MemberLoginRequest {
+  // 登录账号
+  string account = 1;
+  // 登录密码（sha256 哈希值）
+  string password = 2;
+}
+
+// MemberTokenInfo 会员访问令牌与刷新令牌
+message MemberTokenInfo {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 expire = 3;
+  int64 refresh_expire = 4;
+}
+
+// MemberPublic 登录后返回的会员公开信息
+message MemberPublic {
+  int64 id = 1;
+  string account = 2;
+  string code = 3;
+  string nickname = 4;
+  int32 status = 5;
+  string operator_code = 6;
+  int64 created_at = 7;
+  int64 last_login_at = 8;
+  optional string phone = 9;
+  optional string email = 10;
+  string member_global_id = 11;
+}
+
+// MemberLoginResponse 会员登录响应
+message MemberLoginResponse {
+  MemberTokenInfo token = 1;
+  MemberPublic member = 2;
+}
+
+// 批量查询会员对外编号请求
+message BatchGetMemberCodesRequest {
+  // CRM 会员数据库主键列表, 最多 100 个
+  repeated int64 member_ids = 1;
+}
+
+// 会员编号信息
+message MemberCodeItem {
+  // CRM 会员数据库主键
+  int64 member_id = 1;
+  // 会员对外编号
+  string member_code = 2;
+}
+
+// 批量查询会员对外编号响应
+message BatchGetMemberCodesResponse {
+  // 查询到的会员, 未找到的 ID 不返回, 不保证顺序
+  repeated MemberCodeItem members = 1;
 }

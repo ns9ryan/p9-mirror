@@ -11,11 +11,11 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
-	agentdepositorderpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentdepositorderpb"
 	agentpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpb"
 	authpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/authpb"
 	initpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/initpb"
 	memberautolevelpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberautolevelpb"
+	memberdepositorderpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberdepositorderpb"
 	memberfixedlevelpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberfixedlevelpb"
 	memberpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 	pingpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/pingpb"
@@ -1726,6 +1726,8 @@ const (
 	Member_GetParentAgentMember_FullMethodName          = "/crm.Member/GetParentAgentMember"
 	Member_SearchByCode_FullMethodName                  = "/crm.Member/SearchByCode"
 	Member_CheckMemberTaskGlobalConfig_FullMethodName   = "/crm.Member/checkMemberTaskGlobalConfig"
+	Member_MemberLogin_FullMethodName                   = "/crm.Member/MemberLogin"
+	Member_BatchGetMemberCodes_FullMethodName           = "/crm.Member/BatchGetMemberCodes"
 )
 
 // MemberClient is the client API for Member service.
@@ -1734,25 +1736,37 @@ const (
 //
 // 会员管理服务
 type MemberClient interface {
+	// 批量创建会员
 	BatchCreate(ctx context.Context, in *memberpb.BatchCreateMembersRequest, opts ...grpc.CallOption) (*memberpb.BatchCreateMembersResponse, error)
 	// 查询会员基本信息、自动层级和全部固定层级
 	GetBasicInfo(ctx context.Context, in *memberpb.GetMemberContextRequest, opts ...grpc.CallOption) (*memberpb.GetMemberBasicInfoResponse, error)
 	// 查询上游权限判断使用的验证条件状态，按对应字段是否设置判断
 	GetVerificationStatus(ctx context.Context, in *memberpb.GetMemberContextRequest, opts ...grpc.CallOption) (*memberpb.GetMemberVerificationStatusResponse, error)
+	// 分页查询会员联系方式绑定验证码记录
 	ListMemberContactBindingCodes(ctx context.Context, in *memberpb.ListMemberContactBindingCodesRequest, opts ...grpc.CallOption) (*memberpb.ListMemberContactBindingCodesResponse, error)
+	// 发送会员手机号或邮箱绑定验证码
 	SendMemberContactBindingCode(ctx context.Context, in *memberpb.SendMemberContactBindingCodeRequest, opts ...grpc.CallOption) (*memberpb.SendMemberContactBindingCodeResponse, error)
+	// 更新会员头像、昵称及联系方式等资料
 	UpdateContact(ctx context.Context, in *memberpb.UpdateMemberContactRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+	// 查询会员可用的头像和头像框
 	ListImages(ctx context.Context, in *memberpb.ListMemberImagesRequest, opts ...grpc.CallOption) (*memberpb.ListMemberImagesResponse, error)
+	// 更新会员账号状态
 	UpdateStatus(ctx context.Context, in *memberpb.UpdateMemberStatusRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+	// 清零会员指定验证项的错误次数
 	ResetAuthErrors(ctx context.Context, in *memberpb.ResetMemberAuthErrorsRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+	// 更新会员备注
 	UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+	// 设置会员的聊天禁用状态
 	UpdateChat(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+	// 设置会员的投注禁用状态
 	UpdateBetting(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+	// 设置会员的提现禁用状态
 	UpdateWithdrawal(ctx context.Context, in *memberpb.UpdateMemberSwitchRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
 	// 修改会员关联的自动层级
 	UpdateAutoLevel(ctx context.Context, in *memberpb.UpdateMemberAutoLevelRequest, opts ...grpc.CallOption) (*memberpb.UpdateMemberLevelsResponse, error)
 	// 全量替换会员固定层级
 	UpdateFixedLevels(ctx context.Context, in *memberpb.UpdateMemberFixedLevelsRequest, opts ...grpc.CallOption) (*memberpb.UpdateMemberLevelsResponse, error)
+	// ==================== 会员管理 ====================
 	// 创建会员
 	Create(ctx context.Context, in *memberpb.CreateMemberRequest, opts ...grpc.CallOption) (*memberpb.CreateMemberResponse, error)
 	// 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。
@@ -1769,6 +1783,10 @@ type MemberClient interface {
 	SearchByCode(ctx context.Context, in *memberpb.SearchMembersByCodeReq, opts ...grpc.CallOption) (*memberpb.SearchMembersByCodeResp, error)
 	// 检查会员是否符合当前全局任务配置
 	CheckMemberTaskGlobalConfig(ctx context.Context, in *memberpb.CheckMemberTaskGlobalConfigReq, opts ...grpc.CallOption) (*memberpb.CheckMemberTaskGlobalConfigResp, error)
+	// 会员登录
+	MemberLogin(ctx context.Context, in *memberpb.MemberLoginRequest, opts ...grpc.CallOption) (*memberpb.MemberLoginResponse, error)
+	// 批量查询会员对外编号
+	BatchGetMemberCodes(ctx context.Context, in *memberpb.BatchGetMemberCodesRequest, opts ...grpc.CallOption) (*memberpb.BatchGetMemberCodesResponse, error)
 }
 
 type memberClient struct {
@@ -2009,31 +2027,63 @@ func (c *memberClient) CheckMemberTaskGlobalConfig(ctx context.Context, in *memb
 	return out, nil
 }
 
+func (c *memberClient) MemberLogin(ctx context.Context, in *memberpb.MemberLoginRequest, opts ...grpc.CallOption) (*memberpb.MemberLoginResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(memberpb.MemberLoginResponse)
+	err := c.cc.Invoke(ctx, Member_MemberLogin_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memberClient) BatchGetMemberCodes(ctx context.Context, in *memberpb.BatchGetMemberCodesRequest, opts ...grpc.CallOption) (*memberpb.BatchGetMemberCodesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(memberpb.BatchGetMemberCodesResponse)
+	err := c.cc.Invoke(ctx, Member_BatchGetMemberCodes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MemberServer is the server API for Member service.
 // All implementations must embed UnimplementedMemberServer
 // for forward compatibility.
 //
 // 会员管理服务
 type MemberServer interface {
+	// 批量创建会员
 	BatchCreate(context.Context, *memberpb.BatchCreateMembersRequest) (*memberpb.BatchCreateMembersResponse, error)
 	// 查询会员基本信息、自动层级和全部固定层级
 	GetBasicInfo(context.Context, *memberpb.GetMemberContextRequest) (*memberpb.GetMemberBasicInfoResponse, error)
 	// 查询上游权限判断使用的验证条件状态，按对应字段是否设置判断
 	GetVerificationStatus(context.Context, *memberpb.GetMemberContextRequest) (*memberpb.GetMemberVerificationStatusResponse, error)
+	// 分页查询会员联系方式绑定验证码记录
 	ListMemberContactBindingCodes(context.Context, *memberpb.ListMemberContactBindingCodesRequest) (*memberpb.ListMemberContactBindingCodesResponse, error)
+	// 发送会员手机号或邮箱绑定验证码
 	SendMemberContactBindingCode(context.Context, *memberpb.SendMemberContactBindingCodeRequest) (*memberpb.SendMemberContactBindingCodeResponse, error)
+	// 更新会员头像、昵称及联系方式等资料
 	UpdateContact(context.Context, *memberpb.UpdateMemberContactRequest) (*memberpb.MemberOperationResponse, error)
+	// 查询会员可用的头像和头像框
 	ListImages(context.Context, *memberpb.ListMemberImagesRequest) (*memberpb.ListMemberImagesResponse, error)
+	// 更新会员账号状态
 	UpdateStatus(context.Context, *memberpb.UpdateMemberStatusRequest) (*memberpb.MemberOperationResponse, error)
+	// 清零会员指定验证项的错误次数
 	ResetAuthErrors(context.Context, *memberpb.ResetMemberAuthErrorsRequest) (*memberpb.MemberOperationResponse, error)
+	// 更新会员备注
 	UpdateRemark(context.Context, *memberpb.UpdateMemberRemarkRequest) (*memberpb.MemberOperationResponse, error)
+	// 设置会员的聊天禁用状态
 	UpdateChat(context.Context, *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error)
+	// 设置会员的投注禁用状态
 	UpdateBetting(context.Context, *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error)
+	// 设置会员的提现禁用状态
 	UpdateWithdrawal(context.Context, *memberpb.UpdateMemberSwitchRequest) (*memberpb.MemberOperationResponse, error)
 	// 修改会员关联的自动层级
 	UpdateAutoLevel(context.Context, *memberpb.UpdateMemberAutoLevelRequest) (*memberpb.UpdateMemberLevelsResponse, error)
 	// 全量替换会员固定层级
 	UpdateFixedLevels(context.Context, *memberpb.UpdateMemberFixedLevelsRequest) (*memberpb.UpdateMemberLevelsResponse, error)
+	// ==================== 会员管理 ====================
 	// 创建会员
 	Create(context.Context, *memberpb.CreateMemberRequest) (*memberpb.CreateMemberResponse, error)
 	// 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。
@@ -2050,6 +2100,10 @@ type MemberServer interface {
 	SearchByCode(context.Context, *memberpb.SearchMembersByCodeReq) (*memberpb.SearchMembersByCodeResp, error)
 	// 检查会员是否符合当前全局任务配置
 	CheckMemberTaskGlobalConfig(context.Context, *memberpb.CheckMemberTaskGlobalConfigReq) (*memberpb.CheckMemberTaskGlobalConfigResp, error)
+	// 会员登录
+	MemberLogin(context.Context, *memberpb.MemberLoginRequest) (*memberpb.MemberLoginResponse, error)
+	// 批量查询会员对外编号
+	BatchGetMemberCodes(context.Context, *memberpb.BatchGetMemberCodesRequest) (*memberpb.BatchGetMemberCodesResponse, error)
 	mustEmbedUnimplementedMemberServer()
 }
 
@@ -2128,6 +2182,12 @@ func (UnimplementedMemberServer) SearchByCode(context.Context, *memberpb.SearchM
 }
 func (UnimplementedMemberServer) CheckMemberTaskGlobalConfig(context.Context, *memberpb.CheckMemberTaskGlobalConfigReq) (*memberpb.CheckMemberTaskGlobalConfigResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckMemberTaskGlobalConfig not implemented")
+}
+func (UnimplementedMemberServer) MemberLogin(context.Context, *memberpb.MemberLoginRequest) (*memberpb.MemberLoginResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MemberLogin not implemented")
+}
+func (UnimplementedMemberServer) BatchGetMemberCodes(context.Context, *memberpb.BatchGetMemberCodesRequest) (*memberpb.BatchGetMemberCodesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchGetMemberCodes not implemented")
 }
 func (UnimplementedMemberServer) mustEmbedUnimplementedMemberServer() {}
 func (UnimplementedMemberServer) testEmbeddedByValue()                {}
@@ -2564,6 +2624,42 @@ func _Member_CheckMemberTaskGlobalConfig_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Member_MemberLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberpb.MemberLoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemberServer).MemberLogin(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Member_MemberLogin_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemberServer).MemberLogin(ctx, req.(*memberpb.MemberLoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Member_BatchGetMemberCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberpb.BatchGetMemberCodesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemberServer).BatchGetMemberCodes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Member_BatchGetMemberCodes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemberServer).BatchGetMemberCodes(ctx, req.(*memberpb.BatchGetMemberCodesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Member_ServiceDesc is the grpc.ServiceDesc for Member service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2662,6 +2758,14 @@ var Member_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "checkMemberTaskGlobalConfig",
 			Handler:    _Member_CheckMemberTaskGlobalConfig_Handler,
+		},
+		{
+			MethodName: "MemberLogin",
+			Handler:    _Member_MemberLogin_Handler,
+		},
+		{
+			MethodName: "BatchGetMemberCodes",
+			Handler:    _Member_BatchGetMemberCodes_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -3143,10 +3247,12 @@ const (
 //
 // VIP管理服务
 type VipClient interface {
+	// ==================== 基础配置 ====================
 	// 获取VIP基础配置
 	GetConfig(ctx context.Context, in *vipconfigpb.GetVipConfigRequest, opts ...grpc.CallOption) (*vipconfigpb.GetVipConfigResponse, error)
 	// 修改VIP基础配置
 	UpdateConfig(ctx context.Context, in *vipconfigpb.UpdateVipConfigRequest, opts ...grpc.CallOption) (*vipconfigpb.UpdateVipConfigResponse, error)
+	// ==================== 等级管理 ====================
 	// 获取VIP等级列表
 	ListLevels(ctx context.Context, in *viplevelpb.ListVipLevelsRequest, opts ...grpc.CallOption) (*viplevelpb.ListVipLevelsResponse, error)
 	// 获取VIP等级
@@ -3280,10 +3386,12 @@ func (c *vipClient) ResetIconGroup(ctx context.Context, in *vipicongrouppb.Reset
 //
 // VIP管理服务
 type VipServer interface {
+	// ==================== 基础配置 ====================
 	// 获取VIP基础配置
 	GetConfig(context.Context, *vipconfigpb.GetVipConfigRequest) (*vipconfigpb.GetVipConfigResponse, error)
 	// 修改VIP基础配置
 	UpdateConfig(context.Context, *vipconfigpb.UpdateVipConfigRequest) (*vipconfigpb.UpdateVipConfigResponse, error)
+	// ==================== 等级管理 ====================
 	// 获取VIP等级列表
 	ListLevels(context.Context, *viplevelpb.ListVipLevelsRequest) (*viplevelpb.ListVipLevelsResponse, error)
 	// 获取VIP等级
@@ -3595,8 +3703,9 @@ var Vip_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	TurnoverService_AddTurnover_FullMethodName   = "/crm.TurnoverService/AddTurnover"
-	TurnoverService_ListTurnovers_FullMethodName = "/crm.TurnoverService/ListTurnovers"
+	TurnoverService_AddTurnover_FullMethodName           = "/crm.TurnoverService/AddTurnover"
+	TurnoverService_ListTurnovers_FullMethodName         = "/crm.TurnoverService/ListTurnovers"
+	TurnoverService_GetMemberTurnoverStat_FullMethodName = "/crm.TurnoverService/GetMemberTurnoverStat"
 )
 
 // TurnoverServiceClient is the client API for TurnoverService service.
@@ -3609,6 +3718,8 @@ type TurnoverServiceClient interface {
 	AddTurnover(ctx context.Context, in *turnoverpb.AddTurnoverReq, opts ...grpc.CallOption) (*turnoverpb.AddTurnoverResp, error)
 	// group: turnover 流水列表
 	ListTurnovers(ctx context.Context, in *turnoverpb.ListTurnoversReq, opts ...grpc.CallOption) (*turnoverpb.ListTurnoversResp, error)
+	// group: turnover 获取会员流水统计
+	GetMemberTurnoverStat(ctx context.Context, in *turnoverpb.GetMemberTurnoverStatReq, opts ...grpc.CallOption) (*turnoverpb.GetMemberTurnoverStatResp, error)
 }
 
 type turnoverServiceClient struct {
@@ -3639,6 +3750,16 @@ func (c *turnoverServiceClient) ListTurnovers(ctx context.Context, in *turnoverp
 	return out, nil
 }
 
+func (c *turnoverServiceClient) GetMemberTurnoverStat(ctx context.Context, in *turnoverpb.GetMemberTurnoverStatReq, opts ...grpc.CallOption) (*turnoverpb.GetMemberTurnoverStatResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(turnoverpb.GetMemberTurnoverStatResp)
+	err := c.cc.Invoke(ctx, TurnoverService_GetMemberTurnoverStat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TurnoverServiceServer is the server API for TurnoverService service.
 // All implementations must embed UnimplementedTurnoverServiceServer
 // for forward compatibility.
@@ -3649,6 +3770,8 @@ type TurnoverServiceServer interface {
 	AddTurnover(context.Context, *turnoverpb.AddTurnoverReq) (*turnoverpb.AddTurnoverResp, error)
 	// group: turnover 流水列表
 	ListTurnovers(context.Context, *turnoverpb.ListTurnoversReq) (*turnoverpb.ListTurnoversResp, error)
+	// group: turnover 获取会员流水统计
+	GetMemberTurnoverStat(context.Context, *turnoverpb.GetMemberTurnoverStatReq) (*turnoverpb.GetMemberTurnoverStatResp, error)
 	mustEmbedUnimplementedTurnoverServiceServer()
 }
 
@@ -3664,6 +3787,9 @@ func (UnimplementedTurnoverServiceServer) AddTurnover(context.Context, *turnover
 }
 func (UnimplementedTurnoverServiceServer) ListTurnovers(context.Context, *turnoverpb.ListTurnoversReq) (*turnoverpb.ListTurnoversResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTurnovers not implemented")
+}
+func (UnimplementedTurnoverServiceServer) GetMemberTurnoverStat(context.Context, *turnoverpb.GetMemberTurnoverStatReq) (*turnoverpb.GetMemberTurnoverStatResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMemberTurnoverStat not implemented")
 }
 func (UnimplementedTurnoverServiceServer) mustEmbedUnimplementedTurnoverServiceServer() {}
 func (UnimplementedTurnoverServiceServer) testEmbeddedByValue()                         {}
@@ -3722,6 +3848,24 @@ func _TurnoverService_ListTurnovers_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TurnoverService_GetMemberTurnoverStat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(turnoverpb.GetMemberTurnoverStatReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TurnoverServiceServer).GetMemberTurnoverStat(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TurnoverService_GetMemberTurnoverStat_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TurnoverServiceServer).GetMemberTurnoverStat(ctx, req.(*turnoverpb.GetMemberTurnoverStatReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // TurnoverService_ServiceDesc is the grpc.ServiceDesc for TurnoverService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -3737,514 +3881,598 @@ var TurnoverService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ListTurnovers",
 			Handler:    _TurnoverService_ListTurnovers_Handler,
 		},
+		{
+			MethodName: "GetMemberTurnoverStat",
+			Handler:    _TurnoverService_GetMemberTurnoverStat_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "crm.proto",
 }
 
 const (
-	AgentDepositOrderService_AddAgentDepositOrder_FullMethodName      = "/crm.AgentDepositOrderService/AddAgentDepositOrder"
-	AgentDepositOrderService_ListAgentDepositOrders_FullMethodName    = "/crm.AgentDepositOrderService/ListAgentDepositOrders"
-	AgentDepositOrderService_GetMemberTodayDeposit_FullMethodName     = "/crm.AgentDepositOrderService/GetMemberTodayDeposit"
-	AgentDepositOrderService_ClaimAgentDepositOrder_FullMethodName    = "/crm.AgentDepositOrderService/ClaimAgentDepositOrder"
-	AgentDepositOrderService_ReleaseAgentDepositOrder_FullMethodName  = "/crm.AgentDepositOrderService/ReleaseAgentDepositOrder"
-	AgentDepositOrderService_ApproveAgentDepositOrder_FullMethodName  = "/crm.AgentDepositOrderService/ApproveAgentDepositOrder"
-	AgentDepositOrderService_RejectAgentDepositOrder_FullMethodName   = "/crm.AgentDepositOrderService/RejectAgentDepositOrder"
-	AgentDepositOrderService_FreezeAgentDepositOrder_FullMethodName   = "/crm.AgentDepositOrderService/FreezeAgentDepositOrder"
-	AgentDepositOrderService_UnfreezeAgentDepositOrder_FullMethodName = "/crm.AgentDepositOrderService/UnfreezeAgentDepositOrder"
-	AgentDepositOrderService_ExportDepositOrders_FullMethodName       = "/crm.AgentDepositOrderService/ExportDepositOrders"
-	AgentDepositOrderService_CreatePaidDepositOrder_FullMethodName    = "/crm.AgentDepositOrderService/CreatePaidDepositOrder"
+	MemberDepositOrderService_AddMemberDepositOrder_FullMethodName      = "/crm.MemberDepositOrderService/AddMemberDepositOrder"
+	MemberDepositOrderService_ListMemberDepositOrders_FullMethodName    = "/crm.MemberDepositOrderService/ListMemberDepositOrders"
+	MemberDepositOrderService_GetMemberTodayDeposit_FullMethodName      = "/crm.MemberDepositOrderService/GetMemberTodayDeposit"
+	MemberDepositOrderService_GetMemberDepositStat_FullMethodName       = "/crm.MemberDepositOrderService/GetMemberDepositStat"
+	MemberDepositOrderService_ClaimMemberDepositOrder_FullMethodName    = "/crm.MemberDepositOrderService/ClaimMemberDepositOrder"
+	MemberDepositOrderService_ReleaseMemberDepositOrder_FullMethodName  = "/crm.MemberDepositOrderService/ReleaseMemberDepositOrder"
+	MemberDepositOrderService_ApproveMemberDepositOrder_FullMethodName  = "/crm.MemberDepositOrderService/ApproveMemberDepositOrder"
+	MemberDepositOrderService_RejectMemberDepositOrder_FullMethodName   = "/crm.MemberDepositOrderService/RejectMemberDepositOrder"
+	MemberDepositOrderService_FreezeMemberDepositOrder_FullMethodName   = "/crm.MemberDepositOrderService/FreezeMemberDepositOrder"
+	MemberDepositOrderService_UnfreezeMemberDepositOrder_FullMethodName = "/crm.MemberDepositOrderService/UnfreezeMemberDepositOrder"
+	MemberDepositOrderService_ExportDepositOrders_FullMethodName        = "/crm.MemberDepositOrderService/ExportDepositOrders"
+	MemberDepositOrderService_CreatePaidDepositOrder_FullMethodName     = "/crm.MemberDepositOrderService/CreatePaidDepositOrder"
+	MemberDepositOrderService_ConfirmDepositCredited_FullMethodName     = "/crm.MemberDepositOrderService/ConfirmDepositCredited"
 )
 
-// AgentDepositOrderServiceClient is the client API for AgentDepositOrderService service.
+// MemberDepositOrderServiceClient is the client API for MemberDepositOrderService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// 代理存款订单服务
-type AgentDepositOrderServiceClient interface {
-	// group: agent_deposit_order 添加人工存款订单
-	AddAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.AddAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.AddAgentDepositOrderResp, error)
-	// group: agent_deposit_order 存款订单列表
-	ListAgentDepositOrders(ctx context.Context, in *agentdepositorderpb.ListAgentDepositOrdersReq, opts ...grpc.CallOption) (*agentdepositorderpb.ListAgentDepositOrdersResp, error)
-	// group: agent_deposit_order 获取会员今日累计有效充值金额
-	GetMemberTodayDeposit(ctx context.Context, in *agentdepositorderpb.GetMemberTodayDepositReq, opts ...grpc.CallOption) (*agentdepositorderpb.GetMemberTodayDepositResp, error)
-	// group: agent_deposit_order 领取审核
-	ClaimAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.ClaimAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.ClaimAgentDepositOrderResp, error)
-	// group: agent_deposit_order 释放审核
-	ReleaseAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.ReleaseAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.ReleaseAgentDepositOrderResp, error)
-	// group: agent_deposit_order 审核通过
-	ApproveAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.ApproveAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.ApproveAgentDepositOrderResp, error)
-	// group: agent_deposit_order 审核拒绝
-	RejectAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.RejectAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.RejectAgentDepositOrderResp, error)
-	// group: agent_deposit_order 冻结订单
-	FreezeAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.FreezeAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.FreezeAgentDepositOrderResp, error)
-	// group: agent_deposit_order 解冻订单
-	UnfreezeAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.UnfreezeAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.UnfreezeAgentDepositOrderResp, error)
-	// group: agent_deposit_order 存款订单导出
-	ExportDepositOrders(ctx context.Context, in *agentdepositorderpb.ExportDepositOrdersReq, opts ...grpc.CallOption) (*agentdepositorderpb.ExportDepositOrdersResp, error)
-	// group: agent_deposit_order 正式入款（直接写入支付成功终态，幂等）
-	CreatePaidDepositOrder(ctx context.Context, in *agentdepositorderpb.CreatePaidDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.CreatePaidDepositOrderResp, error)
+// 存款订单服务
+type MemberDepositOrderServiceClient interface {
+	// group: member_deposit_order 添加人工存款订单
+	AddMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.AddMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.AddMemberDepositOrderResp, error)
+	// group: member_deposit_order 存款订单列表
+	ListMemberDepositOrders(ctx context.Context, in *memberdepositorderpb.ListMemberDepositOrdersReq, opts ...grpc.CallOption) (*memberdepositorderpb.ListMemberDepositOrdersResp, error)
+	// group: member_deposit_order 获取会员今日累计有效充值金额
+	GetMemberTodayDeposit(ctx context.Context, in *memberdepositorderpb.GetMemberTodayDepositReq, opts ...grpc.CallOption) (*memberdepositorderpb.GetMemberTodayDepositResp, error)
+	// group: member_deposit_order 按时间范围统计会员充值金额和次数
+	GetMemberDepositStat(ctx context.Context, in *memberdepositorderpb.GetMemberDepositStatReq, opts ...grpc.CallOption) (*memberdepositorderpb.GetMemberDepositStatResp, error)
+	// group: member_deposit_order 领取审核
+	ClaimMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.ClaimMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.ClaimMemberDepositOrderResp, error)
+	// group: member_deposit_order 释放审核
+	ReleaseMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.ReleaseMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.ReleaseMemberDepositOrderResp, error)
+	// group: member_deposit_order 审核通过
+	ApproveMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.ApproveMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.ApproveMemberDepositOrderResp, error)
+	// group: member_deposit_order 审核拒绝
+	RejectMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.RejectMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.RejectMemberDepositOrderResp, error)
+	// group: member_deposit_order 冻结订单
+	FreezeMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.FreezeMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.FreezeMemberDepositOrderResp, error)
+	// group: member_deposit_order 解冻订单
+	UnfreezeMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.UnfreezeMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.UnfreezeMemberDepositOrderResp, error)
+	// group: member_deposit_order 存款订单导出
+	ExportDepositOrders(ctx context.Context, in *memberdepositorderpb.ExportDepositOrdersReq, opts ...grpc.CallOption) (*memberdepositorderpb.ExportDepositOrdersResp, error)
+	// group: member_deposit_order 正式入款（直接写入支付成功终态，幂等）
+	CreatePaidDepositOrder(ctx context.Context, in *memberdepositorderpb.CreatePaidDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.CreatePaidDepositOrderResp, error)
+	// group: member_deposit_order 确认钱包入账成功，更新 wallet_credit_status=1 并触发 Kafka 活动事件
+	ConfirmDepositCredited(ctx context.Context, in *memberdepositorderpb.ConfirmDepositCreditedReq, opts ...grpc.CallOption) (*memberdepositorderpb.ConfirmDepositCreditedResp, error)
 }
 
-type agentDepositOrderServiceClient struct {
+type memberDepositOrderServiceClient struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewAgentDepositOrderServiceClient(cc grpc.ClientConnInterface) AgentDepositOrderServiceClient {
-	return &agentDepositOrderServiceClient{cc}
+func NewMemberDepositOrderServiceClient(cc grpc.ClientConnInterface) MemberDepositOrderServiceClient {
+	return &memberDepositOrderServiceClient{cc}
 }
 
-func (c *agentDepositOrderServiceClient) AddAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.AddAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.AddAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) AddMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.AddMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.AddMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.AddAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_AddAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.AddMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_AddMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) ListAgentDepositOrders(ctx context.Context, in *agentdepositorderpb.ListAgentDepositOrdersReq, opts ...grpc.CallOption) (*agentdepositorderpb.ListAgentDepositOrdersResp, error) {
+func (c *memberDepositOrderServiceClient) ListMemberDepositOrders(ctx context.Context, in *memberdepositorderpb.ListMemberDepositOrdersReq, opts ...grpc.CallOption) (*memberdepositorderpb.ListMemberDepositOrdersResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.ListAgentDepositOrdersResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_ListAgentDepositOrders_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.ListMemberDepositOrdersResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_ListMemberDepositOrders_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) GetMemberTodayDeposit(ctx context.Context, in *agentdepositorderpb.GetMemberTodayDepositReq, opts ...grpc.CallOption) (*agentdepositorderpb.GetMemberTodayDepositResp, error) {
+func (c *memberDepositOrderServiceClient) GetMemberTodayDeposit(ctx context.Context, in *memberdepositorderpb.GetMemberTodayDepositReq, opts ...grpc.CallOption) (*memberdepositorderpb.GetMemberTodayDepositResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.GetMemberTodayDepositResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_GetMemberTodayDeposit_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.GetMemberTodayDepositResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_GetMemberTodayDeposit_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) ClaimAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.ClaimAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.ClaimAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) GetMemberDepositStat(ctx context.Context, in *memberdepositorderpb.GetMemberDepositStatReq, opts ...grpc.CallOption) (*memberdepositorderpb.GetMemberDepositStatResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.ClaimAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_ClaimAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.GetMemberDepositStatResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_GetMemberDepositStat_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) ReleaseAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.ReleaseAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.ReleaseAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) ClaimMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.ClaimMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.ClaimMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.ReleaseAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_ReleaseAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.ClaimMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_ClaimMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) ApproveAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.ApproveAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.ApproveAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) ReleaseMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.ReleaseMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.ReleaseMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.ApproveAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_ApproveAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.ReleaseMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_ReleaseMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) RejectAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.RejectAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.RejectAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) ApproveMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.ApproveMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.ApproveMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.RejectAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_RejectAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.ApproveMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_ApproveMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) FreezeAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.FreezeAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.FreezeAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) RejectMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.RejectMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.RejectMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.FreezeAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_FreezeAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.RejectMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_RejectMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) UnfreezeAgentDepositOrder(ctx context.Context, in *agentdepositorderpb.UnfreezeAgentDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.UnfreezeAgentDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) FreezeMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.FreezeMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.FreezeMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.UnfreezeAgentDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_UnfreezeAgentDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.FreezeMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_FreezeMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) ExportDepositOrders(ctx context.Context, in *agentdepositorderpb.ExportDepositOrdersReq, opts ...grpc.CallOption) (*agentdepositorderpb.ExportDepositOrdersResp, error) {
+func (c *memberDepositOrderServiceClient) UnfreezeMemberDepositOrder(ctx context.Context, in *memberdepositorderpb.UnfreezeMemberDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.UnfreezeMemberDepositOrderResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.ExportDepositOrdersResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_ExportDepositOrders_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.UnfreezeMemberDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_UnfreezeMemberDepositOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentDepositOrderServiceClient) CreatePaidDepositOrder(ctx context.Context, in *agentdepositorderpb.CreatePaidDepositOrderReq, opts ...grpc.CallOption) (*agentdepositorderpb.CreatePaidDepositOrderResp, error) {
+func (c *memberDepositOrderServiceClient) ExportDepositOrders(ctx context.Context, in *memberdepositorderpb.ExportDepositOrdersReq, opts ...grpc.CallOption) (*memberdepositorderpb.ExportDepositOrdersResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(agentdepositorderpb.CreatePaidDepositOrderResp)
-	err := c.cc.Invoke(ctx, AgentDepositOrderService_CreatePaidDepositOrder_FullMethodName, in, out, cOpts...)
+	out := new(memberdepositorderpb.ExportDepositOrdersResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_ExportDepositOrders_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// AgentDepositOrderServiceServer is the server API for AgentDepositOrderService service.
-// All implementations must embed UnimplementedAgentDepositOrderServiceServer
+func (c *memberDepositOrderServiceClient) CreatePaidDepositOrder(ctx context.Context, in *memberdepositorderpb.CreatePaidDepositOrderReq, opts ...grpc.CallOption) (*memberdepositorderpb.CreatePaidDepositOrderResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(memberdepositorderpb.CreatePaidDepositOrderResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_CreatePaidDepositOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *memberDepositOrderServiceClient) ConfirmDepositCredited(ctx context.Context, in *memberdepositorderpb.ConfirmDepositCreditedReq, opts ...grpc.CallOption) (*memberdepositorderpb.ConfirmDepositCreditedResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(memberdepositorderpb.ConfirmDepositCreditedResp)
+	err := c.cc.Invoke(ctx, MemberDepositOrderService_ConfirmDepositCredited_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// MemberDepositOrderServiceServer is the server API for MemberDepositOrderService service.
+// All implementations must embed UnimplementedMemberDepositOrderServiceServer
 // for forward compatibility.
 //
-// 代理存款订单服务
-type AgentDepositOrderServiceServer interface {
-	// group: agent_deposit_order 添加人工存款订单
-	AddAgentDepositOrder(context.Context, *agentdepositorderpb.AddAgentDepositOrderReq) (*agentdepositorderpb.AddAgentDepositOrderResp, error)
-	// group: agent_deposit_order 存款订单列表
-	ListAgentDepositOrders(context.Context, *agentdepositorderpb.ListAgentDepositOrdersReq) (*agentdepositorderpb.ListAgentDepositOrdersResp, error)
-	// group: agent_deposit_order 获取会员今日累计有效充值金额
-	GetMemberTodayDeposit(context.Context, *agentdepositorderpb.GetMemberTodayDepositReq) (*agentdepositorderpb.GetMemberTodayDepositResp, error)
-	// group: agent_deposit_order 领取审核
-	ClaimAgentDepositOrder(context.Context, *agentdepositorderpb.ClaimAgentDepositOrderReq) (*agentdepositorderpb.ClaimAgentDepositOrderResp, error)
-	// group: agent_deposit_order 释放审核
-	ReleaseAgentDepositOrder(context.Context, *agentdepositorderpb.ReleaseAgentDepositOrderReq) (*agentdepositorderpb.ReleaseAgentDepositOrderResp, error)
-	// group: agent_deposit_order 审核通过
-	ApproveAgentDepositOrder(context.Context, *agentdepositorderpb.ApproveAgentDepositOrderReq) (*agentdepositorderpb.ApproveAgentDepositOrderResp, error)
-	// group: agent_deposit_order 审核拒绝
-	RejectAgentDepositOrder(context.Context, *agentdepositorderpb.RejectAgentDepositOrderReq) (*agentdepositorderpb.RejectAgentDepositOrderResp, error)
-	// group: agent_deposit_order 冻结订单
-	FreezeAgentDepositOrder(context.Context, *agentdepositorderpb.FreezeAgentDepositOrderReq) (*agentdepositorderpb.FreezeAgentDepositOrderResp, error)
-	// group: agent_deposit_order 解冻订单
-	UnfreezeAgentDepositOrder(context.Context, *agentdepositorderpb.UnfreezeAgentDepositOrderReq) (*agentdepositorderpb.UnfreezeAgentDepositOrderResp, error)
-	// group: agent_deposit_order 存款订单导出
-	ExportDepositOrders(context.Context, *agentdepositorderpb.ExportDepositOrdersReq) (*agentdepositorderpb.ExportDepositOrdersResp, error)
-	// group: agent_deposit_order 正式入款（直接写入支付成功终态，幂等）
-	CreatePaidDepositOrder(context.Context, *agentdepositorderpb.CreatePaidDepositOrderReq) (*agentdepositorderpb.CreatePaidDepositOrderResp, error)
-	mustEmbedUnimplementedAgentDepositOrderServiceServer()
+// 存款订单服务
+type MemberDepositOrderServiceServer interface {
+	// group: member_deposit_order 添加人工存款订单
+	AddMemberDepositOrder(context.Context, *memberdepositorderpb.AddMemberDepositOrderReq) (*memberdepositorderpb.AddMemberDepositOrderResp, error)
+	// group: member_deposit_order 存款订单列表
+	ListMemberDepositOrders(context.Context, *memberdepositorderpb.ListMemberDepositOrdersReq) (*memberdepositorderpb.ListMemberDepositOrdersResp, error)
+	// group: member_deposit_order 获取会员今日累计有效充值金额
+	GetMemberTodayDeposit(context.Context, *memberdepositorderpb.GetMemberTodayDepositReq) (*memberdepositorderpb.GetMemberTodayDepositResp, error)
+	// group: member_deposit_order 按时间范围统计会员充值金额和次数
+	GetMemberDepositStat(context.Context, *memberdepositorderpb.GetMemberDepositStatReq) (*memberdepositorderpb.GetMemberDepositStatResp, error)
+	// group: member_deposit_order 领取审核
+	ClaimMemberDepositOrder(context.Context, *memberdepositorderpb.ClaimMemberDepositOrderReq) (*memberdepositorderpb.ClaimMemberDepositOrderResp, error)
+	// group: member_deposit_order 释放审核
+	ReleaseMemberDepositOrder(context.Context, *memberdepositorderpb.ReleaseMemberDepositOrderReq) (*memberdepositorderpb.ReleaseMemberDepositOrderResp, error)
+	// group: member_deposit_order 审核通过
+	ApproveMemberDepositOrder(context.Context, *memberdepositorderpb.ApproveMemberDepositOrderReq) (*memberdepositorderpb.ApproveMemberDepositOrderResp, error)
+	// group: member_deposit_order 审核拒绝
+	RejectMemberDepositOrder(context.Context, *memberdepositorderpb.RejectMemberDepositOrderReq) (*memberdepositorderpb.RejectMemberDepositOrderResp, error)
+	// group: member_deposit_order 冻结订单
+	FreezeMemberDepositOrder(context.Context, *memberdepositorderpb.FreezeMemberDepositOrderReq) (*memberdepositorderpb.FreezeMemberDepositOrderResp, error)
+	// group: member_deposit_order 解冻订单
+	UnfreezeMemberDepositOrder(context.Context, *memberdepositorderpb.UnfreezeMemberDepositOrderReq) (*memberdepositorderpb.UnfreezeMemberDepositOrderResp, error)
+	// group: member_deposit_order 存款订单导出
+	ExportDepositOrders(context.Context, *memberdepositorderpb.ExportDepositOrdersReq) (*memberdepositorderpb.ExportDepositOrdersResp, error)
+	// group: member_deposit_order 正式入款（直接写入支付成功终态，幂等）
+	CreatePaidDepositOrder(context.Context, *memberdepositorderpb.CreatePaidDepositOrderReq) (*memberdepositorderpb.CreatePaidDepositOrderResp, error)
+	// group: member_deposit_order 确认钱包入账成功，更新 wallet_credit_status=1 并触发 Kafka 活动事件
+	ConfirmDepositCredited(context.Context, *memberdepositorderpb.ConfirmDepositCreditedReq) (*memberdepositorderpb.ConfirmDepositCreditedResp, error)
+	mustEmbedUnimplementedMemberDepositOrderServiceServer()
 }
 
-// UnimplementedAgentDepositOrderServiceServer must be embedded to have
+// UnimplementedMemberDepositOrderServiceServer must be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedAgentDepositOrderServiceServer struct{}
+type UnimplementedMemberDepositOrderServiceServer struct{}
 
-func (UnimplementedAgentDepositOrderServiceServer) AddAgentDepositOrder(context.Context, *agentdepositorderpb.AddAgentDepositOrderReq) (*agentdepositorderpb.AddAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method AddAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) AddMemberDepositOrder(context.Context, *memberdepositorderpb.AddMemberDepositOrderReq) (*memberdepositorderpb.AddMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddMemberDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) ListAgentDepositOrders(context.Context, *agentdepositorderpb.ListAgentDepositOrdersReq) (*agentdepositorderpb.ListAgentDepositOrdersResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentDepositOrders not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) ListMemberDepositOrders(context.Context, *memberdepositorderpb.ListMemberDepositOrdersReq) (*memberdepositorderpb.ListMemberDepositOrdersResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMemberDepositOrders not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) GetMemberTodayDeposit(context.Context, *agentdepositorderpb.GetMemberTodayDepositReq) (*agentdepositorderpb.GetMemberTodayDepositResp, error) {
+func (UnimplementedMemberDepositOrderServiceServer) GetMemberTodayDeposit(context.Context, *memberdepositorderpb.GetMemberTodayDepositReq) (*memberdepositorderpb.GetMemberTodayDepositResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMemberTodayDeposit not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) ClaimAgentDepositOrder(context.Context, *agentdepositorderpb.ClaimAgentDepositOrderReq) (*agentdepositorderpb.ClaimAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ClaimAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) GetMemberDepositStat(context.Context, *memberdepositorderpb.GetMemberDepositStatReq) (*memberdepositorderpb.GetMemberDepositStatResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMemberDepositStat not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) ReleaseAgentDepositOrder(context.Context, *agentdepositorderpb.ReleaseAgentDepositOrderReq) (*agentdepositorderpb.ReleaseAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReleaseAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) ClaimMemberDepositOrder(context.Context, *memberdepositorderpb.ClaimMemberDepositOrderReq) (*memberdepositorderpb.ClaimMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClaimMemberDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) ApproveAgentDepositOrder(context.Context, *agentdepositorderpb.ApproveAgentDepositOrderReq) (*agentdepositorderpb.ApproveAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ApproveAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) ReleaseMemberDepositOrder(context.Context, *memberdepositorderpb.ReleaseMemberDepositOrderReq) (*memberdepositorderpb.ReleaseMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReleaseMemberDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) RejectAgentDepositOrder(context.Context, *agentdepositorderpb.RejectAgentDepositOrderReq) (*agentdepositorderpb.RejectAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method RejectAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) ApproveMemberDepositOrder(context.Context, *memberdepositorderpb.ApproveMemberDepositOrderReq) (*memberdepositorderpb.ApproveMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApproveMemberDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) FreezeAgentDepositOrder(context.Context, *agentdepositorderpb.FreezeAgentDepositOrderReq) (*agentdepositorderpb.FreezeAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method FreezeAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) RejectMemberDepositOrder(context.Context, *memberdepositorderpb.RejectMemberDepositOrderReq) (*memberdepositorderpb.RejectMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method RejectMemberDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) UnfreezeAgentDepositOrder(context.Context, *agentdepositorderpb.UnfreezeAgentDepositOrderReq) (*agentdepositorderpb.UnfreezeAgentDepositOrderResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method UnfreezeAgentDepositOrder not implemented")
+func (UnimplementedMemberDepositOrderServiceServer) FreezeMemberDepositOrder(context.Context, *memberdepositorderpb.FreezeMemberDepositOrderReq) (*memberdepositorderpb.FreezeMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method FreezeMemberDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) ExportDepositOrders(context.Context, *agentdepositorderpb.ExportDepositOrdersReq) (*agentdepositorderpb.ExportDepositOrdersResp, error) {
+func (UnimplementedMemberDepositOrderServiceServer) UnfreezeMemberDepositOrder(context.Context, *memberdepositorderpb.UnfreezeMemberDepositOrderReq) (*memberdepositorderpb.UnfreezeMemberDepositOrderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnfreezeMemberDepositOrder not implemented")
+}
+func (UnimplementedMemberDepositOrderServiceServer) ExportDepositOrders(context.Context, *memberdepositorderpb.ExportDepositOrdersReq) (*memberdepositorderpb.ExportDepositOrdersResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExportDepositOrders not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) CreatePaidDepositOrder(context.Context, *agentdepositorderpb.CreatePaidDepositOrderReq) (*agentdepositorderpb.CreatePaidDepositOrderResp, error) {
+func (UnimplementedMemberDepositOrderServiceServer) CreatePaidDepositOrder(context.Context, *memberdepositorderpb.CreatePaidDepositOrderReq) (*memberdepositorderpb.CreatePaidDepositOrderResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreatePaidDepositOrder not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) mustEmbedUnimplementedAgentDepositOrderServiceServer() {
+func (UnimplementedMemberDepositOrderServiceServer) ConfirmDepositCredited(context.Context, *memberdepositorderpb.ConfirmDepositCreditedReq) (*memberdepositorderpb.ConfirmDepositCreditedResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmDepositCredited not implemented")
 }
-func (UnimplementedAgentDepositOrderServiceServer) testEmbeddedByValue() {}
+func (UnimplementedMemberDepositOrderServiceServer) mustEmbedUnimplementedMemberDepositOrderServiceServer() {
+}
+func (UnimplementedMemberDepositOrderServiceServer) testEmbeddedByValue() {}
 
-// UnsafeAgentDepositOrderServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to AgentDepositOrderServiceServer will
+// UnsafeMemberDepositOrderServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to MemberDepositOrderServiceServer will
 // result in compilation errors.
-type UnsafeAgentDepositOrderServiceServer interface {
-	mustEmbedUnimplementedAgentDepositOrderServiceServer()
+type UnsafeMemberDepositOrderServiceServer interface {
+	mustEmbedUnimplementedMemberDepositOrderServiceServer()
 }
 
-func RegisterAgentDepositOrderServiceServer(s grpc.ServiceRegistrar, srv AgentDepositOrderServiceServer) {
-	// If the following call panics, it indicates UnimplementedAgentDepositOrderServiceServer was
+func RegisterMemberDepositOrderServiceServer(s grpc.ServiceRegistrar, srv MemberDepositOrderServiceServer) {
+	// If the following call panics, it indicates UnimplementedMemberDepositOrderServiceServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&AgentDepositOrderService_ServiceDesc, srv)
+	s.RegisterService(&MemberDepositOrderService_ServiceDesc, srv)
 }
 
-func _AgentDepositOrderService_AddAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.AddAgentDepositOrderReq)
+func _MemberDepositOrderService_AddMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.AddMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).AddAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).AddMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_AddAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_AddMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).AddAgentDepositOrder(ctx, req.(*agentdepositorderpb.AddAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).AddMemberDepositOrder(ctx, req.(*memberdepositorderpb.AddMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_ListAgentDepositOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.ListAgentDepositOrdersReq)
+func _MemberDepositOrderService_ListMemberDepositOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.ListMemberDepositOrdersReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).ListAgentDepositOrders(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).ListMemberDepositOrders(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_ListAgentDepositOrders_FullMethodName,
+		FullMethod: MemberDepositOrderService_ListMemberDepositOrders_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).ListAgentDepositOrders(ctx, req.(*agentdepositorderpb.ListAgentDepositOrdersReq))
+		return srv.(MemberDepositOrderServiceServer).ListMemberDepositOrders(ctx, req.(*memberdepositorderpb.ListMemberDepositOrdersReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_GetMemberTodayDeposit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.GetMemberTodayDepositReq)
+func _MemberDepositOrderService_GetMemberTodayDeposit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.GetMemberTodayDepositReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).GetMemberTodayDeposit(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).GetMemberTodayDeposit(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_GetMemberTodayDeposit_FullMethodName,
+		FullMethod: MemberDepositOrderService_GetMemberTodayDeposit_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).GetMemberTodayDeposit(ctx, req.(*agentdepositorderpb.GetMemberTodayDepositReq))
+		return srv.(MemberDepositOrderServiceServer).GetMemberTodayDeposit(ctx, req.(*memberdepositorderpb.GetMemberTodayDepositReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_ClaimAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.ClaimAgentDepositOrderReq)
+func _MemberDepositOrderService_GetMemberDepositStat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.GetMemberDepositStatReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).ClaimAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).GetMemberDepositStat(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_ClaimAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_GetMemberDepositStat_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).ClaimAgentDepositOrder(ctx, req.(*agentdepositorderpb.ClaimAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).GetMemberDepositStat(ctx, req.(*memberdepositorderpb.GetMemberDepositStatReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_ReleaseAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.ReleaseAgentDepositOrderReq)
+func _MemberDepositOrderService_ClaimMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.ClaimMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).ReleaseAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).ClaimMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_ReleaseAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_ClaimMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).ReleaseAgentDepositOrder(ctx, req.(*agentdepositorderpb.ReleaseAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).ClaimMemberDepositOrder(ctx, req.(*memberdepositorderpb.ClaimMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_ApproveAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.ApproveAgentDepositOrderReq)
+func _MemberDepositOrderService_ReleaseMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.ReleaseMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).ApproveAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).ReleaseMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_ApproveAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_ReleaseMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).ApproveAgentDepositOrder(ctx, req.(*agentdepositorderpb.ApproveAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).ReleaseMemberDepositOrder(ctx, req.(*memberdepositorderpb.ReleaseMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_RejectAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.RejectAgentDepositOrderReq)
+func _MemberDepositOrderService_ApproveMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.ApproveMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).RejectAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).ApproveMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_RejectAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_ApproveMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).RejectAgentDepositOrder(ctx, req.(*agentdepositorderpb.RejectAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).ApproveMemberDepositOrder(ctx, req.(*memberdepositorderpb.ApproveMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_FreezeAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.FreezeAgentDepositOrderReq)
+func _MemberDepositOrderService_RejectMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.RejectMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).FreezeAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).RejectMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_FreezeAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_RejectMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).FreezeAgentDepositOrder(ctx, req.(*agentdepositorderpb.FreezeAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).RejectMemberDepositOrder(ctx, req.(*memberdepositorderpb.RejectMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_UnfreezeAgentDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.UnfreezeAgentDepositOrderReq)
+func _MemberDepositOrderService_FreezeMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.FreezeMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).UnfreezeAgentDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).FreezeMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_UnfreezeAgentDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_FreezeMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).UnfreezeAgentDepositOrder(ctx, req.(*agentdepositorderpb.UnfreezeAgentDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).FreezeMemberDepositOrder(ctx, req.(*memberdepositorderpb.FreezeMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_ExportDepositOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.ExportDepositOrdersReq)
+func _MemberDepositOrderService_UnfreezeMemberDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.UnfreezeMemberDepositOrderReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).ExportDepositOrders(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).UnfreezeMemberDepositOrder(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_ExportDepositOrders_FullMethodName,
+		FullMethod: MemberDepositOrderService_UnfreezeMemberDepositOrder_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).ExportDepositOrders(ctx, req.(*agentdepositorderpb.ExportDepositOrdersReq))
+		return srv.(MemberDepositOrderServiceServer).UnfreezeMemberDepositOrder(ctx, req.(*memberdepositorderpb.UnfreezeMemberDepositOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentDepositOrderService_CreatePaidDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(agentdepositorderpb.CreatePaidDepositOrderReq)
+func _MemberDepositOrderService_ExportDepositOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.ExportDepositOrdersReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentDepositOrderServiceServer).CreatePaidDepositOrder(ctx, in)
+		return srv.(MemberDepositOrderServiceServer).ExportDepositOrders(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentDepositOrderService_CreatePaidDepositOrder_FullMethodName,
+		FullMethod: MemberDepositOrderService_ExportDepositOrders_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentDepositOrderServiceServer).CreatePaidDepositOrder(ctx, req.(*agentdepositorderpb.CreatePaidDepositOrderReq))
+		return srv.(MemberDepositOrderServiceServer).ExportDepositOrders(ctx, req.(*memberdepositorderpb.ExportDepositOrdersReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// AgentDepositOrderService_ServiceDesc is the grpc.ServiceDesc for AgentDepositOrderService service.
+func _MemberDepositOrderService_CreatePaidDepositOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.CreatePaidDepositOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemberDepositOrderServiceServer).CreatePaidDepositOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemberDepositOrderService_CreatePaidDepositOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemberDepositOrderServiceServer).CreatePaidDepositOrder(ctx, req.(*memberdepositorderpb.CreatePaidDepositOrderReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MemberDepositOrderService_ConfirmDepositCredited_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(memberdepositorderpb.ConfirmDepositCreditedReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MemberDepositOrderServiceServer).ConfirmDepositCredited(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MemberDepositOrderService_ConfirmDepositCredited_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MemberDepositOrderServiceServer).ConfirmDepositCredited(ctx, req.(*memberdepositorderpb.ConfirmDepositCreditedReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// MemberDepositOrderService_ServiceDesc is the grpc.ServiceDesc for MemberDepositOrderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var AgentDepositOrderService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "crm.AgentDepositOrderService",
-	HandlerType: (*AgentDepositOrderServiceServer)(nil),
+var MemberDepositOrderService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "crm.MemberDepositOrderService",
+	HandlerType: (*MemberDepositOrderServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "AddAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_AddAgentDepositOrder_Handler,
+			MethodName: "AddMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_AddMemberDepositOrder_Handler,
 		},
 		{
-			MethodName: "ListAgentDepositOrders",
-			Handler:    _AgentDepositOrderService_ListAgentDepositOrders_Handler,
+			MethodName: "ListMemberDepositOrders",
+			Handler:    _MemberDepositOrderService_ListMemberDepositOrders_Handler,
 		},
 		{
 			MethodName: "GetMemberTodayDeposit",
-			Handler:    _AgentDepositOrderService_GetMemberTodayDeposit_Handler,
+			Handler:    _MemberDepositOrderService_GetMemberTodayDeposit_Handler,
 		},
 		{
-			MethodName: "ClaimAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_ClaimAgentDepositOrder_Handler,
+			MethodName: "GetMemberDepositStat",
+			Handler:    _MemberDepositOrderService_GetMemberDepositStat_Handler,
 		},
 		{
-			MethodName: "ReleaseAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_ReleaseAgentDepositOrder_Handler,
+			MethodName: "ClaimMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_ClaimMemberDepositOrder_Handler,
 		},
 		{
-			MethodName: "ApproveAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_ApproveAgentDepositOrder_Handler,
+			MethodName: "ReleaseMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_ReleaseMemberDepositOrder_Handler,
 		},
 		{
-			MethodName: "RejectAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_RejectAgentDepositOrder_Handler,
+			MethodName: "ApproveMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_ApproveMemberDepositOrder_Handler,
 		},
 		{
-			MethodName: "FreezeAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_FreezeAgentDepositOrder_Handler,
+			MethodName: "RejectMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_RejectMemberDepositOrder_Handler,
 		},
 		{
-			MethodName: "UnfreezeAgentDepositOrder",
-			Handler:    _AgentDepositOrderService_UnfreezeAgentDepositOrder_Handler,
+			MethodName: "FreezeMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_FreezeMemberDepositOrder_Handler,
+		},
+		{
+			MethodName: "UnfreezeMemberDepositOrder",
+			Handler:    _MemberDepositOrderService_UnfreezeMemberDepositOrder_Handler,
 		},
 		{
 			MethodName: "ExportDepositOrders",
-			Handler:    _AgentDepositOrderService_ExportDepositOrders_Handler,
+			Handler:    _MemberDepositOrderService_ExportDepositOrders_Handler,
 		},
 		{
 			MethodName: "CreatePaidDepositOrder",
-			Handler:    _AgentDepositOrderService_CreatePaidDepositOrder_Handler,
+			Handler:    _MemberDepositOrderService_CreatePaidDepositOrder_Handler,
+		},
+		{
+			MethodName: "ConfirmDepositCredited",
+			Handler:    _MemberDepositOrderService_ConfirmDepositCredited_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

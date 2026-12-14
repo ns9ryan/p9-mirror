@@ -2,14 +2,15 @@ package memberlogic
 
 import (
 	"context"
+	"strings"
+	"testing"
+
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/platform-base/rpc/client/nicknameservice"
 	"oa.98ent.com/p9/platform-base/rpc/pb/platformbaserpc/nicknamepb"
-	"strings"
-	"testing"
 )
 
 type nicknameStub struct {
@@ -41,14 +42,14 @@ func TestResolveNickname(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			stub := &nicknameStub{name: tc.pool, err: tc.rpcErr}
 			l := NewCreateLogic(context.Background(), &svc.ServiceContext{Nicknames: stub})
-			got, err := l.resolveNickname(tc.input, "account")
+			got, err := resolveNickname(l.svcCtx, tc.input, "account")
 			if got != tc.want || status.Code(err) != tc.code || stub.calls != tc.calls {
 				t.Fatalf("got %q %v calls=%d", got, err, stub.calls)
 			}
 		})
 	}
 	l := NewCreateLogic(context.Background(), &svc.ServiceContext{})
-	if _, err := l.resolveNickname("", "account"); status.Code(err) != codes.Unavailable {
+	if _, err := resolveNickname(l.svcCtx, "", "account"); status.Code(err) != codes.Unavailable {
 		t.Fatalf("missing config: %v", err)
 	}
 }

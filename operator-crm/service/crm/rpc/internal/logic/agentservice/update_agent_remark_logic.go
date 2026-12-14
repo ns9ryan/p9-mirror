@@ -3,7 +3,10 @@ package agentservicelogic
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
+
 	"oa.98ent.com/p9/common/xerr"
+	agentdao "oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao/agent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpb"
 
@@ -24,8 +27,13 @@ func NewUpdateAgentRemarkLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 	}
 }
 
-func (l *UpdateAgentRemarkLogic) UpdateAgentRemark(in *agentpb.UpdateAgentRemarkReq) (*agentpb.Empty, error) {
-	resp, err := l.svcCtx.Agent.UpdateRemark(l.ctx, in)
+func (l *UpdateAgentRemarkLogic) UpdateAgentRemark(in *agentpb.UpdateAgentRemarkReq) (_ *agentpb.Empty, err error) {
+	snapshots := agentdao.AuditSnapshots{}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "agent.remark.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation(audit.TargetAgent, err)
+	})()
+	ctx := agentdao.WithAuditSnapshots(l.ctx, &snapshots)
+	resp, err := l.svcCtx.Agent.UpdateRemark(ctx, in)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

@@ -2,14 +2,17 @@ package viplogic
 
 import (
 	"context"
+	"strconv"
 	"strings"
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/vipicongrouppb"
+	"oa.98ent.com/p9/platform-base/pkg/resourceurl"
 )
 
 // UpdateIconGroupLogic VIP图标修改逻辑
@@ -29,9 +32,12 @@ func NewUpdateIconGroupLogic(ctx context.Context, svcCtx *svc.ServiceContext) *U
 }
 
 // UpdateIconGroup 保存本站当前图标Key或兼容URL，不上传、复制或删除OSS对象。
-func (l *UpdateIconGroupLogic) UpdateIconGroup(in *vipicongrouppb.UpdateVipIconGroupRequest) (*vipicongrouppb.UpdateVipIconGroupResponse, error) {
-	// 复用登录分站身份校验，本站图片目录中的站点编码必须与该身份一致。
-	operatorCode, err := iconOperator(l.ctx)
+func (l *UpdateIconGroupLogic) UpdateIconGroup(in *vipicongrouppb.UpdateVipIconGroupRequest) (_ *vipicongrouppb.UpdateVipIconGroupResponse, auditErr error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.vip.icon.update", &auditErr, func(error) audit.Operation {
+		return audit.Operation{TargetType: audit.TargetMemberVIPIconGroup, TargetID: strconv.FormatInt(int64(in.GetGroupNo()), 10)}
+	})()
+	// 保留登录分站身份校验，本站数据范围仍由认证上下文和Ent拦截器限定。
+	_, err := iconOperator(l.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -40,8 +46,8 @@ func (l *UpdateIconGroupLogic) UpdateIconGroup(in *vipicongrouppb.UpdateVipIconG
 	if in == nil || in.GetGroupNo() < 0 || in.GetGroupNo() > 9 || iconURL == "" {
 		return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidParam))
 	}
-	// 复用公开地址转换及目录校验：本站、本组Key直接入库，已知前缀URL转Key，旧外链兼容保存。
-	stored, _, err := iconValue(iconURL, operatorCode, in.GetGroupNo(), l.svcCtx.Config.ResourceBaseURL)
+	// API已通过OSS校验素材；此处仅转换保存值，等级范围不再与图片目录耦合。
+	stored, _, err := resourceurl.Value(iconURL, l.svcCtx.Config.ResourceBaseURL)
 	if err != nil {
 		return nil, err
 	}
@@ -51,5 +57,6 @@ func (l *UpdateIconGroupLogic) UpdateIconGroup(in *vipicongrouppb.UpdateVipIconG
 		return nil, iconDBError(err)
 	}
 
+	// DAO事务成功提交后仅返回空业务对象，图片展示地址由原查询接口提供。
 	return &vipicongrouppb.UpdateVipIconGroupResponse{}, nil
 }

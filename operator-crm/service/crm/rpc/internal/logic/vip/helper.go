@@ -2,10 +2,7 @@ package viplogic
 
 import (
 	"context"
-	"fmt"
-	"net/url"
 	"regexp"
-	"strings"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -14,13 +11,10 @@ import (
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
-	"oa.98ent.com/p9/platform-base/pkg/resourceurl"
 )
 
-var (
-	iconOperatorPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`)
-	iconFilePattern     = regexp.MustCompile(`^[0-9a-f]{32}\.png$`)
-)
+// iconOperatorPattern 限制业务站点编码为1至64个安全字符，不包含路径分隔符。
+var iconOperatorPattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`)
 
 // iconOperator 复用认证上下文，只允许分站运营身份处理本站图标，不接受请求指定站点。
 func iconOperator(ctx context.Context) (string, error) {
@@ -33,49 +27,6 @@ func iconOperator(ctx context.Context) (string, error) {
 		return "", status.Error(codes.PermissionDenied, "common.forbidden")
 	}
 	return claims.OperatorCode, nil
-}
-
-// iconValue 返回保存值、展示URL和错误；复用公开地址转换并校验目录，不写库或迁移对象。
-func iconValue(value, operatorCode string, groupNo int64, baseURL string) (string, string, error) {
-	// Key按公开前缀拼接，已知前缀URL裁成Key；空值原样返回，Key缺少有效前缀时返回错误。
-	stored, accessURL, err := resourceurl.Value(value, baseURL)
-	if err != nil || stored == "" {
-		return stored, accessURL, err
-	}
-	key := stored
-	locator, err := url.Parse(stored)
-	if err != nil {
-		return "", "", status.Error(codes.InvalidArgument, i18n.InvalidParam)
-	}
-	// 未匹配公开前缀的完整URL仍兼容；若包含VIP目录，仍须检查站点和等级，不能绕过归属校验。
-	if locator.IsAbs() {
-		position := strings.LastIndex(locator.Path, "/vipicon/")
-		if position < 0 {
-			return stored, accessURL, nil
-		}
-		key = locator.Path[position+1:]
-	}
-	if !validIconKey(key, operatorCode, groupNo) {
-		return "", "", status.Error(codes.InvalidArgument, i18n.InvalidParam)
-	}
-	return stored, accessURL, nil
-}
-
-// validIconKey 只允许本等级组的总站公共默认Key或登录站点Key，目录与现有OSS生成规则一致。
-func validIconKey(key, operatorCode string, groupNo int64) bool {
-	if groupNo < 0 || groupNo > 9 {
-		return false
-	}
-	parts := strings.Split(key, "/")
-	// 总站公共Key有三段，分站Key有四段；分站目录必须与认证身份的站点编码一致。
-	if len(parts) == 4 {
-		if parts[1] != operatorCode {
-			return false
-		}
-		parts = []string{parts[0], parts[2], parts[3]}
-	}
-	return len(parts) == 3 && parts[0] == "vipicon" &&
-		parts[1] == fmt.Sprintf("%d-%d", groupNo*10, groupNo*10+9) && iconFilePattern.MatchString(parts[2])
 }
 
 // iconDBError 供修改和恢复共用，沿用原数据库错误分类及公共错误转换，不执行数据库操作。

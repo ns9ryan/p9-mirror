@@ -9,8 +9,6 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/agentapply"
 	"oa.98ent.com/p9/operator-crm/ent/agentclosure"
 	"oa.98ent.com/p9/operator-crm/ent/agentconfig"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorder"
-	"oa.98ent.com/p9/operator-crm/ent/agentdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/agentlevel"
 	"oa.98ent.com/p9/operator-crm/ent/agentloginlog"
 	"oa.98ent.com/p9/operator-crm/ent/agentoplog"
@@ -20,6 +18,8 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/member"
 	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/memberautolevel"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorder"
+	"oa.98ent.com/p9/operator-crm/ent/memberdepositorderaudit"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevel"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevelassignment"
 	"oa.98ent.com/p9/operator-crm/ent/memberoauthidentity"
@@ -345,186 +345,6 @@ func init() {
 	agentconfigDescCashMaxAgentPerIP := agentconfigFields[4].Descriptor()
 	// agentconfig.CashMaxAgentPerIPValidator is a validator for the "cash_max_agent_per_ip" field. It is called by the builders before save.
 	agentconfig.CashMaxAgentPerIPValidator = agentconfigDescCashMaxAgentPerIP.Validators[0].(func(int64) error)
-	agentdepositorderMixin := schema.AgentDepositOrder{}.Mixin()
-	agentdepositorderMixinHooks2 := agentdepositorderMixin[2].Hooks()
-	agentdepositorder.Hooks[0] = agentdepositorderMixinHooks2[0]
-	agentdepositorderMixinInters2 := agentdepositorderMixin[2].Interceptors()
-	agentdepositorderInters := schema.AgentDepositOrder{}.Interceptors()
-	agentdepositorder.Interceptors[0] = agentdepositorderMixinInters2[0]
-	agentdepositorder.Interceptors[1] = agentdepositorderInters[0]
-	agentdepositorderMixinFields1 := agentdepositorderMixin[1].Fields()
-	_ = agentdepositorderMixinFields1
-	agentdepositorderMixinFields2 := agentdepositorderMixin[2].Fields()
-	_ = agentdepositorderMixinFields2
-	agentdepositorderFields := schema.AgentDepositOrder{}.Fields()
-	_ = agentdepositorderFields
-	// agentdepositorderDescCreatedAt is the schema descriptor for created_at field.
-	agentdepositorderDescCreatedAt := agentdepositorderMixinFields1[0].Descriptor()
-	// agentdepositorder.DefaultCreatedAt holds the default value on creation for the created_at field.
-	agentdepositorder.DefaultCreatedAt = agentdepositorderDescCreatedAt.Default.(func() time.Time)
-	// agentdepositorderDescUpdatedAt is the schema descriptor for updated_at field.
-	agentdepositorderDescUpdatedAt := agentdepositorderMixinFields1[1].Descriptor()
-	// agentdepositorder.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	agentdepositorder.DefaultUpdatedAt = agentdepositorderDescUpdatedAt.Default.(func() time.Time)
-	// agentdepositorder.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	agentdepositorder.UpdateDefaultUpdatedAt = agentdepositorderDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// agentdepositorderDescOperatorCode is the schema descriptor for operator_code field.
-	agentdepositorderDescOperatorCode := agentdepositorderMixinFields2[0].Descriptor()
-	// agentdepositorder.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
-	agentdepositorder.OperatorCodeValidator = func() func(string) error {
-		validators := agentdepositorderDescOperatorCode.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(operator_code string) error {
-			for _, fn := range fns {
-				if err := fn(operator_code); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// agentdepositorderDescAgentLineCode is the schema descriptor for agent_line_code field.
-	agentdepositorderDescAgentLineCode := agentdepositorderFields[1].Descriptor()
-	// agentdepositorder.AgentLineCodeValidator is a validator for the "agent_line_code" field. It is called by the builders before save.
-	agentdepositorder.AgentLineCodeValidator = func() func(string) error {
-		validators := agentdepositorderDescAgentLineCode.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(agent_line_code string) error {
-			for _, fn := range fns {
-				if err := fn(agent_line_code); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// agentdepositorderDescDepositCurrency is the schema descriptor for deposit_currency field.
-	agentdepositorderDescDepositCurrency := agentdepositorderFields[5].Descriptor()
-	// agentdepositorder.DepositCurrencyValidator is a validator for the "deposit_currency" field. It is called by the builders before save.
-	agentdepositorder.DepositCurrencyValidator = agentdepositorderDescDepositCurrency.Validators[0].(func(string) error)
-	// agentdepositorderDescFeeRate is the schema descriptor for fee_rate field.
-	agentdepositorderDescFeeRate := agentdepositorderFields[7].Descriptor()
-	// agentdepositorder.DefaultFeeRate holds the default value on creation for the fee_rate field.
-	agentdepositorder.DefaultFeeRate = agentdepositorderDescFeeRate.Default.(int64)
-	// agentdepositorderDescFeeAmount is the schema descriptor for fee_amount field.
-	agentdepositorderDescFeeAmount := agentdepositorderFields[9].Descriptor()
-	// agentdepositorder.DefaultFeeAmount holds the default value on creation for the fee_amount field.
-	agentdepositorder.DefaultFeeAmount = agentdepositorderDescFeeAmount.Default.(int64)
-	// agentdepositorderDescBonusAmount is the schema descriptor for bonus_amount field.
-	agentdepositorderDescBonusAmount := agentdepositorderFields[10].Descriptor()
-	// agentdepositorder.DefaultBonusAmount holds the default value on creation for the bonus_amount field.
-	agentdepositorder.DefaultBonusAmount = agentdepositorderDescBonusAmount.Default.(int64)
-	// agentdepositorderDescReceivedAmount is the schema descriptor for received_amount field.
-	agentdepositorderDescReceivedAmount := agentdepositorderFields[11].Descriptor()
-	// agentdepositorder.DefaultReceivedAmount holds the default value on creation for the received_amount field.
-	agentdepositorder.DefaultReceivedAmount = agentdepositorderDescReceivedAmount.Default.(int64)
-	// agentdepositorderDescActualReceivedAmount is the schema descriptor for actual_received_amount field.
-	agentdepositorderDescActualReceivedAmount := agentdepositorderFields[12].Descriptor()
-	// agentdepositorder.DefaultActualReceivedAmount holds the default value on creation for the actual_received_amount field.
-	agentdepositorder.DefaultActualReceivedAmount = agentdepositorderDescActualReceivedAmount.Default.(int64)
-	// agentdepositorderDescFeeMode is the schema descriptor for fee_mode field.
-	agentdepositorderDescFeeMode := agentdepositorderFields[14].Descriptor()
-	// agentdepositorder.DefaultFeeMode holds the default value on creation for the fee_mode field.
-	agentdepositorder.DefaultFeeMode = agentdepositorderDescFeeMode.Default.(int8)
-	// agentdepositorderDescRolloverMultiplier is the schema descriptor for rollover_multiplier field.
-	agentdepositorderDescRolloverMultiplier := agentdepositorderFields[15].Descriptor()
-	// agentdepositorder.DefaultRolloverMultiplier holds the default value on creation for the rollover_multiplier field.
-	agentdepositorder.DefaultRolloverMultiplier = agentdepositorderDescRolloverMultiplier.Default.(int64)
-	// agentdepositorderDescDepositType is the schema descriptor for deposit_type field.
-	agentdepositorderDescDepositType := agentdepositorderFields[16].Descriptor()
-	// agentdepositorder.DefaultDepositType holds the default value on creation for the deposit_type field.
-	agentdepositorder.DefaultDepositType = agentdepositorderDescDepositType.Default.(int8)
-	// agentdepositorderDescCreateIP is the schema descriptor for create_ip field.
-	agentdepositorderDescCreateIP := agentdepositorderFields[18].Descriptor()
-	// agentdepositorder.CreateIPValidator is a validator for the "create_ip" field. It is called by the builders before save.
-	agentdepositorder.CreateIPValidator = agentdepositorderDescCreateIP.Validators[0].(func(string) error)
-	// agentdepositorderDescOrderNo is the schema descriptor for order_no field.
-	agentdepositorderDescOrderNo := agentdepositorderFields[20].Descriptor()
-	// agentdepositorder.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
-	agentdepositorder.OrderNoValidator = agentdepositorderDescOrderNo.Validators[0].(func(string) error)
-	// agentdepositorderDescSiteCurrency is the schema descriptor for site_currency field.
-	agentdepositorderDescSiteCurrency := agentdepositorderFields[21].Descriptor()
-	// agentdepositorder.SiteCurrencyValidator is a validator for the "site_currency" field. It is called by the builders before save.
-	agentdepositorder.SiteCurrencyValidator = agentdepositorderDescSiteCurrency.Validators[0].(func(string) error)
-	// agentdepositorderDescThirdPartyOrderNo is the schema descriptor for third_party_order_no field.
-	agentdepositorderDescThirdPartyOrderNo := agentdepositorderFields[22].Descriptor()
-	// agentdepositorder.ThirdPartyOrderNoValidator is a validator for the "third_party_order_no" field. It is called by the builders before save.
-	agentdepositorder.ThirdPartyOrderNoValidator = agentdepositorderDescThirdPartyOrderNo.Validators[0].(func(string) error)
-	// agentdepositorderDescCreatorID is the schema descriptor for creator_id field.
-	agentdepositorderDescCreatorID := agentdepositorderFields[25].Descriptor()
-	// agentdepositorder.DefaultCreatorID holds the default value on creation for the creator_id field.
-	agentdepositorder.DefaultCreatorID = agentdepositorderDescCreatorID.Default.(int64)
-	// agentdepositorderDescCreatorType is the schema descriptor for creator_type field.
-	agentdepositorderDescCreatorType := agentdepositorderFields[26].Descriptor()
-	// agentdepositorder.DefaultCreatorType holds the default value on creation for the creator_type field.
-	agentdepositorder.DefaultCreatorType = agentdepositorderDescCreatorType.Default.(int8)
-	// agentdepositorderDescUpdaterID is the schema descriptor for updater_id field.
-	agentdepositorderDescUpdaterID := agentdepositorderFields[27].Descriptor()
-	// agentdepositorder.DefaultUpdaterID holds the default value on creation for the updater_id field.
-	agentdepositorder.DefaultUpdaterID = agentdepositorderDescUpdaterID.Default.(int64)
-	// agentdepositorderDescUpdaterType is the schema descriptor for updater_type field.
-	agentdepositorderDescUpdaterType := agentdepositorderFields[28].Descriptor()
-	// agentdepositorder.DefaultUpdaterType holds the default value on creation for the updater_type field.
-	agentdepositorder.DefaultUpdaterType = agentdepositorderDescUpdaterType.Default.(int8)
-	// agentdepositorderDescReviewerID is the schema descriptor for reviewer_id field.
-	agentdepositorderDescReviewerID := agentdepositorderFields[29].Descriptor()
-	// agentdepositorder.DefaultReviewerID holds the default value on creation for the reviewer_id field.
-	agentdepositorder.DefaultReviewerID = agentdepositorderDescReviewerID.Default.(int64)
-	// agentdepositorderDescReviewerUtype is the schema descriptor for reviewer_utype field.
-	agentdepositorderDescReviewerUtype := agentdepositorderFields[30].Descriptor()
-	// agentdepositorder.DefaultReviewerUtype holds the default value on creation for the reviewer_utype field.
-	agentdepositorder.DefaultReviewerUtype = agentdepositorderDescReviewerUtype.Default.(int8)
-	agentdepositorderauditMixin := schema.AgentDepositOrderAudit{}.Mixin()
-	agentdepositorderauditMixinHooks2 := agentdepositorderauditMixin[2].Hooks()
-	agentdepositorderaudit.Hooks[0] = agentdepositorderauditMixinHooks2[0]
-	agentdepositorderauditMixinInters2 := agentdepositorderauditMixin[2].Interceptors()
-	agentdepositorderauditInters := schema.AgentDepositOrderAudit{}.Interceptors()
-	agentdepositorderaudit.Interceptors[0] = agentdepositorderauditMixinInters2[0]
-	agentdepositorderaudit.Interceptors[1] = agentdepositorderauditInters[0]
-	agentdepositorderauditMixinFields1 := agentdepositorderauditMixin[1].Fields()
-	_ = agentdepositorderauditMixinFields1
-	agentdepositorderauditMixinFields2 := agentdepositorderauditMixin[2].Fields()
-	_ = agentdepositorderauditMixinFields2
-	agentdepositorderauditFields := schema.AgentDepositOrderAudit{}.Fields()
-	_ = agentdepositorderauditFields
-	// agentdepositorderauditDescCreatedAt is the schema descriptor for created_at field.
-	agentdepositorderauditDescCreatedAt := agentdepositorderauditMixinFields1[0].Descriptor()
-	// agentdepositorderaudit.DefaultCreatedAt holds the default value on creation for the created_at field.
-	agentdepositorderaudit.DefaultCreatedAt = agentdepositorderauditDescCreatedAt.Default.(func() time.Time)
-	// agentdepositorderauditDescUpdatedAt is the schema descriptor for updated_at field.
-	agentdepositorderauditDescUpdatedAt := agentdepositorderauditMixinFields1[1].Descriptor()
-	// agentdepositorderaudit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	agentdepositorderaudit.DefaultUpdatedAt = agentdepositorderauditDescUpdatedAt.Default.(func() time.Time)
-	// agentdepositorderaudit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	agentdepositorderaudit.UpdateDefaultUpdatedAt = agentdepositorderauditDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// agentdepositorderauditDescOperatorCode is the schema descriptor for operator_code field.
-	agentdepositorderauditDescOperatorCode := agentdepositorderauditMixinFields2[0].Descriptor()
-	// agentdepositorderaudit.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
-	agentdepositorderaudit.OperatorCodeValidator = func() func(string) error {
-		validators := agentdepositorderauditDescOperatorCode.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(operator_code string) error {
-			for _, fn := range fns {
-				if err := fn(operator_code); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// agentdepositorderauditDescAuditUsername is the schema descriptor for audit_username field.
-	agentdepositorderauditDescAuditUsername := agentdepositorderauditFields[8].Descriptor()
-	// agentdepositorderaudit.AuditUsernameValidator is a validator for the "audit_username" field. It is called by the builders before save.
-	agentdepositorderaudit.AuditUsernameValidator = agentdepositorderauditDescAuditUsername.Validators[0].(func(string) error)
 	agentlevelMixin := schema.AgentLevel{}.Mixin()
 	agentlevelMixinHooks2 := agentlevelMixin[2].Hooks()
 	agentlevel.Hooks[0] = agentlevelMixinHooks2[0]
@@ -1879,6 +1699,190 @@ func init() {
 	memberautolevelDescMinWater := memberautolevelFields[3].Descriptor()
 	// memberautolevel.MinWaterValidator is a validator for the "min_water" field. It is called by the builders before save.
 	memberautolevel.MinWaterValidator = memberautolevelDescMinWater.Validators[0].(func(int64) error)
+	memberdepositorderMixin := schema.MemberDepositOrder{}.Mixin()
+	memberdepositorderMixinHooks2 := memberdepositorderMixin[2].Hooks()
+	memberdepositorder.Hooks[0] = memberdepositorderMixinHooks2[0]
+	memberdepositorderMixinInters2 := memberdepositorderMixin[2].Interceptors()
+	memberdepositorderInters := schema.MemberDepositOrder{}.Interceptors()
+	memberdepositorder.Interceptors[0] = memberdepositorderMixinInters2[0]
+	memberdepositorder.Interceptors[1] = memberdepositorderInters[0]
+	memberdepositorderMixinFields1 := memberdepositorderMixin[1].Fields()
+	_ = memberdepositorderMixinFields1
+	memberdepositorderMixinFields2 := memberdepositorderMixin[2].Fields()
+	_ = memberdepositorderMixinFields2
+	memberdepositorderFields := schema.MemberDepositOrder{}.Fields()
+	_ = memberdepositorderFields
+	// memberdepositorderDescCreatedAt is the schema descriptor for created_at field.
+	memberdepositorderDescCreatedAt := memberdepositorderMixinFields1[0].Descriptor()
+	// memberdepositorder.DefaultCreatedAt holds the default value on creation for the created_at field.
+	memberdepositorder.DefaultCreatedAt = memberdepositorderDescCreatedAt.Default.(func() time.Time)
+	// memberdepositorderDescUpdatedAt is the schema descriptor for updated_at field.
+	memberdepositorderDescUpdatedAt := memberdepositorderMixinFields1[1].Descriptor()
+	// memberdepositorder.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	memberdepositorder.DefaultUpdatedAt = memberdepositorderDescUpdatedAt.Default.(func() time.Time)
+	// memberdepositorder.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	memberdepositorder.UpdateDefaultUpdatedAt = memberdepositorderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// memberdepositorderDescOperatorCode is the schema descriptor for operator_code field.
+	memberdepositorderDescOperatorCode := memberdepositorderMixinFields2[0].Descriptor()
+	// memberdepositorder.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	memberdepositorder.OperatorCodeValidator = func() func(string) error {
+		validators := memberdepositorderDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// memberdepositorderDescAgentLineCode is the schema descriptor for agent_line_code field.
+	memberdepositorderDescAgentLineCode := memberdepositorderFields[1].Descriptor()
+	// memberdepositorder.AgentLineCodeValidator is a validator for the "agent_line_code" field. It is called by the builders before save.
+	memberdepositorder.AgentLineCodeValidator = func() func(string) error {
+		validators := memberdepositorderDescAgentLineCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(agent_line_code string) error {
+			for _, fn := range fns {
+				if err := fn(agent_line_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// memberdepositorderDescDepositCurrency is the schema descriptor for deposit_currency field.
+	memberdepositorderDescDepositCurrency := memberdepositorderFields[5].Descriptor()
+	// memberdepositorder.DepositCurrencyValidator is a validator for the "deposit_currency" field. It is called by the builders before save.
+	memberdepositorder.DepositCurrencyValidator = memberdepositorderDescDepositCurrency.Validators[0].(func(string) error)
+	// memberdepositorderDescFeeRate is the schema descriptor for fee_rate field.
+	memberdepositorderDescFeeRate := memberdepositorderFields[7].Descriptor()
+	// memberdepositorder.DefaultFeeRate holds the default value on creation for the fee_rate field.
+	memberdepositorder.DefaultFeeRate = memberdepositorderDescFeeRate.Default.(int64)
+	// memberdepositorderDescFeeAmount is the schema descriptor for fee_amount field.
+	memberdepositorderDescFeeAmount := memberdepositorderFields[9].Descriptor()
+	// memberdepositorder.DefaultFeeAmount holds the default value on creation for the fee_amount field.
+	memberdepositorder.DefaultFeeAmount = memberdepositorderDescFeeAmount.Default.(int64)
+	// memberdepositorderDescBonusAmount is the schema descriptor for bonus_amount field.
+	memberdepositorderDescBonusAmount := memberdepositorderFields[10].Descriptor()
+	// memberdepositorder.DefaultBonusAmount holds the default value on creation for the bonus_amount field.
+	memberdepositorder.DefaultBonusAmount = memberdepositorderDescBonusAmount.Default.(int64)
+	// memberdepositorderDescReceivedAmount is the schema descriptor for received_amount field.
+	memberdepositorderDescReceivedAmount := memberdepositorderFields[11].Descriptor()
+	// memberdepositorder.DefaultReceivedAmount holds the default value on creation for the received_amount field.
+	memberdepositorder.DefaultReceivedAmount = memberdepositorderDescReceivedAmount.Default.(int64)
+	// memberdepositorderDescActualReceivedAmount is the schema descriptor for actual_received_amount field.
+	memberdepositorderDescActualReceivedAmount := memberdepositorderFields[12].Descriptor()
+	// memberdepositorder.DefaultActualReceivedAmount holds the default value on creation for the actual_received_amount field.
+	memberdepositorder.DefaultActualReceivedAmount = memberdepositorderDescActualReceivedAmount.Default.(int64)
+	// memberdepositorderDescFeeMode is the schema descriptor for fee_mode field.
+	memberdepositorderDescFeeMode := memberdepositorderFields[14].Descriptor()
+	// memberdepositorder.DefaultFeeMode holds the default value on creation for the fee_mode field.
+	memberdepositorder.DefaultFeeMode = memberdepositorderDescFeeMode.Default.(int8)
+	// memberdepositorderDescRolloverMultiplier is the schema descriptor for rollover_multiplier field.
+	memberdepositorderDescRolloverMultiplier := memberdepositorderFields[15].Descriptor()
+	// memberdepositorder.DefaultRolloverMultiplier holds the default value on creation for the rollover_multiplier field.
+	memberdepositorder.DefaultRolloverMultiplier = memberdepositorderDescRolloverMultiplier.Default.(int64)
+	// memberdepositorderDescDepositType is the schema descriptor for deposit_type field.
+	memberdepositorderDescDepositType := memberdepositorderFields[16].Descriptor()
+	// memberdepositorder.DefaultDepositType holds the default value on creation for the deposit_type field.
+	memberdepositorder.DefaultDepositType = memberdepositorderDescDepositType.Default.(int8)
+	// memberdepositorderDescCreateIP is the schema descriptor for create_ip field.
+	memberdepositorderDescCreateIP := memberdepositorderFields[18].Descriptor()
+	// memberdepositorder.CreateIPValidator is a validator for the "create_ip" field. It is called by the builders before save.
+	memberdepositorder.CreateIPValidator = memberdepositorderDescCreateIP.Validators[0].(func(string) error)
+	// memberdepositorderDescOrderNo is the schema descriptor for order_no field.
+	memberdepositorderDescOrderNo := memberdepositorderFields[20].Descriptor()
+	// memberdepositorder.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
+	memberdepositorder.OrderNoValidator = memberdepositorderDescOrderNo.Validators[0].(func(string) error)
+	// memberdepositorderDescSiteCurrency is the schema descriptor for site_currency field.
+	memberdepositorderDescSiteCurrency := memberdepositorderFields[21].Descriptor()
+	// memberdepositorder.SiteCurrencyValidator is a validator for the "site_currency" field. It is called by the builders before save.
+	memberdepositorder.SiteCurrencyValidator = memberdepositorderDescSiteCurrency.Validators[0].(func(string) error)
+	// memberdepositorderDescThirdPartyOrderNo is the schema descriptor for third_party_order_no field.
+	memberdepositorderDescThirdPartyOrderNo := memberdepositorderFields[22].Descriptor()
+	// memberdepositorder.ThirdPartyOrderNoValidator is a validator for the "third_party_order_no" field. It is called by the builders before save.
+	memberdepositorder.ThirdPartyOrderNoValidator = memberdepositorderDescThirdPartyOrderNo.Validators[0].(func(string) error)
+	// memberdepositorderDescCreatorID is the schema descriptor for creator_id field.
+	memberdepositorderDescCreatorID := memberdepositorderFields[25].Descriptor()
+	// memberdepositorder.DefaultCreatorID holds the default value on creation for the creator_id field.
+	memberdepositorder.DefaultCreatorID = memberdepositorderDescCreatorID.Default.(int64)
+	// memberdepositorderDescCreatorType is the schema descriptor for creator_type field.
+	memberdepositorderDescCreatorType := memberdepositorderFields[26].Descriptor()
+	// memberdepositorder.DefaultCreatorType holds the default value on creation for the creator_type field.
+	memberdepositorder.DefaultCreatorType = memberdepositorderDescCreatorType.Default.(int8)
+	// memberdepositorderDescUpdaterID is the schema descriptor for updater_id field.
+	memberdepositorderDescUpdaterID := memberdepositorderFields[27].Descriptor()
+	// memberdepositorder.DefaultUpdaterID holds the default value on creation for the updater_id field.
+	memberdepositorder.DefaultUpdaterID = memberdepositorderDescUpdaterID.Default.(int64)
+	// memberdepositorderDescUpdaterType is the schema descriptor for updater_type field.
+	memberdepositorderDescUpdaterType := memberdepositorderFields[28].Descriptor()
+	// memberdepositorder.DefaultUpdaterType holds the default value on creation for the updater_type field.
+	memberdepositorder.DefaultUpdaterType = memberdepositorderDescUpdaterType.Default.(int8)
+	// memberdepositorderDescReviewerID is the schema descriptor for reviewer_id field.
+	memberdepositorderDescReviewerID := memberdepositorderFields[29].Descriptor()
+	// memberdepositorder.DefaultReviewerID holds the default value on creation for the reviewer_id field.
+	memberdepositorder.DefaultReviewerID = memberdepositorderDescReviewerID.Default.(int64)
+	// memberdepositorderDescReviewerUtype is the schema descriptor for reviewer_utype field.
+	memberdepositorderDescReviewerUtype := memberdepositorderFields[30].Descriptor()
+	// memberdepositorder.DefaultReviewerUtype holds the default value on creation for the reviewer_utype field.
+	memberdepositorder.DefaultReviewerUtype = memberdepositorderDescReviewerUtype.Default.(int8)
+	// memberdepositorderDescWalletCreditStatus is the schema descriptor for wallet_credit_status field.
+	memberdepositorderDescWalletCreditStatus := memberdepositorderFields[33].Descriptor()
+	// memberdepositorder.DefaultWalletCreditStatus holds the default value on creation for the wallet_credit_status field.
+	memberdepositorder.DefaultWalletCreditStatus = memberdepositorderDescWalletCreditStatus.Default.(int8)
+	memberdepositorderauditMixin := schema.MemberDepositOrderAudit{}.Mixin()
+	memberdepositorderauditMixinHooks2 := memberdepositorderauditMixin[2].Hooks()
+	memberdepositorderaudit.Hooks[0] = memberdepositorderauditMixinHooks2[0]
+	memberdepositorderauditMixinInters2 := memberdepositorderauditMixin[2].Interceptors()
+	memberdepositorderauditInters := schema.MemberDepositOrderAudit{}.Interceptors()
+	memberdepositorderaudit.Interceptors[0] = memberdepositorderauditMixinInters2[0]
+	memberdepositorderaudit.Interceptors[1] = memberdepositorderauditInters[0]
+	memberdepositorderauditMixinFields1 := memberdepositorderauditMixin[1].Fields()
+	_ = memberdepositorderauditMixinFields1
+	memberdepositorderauditMixinFields2 := memberdepositorderauditMixin[2].Fields()
+	_ = memberdepositorderauditMixinFields2
+	memberdepositorderauditFields := schema.MemberDepositOrderAudit{}.Fields()
+	_ = memberdepositorderauditFields
+	// memberdepositorderauditDescCreatedAt is the schema descriptor for created_at field.
+	memberdepositorderauditDescCreatedAt := memberdepositorderauditMixinFields1[0].Descriptor()
+	// memberdepositorderaudit.DefaultCreatedAt holds the default value on creation for the created_at field.
+	memberdepositorderaudit.DefaultCreatedAt = memberdepositorderauditDescCreatedAt.Default.(func() time.Time)
+	// memberdepositorderauditDescUpdatedAt is the schema descriptor for updated_at field.
+	memberdepositorderauditDescUpdatedAt := memberdepositorderauditMixinFields1[1].Descriptor()
+	// memberdepositorderaudit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	memberdepositorderaudit.DefaultUpdatedAt = memberdepositorderauditDescUpdatedAt.Default.(func() time.Time)
+	// memberdepositorderaudit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	memberdepositorderaudit.UpdateDefaultUpdatedAt = memberdepositorderauditDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// memberdepositorderauditDescOperatorCode is the schema descriptor for operator_code field.
+	memberdepositorderauditDescOperatorCode := memberdepositorderauditMixinFields2[0].Descriptor()
+	// memberdepositorderaudit.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	memberdepositorderaudit.OperatorCodeValidator = func() func(string) error {
+		validators := memberdepositorderauditDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// memberdepositorderauditDescAuditUsername is the schema descriptor for audit_username field.
+	memberdepositorderauditDescAuditUsername := memberdepositorderauditFields[8].Descriptor()
+	// memberdepositorderaudit.AuditUsernameValidator is a validator for the "audit_username" field. It is called by the builders before save.
+	memberdepositorderaudit.AuditUsernameValidator = memberdepositorderauditDescAuditUsername.Validators[0].(func(string) error)
 	memberfixedlevelMixin := schema.MemberFixedLevel{}.Mixin()
 	memberfixedlevelHooks := schema.MemberFixedLevel{}.Hooks()
 	memberfixedlevel.Hooks[0] = memberfixedlevelHooks[0]

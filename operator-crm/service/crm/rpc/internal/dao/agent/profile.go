@@ -77,6 +77,7 @@ func (s *Service) UpdateProfile(ctx context.Context, req *agentpb.UpdateAgentPro
 	}
 	// 操作日志参数 代理账号
 	opParams.targetAccount = row.Account
+	captureAuditAccount(ctx, row.Account)
 	// 加载代理资料
 	profile, err := row.QueryProfile().Only(ctx)
 	if err != nil {
@@ -113,6 +114,7 @@ func (s *Service) UpdateProfile(ctx context.Context, req *agentpb.UpdateAgentPro
 		return nil, err
 	}
 	afterVals := profileFieldValues(row.Edges.Profile)
+	captureProfileAudit(ctx, beforeVals, afterVals)
 	if ft == profileFieldAll {
 		opParams.before, opParams.after = profileJSONDiff(beforeVals, afterVals)
 		s.RecordOpOK(ctx, opParams)

@@ -9,6 +9,7 @@ import (
 	"oa.98ent.com/p9/operator-crm/ent/member"
 	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/memberfixedlevelassignment"
+	"oa.98ent.com/p9/operator-crm/ent/memberviplevel"
 )
 
 const (
@@ -24,12 +25,20 @@ func (s *Service) GetMemberWithContextData(ctx context.Context, id int64, kind s
 	if id <= 0 {
 		return nil, xerr.BadRequest("common.invalidParam")
 	}
-	q := s.db.Member.Query().Where(member.IDEQ(id)).Select(member.FieldID, member.FieldCode, member.FieldGlobalID, member.FieldOperatorCode, member.FieldAutoLevelID, member.FieldAgentID, member.FieldAgentAccountID, member.FieldInviterMemberID, member.FieldRegisterIP, member.FieldRegisterDeviceCode)
-	// 基本信息加载固定层级分配，验证状态加载所需认证字段。
+	q := s.db.Member.Query().Where(member.IDEQ(id)).Select(
+		member.FieldID, member.FieldCode,
+		member.FieldGlobalID, member.FieldOperatorCode, member.FieldAutoLevelID,
+		member.FieldVipLevelID, member.FieldAgentID, member.FieldAgentAccountID,
+		member.FieldInviterMemberID, member.FieldRegisterIP,
+		member.FieldRegisterDeviceCode, member.FieldCreatedAt)
+	// 基本信息加载固定层级分配和 VIP 等级，验证状态加载所需认证字段。
 	switch kind {
 	case ContextKindBasic:
 		q.WithFixedLevelAssignments(func(q *ent.MemberFixedLevelAssignmentQuery) {
 			q.Select(memberfixedlevelassignment.FieldMemberID, memberfixedlevelassignment.FieldFixedLevelID)
+		})
+		q.WithVipLevel(func(q *ent.MemberVipLevelQuery) {
+			q.Select(memberviplevel.FieldID, memberviplevel.FieldLevel)
 		})
 	case ContextKindVerification:
 		q.WithAuth(func(q *ent.MemberAuthQuery) {
@@ -56,17 +65,20 @@ func (s *Service) GetMemberWithContextDataByCode(ctx context.Context, code, kind
 
 	selectFields := []string{
 		member.FieldID, member.FieldOperatorCode,
-		member.FieldAutoLevelID, member.FieldAgentID,
+		member.FieldAutoLevelID, member.FieldVipLevelID, member.FieldAgentID,
 		member.FieldAgentAccountID, member.FieldInviterMemberID,
 		member.FieldRegisterIP, member.FieldRegisterDeviceCode,
-		member.FieldCode, member.FieldGlobalID,
+		member.FieldCode, member.FieldGlobalID, member.FieldCreatedAt,
 	}
 	q := s.db.Member.Query().Where(member.CodeEQ(code)).Select(selectFields...)
-	// 基本信息加载固定层级分配，验证状态加载所需认证字段。
+	// 基本信息加载固定层级分配和 VIP 等级，验证状态加载所需认证字段。
 	switch kind {
 	case ContextKindBasic:
 		q.WithFixedLevelAssignments(func(q *ent.MemberFixedLevelAssignmentQuery) {
 			q.Select(memberfixedlevelassignment.FieldMemberID, memberfixedlevelassignment.FieldFixedLevelID)
+		})
+		q.WithVipLevel(func(q *ent.MemberVipLevelQuery) {
+			q.Select(memberviplevel.FieldID, memberviplevel.FieldLevel)
 		})
 	case ContextKindVerification:
 		q.WithAuth(func(q *ent.MemberAuthQuery) {

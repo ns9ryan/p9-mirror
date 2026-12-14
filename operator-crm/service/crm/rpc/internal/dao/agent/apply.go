@@ -7,12 +7,15 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/ent/agentapply"
 	"oa.98ent.com/p9/operator-crm/ent/agentuser"
+	memberPred "oa.98ent.com/p9/operator-crm/ent/member"
+	"oa.98ent.com/p9/operator-crm/ent/memberauth"
 	"oa.98ent.com/p9/operator-crm/ent/predicate"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/constants"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
@@ -31,16 +34,24 @@ func (s *Service) AddAgentApply(ctx context.Context, in *agentpb.AddAgentApplyRe
 	account := strings.TrimSpace(in.Account)
 	realname := strings.TrimSpace(in.Realname)
 	mobile := strings.TrimSpace(in.Mobile)
-	memberAccount := strings.TrimSpace(in.MemberAccount)
 	memberCode := strings.TrimSpace(in.MemberCode)
-	if account == "" || realname == "" || mobile == "" || memberAccount == "" || memberCode == "" {
+	registerIP := ctxdata.ClientIPFromCtx(ctx)
+
+	logx.Infof("[AddAgentApply] account=%s, realname=%s, mobile=%s, memberCode=%s, registerSource=%d, applyShareRate=%d, applyRemark=%s",
+		account, realname, mobile, memberCode, in.RegisterSource, in.ApplyShareRate, in.ApplyRemark)
+
+	if account == "" || realname == "" || mobile == "" || memberCode == "" {
+		logx.Errorf("[AddAgentApply] invalid empty fields: account=%s, realname=%s, mobile=%s, memberCode=%s",
+			account, realname, mobile, memberCode)
 		return nil, xerr.BadRequest(i18n.AgentFieldsRequired)
 	}
 	if in.RegisterSource < 1 || in.RegisterSource > 4 {
+		logx.Errorf("[AddAgentApply] invalid registerSource: %d", in.RegisterSource)
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
 	shareRate := int64(in.ApplyShareRate)
 	if shareRate < 0 || shareRate > maxShareRate {
+		logx.Errorf("[AddAgentApply] invalid applyShareRate: %d (max=%d)", shareRate, maxShareRate)
 		return nil, xerr.BadRequest(i18n.AgentShareRateInvalid)
 	}
 	// 查询代理配置是否存在
@@ -51,7 +62,9 @@ func (s *Service) AddAgentApply(ctx context.Context, in *agentpb.AddAgentApplyRe
 		}
 		return nil, err
 	}
+	logx.Infof("[AddAgentApply] agent config: minShare=%d, maxShare=%d", cfg.GetApplyMinShareRate(), cfg.GetApplyMaxShareRate())
 	if shareRate < int64(cfg.GetApplyMinShareRate()) || shareRate > int64(cfg.GetApplyMaxShareRate()) {
+		logx.Errorf("[AddAgentApply] shareRate %d out of range [%d, %d]", shareRate, cfg.GetApplyMinShareRate(), cfg.GetApplyMaxShareRate())
 		return nil, xerr.BadRequest(i18n.AgentShareRateInvalid)
 	}
 	// 查询代理账号是否存在
@@ -84,7 +97,35 @@ func (s *Service) AddAgentApply(ctx context.Context, in *agentpb.AddAgentApplyRe
 		}
 	}
 
+	// 查询 member_id（member_id 是必需字段）
+	member, err := s.DB.Member.Query().
+		Where(memberPred.CodeEQ(memberCode)).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			logx.Errorf("[AddAgentApply] member not found with memberCode=%s", memberCode)
+			return nil, xerr.BadRequest(i18n.InvalidParam)
+		}
+		return nil, err
+	}
+	memberAuth, err := s.DB.MemberAuth.Query().
+		Where(memberauth.MemberIDEQ(member.ID)).
+		Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		return nil, err
+	}
+	memberAccount := ""
+	if memberAuth != nil {
+		memberAccount = *memberAuth.Username
+	}
+	logx.Infof("[AddAgentApply] found member: id=%d, memberCode=%s", member.ID, memberCode)
+
 	now := time.Now()
+
+	// 验证字段长度和格式，帮助定位 ent 验证失败原因
+	logx.Infof("[AddAgentApply] field validation: account(len=%d), realname(len=%d), mobile(len=%d), memberAccount(len=%d), memberCode(len=%d), registerIp(len=%d)",
+		len(account), len(realname), len(mobile), len(memberAccount), len(memberCode), len(registerIP))
+
 	c := s.DB.AgentApply.Create().
 		SetAccount(account).
 		SetRealname(realname).
@@ -93,14 +134,21 @@ func (s *Service) AddAgentApply(ctx context.Context, in *agentpb.AddAgentApplyRe
 		SetApplyShareRate(shareRate).
 		SetMemberAccount(memberAccount).
 		SetMemberCode(memberCode).
+		SetMemberID(member.ID).
 		SetAuditStatus(constants.AuditStatusPending).
-		SetRegisterIP(in.RegisterIp).
+		SetRegisterIP(registerIP).
 		SetRegisterAt(now)
 	if v := strings.TrimSpace(in.ApplyRemark); v != "" {
 		c.SetApplyRemark(v)
 	}
+
+	logx.Infof("[AddAgentApply] saving to database: account=%s", account)
 	row, err := c.Save(ctx)
 	if err != nil {
+		logx.Errorf("[AddAgentApply] save failed with error: %v, type: %T", err, err)
+		if ent.IsValidationError(err) {
+			logx.Errorf("[AddAgentApply] validation error details: %+v", err)
+		}
 		return nil, mapEntErr(err)
 	}
 	return toApplyItem(row), nil

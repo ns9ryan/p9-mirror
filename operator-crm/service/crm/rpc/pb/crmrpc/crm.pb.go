@@ -9,11 +9,11 @@ package crmrpc
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	agentdepositorderpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentdepositorderpb"
 	agentpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpb"
 	authpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/authpb"
 	initpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/initpb"
 	memberautolevelpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberautolevelpb"
+	memberdepositorderpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberdepositorderpb"
 	memberfixedlevelpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberfixedlevelpb"
 	memberpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 	pingpb "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/pingpb"
@@ -36,7 +36,7 @@ var File_crm_proto protoreflect.FileDescriptor
 
 const file_crm_proto_rawDesc = "" +
 	"\n" +
-	"\tcrm.proto\x12\x03crm\x1a\x10types/ping.proto\x1a\x10types/init.proto\x1a\x10types/auth.proto\x1a\x11types/agent.proto\x1a\x1ftypes/agent_deposit_order.proto\x1a\x14types/turnover.proto\x1a\x12types/member.proto\x1a\x1dtypes/member_auto_level.proto\x1a\x1etypes/member_fixed_level.proto\x1a\x16types/vip_config.proto\x1a\x15types/vip_level.proto\x1a\x1atypes/vip_icon_group.proto2=\n" +
+	"\tcrm.proto\x12\x03crm\x1a\x10types/ping.proto\x1a\x10types/init.proto\x1a\x10types/auth.proto\x1a\x11types/agent.proto\x1a types/member_deposit_order.proto\x1a\x14types/turnover.proto\x1a\x12types/member.proto\x1a\x1dtypes/member_auto_level.proto\x1a\x1etypes/member_fixed_level.proto\x1a\x16types/vip_config.proto\x1a\x15types/vip_level.proto\x1a\x1atypes/vip_icon_group.proto2=\n" +
 	"\x04Ping\x125\n" +
 	"\x04Ping\x12\x15.crm_ping.PingRequest\x1a\x16.crm_ping.PingResponse2=\n" +
 	"\x04Init\x125\n" +
@@ -77,7 +77,7 @@ const file_crm_proto_rawDesc = "" +
 	"\x12updateAgentProfile\x12 .crm_agent.UpdateAgentProfileReq\x1a\x17.crm_agent.AgentProfile\x12Y\n" +
 	"\x12listAgentLoginLogs\x12 .crm_agent.ListAgentLoginLogsReq\x1a!.crm_agent.ListAgentLoginLogsResp\x12q\n" +
 	"\x1alistAgentLoginAssociations\x12(.crm_agent.ListAgentLoginAssociationsReq\x1a).crm_agent.ListAgentLoginAssociationsResp\x12P\n" +
-	"\x0flistAgentOpLogs\x12\x1d.crm_agent.ListAgentOpLogsReq\x1a\x1e.crm_agent.ListAgentOpLogsResp2\xd9\x11\n" +
+	"\x0flistAgentOpLogs\x12\x1d.crm_agent.ListAgentOpLogsReq\x1a\x1e.crm_agent.ListAgentOpLogsResp2\x91\x13\n" +
 	"\x06Member\x12\\\n" +
 	"\vBatchCreate\x12%.crm_member.BatchCreateMembersRequest\x1a&.crm_member.BatchCreateMembersResponse\x12[\n" +
 	"\fGetBasicInfo\x12#.crm_member.GetMemberContextRequest\x1a&.crm_member.GetMemberBasicInfoResponse\x12m\n" +
@@ -103,7 +103,9 @@ const file_crm_proto_rawDesc = "" +
 	"\x10GetSensitiveInfo\x12).crm_member.GetMemberSensitiveInfoRequest\x1a*.crm_member.GetMemberSensitiveInfoResponse\x12i\n" +
 	"\x14GetParentAgentMember\x12'.crm_member.GetParentAgentMemberRequest\x1a(.crm_member.GetParentAgentMemberResponse\x12W\n" +
 	"\fSearchByCode\x12\".crm_member.SearchMembersByCodeReq\x1a#.crm_member.SearchMembersByCodeResp\x12v\n" +
-	"\x1bcheckMemberTaskGlobalConfig\x12*.crm_member.CheckMemberTaskGlobalConfigReq\x1a+.crm_member.CheckMemberTaskGlobalConfigResp2\xe1\x03\n" +
+	"\x1bcheckMemberTaskGlobalConfig\x12*.crm_member.CheckMemberTaskGlobalConfigReq\x1a+.crm_member.CheckMemberTaskGlobalConfigResp\x12N\n" +
+	"\vMemberLogin\x12\x1e.crm_member.MemberLoginRequest\x1a\x1f.crm_member.MemberLoginResponse\x12f\n" +
+	"\x13BatchGetMemberCodes\x12&.crm_member.BatchGetMemberCodesRequest\x1a'.crm_member.BatchGetMemberCodesResponse2\xe1\x03\n" +
 	"\x0fMemberAutoLevel\x12s\n" +
 	"\x06Create\x123.crm_member_auto_level.CreateMemberAutoLevelRequest\x1a4.crm_member_auto_level.CreateMemberAutoLevelResponse\x12s\n" +
 	"\x06Update\x123.crm_member_auto_level.UpdateMemberAutoLevelRequest\x1a4.crm_member_auto_level.UpdateMemberAutoLevelResponse\x12o\n" +
@@ -125,180 +127,193 @@ const file_crm_proto_rawDesc = "" +
 	"\vDeleteLevel\x12$.crm_vip_level.DeleteVipLevelRequest\x1a%.crm_vip_level.DeleteVipLevelResponse\x12m\n" +
 	"\x0eListIconGroups\x12,.crm_vip_icon_group.ListVipIconGroupsRequest\x1a-.crm_vip_icon_group.ListVipIconGroupsResponse\x12p\n" +
 	"\x0fUpdateIconGroup\x12-.crm_vip_icon_group.UpdateVipIconGroupRequest\x1a..crm_vip_icon_group.UpdateVipIconGroupResponse\x12m\n" +
-	"\x0eResetIconGroup\x12,.crm_vip_icon_group.ResetVipIconGroupRequest\x1a-.crm_vip_icon_group.ResetVipIconGroupResponse2\xaf\x01\n" +
+	"\x0eResetIconGroup\x12,.crm_vip_icon_group.ResetVipIconGroupRequest\x1a-.crm_vip_icon_group.ResetVipIconGroupResponse2\x99\x02\n" +
 	"\x0fTurnoverService\x12J\n" +
 	"\vAddTurnover\x12\x1c.crm_turnover.AddTurnoverReq\x1a\x1d.crm_turnover.AddTurnoverResp\x12P\n" +
-	"\rListTurnovers\x12\x1e.crm_turnover.ListTurnoversReq\x1a\x1f.crm_turnover.ListTurnoversResp2\xcc\v\n" +
-	"\x18AgentDepositOrderService\x12{\n" +
-	"\x14AddAgentDepositOrder\x120.crm_agent_deposit_order.AddAgentDepositOrderReq\x1a1.crm_agent_deposit_order.AddAgentDepositOrderResp\x12\x81\x01\n" +
-	"\x16ListAgentDepositOrders\x122.crm_agent_deposit_order.ListAgentDepositOrdersReq\x1a3.crm_agent_deposit_order.ListAgentDepositOrdersResp\x12~\n" +
-	"\x15GetMemberTodayDeposit\x121.crm_agent_deposit_order.GetMemberTodayDepositReq\x1a2.crm_agent_deposit_order.GetMemberTodayDepositResp\x12\x81\x01\n" +
-	"\x16ClaimAgentDepositOrder\x122.crm_agent_deposit_order.ClaimAgentDepositOrderReq\x1a3.crm_agent_deposit_order.ClaimAgentDepositOrderResp\x12\x87\x01\n" +
-	"\x18ReleaseAgentDepositOrder\x124.crm_agent_deposit_order.ReleaseAgentDepositOrderReq\x1a5.crm_agent_deposit_order.ReleaseAgentDepositOrderResp\x12\x87\x01\n" +
-	"\x18ApproveAgentDepositOrder\x124.crm_agent_deposit_order.ApproveAgentDepositOrderReq\x1a5.crm_agent_deposit_order.ApproveAgentDepositOrderResp\x12\x84\x01\n" +
-	"\x17RejectAgentDepositOrder\x123.crm_agent_deposit_order.RejectAgentDepositOrderReq\x1a4.crm_agent_deposit_order.RejectAgentDepositOrderResp\x12\x84\x01\n" +
-	"\x17FreezeAgentDepositOrder\x123.crm_agent_deposit_order.FreezeAgentDepositOrderReq\x1a4.crm_agent_deposit_order.FreezeAgentDepositOrderResp\x12\x8a\x01\n" +
-	"\x19UnfreezeAgentDepositOrder\x125.crm_agent_deposit_order.UnfreezeAgentDepositOrderReq\x1a6.crm_agent_deposit_order.UnfreezeAgentDepositOrderResp\x12x\n" +
-	"\x13ExportDepositOrders\x12/.crm_agent_deposit_order.ExportDepositOrdersReq\x1a0.crm_agent_deposit_order.ExportDepositOrdersResp\x12\x81\x01\n" +
-	"\x16CreatePaidDepositOrder\x122.crm_agent_deposit_order.CreatePaidDepositOrderReq\x1a3.crm_agent_deposit_order.CreatePaidDepositOrderRespB8Z6oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpcb\x06proto3"
+	"\rListTurnovers\x12\x1e.crm_turnover.ListTurnoversReq\x1a\x1f.crm_turnover.ListTurnoversResp\x12h\n" +
+	"\x15GetMemberTurnoverStat\x12&.crm_turnover.GetMemberTurnoverStatReq\x1a'.crm_turnover.GetMemberTurnoverStatResp2\x82\x0e\n" +
+	"\x19MemberDepositOrderService\x12\x80\x01\n" +
+	"\x15AddMemberDepositOrder\x122.crm_member_deposit_order.AddMemberDepositOrderReq\x1a3.crm_member_deposit_order.AddMemberDepositOrderResp\x12\x86\x01\n" +
+	"\x17ListMemberDepositOrders\x124.crm_member_deposit_order.ListMemberDepositOrdersReq\x1a5.crm_member_deposit_order.ListMemberDepositOrdersResp\x12\x80\x01\n" +
+	"\x15GetMemberTodayDeposit\x122.crm_member_deposit_order.GetMemberTodayDepositReq\x1a3.crm_member_deposit_order.GetMemberTodayDepositResp\x12}\n" +
+	"\x14GetMemberDepositStat\x121.crm_member_deposit_order.GetMemberDepositStatReq\x1a2.crm_member_deposit_order.GetMemberDepositStatResp\x12\x86\x01\n" +
+	"\x17ClaimMemberDepositOrder\x124.crm_member_deposit_order.ClaimMemberDepositOrderReq\x1a5.crm_member_deposit_order.ClaimMemberDepositOrderResp\x12\x8c\x01\n" +
+	"\x19ReleaseMemberDepositOrder\x126.crm_member_deposit_order.ReleaseMemberDepositOrderReq\x1a7.crm_member_deposit_order.ReleaseMemberDepositOrderResp\x12\x8c\x01\n" +
+	"\x19ApproveMemberDepositOrder\x126.crm_member_deposit_order.ApproveMemberDepositOrderReq\x1a7.crm_member_deposit_order.ApproveMemberDepositOrderResp\x12\x89\x01\n" +
+	"\x18RejectMemberDepositOrder\x125.crm_member_deposit_order.RejectMemberDepositOrderReq\x1a6.crm_member_deposit_order.RejectMemberDepositOrderResp\x12\x89\x01\n" +
+	"\x18FreezeMemberDepositOrder\x125.crm_member_deposit_order.FreezeMemberDepositOrderReq\x1a6.crm_member_deposit_order.FreezeMemberDepositOrderResp\x12\x8f\x01\n" +
+	"\x1aUnfreezeMemberDepositOrder\x127.crm_member_deposit_order.UnfreezeMemberDepositOrderReq\x1a8.crm_member_deposit_order.UnfreezeMemberDepositOrderResp\x12z\n" +
+	"\x13ExportDepositOrders\x120.crm_member_deposit_order.ExportDepositOrdersReq\x1a1.crm_member_deposit_order.ExportDepositOrdersResp\x12\x83\x01\n" +
+	"\x16CreatePaidDepositOrder\x123.crm_member_deposit_order.CreatePaidDepositOrderReq\x1a4.crm_member_deposit_order.CreatePaidDepositOrderResp\x12\x83\x01\n" +
+	"\x16ConfirmDepositCredited\x123.crm_member_deposit_order.ConfirmDepositCreditedReq\x1a4.crm_member_deposit_order.ConfirmDepositCreditedRespB8Z6oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpcb\x06proto3"
 
 var file_crm_proto_goTypes = []any{
-	(*pingpb.PingRequest)(nil),                                // 0: crm_ping.PingRequest
-	(*initpb.InitRequest)(nil),                                // 1: crm_init.InitRequest
-	(*authpb.LoginReq)(nil),                                   // 2: crm_auth.LoginReq
-	(*authpb.RefreshReq)(nil),                                 // 3: crm_auth.RefreshReq
-	(*authpb.LogoutReq)(nil),                                  // 4: crm_auth.LogoutReq
-	(*authpb.Empty)(nil),                                      // 5: crm_auth.Empty
-	(*authpb.CheckTokenReq)(nil),                              // 6: crm_auth.CheckTokenReq
-	(*agentpb.UpdateAgentLevelsReq)(nil),                      // 7: crm_agent.UpdateAgentLevelsReq
-	(*agentpb.UpdateAgentConfigReq)(nil),                      // 8: crm_agent.UpdateAgentConfigReq
-	(*agentpb.GetAgentConfigReq)(nil),                         // 9: crm_agent.GetAgentConfigReq
-	(*agentpb.AddOperatorAgentReq)(nil),                       // 10: crm_agent.AddOperatorAgentReq
-	(*agentpb.AddSubAgentReq)(nil),                            // 11: crm_agent.AddSubAgentReq
-	(*agentpb.ListAgentsReq)(nil),                             // 12: crm_agent.ListAgentsReq
-	(*agentpb.SearchAgentsReq)(nil),                           // 13: crm_agent.SearchAgentsReq
-	(*agentpb.ListOperatorAgentsReq)(nil),                     // 14: crm_agent.ListOperatorAgentsReq
-	(*agentpb.ListAgentLevelsReq)(nil),                        // 15: crm_agent.ListAgentLevelsReq
-	(*agentpb.TreeNodeAgentsReq)(nil),                         // 16: crm_agent.TreeNodeAgentsReq
-	(*agentpb.TreeNodeAncestorAgentsReq)(nil),                 // 17: crm_agent.TreeNodeAncestorAgentsReq
-	(*agentpb.AncestorsByIDReq)(nil),                          // 18: crm_agent.AncestorsByIDReq
-	(*agentpb.AddAgentApplyReq)(nil),                          // 19: crm_agent.AddAgentApplyReq
-	(*agentpb.ListAgentAppliesReq)(nil),                       // 20: crm_agent.ListAgentAppliesReq
-	(*agentpb.ReviewAgentApplyReq)(nil),                       // 21: crm_agent.ReviewAgentApplyReq
-	(*agentpb.GetAgentProfileReq)(nil),                        // 22: crm_agent.GetAgentProfileReq
-	(*agentpb.ResetLoginPasswordReq)(nil),                     // 23: crm_agent.ResetLoginPasswordReq
-	(*agentpb.UpdateLoginPasswordReq)(nil),                    // 24: crm_agent.UpdateLoginPasswordReq
-	(*agentpb.UpdateWithdrawPasswordReq)(nil),                 // 25: crm_agent.UpdateWithdrawPasswordReq
-	(*agentpb.UpdateAgentShareRateReq)(nil),                   // 26: crm_agent.UpdateAgentShareRateReq
-	(*agentpb.UpdateAgentPayoutRestrictedReq)(nil),            // 27: crm_agent.UpdateAgentPayoutRestrictedReq
-	(*agentpb.UpdateAgentStatusReq)(nil),                      // 28: crm_agent.UpdateAgentStatusReq
-	(*agentpb.DeleteAgentReq)(nil),                            // 29: crm_agent.DeleteAgentReq
-	(*agentpb.UpdateAgentRemarkReq)(nil),                      // 30: crm_agent.UpdateAgentRemarkReq
-	(*agentpb.UpdateAgentProfileReq)(nil),                     // 31: crm_agent.UpdateAgentProfileReq
-	(*agentpb.ListAgentLoginLogsReq)(nil),                     // 32: crm_agent.ListAgentLoginLogsReq
-	(*agentpb.ListAgentLoginAssociationsReq)(nil),             // 33: crm_agent.ListAgentLoginAssociationsReq
-	(*agentpb.ListAgentOpLogsReq)(nil),                        // 34: crm_agent.ListAgentOpLogsReq
-	(*memberpb.BatchCreateMembersRequest)(nil),                // 35: crm_member.BatchCreateMembersRequest
-	(*memberpb.GetMemberContextRequest)(nil),                  // 36: crm_member.GetMemberContextRequest
-	(*memberpb.ListMemberContactBindingCodesRequest)(nil),     // 37: crm_member.ListMemberContactBindingCodesRequest
-	(*memberpb.SendMemberContactBindingCodeRequest)(nil),      // 38: crm_member.SendMemberContactBindingCodeRequest
-	(*memberpb.UpdateMemberContactRequest)(nil),               // 39: crm_member.UpdateMemberContactRequest
-	(*memberpb.ListMemberImagesRequest)(nil),                  // 40: crm_member.ListMemberImagesRequest
-	(*memberpb.UpdateMemberStatusRequest)(nil),                // 41: crm_member.UpdateMemberStatusRequest
-	(*memberpb.ResetMemberAuthErrorsRequest)(nil),             // 42: crm_member.ResetMemberAuthErrorsRequest
-	(*memberpb.UpdateMemberRemarkRequest)(nil),                // 43: crm_member.UpdateMemberRemarkRequest
-	(*memberpb.UpdateMemberSwitchRequest)(nil),                // 44: crm_member.UpdateMemberSwitchRequest
-	(*memberpb.UpdateMemberAutoLevelRequest)(nil),             // 45: crm_member.UpdateMemberAutoLevelRequest
-	(*memberpb.UpdateMemberFixedLevelsRequest)(nil),           // 46: crm_member.UpdateMemberFixedLevelsRequest
-	(*memberpb.CreateMemberRequest)(nil),                      // 47: crm_member.CreateMemberRequest
-	(*memberpb.RegisterMemberRequest)(nil),                    // 48: crm_member.RegisterMemberRequest
-	(*memberpb.ListMembersRequest)(nil),                       // 49: crm_member.ListMembersRequest
-	(*memberpb.GetMemberDetailRequest)(nil),                   // 50: crm_member.GetMemberDetailRequest
-	(*memberpb.GetMemberSensitiveInfoRequest)(nil),            // 51: crm_member.GetMemberSensitiveInfoRequest
-	(*memberpb.GetParentAgentMemberRequest)(nil),              // 52: crm_member.GetParentAgentMemberRequest
-	(*memberpb.SearchMembersByCodeReq)(nil),                   // 53: crm_member.SearchMembersByCodeReq
-	(*memberpb.CheckMemberTaskGlobalConfigReq)(nil),           // 54: crm_member.CheckMemberTaskGlobalConfigReq
-	(*memberautolevelpb.CreateMemberAutoLevelRequest)(nil),    // 55: crm_member_auto_level.CreateMemberAutoLevelRequest
-	(*memberautolevelpb.UpdateMemberAutoLevelRequest)(nil),    // 56: crm_member_auto_level.UpdateMemberAutoLevelRequest
-	(*memberautolevelpb.ListMemberAutoLevelsRequest)(nil),     // 57: crm_member_auto_level.ListMemberAutoLevelsRequest
-	(*memberautolevelpb.DeleteMemberAutoLevelRequest)(nil),    // 58: crm_member_auto_level.DeleteMemberAutoLevelRequest
-	(*memberfixedlevelpb.CreateMemberFixedLevelRequest)(nil),  // 59: crm_member_fixed_level.CreateMemberFixedLevelRequest
-	(*memberfixedlevelpb.UpdateMemberFixedLevelRequest)(nil),  // 60: crm_member_fixed_level.UpdateMemberFixedLevelRequest
-	(*memberfixedlevelpb.ListMemberFixedLevelsRequest)(nil),   // 61: crm_member_fixed_level.ListMemberFixedLevelsRequest
-	(*memberfixedlevelpb.DeleteMemberFixedLevelRequest)(nil),  // 62: crm_member_fixed_level.DeleteMemberFixedLevelRequest
-	(*vipconfigpb.GetVipConfigRequest)(nil),                   // 63: crm_vip_config.GetVipConfigRequest
-	(*vipconfigpb.UpdateVipConfigRequest)(nil),                // 64: crm_vip_config.UpdateVipConfigRequest
-	(*viplevelpb.ListVipLevelsRequest)(nil),                   // 65: crm_vip_level.ListVipLevelsRequest
-	(*viplevelpb.GetVipLevelRequest)(nil),                     // 66: crm_vip_level.GetVipLevelRequest
-	(*viplevelpb.CreateVipLevelRequest)(nil),                  // 67: crm_vip_level.CreateVipLevelRequest
-	(*viplevelpb.UpdateVipLevelRequest)(nil),                  // 68: crm_vip_level.UpdateVipLevelRequest
-	(*viplevelpb.DeleteVipLevelRequest)(nil),                  // 69: crm_vip_level.DeleteVipLevelRequest
-	(*vipicongrouppb.ListVipIconGroupsRequest)(nil),           // 70: crm_vip_icon_group.ListVipIconGroupsRequest
-	(*vipicongrouppb.UpdateVipIconGroupRequest)(nil),          // 71: crm_vip_icon_group.UpdateVipIconGroupRequest
-	(*vipicongrouppb.ResetVipIconGroupRequest)(nil),           // 72: crm_vip_icon_group.ResetVipIconGroupRequest
-	(*turnoverpb.AddTurnoverReq)(nil),                         // 73: crm_turnover.AddTurnoverReq
-	(*turnoverpb.ListTurnoversReq)(nil),                       // 74: crm_turnover.ListTurnoversReq
-	(*agentdepositorderpb.AddAgentDepositOrderReq)(nil),       // 75: crm_agent_deposit_order.AddAgentDepositOrderReq
-	(*agentdepositorderpb.ListAgentDepositOrdersReq)(nil),     // 76: crm_agent_deposit_order.ListAgentDepositOrdersReq
-	(*agentdepositorderpb.GetMemberTodayDepositReq)(nil),      // 77: crm_agent_deposit_order.GetMemberTodayDepositReq
-	(*agentdepositorderpb.ClaimAgentDepositOrderReq)(nil),     // 78: crm_agent_deposit_order.ClaimAgentDepositOrderReq
-	(*agentdepositorderpb.ReleaseAgentDepositOrderReq)(nil),   // 79: crm_agent_deposit_order.ReleaseAgentDepositOrderReq
-	(*agentdepositorderpb.ApproveAgentDepositOrderReq)(nil),   // 80: crm_agent_deposit_order.ApproveAgentDepositOrderReq
-	(*agentdepositorderpb.RejectAgentDepositOrderReq)(nil),    // 81: crm_agent_deposit_order.RejectAgentDepositOrderReq
-	(*agentdepositorderpb.FreezeAgentDepositOrderReq)(nil),    // 82: crm_agent_deposit_order.FreezeAgentDepositOrderReq
-	(*agentdepositorderpb.UnfreezeAgentDepositOrderReq)(nil),  // 83: crm_agent_deposit_order.UnfreezeAgentDepositOrderReq
-	(*agentdepositorderpb.ExportDepositOrdersReq)(nil),        // 84: crm_agent_deposit_order.ExportDepositOrdersReq
-	(*agentdepositorderpb.CreatePaidDepositOrderReq)(nil),     // 85: crm_agent_deposit_order.CreatePaidDepositOrderReq
-	(*pingpb.PingResponse)(nil),                               // 86: crm_ping.PingResponse
-	(*initpb.InitResponse)(nil),                               // 87: crm_init.InitResponse
-	(*authpb.LoginResp)(nil),                                  // 88: crm_auth.LoginResp
-	(*authpb.CheckTokenResp)(nil),                             // 89: crm_auth.CheckTokenResp
-	(*agentpb.UpdateAgentLevelsResp)(nil),                     // 90: crm_agent.UpdateAgentLevelsResp
-	(*agentpb.AgentConfigResp)(nil),                           // 91: crm_agent.AgentConfigResp
-	(*agentpb.AddAgentResp)(nil),                              // 92: crm_agent.AddAgentResp
-	(*agentpb.ListAgentsResp)(nil),                            // 93: crm_agent.ListAgentsResp
-	(*agentpb.SearchAgentsResp)(nil),                          // 94: crm_agent.SearchAgentsResp
-	(*agentpb.ListOperatorAgentsResp)(nil),                    // 95: crm_agent.ListOperatorAgentsResp
-	(*agentpb.ListAgentLevelsResp)(nil),                       // 96: crm_agent.ListAgentLevelsResp
-	(*agentpb.TreeNodeAgentsResp)(nil),                        // 97: crm_agent.TreeNodeAgentsResp
-	(*agentpb.TreeNodeAncestorAgentsResp)(nil),                // 98: crm_agent.TreeNodeAncestorAgentsResp
-	(*agentpb.AncestorsByIDResp)(nil),                         // 99: crm_agent.AncestorsByIDResp
-	(*agentpb.AgentApplyItem)(nil),                            // 100: crm_agent.AgentApplyItem
-	(*agentpb.ListAgentAppliesResp)(nil),                      // 101: crm_agent.ListAgentAppliesResp
-	(*agentpb.ReviewAgentApplyResp)(nil),                      // 102: crm_agent.ReviewAgentApplyResp
-	(*agentpb.AgentProfile)(nil),                              // 103: crm_agent.AgentProfile
-	(*agentpb.ResetLoginPasswordResp)(nil),                    // 104: crm_agent.ResetLoginPasswordResp
-	(*agentpb.Empty)(nil),                                     // 105: crm_agent.Empty
-	(*agentpb.ListAgentLoginLogsResp)(nil),                    // 106: crm_agent.ListAgentLoginLogsResp
-	(*agentpb.ListAgentLoginAssociationsResp)(nil),            // 107: crm_agent.ListAgentLoginAssociationsResp
-	(*agentpb.ListAgentOpLogsResp)(nil),                       // 108: crm_agent.ListAgentOpLogsResp
-	(*memberpb.BatchCreateMembersResponse)(nil),               // 109: crm_member.BatchCreateMembersResponse
-	(*memberpb.GetMemberBasicInfoResponse)(nil),               // 110: crm_member.GetMemberBasicInfoResponse
-	(*memberpb.GetMemberVerificationStatusResponse)(nil),      // 111: crm_member.GetMemberVerificationStatusResponse
-	(*memberpb.ListMemberContactBindingCodesResponse)(nil),    // 112: crm_member.ListMemberContactBindingCodesResponse
-	(*memberpb.SendMemberContactBindingCodeResponse)(nil),     // 113: crm_member.SendMemberContactBindingCodeResponse
-	(*memberpb.MemberOperationResponse)(nil),                  // 114: crm_member.MemberOperationResponse
-	(*memberpb.ListMemberImagesResponse)(nil),                 // 115: crm_member.ListMemberImagesResponse
-	(*memberpb.UpdateMemberLevelsResponse)(nil),               // 116: crm_member.UpdateMemberLevelsResponse
-	(*memberpb.CreateMemberResponse)(nil),                     // 117: crm_member.CreateMemberResponse
-	(*memberpb.RegisterMemberResponse)(nil),                   // 118: crm_member.RegisterMemberResponse
-	(*memberpb.ListMembersResponse)(nil),                      // 119: crm_member.ListMembersResponse
-	(*memberpb.GetMemberDetailResponse)(nil),                  // 120: crm_member.GetMemberDetailResponse
-	(*memberpb.GetMemberSensitiveInfoResponse)(nil),           // 121: crm_member.GetMemberSensitiveInfoResponse
-	(*memberpb.GetParentAgentMemberResponse)(nil),             // 122: crm_member.GetParentAgentMemberResponse
-	(*memberpb.SearchMembersByCodeResp)(nil),                  // 123: crm_member.SearchMembersByCodeResp
-	(*memberpb.CheckMemberTaskGlobalConfigResp)(nil),          // 124: crm_member.CheckMemberTaskGlobalConfigResp
-	(*memberautolevelpb.CreateMemberAutoLevelResponse)(nil),   // 125: crm_member_auto_level.CreateMemberAutoLevelResponse
-	(*memberautolevelpb.UpdateMemberAutoLevelResponse)(nil),   // 126: crm_member_auto_level.UpdateMemberAutoLevelResponse
-	(*memberautolevelpb.ListMemberAutoLevelsResponse)(nil),    // 127: crm_member_auto_level.ListMemberAutoLevelsResponse
-	(*memberautolevelpb.DeleteMemberAutoLevelResponse)(nil),   // 128: crm_member_auto_level.DeleteMemberAutoLevelResponse
-	(*memberfixedlevelpb.CreateMemberFixedLevelResponse)(nil), // 129: crm_member_fixed_level.CreateMemberFixedLevelResponse
-	(*memberfixedlevelpb.UpdateMemberFixedLevelResponse)(nil), // 130: crm_member_fixed_level.UpdateMemberFixedLevelResponse
-	(*memberfixedlevelpb.ListMemberFixedLevelsResponse)(nil),  // 131: crm_member_fixed_level.ListMemberFixedLevelsResponse
-	(*memberfixedlevelpb.DeleteMemberFixedLevelResponse)(nil), // 132: crm_member_fixed_level.DeleteMemberFixedLevelResponse
-	(*vipconfigpb.GetVipConfigResponse)(nil),                  // 133: crm_vip_config.GetVipConfigResponse
-	(*vipconfigpb.UpdateVipConfigResponse)(nil),               // 134: crm_vip_config.UpdateVipConfigResponse
-	(*viplevelpb.ListVipLevelsResponse)(nil),                  // 135: crm_vip_level.ListVipLevelsResponse
-	(*viplevelpb.GetVipLevelResponse)(nil),                    // 136: crm_vip_level.GetVipLevelResponse
-	(*viplevelpb.CreateVipLevelResponse)(nil),                 // 137: crm_vip_level.CreateVipLevelResponse
-	(*viplevelpb.UpdateVipLevelResponse)(nil),                 // 138: crm_vip_level.UpdateVipLevelResponse
-	(*viplevelpb.DeleteVipLevelResponse)(nil),                 // 139: crm_vip_level.DeleteVipLevelResponse
-	(*vipicongrouppb.ListVipIconGroupsResponse)(nil),          // 140: crm_vip_icon_group.ListVipIconGroupsResponse
-	(*vipicongrouppb.UpdateVipIconGroupResponse)(nil),         // 141: crm_vip_icon_group.UpdateVipIconGroupResponse
-	(*vipicongrouppb.ResetVipIconGroupResponse)(nil),          // 142: crm_vip_icon_group.ResetVipIconGroupResponse
-	(*turnoverpb.AddTurnoverResp)(nil),                        // 143: crm_turnover.AddTurnoverResp
-	(*turnoverpb.ListTurnoversResp)(nil),                      // 144: crm_turnover.ListTurnoversResp
-	(*agentdepositorderpb.AddAgentDepositOrderResp)(nil),      // 145: crm_agent_deposit_order.AddAgentDepositOrderResp
-	(*agentdepositorderpb.ListAgentDepositOrdersResp)(nil),    // 146: crm_agent_deposit_order.ListAgentDepositOrdersResp
-	(*agentdepositorderpb.GetMemberTodayDepositResp)(nil),     // 147: crm_agent_deposit_order.GetMemberTodayDepositResp
-	(*agentdepositorderpb.ClaimAgentDepositOrderResp)(nil),    // 148: crm_agent_deposit_order.ClaimAgentDepositOrderResp
-	(*agentdepositorderpb.ReleaseAgentDepositOrderResp)(nil),  // 149: crm_agent_deposit_order.ReleaseAgentDepositOrderResp
-	(*agentdepositorderpb.ApproveAgentDepositOrderResp)(nil),  // 150: crm_agent_deposit_order.ApproveAgentDepositOrderResp
-	(*agentdepositorderpb.RejectAgentDepositOrderResp)(nil),   // 151: crm_agent_deposit_order.RejectAgentDepositOrderResp
-	(*agentdepositorderpb.FreezeAgentDepositOrderResp)(nil),   // 152: crm_agent_deposit_order.FreezeAgentDepositOrderResp
-	(*agentdepositorderpb.UnfreezeAgentDepositOrderResp)(nil), // 153: crm_agent_deposit_order.UnfreezeAgentDepositOrderResp
-	(*agentdepositorderpb.ExportDepositOrdersResp)(nil),       // 154: crm_agent_deposit_order.ExportDepositOrdersResp
-	(*agentdepositorderpb.CreatePaidDepositOrderResp)(nil),    // 155: crm_agent_deposit_order.CreatePaidDepositOrderResp
+	(*pingpb.PingRequest)(nil),                                  // 0: crm_ping.PingRequest
+	(*initpb.InitRequest)(nil),                                  // 1: crm_init.InitRequest
+	(*authpb.LoginReq)(nil),                                     // 2: crm_auth.LoginReq
+	(*authpb.RefreshReq)(nil),                                   // 3: crm_auth.RefreshReq
+	(*authpb.LogoutReq)(nil),                                    // 4: crm_auth.LogoutReq
+	(*authpb.Empty)(nil),                                        // 5: crm_auth.Empty
+	(*authpb.CheckTokenReq)(nil),                                // 6: crm_auth.CheckTokenReq
+	(*agentpb.UpdateAgentLevelsReq)(nil),                        // 7: crm_agent.UpdateAgentLevelsReq
+	(*agentpb.UpdateAgentConfigReq)(nil),                        // 8: crm_agent.UpdateAgentConfigReq
+	(*agentpb.GetAgentConfigReq)(nil),                           // 9: crm_agent.GetAgentConfigReq
+	(*agentpb.AddOperatorAgentReq)(nil),                         // 10: crm_agent.AddOperatorAgentReq
+	(*agentpb.AddSubAgentReq)(nil),                              // 11: crm_agent.AddSubAgentReq
+	(*agentpb.ListAgentsReq)(nil),                               // 12: crm_agent.ListAgentsReq
+	(*agentpb.SearchAgentsReq)(nil),                             // 13: crm_agent.SearchAgentsReq
+	(*agentpb.ListOperatorAgentsReq)(nil),                       // 14: crm_agent.ListOperatorAgentsReq
+	(*agentpb.ListAgentLevelsReq)(nil),                          // 15: crm_agent.ListAgentLevelsReq
+	(*agentpb.TreeNodeAgentsReq)(nil),                           // 16: crm_agent.TreeNodeAgentsReq
+	(*agentpb.TreeNodeAncestorAgentsReq)(nil),                   // 17: crm_agent.TreeNodeAncestorAgentsReq
+	(*agentpb.AncestorsByIDReq)(nil),                            // 18: crm_agent.AncestorsByIDReq
+	(*agentpb.AddAgentApplyReq)(nil),                            // 19: crm_agent.AddAgentApplyReq
+	(*agentpb.ListAgentAppliesReq)(nil),                         // 20: crm_agent.ListAgentAppliesReq
+	(*agentpb.ReviewAgentApplyReq)(nil),                         // 21: crm_agent.ReviewAgentApplyReq
+	(*agentpb.GetAgentProfileReq)(nil),                          // 22: crm_agent.GetAgentProfileReq
+	(*agentpb.ResetLoginPasswordReq)(nil),                       // 23: crm_agent.ResetLoginPasswordReq
+	(*agentpb.UpdateLoginPasswordReq)(nil),                      // 24: crm_agent.UpdateLoginPasswordReq
+	(*agentpb.UpdateWithdrawPasswordReq)(nil),                   // 25: crm_agent.UpdateWithdrawPasswordReq
+	(*agentpb.UpdateAgentShareRateReq)(nil),                     // 26: crm_agent.UpdateAgentShareRateReq
+	(*agentpb.UpdateAgentPayoutRestrictedReq)(nil),              // 27: crm_agent.UpdateAgentPayoutRestrictedReq
+	(*agentpb.UpdateAgentStatusReq)(nil),                        // 28: crm_agent.UpdateAgentStatusReq
+	(*agentpb.DeleteAgentReq)(nil),                              // 29: crm_agent.DeleteAgentReq
+	(*agentpb.UpdateAgentRemarkReq)(nil),                        // 30: crm_agent.UpdateAgentRemarkReq
+	(*agentpb.UpdateAgentProfileReq)(nil),                       // 31: crm_agent.UpdateAgentProfileReq
+	(*agentpb.ListAgentLoginLogsReq)(nil),                       // 32: crm_agent.ListAgentLoginLogsReq
+	(*agentpb.ListAgentLoginAssociationsReq)(nil),               // 33: crm_agent.ListAgentLoginAssociationsReq
+	(*agentpb.ListAgentOpLogsReq)(nil),                          // 34: crm_agent.ListAgentOpLogsReq
+	(*memberpb.BatchCreateMembersRequest)(nil),                  // 35: crm_member.BatchCreateMembersRequest
+	(*memberpb.GetMemberContextRequest)(nil),                    // 36: crm_member.GetMemberContextRequest
+	(*memberpb.ListMemberContactBindingCodesRequest)(nil),       // 37: crm_member.ListMemberContactBindingCodesRequest
+	(*memberpb.SendMemberContactBindingCodeRequest)(nil),        // 38: crm_member.SendMemberContactBindingCodeRequest
+	(*memberpb.UpdateMemberContactRequest)(nil),                 // 39: crm_member.UpdateMemberContactRequest
+	(*memberpb.ListMemberImagesRequest)(nil),                    // 40: crm_member.ListMemberImagesRequest
+	(*memberpb.UpdateMemberStatusRequest)(nil),                  // 41: crm_member.UpdateMemberStatusRequest
+	(*memberpb.ResetMemberAuthErrorsRequest)(nil),               // 42: crm_member.ResetMemberAuthErrorsRequest
+	(*memberpb.UpdateMemberRemarkRequest)(nil),                  // 43: crm_member.UpdateMemberRemarkRequest
+	(*memberpb.UpdateMemberSwitchRequest)(nil),                  // 44: crm_member.UpdateMemberSwitchRequest
+	(*memberpb.UpdateMemberAutoLevelRequest)(nil),               // 45: crm_member.UpdateMemberAutoLevelRequest
+	(*memberpb.UpdateMemberFixedLevelsRequest)(nil),             // 46: crm_member.UpdateMemberFixedLevelsRequest
+	(*memberpb.CreateMemberRequest)(nil),                        // 47: crm_member.CreateMemberRequest
+	(*memberpb.RegisterMemberRequest)(nil),                      // 48: crm_member.RegisterMemberRequest
+	(*memberpb.ListMembersRequest)(nil),                         // 49: crm_member.ListMembersRequest
+	(*memberpb.GetMemberDetailRequest)(nil),                     // 50: crm_member.GetMemberDetailRequest
+	(*memberpb.GetMemberSensitiveInfoRequest)(nil),              // 51: crm_member.GetMemberSensitiveInfoRequest
+	(*memberpb.GetParentAgentMemberRequest)(nil),                // 52: crm_member.GetParentAgentMemberRequest
+	(*memberpb.SearchMembersByCodeReq)(nil),                     // 53: crm_member.SearchMembersByCodeReq
+	(*memberpb.CheckMemberTaskGlobalConfigReq)(nil),             // 54: crm_member.CheckMemberTaskGlobalConfigReq
+	(*memberpb.MemberLoginRequest)(nil),                         // 55: crm_member.MemberLoginRequest
+	(*memberpb.BatchGetMemberCodesRequest)(nil),                 // 56: crm_member.BatchGetMemberCodesRequest
+	(*memberautolevelpb.CreateMemberAutoLevelRequest)(nil),      // 57: crm_member_auto_level.CreateMemberAutoLevelRequest
+	(*memberautolevelpb.UpdateMemberAutoLevelRequest)(nil),      // 58: crm_member_auto_level.UpdateMemberAutoLevelRequest
+	(*memberautolevelpb.ListMemberAutoLevelsRequest)(nil),       // 59: crm_member_auto_level.ListMemberAutoLevelsRequest
+	(*memberautolevelpb.DeleteMemberAutoLevelRequest)(nil),      // 60: crm_member_auto_level.DeleteMemberAutoLevelRequest
+	(*memberfixedlevelpb.CreateMemberFixedLevelRequest)(nil),    // 61: crm_member_fixed_level.CreateMemberFixedLevelRequest
+	(*memberfixedlevelpb.UpdateMemberFixedLevelRequest)(nil),    // 62: crm_member_fixed_level.UpdateMemberFixedLevelRequest
+	(*memberfixedlevelpb.ListMemberFixedLevelsRequest)(nil),     // 63: crm_member_fixed_level.ListMemberFixedLevelsRequest
+	(*memberfixedlevelpb.DeleteMemberFixedLevelRequest)(nil),    // 64: crm_member_fixed_level.DeleteMemberFixedLevelRequest
+	(*vipconfigpb.GetVipConfigRequest)(nil),                     // 65: crm_vip_config.GetVipConfigRequest
+	(*vipconfigpb.UpdateVipConfigRequest)(nil),                  // 66: crm_vip_config.UpdateVipConfigRequest
+	(*viplevelpb.ListVipLevelsRequest)(nil),                     // 67: crm_vip_level.ListVipLevelsRequest
+	(*viplevelpb.GetVipLevelRequest)(nil),                       // 68: crm_vip_level.GetVipLevelRequest
+	(*viplevelpb.CreateVipLevelRequest)(nil),                    // 69: crm_vip_level.CreateVipLevelRequest
+	(*viplevelpb.UpdateVipLevelRequest)(nil),                    // 70: crm_vip_level.UpdateVipLevelRequest
+	(*viplevelpb.DeleteVipLevelRequest)(nil),                    // 71: crm_vip_level.DeleteVipLevelRequest
+	(*vipicongrouppb.ListVipIconGroupsRequest)(nil),             // 72: crm_vip_icon_group.ListVipIconGroupsRequest
+	(*vipicongrouppb.UpdateVipIconGroupRequest)(nil),            // 73: crm_vip_icon_group.UpdateVipIconGroupRequest
+	(*vipicongrouppb.ResetVipIconGroupRequest)(nil),             // 74: crm_vip_icon_group.ResetVipIconGroupRequest
+	(*turnoverpb.AddTurnoverReq)(nil),                           // 75: crm_turnover.AddTurnoverReq
+	(*turnoverpb.ListTurnoversReq)(nil),                         // 76: crm_turnover.ListTurnoversReq
+	(*turnoverpb.GetMemberTurnoverStatReq)(nil),                 // 77: crm_turnover.GetMemberTurnoverStatReq
+	(*memberdepositorderpb.AddMemberDepositOrderReq)(nil),       // 78: crm_member_deposit_order.AddMemberDepositOrderReq
+	(*memberdepositorderpb.ListMemberDepositOrdersReq)(nil),     // 79: crm_member_deposit_order.ListMemberDepositOrdersReq
+	(*memberdepositorderpb.GetMemberTodayDepositReq)(nil),       // 80: crm_member_deposit_order.GetMemberTodayDepositReq
+	(*memberdepositorderpb.GetMemberDepositStatReq)(nil),        // 81: crm_member_deposit_order.GetMemberDepositStatReq
+	(*memberdepositorderpb.ClaimMemberDepositOrderReq)(nil),     // 82: crm_member_deposit_order.ClaimMemberDepositOrderReq
+	(*memberdepositorderpb.ReleaseMemberDepositOrderReq)(nil),   // 83: crm_member_deposit_order.ReleaseMemberDepositOrderReq
+	(*memberdepositorderpb.ApproveMemberDepositOrderReq)(nil),   // 84: crm_member_deposit_order.ApproveMemberDepositOrderReq
+	(*memberdepositorderpb.RejectMemberDepositOrderReq)(nil),    // 85: crm_member_deposit_order.RejectMemberDepositOrderReq
+	(*memberdepositorderpb.FreezeMemberDepositOrderReq)(nil),    // 86: crm_member_deposit_order.FreezeMemberDepositOrderReq
+	(*memberdepositorderpb.UnfreezeMemberDepositOrderReq)(nil),  // 87: crm_member_deposit_order.UnfreezeMemberDepositOrderReq
+	(*memberdepositorderpb.ExportDepositOrdersReq)(nil),         // 88: crm_member_deposit_order.ExportDepositOrdersReq
+	(*memberdepositorderpb.CreatePaidDepositOrderReq)(nil),      // 89: crm_member_deposit_order.CreatePaidDepositOrderReq
+	(*memberdepositorderpb.ConfirmDepositCreditedReq)(nil),      // 90: crm_member_deposit_order.ConfirmDepositCreditedReq
+	(*pingpb.PingResponse)(nil),                                 // 91: crm_ping.PingResponse
+	(*initpb.InitResponse)(nil),                                 // 92: crm_init.InitResponse
+	(*authpb.LoginResp)(nil),                                    // 93: crm_auth.LoginResp
+	(*authpb.CheckTokenResp)(nil),                               // 94: crm_auth.CheckTokenResp
+	(*agentpb.UpdateAgentLevelsResp)(nil),                       // 95: crm_agent.UpdateAgentLevelsResp
+	(*agentpb.AgentConfigResp)(nil),                             // 96: crm_agent.AgentConfigResp
+	(*agentpb.AddAgentResp)(nil),                                // 97: crm_agent.AddAgentResp
+	(*agentpb.ListAgentsResp)(nil),                              // 98: crm_agent.ListAgentsResp
+	(*agentpb.SearchAgentsResp)(nil),                            // 99: crm_agent.SearchAgentsResp
+	(*agentpb.ListOperatorAgentsResp)(nil),                      // 100: crm_agent.ListOperatorAgentsResp
+	(*agentpb.ListAgentLevelsResp)(nil),                         // 101: crm_agent.ListAgentLevelsResp
+	(*agentpb.TreeNodeAgentsResp)(nil),                          // 102: crm_agent.TreeNodeAgentsResp
+	(*agentpb.TreeNodeAncestorAgentsResp)(nil),                  // 103: crm_agent.TreeNodeAncestorAgentsResp
+	(*agentpb.AncestorsByIDResp)(nil),                           // 104: crm_agent.AncestorsByIDResp
+	(*agentpb.AgentApplyItem)(nil),                              // 105: crm_agent.AgentApplyItem
+	(*agentpb.ListAgentAppliesResp)(nil),                        // 106: crm_agent.ListAgentAppliesResp
+	(*agentpb.ReviewAgentApplyResp)(nil),                        // 107: crm_agent.ReviewAgentApplyResp
+	(*agentpb.AgentProfile)(nil),                                // 108: crm_agent.AgentProfile
+	(*agentpb.ResetLoginPasswordResp)(nil),                      // 109: crm_agent.ResetLoginPasswordResp
+	(*agentpb.Empty)(nil),                                       // 110: crm_agent.Empty
+	(*agentpb.ListAgentLoginLogsResp)(nil),                      // 111: crm_agent.ListAgentLoginLogsResp
+	(*agentpb.ListAgentLoginAssociationsResp)(nil),              // 112: crm_agent.ListAgentLoginAssociationsResp
+	(*agentpb.ListAgentOpLogsResp)(nil),                         // 113: crm_agent.ListAgentOpLogsResp
+	(*memberpb.BatchCreateMembersResponse)(nil),                 // 114: crm_member.BatchCreateMembersResponse
+	(*memberpb.GetMemberBasicInfoResponse)(nil),                 // 115: crm_member.GetMemberBasicInfoResponse
+	(*memberpb.GetMemberVerificationStatusResponse)(nil),        // 116: crm_member.GetMemberVerificationStatusResponse
+	(*memberpb.ListMemberContactBindingCodesResponse)(nil),      // 117: crm_member.ListMemberContactBindingCodesResponse
+	(*memberpb.SendMemberContactBindingCodeResponse)(nil),       // 118: crm_member.SendMemberContactBindingCodeResponse
+	(*memberpb.MemberOperationResponse)(nil),                    // 119: crm_member.MemberOperationResponse
+	(*memberpb.ListMemberImagesResponse)(nil),                   // 120: crm_member.ListMemberImagesResponse
+	(*memberpb.UpdateMemberLevelsResponse)(nil),                 // 121: crm_member.UpdateMemberLevelsResponse
+	(*memberpb.CreateMemberResponse)(nil),                       // 122: crm_member.CreateMemberResponse
+	(*memberpb.RegisterMemberResponse)(nil),                     // 123: crm_member.RegisterMemberResponse
+	(*memberpb.ListMembersResponse)(nil),                        // 124: crm_member.ListMembersResponse
+	(*memberpb.GetMemberDetailResponse)(nil),                    // 125: crm_member.GetMemberDetailResponse
+	(*memberpb.GetMemberSensitiveInfoResponse)(nil),             // 126: crm_member.GetMemberSensitiveInfoResponse
+	(*memberpb.GetParentAgentMemberResponse)(nil),               // 127: crm_member.GetParentAgentMemberResponse
+	(*memberpb.SearchMembersByCodeResp)(nil),                    // 128: crm_member.SearchMembersByCodeResp
+	(*memberpb.CheckMemberTaskGlobalConfigResp)(nil),            // 129: crm_member.CheckMemberTaskGlobalConfigResp
+	(*memberpb.MemberLoginResponse)(nil),                        // 130: crm_member.MemberLoginResponse
+	(*memberpb.BatchGetMemberCodesResponse)(nil),                // 131: crm_member.BatchGetMemberCodesResponse
+	(*memberautolevelpb.CreateMemberAutoLevelResponse)(nil),     // 132: crm_member_auto_level.CreateMemberAutoLevelResponse
+	(*memberautolevelpb.UpdateMemberAutoLevelResponse)(nil),     // 133: crm_member_auto_level.UpdateMemberAutoLevelResponse
+	(*memberautolevelpb.ListMemberAutoLevelsResponse)(nil),      // 134: crm_member_auto_level.ListMemberAutoLevelsResponse
+	(*memberautolevelpb.DeleteMemberAutoLevelResponse)(nil),     // 135: crm_member_auto_level.DeleteMemberAutoLevelResponse
+	(*memberfixedlevelpb.CreateMemberFixedLevelResponse)(nil),   // 136: crm_member_fixed_level.CreateMemberFixedLevelResponse
+	(*memberfixedlevelpb.UpdateMemberFixedLevelResponse)(nil),   // 137: crm_member_fixed_level.UpdateMemberFixedLevelResponse
+	(*memberfixedlevelpb.ListMemberFixedLevelsResponse)(nil),    // 138: crm_member_fixed_level.ListMemberFixedLevelsResponse
+	(*memberfixedlevelpb.DeleteMemberFixedLevelResponse)(nil),   // 139: crm_member_fixed_level.DeleteMemberFixedLevelResponse
+	(*vipconfigpb.GetVipConfigResponse)(nil),                    // 140: crm_vip_config.GetVipConfigResponse
+	(*vipconfigpb.UpdateVipConfigResponse)(nil),                 // 141: crm_vip_config.UpdateVipConfigResponse
+	(*viplevelpb.ListVipLevelsResponse)(nil),                    // 142: crm_vip_level.ListVipLevelsResponse
+	(*viplevelpb.GetVipLevelResponse)(nil),                      // 143: crm_vip_level.GetVipLevelResponse
+	(*viplevelpb.CreateVipLevelResponse)(nil),                   // 144: crm_vip_level.CreateVipLevelResponse
+	(*viplevelpb.UpdateVipLevelResponse)(nil),                   // 145: crm_vip_level.UpdateVipLevelResponse
+	(*viplevelpb.DeleteVipLevelResponse)(nil),                   // 146: crm_vip_level.DeleteVipLevelResponse
+	(*vipicongrouppb.ListVipIconGroupsResponse)(nil),            // 147: crm_vip_icon_group.ListVipIconGroupsResponse
+	(*vipicongrouppb.UpdateVipIconGroupResponse)(nil),           // 148: crm_vip_icon_group.UpdateVipIconGroupResponse
+	(*vipicongrouppb.ResetVipIconGroupResponse)(nil),            // 149: crm_vip_icon_group.ResetVipIconGroupResponse
+	(*turnoverpb.AddTurnoverResp)(nil),                          // 150: crm_turnover.AddTurnoverResp
+	(*turnoverpb.ListTurnoversResp)(nil),                        // 151: crm_turnover.ListTurnoversResp
+	(*turnoverpb.GetMemberTurnoverStatResp)(nil),                // 152: crm_turnover.GetMemberTurnoverStatResp
+	(*memberdepositorderpb.AddMemberDepositOrderResp)(nil),      // 153: crm_member_deposit_order.AddMemberDepositOrderResp
+	(*memberdepositorderpb.ListMemberDepositOrdersResp)(nil),    // 154: crm_member_deposit_order.ListMemberDepositOrdersResp
+	(*memberdepositorderpb.GetMemberTodayDepositResp)(nil),      // 155: crm_member_deposit_order.GetMemberTodayDepositResp
+	(*memberdepositorderpb.GetMemberDepositStatResp)(nil),       // 156: crm_member_deposit_order.GetMemberDepositStatResp
+	(*memberdepositorderpb.ClaimMemberDepositOrderResp)(nil),    // 157: crm_member_deposit_order.ClaimMemberDepositOrderResp
+	(*memberdepositorderpb.ReleaseMemberDepositOrderResp)(nil),  // 158: crm_member_deposit_order.ReleaseMemberDepositOrderResp
+	(*memberdepositorderpb.ApproveMemberDepositOrderResp)(nil),  // 159: crm_member_deposit_order.ApproveMemberDepositOrderResp
+	(*memberdepositorderpb.RejectMemberDepositOrderResp)(nil),   // 160: crm_member_deposit_order.RejectMemberDepositOrderResp
+	(*memberdepositorderpb.FreezeMemberDepositOrderResp)(nil),   // 161: crm_member_deposit_order.FreezeMemberDepositOrderResp
+	(*memberdepositorderpb.UnfreezeMemberDepositOrderResp)(nil), // 162: crm_member_deposit_order.UnfreezeMemberDepositOrderResp
+	(*memberdepositorderpb.ExportDepositOrdersResp)(nil),        // 163: crm_member_deposit_order.ExportDepositOrdersResp
+	(*memberdepositorderpb.CreatePaidDepositOrderResp)(nil),     // 164: crm_member_deposit_order.CreatePaidDepositOrderResp
+	(*memberdepositorderpb.ConfirmDepositCreditedResp)(nil),     // 165: crm_member_deposit_order.ConfirmDepositCreditedResp
 }
 var file_crm_proto_depIdxs = []int32{
 	0,   // 0: crm.Ping.Ping:input_type -> crm_ping.PingRequest
@@ -359,128 +374,138 @@ var file_crm_proto_depIdxs = []int32{
 	52,  // 55: crm.Member.GetParentAgentMember:input_type -> crm_member.GetParentAgentMemberRequest
 	53,  // 56: crm.Member.SearchByCode:input_type -> crm_member.SearchMembersByCodeReq
 	54,  // 57: crm.Member.checkMemberTaskGlobalConfig:input_type -> crm_member.CheckMemberTaskGlobalConfigReq
-	55,  // 58: crm.MemberAutoLevel.Create:input_type -> crm_member_auto_level.CreateMemberAutoLevelRequest
-	56,  // 59: crm.MemberAutoLevel.Update:input_type -> crm_member_auto_level.UpdateMemberAutoLevelRequest
-	57,  // 60: crm.MemberAutoLevel.List:input_type -> crm_member_auto_level.ListMemberAutoLevelsRequest
-	58,  // 61: crm.MemberAutoLevel.Delete:input_type -> crm_member_auto_level.DeleteMemberAutoLevelRequest
-	59,  // 62: crm.MemberFixedLevel.Create:input_type -> crm_member_fixed_level.CreateMemberFixedLevelRequest
-	60,  // 63: crm.MemberFixedLevel.Update:input_type -> crm_member_fixed_level.UpdateMemberFixedLevelRequest
-	61,  // 64: crm.MemberFixedLevel.List:input_type -> crm_member_fixed_level.ListMemberFixedLevelsRequest
-	62,  // 65: crm.MemberFixedLevel.Delete:input_type -> crm_member_fixed_level.DeleteMemberFixedLevelRequest
-	63,  // 66: crm.Vip.GetConfig:input_type -> crm_vip_config.GetVipConfigRequest
-	64,  // 67: crm.Vip.UpdateConfig:input_type -> crm_vip_config.UpdateVipConfigRequest
-	65,  // 68: crm.Vip.ListLevels:input_type -> crm_vip_level.ListVipLevelsRequest
-	66,  // 69: crm.Vip.GetLevel:input_type -> crm_vip_level.GetVipLevelRequest
-	67,  // 70: crm.Vip.CreateLevel:input_type -> crm_vip_level.CreateVipLevelRequest
-	68,  // 71: crm.Vip.UpdateLevel:input_type -> crm_vip_level.UpdateVipLevelRequest
-	69,  // 72: crm.Vip.DeleteLevel:input_type -> crm_vip_level.DeleteVipLevelRequest
-	70,  // 73: crm.Vip.ListIconGroups:input_type -> crm_vip_icon_group.ListVipIconGroupsRequest
-	71,  // 74: crm.Vip.UpdateIconGroup:input_type -> crm_vip_icon_group.UpdateVipIconGroupRequest
-	72,  // 75: crm.Vip.ResetIconGroup:input_type -> crm_vip_icon_group.ResetVipIconGroupRequest
-	73,  // 76: crm.TurnoverService.AddTurnover:input_type -> crm_turnover.AddTurnoverReq
-	74,  // 77: crm.TurnoverService.ListTurnovers:input_type -> crm_turnover.ListTurnoversReq
-	75,  // 78: crm.AgentDepositOrderService.AddAgentDepositOrder:input_type -> crm_agent_deposit_order.AddAgentDepositOrderReq
-	76,  // 79: crm.AgentDepositOrderService.ListAgentDepositOrders:input_type -> crm_agent_deposit_order.ListAgentDepositOrdersReq
-	77,  // 80: crm.AgentDepositOrderService.GetMemberTodayDeposit:input_type -> crm_agent_deposit_order.GetMemberTodayDepositReq
-	78,  // 81: crm.AgentDepositOrderService.ClaimAgentDepositOrder:input_type -> crm_agent_deposit_order.ClaimAgentDepositOrderReq
-	79,  // 82: crm.AgentDepositOrderService.ReleaseAgentDepositOrder:input_type -> crm_agent_deposit_order.ReleaseAgentDepositOrderReq
-	80,  // 83: crm.AgentDepositOrderService.ApproveAgentDepositOrder:input_type -> crm_agent_deposit_order.ApproveAgentDepositOrderReq
-	81,  // 84: crm.AgentDepositOrderService.RejectAgentDepositOrder:input_type -> crm_agent_deposit_order.RejectAgentDepositOrderReq
-	82,  // 85: crm.AgentDepositOrderService.FreezeAgentDepositOrder:input_type -> crm_agent_deposit_order.FreezeAgentDepositOrderReq
-	83,  // 86: crm.AgentDepositOrderService.UnfreezeAgentDepositOrder:input_type -> crm_agent_deposit_order.UnfreezeAgentDepositOrderReq
-	84,  // 87: crm.AgentDepositOrderService.ExportDepositOrders:input_type -> crm_agent_deposit_order.ExportDepositOrdersReq
-	85,  // 88: crm.AgentDepositOrderService.CreatePaidDepositOrder:input_type -> crm_agent_deposit_order.CreatePaidDepositOrderReq
-	86,  // 89: crm.Ping.Ping:output_type -> crm_ping.PingResponse
-	87,  // 90: crm.Init.Init:output_type -> crm_init.InitResponse
-	88,  // 91: crm.AuthService.login:output_type -> crm_auth.LoginResp
-	88,  // 92: crm.AuthService.refresh:output_type -> crm_auth.LoginResp
-	5,   // 93: crm.AuthService.logout:output_type -> crm_auth.Empty
-	5,   // 94: crm.AuthService.logoutAll:output_type -> crm_auth.Empty
-	89,  // 95: crm.AuthService.checkToken:output_type -> crm_auth.CheckTokenResp
-	90,  // 96: crm.AgentService.updateAgentLevels:output_type -> crm_agent.UpdateAgentLevelsResp
-	91,  // 97: crm.AgentService.updateAgentConfig:output_type -> crm_agent.AgentConfigResp
-	91,  // 98: crm.AgentService.getAgentConfig:output_type -> crm_agent.AgentConfigResp
-	92,  // 99: crm.AgentService.addOperatorAgent:output_type -> crm_agent.AddAgentResp
-	92,  // 100: crm.AgentService.addSubAgent:output_type -> crm_agent.AddAgentResp
-	93,  // 101: crm.AgentService.listAgents:output_type -> crm_agent.ListAgentsResp
-	94,  // 102: crm.AgentService.searchAgents:output_type -> crm_agent.SearchAgentsResp
-	95,  // 103: crm.AgentService.listOperatorAgents:output_type -> crm_agent.ListOperatorAgentsResp
-	96,  // 104: crm.AgentService.listAgentLevels:output_type -> crm_agent.ListAgentLevelsResp
-	97,  // 105: crm.AgentService.treeNodeAgents:output_type -> crm_agent.TreeNodeAgentsResp
-	98,  // 106: crm.AgentService.treeNodeAncestorAgents:output_type -> crm_agent.TreeNodeAncestorAgentsResp
-	99,  // 107: crm.AgentService.ancestorsById:output_type -> crm_agent.AncestorsByIDResp
-	100, // 108: crm.AgentService.addAgentApply:output_type -> crm_agent.AgentApplyItem
-	101, // 109: crm.AgentService.listAgentApplies:output_type -> crm_agent.ListAgentAppliesResp
-	102, // 110: crm.AgentService.reviewAgentApply:output_type -> crm_agent.ReviewAgentApplyResp
-	103, // 111: crm.AgentService.getAgentProfile:output_type -> crm_agent.AgentProfile
-	104, // 112: crm.AgentService.resetLoginPassword:output_type -> crm_agent.ResetLoginPasswordResp
-	105, // 113: crm.AgentService.updateLoginPassword:output_type -> crm_agent.Empty
-	105, // 114: crm.AgentService.updateWithdrawPassword:output_type -> crm_agent.Empty
-	105, // 115: crm.AgentService.updateAgentShareRate:output_type -> crm_agent.Empty
-	105, // 116: crm.AgentService.updateAgentPayoutRestricted:output_type -> crm_agent.Empty
-	105, // 117: crm.AgentService.updateAgentStatus:output_type -> crm_agent.Empty
-	105, // 118: crm.AgentService.deleteAgent:output_type -> crm_agent.Empty
-	105, // 119: crm.AgentService.updateAgentRemark:output_type -> crm_agent.Empty
-	103, // 120: crm.AgentService.updateAgentProfile:output_type -> crm_agent.AgentProfile
-	106, // 121: crm.AgentService.listAgentLoginLogs:output_type -> crm_agent.ListAgentLoginLogsResp
-	107, // 122: crm.AgentService.listAgentLoginAssociations:output_type -> crm_agent.ListAgentLoginAssociationsResp
-	108, // 123: crm.AgentService.listAgentOpLogs:output_type -> crm_agent.ListAgentOpLogsResp
-	109, // 124: crm.Member.BatchCreate:output_type -> crm_member.BatchCreateMembersResponse
-	110, // 125: crm.Member.GetBasicInfo:output_type -> crm_member.GetMemberBasicInfoResponse
-	111, // 126: crm.Member.GetVerificationStatus:output_type -> crm_member.GetMemberVerificationStatusResponse
-	112, // 127: crm.Member.ListMemberContactBindingCodes:output_type -> crm_member.ListMemberContactBindingCodesResponse
-	113, // 128: crm.Member.SendMemberContactBindingCode:output_type -> crm_member.SendMemberContactBindingCodeResponse
-	114, // 129: crm.Member.UpdateContact:output_type -> crm_member.MemberOperationResponse
-	115, // 130: crm.Member.ListImages:output_type -> crm_member.ListMemberImagesResponse
-	114, // 131: crm.Member.UpdateStatus:output_type -> crm_member.MemberOperationResponse
-	114, // 132: crm.Member.ResetAuthErrors:output_type -> crm_member.MemberOperationResponse
-	114, // 133: crm.Member.UpdateRemark:output_type -> crm_member.MemberOperationResponse
-	114, // 134: crm.Member.UpdateChat:output_type -> crm_member.MemberOperationResponse
-	114, // 135: crm.Member.UpdateBetting:output_type -> crm_member.MemberOperationResponse
-	114, // 136: crm.Member.UpdateWithdrawal:output_type -> crm_member.MemberOperationResponse
-	116, // 137: crm.Member.UpdateAutoLevel:output_type -> crm_member.UpdateMemberLevelsResponse
-	116, // 138: crm.Member.UpdateFixedLevels:output_type -> crm_member.UpdateMemberLevelsResponse
-	117, // 139: crm.Member.Create:output_type -> crm_member.CreateMemberResponse
-	118, // 140: crm.Member.Register:output_type -> crm_member.RegisterMemberResponse
-	119, // 141: crm.Member.List:output_type -> crm_member.ListMembersResponse
-	120, // 142: crm.Member.GetDetail:output_type -> crm_member.GetMemberDetailResponse
-	121, // 143: crm.Member.GetSensitiveInfo:output_type -> crm_member.GetMemberSensitiveInfoResponse
-	122, // 144: crm.Member.GetParentAgentMember:output_type -> crm_member.GetParentAgentMemberResponse
-	123, // 145: crm.Member.SearchByCode:output_type -> crm_member.SearchMembersByCodeResp
-	124, // 146: crm.Member.checkMemberTaskGlobalConfig:output_type -> crm_member.CheckMemberTaskGlobalConfigResp
-	125, // 147: crm.MemberAutoLevel.Create:output_type -> crm_member_auto_level.CreateMemberAutoLevelResponse
-	126, // 148: crm.MemberAutoLevel.Update:output_type -> crm_member_auto_level.UpdateMemberAutoLevelResponse
-	127, // 149: crm.MemberAutoLevel.List:output_type -> crm_member_auto_level.ListMemberAutoLevelsResponse
-	128, // 150: crm.MemberAutoLevel.Delete:output_type -> crm_member_auto_level.DeleteMemberAutoLevelResponse
-	129, // 151: crm.MemberFixedLevel.Create:output_type -> crm_member_fixed_level.CreateMemberFixedLevelResponse
-	130, // 152: crm.MemberFixedLevel.Update:output_type -> crm_member_fixed_level.UpdateMemberFixedLevelResponse
-	131, // 153: crm.MemberFixedLevel.List:output_type -> crm_member_fixed_level.ListMemberFixedLevelsResponse
-	132, // 154: crm.MemberFixedLevel.Delete:output_type -> crm_member_fixed_level.DeleteMemberFixedLevelResponse
-	133, // 155: crm.Vip.GetConfig:output_type -> crm_vip_config.GetVipConfigResponse
-	134, // 156: crm.Vip.UpdateConfig:output_type -> crm_vip_config.UpdateVipConfigResponse
-	135, // 157: crm.Vip.ListLevels:output_type -> crm_vip_level.ListVipLevelsResponse
-	136, // 158: crm.Vip.GetLevel:output_type -> crm_vip_level.GetVipLevelResponse
-	137, // 159: crm.Vip.CreateLevel:output_type -> crm_vip_level.CreateVipLevelResponse
-	138, // 160: crm.Vip.UpdateLevel:output_type -> crm_vip_level.UpdateVipLevelResponse
-	139, // 161: crm.Vip.DeleteLevel:output_type -> crm_vip_level.DeleteVipLevelResponse
-	140, // 162: crm.Vip.ListIconGroups:output_type -> crm_vip_icon_group.ListVipIconGroupsResponse
-	141, // 163: crm.Vip.UpdateIconGroup:output_type -> crm_vip_icon_group.UpdateVipIconGroupResponse
-	142, // 164: crm.Vip.ResetIconGroup:output_type -> crm_vip_icon_group.ResetVipIconGroupResponse
-	143, // 165: crm.TurnoverService.AddTurnover:output_type -> crm_turnover.AddTurnoverResp
-	144, // 166: crm.TurnoverService.ListTurnovers:output_type -> crm_turnover.ListTurnoversResp
-	145, // 167: crm.AgentDepositOrderService.AddAgentDepositOrder:output_type -> crm_agent_deposit_order.AddAgentDepositOrderResp
-	146, // 168: crm.AgentDepositOrderService.ListAgentDepositOrders:output_type -> crm_agent_deposit_order.ListAgentDepositOrdersResp
-	147, // 169: crm.AgentDepositOrderService.GetMemberTodayDeposit:output_type -> crm_agent_deposit_order.GetMemberTodayDepositResp
-	148, // 170: crm.AgentDepositOrderService.ClaimAgentDepositOrder:output_type -> crm_agent_deposit_order.ClaimAgentDepositOrderResp
-	149, // 171: crm.AgentDepositOrderService.ReleaseAgentDepositOrder:output_type -> crm_agent_deposit_order.ReleaseAgentDepositOrderResp
-	150, // 172: crm.AgentDepositOrderService.ApproveAgentDepositOrder:output_type -> crm_agent_deposit_order.ApproveAgentDepositOrderResp
-	151, // 173: crm.AgentDepositOrderService.RejectAgentDepositOrder:output_type -> crm_agent_deposit_order.RejectAgentDepositOrderResp
-	152, // 174: crm.AgentDepositOrderService.FreezeAgentDepositOrder:output_type -> crm_agent_deposit_order.FreezeAgentDepositOrderResp
-	153, // 175: crm.AgentDepositOrderService.UnfreezeAgentDepositOrder:output_type -> crm_agent_deposit_order.UnfreezeAgentDepositOrderResp
-	154, // 176: crm.AgentDepositOrderService.ExportDepositOrders:output_type -> crm_agent_deposit_order.ExportDepositOrdersResp
-	155, // 177: crm.AgentDepositOrderService.CreatePaidDepositOrder:output_type -> crm_agent_deposit_order.CreatePaidDepositOrderResp
-	89,  // [89:178] is the sub-list for method output_type
-	0,   // [0:89] is the sub-list for method input_type
+	55,  // 58: crm.Member.MemberLogin:input_type -> crm_member.MemberLoginRequest
+	56,  // 59: crm.Member.BatchGetMemberCodes:input_type -> crm_member.BatchGetMemberCodesRequest
+	57,  // 60: crm.MemberAutoLevel.Create:input_type -> crm_member_auto_level.CreateMemberAutoLevelRequest
+	58,  // 61: crm.MemberAutoLevel.Update:input_type -> crm_member_auto_level.UpdateMemberAutoLevelRequest
+	59,  // 62: crm.MemberAutoLevel.List:input_type -> crm_member_auto_level.ListMemberAutoLevelsRequest
+	60,  // 63: crm.MemberAutoLevel.Delete:input_type -> crm_member_auto_level.DeleteMemberAutoLevelRequest
+	61,  // 64: crm.MemberFixedLevel.Create:input_type -> crm_member_fixed_level.CreateMemberFixedLevelRequest
+	62,  // 65: crm.MemberFixedLevel.Update:input_type -> crm_member_fixed_level.UpdateMemberFixedLevelRequest
+	63,  // 66: crm.MemberFixedLevel.List:input_type -> crm_member_fixed_level.ListMemberFixedLevelsRequest
+	64,  // 67: crm.MemberFixedLevel.Delete:input_type -> crm_member_fixed_level.DeleteMemberFixedLevelRequest
+	65,  // 68: crm.Vip.GetConfig:input_type -> crm_vip_config.GetVipConfigRequest
+	66,  // 69: crm.Vip.UpdateConfig:input_type -> crm_vip_config.UpdateVipConfigRequest
+	67,  // 70: crm.Vip.ListLevels:input_type -> crm_vip_level.ListVipLevelsRequest
+	68,  // 71: crm.Vip.GetLevel:input_type -> crm_vip_level.GetVipLevelRequest
+	69,  // 72: crm.Vip.CreateLevel:input_type -> crm_vip_level.CreateVipLevelRequest
+	70,  // 73: crm.Vip.UpdateLevel:input_type -> crm_vip_level.UpdateVipLevelRequest
+	71,  // 74: crm.Vip.DeleteLevel:input_type -> crm_vip_level.DeleteVipLevelRequest
+	72,  // 75: crm.Vip.ListIconGroups:input_type -> crm_vip_icon_group.ListVipIconGroupsRequest
+	73,  // 76: crm.Vip.UpdateIconGroup:input_type -> crm_vip_icon_group.UpdateVipIconGroupRequest
+	74,  // 77: crm.Vip.ResetIconGroup:input_type -> crm_vip_icon_group.ResetVipIconGroupRequest
+	75,  // 78: crm.TurnoverService.AddTurnover:input_type -> crm_turnover.AddTurnoverReq
+	76,  // 79: crm.TurnoverService.ListTurnovers:input_type -> crm_turnover.ListTurnoversReq
+	77,  // 80: crm.TurnoverService.GetMemberTurnoverStat:input_type -> crm_turnover.GetMemberTurnoverStatReq
+	78,  // 81: crm.MemberDepositOrderService.AddMemberDepositOrder:input_type -> crm_member_deposit_order.AddMemberDepositOrderReq
+	79,  // 82: crm.MemberDepositOrderService.ListMemberDepositOrders:input_type -> crm_member_deposit_order.ListMemberDepositOrdersReq
+	80,  // 83: crm.MemberDepositOrderService.GetMemberTodayDeposit:input_type -> crm_member_deposit_order.GetMemberTodayDepositReq
+	81,  // 84: crm.MemberDepositOrderService.GetMemberDepositStat:input_type -> crm_member_deposit_order.GetMemberDepositStatReq
+	82,  // 85: crm.MemberDepositOrderService.ClaimMemberDepositOrder:input_type -> crm_member_deposit_order.ClaimMemberDepositOrderReq
+	83,  // 86: crm.MemberDepositOrderService.ReleaseMemberDepositOrder:input_type -> crm_member_deposit_order.ReleaseMemberDepositOrderReq
+	84,  // 87: crm.MemberDepositOrderService.ApproveMemberDepositOrder:input_type -> crm_member_deposit_order.ApproveMemberDepositOrderReq
+	85,  // 88: crm.MemberDepositOrderService.RejectMemberDepositOrder:input_type -> crm_member_deposit_order.RejectMemberDepositOrderReq
+	86,  // 89: crm.MemberDepositOrderService.FreezeMemberDepositOrder:input_type -> crm_member_deposit_order.FreezeMemberDepositOrderReq
+	87,  // 90: crm.MemberDepositOrderService.UnfreezeMemberDepositOrder:input_type -> crm_member_deposit_order.UnfreezeMemberDepositOrderReq
+	88,  // 91: crm.MemberDepositOrderService.ExportDepositOrders:input_type -> crm_member_deposit_order.ExportDepositOrdersReq
+	89,  // 92: crm.MemberDepositOrderService.CreatePaidDepositOrder:input_type -> crm_member_deposit_order.CreatePaidDepositOrderReq
+	90,  // 93: crm.MemberDepositOrderService.ConfirmDepositCredited:input_type -> crm_member_deposit_order.ConfirmDepositCreditedReq
+	91,  // 94: crm.Ping.Ping:output_type -> crm_ping.PingResponse
+	92,  // 95: crm.Init.Init:output_type -> crm_init.InitResponse
+	93,  // 96: crm.AuthService.login:output_type -> crm_auth.LoginResp
+	93,  // 97: crm.AuthService.refresh:output_type -> crm_auth.LoginResp
+	5,   // 98: crm.AuthService.logout:output_type -> crm_auth.Empty
+	5,   // 99: crm.AuthService.logoutAll:output_type -> crm_auth.Empty
+	94,  // 100: crm.AuthService.checkToken:output_type -> crm_auth.CheckTokenResp
+	95,  // 101: crm.AgentService.updateAgentLevels:output_type -> crm_agent.UpdateAgentLevelsResp
+	96,  // 102: crm.AgentService.updateAgentConfig:output_type -> crm_agent.AgentConfigResp
+	96,  // 103: crm.AgentService.getAgentConfig:output_type -> crm_agent.AgentConfigResp
+	97,  // 104: crm.AgentService.addOperatorAgent:output_type -> crm_agent.AddAgentResp
+	97,  // 105: crm.AgentService.addSubAgent:output_type -> crm_agent.AddAgentResp
+	98,  // 106: crm.AgentService.listAgents:output_type -> crm_agent.ListAgentsResp
+	99,  // 107: crm.AgentService.searchAgents:output_type -> crm_agent.SearchAgentsResp
+	100, // 108: crm.AgentService.listOperatorAgents:output_type -> crm_agent.ListOperatorAgentsResp
+	101, // 109: crm.AgentService.listAgentLevels:output_type -> crm_agent.ListAgentLevelsResp
+	102, // 110: crm.AgentService.treeNodeAgents:output_type -> crm_agent.TreeNodeAgentsResp
+	103, // 111: crm.AgentService.treeNodeAncestorAgents:output_type -> crm_agent.TreeNodeAncestorAgentsResp
+	104, // 112: crm.AgentService.ancestorsById:output_type -> crm_agent.AncestorsByIDResp
+	105, // 113: crm.AgentService.addAgentApply:output_type -> crm_agent.AgentApplyItem
+	106, // 114: crm.AgentService.listAgentApplies:output_type -> crm_agent.ListAgentAppliesResp
+	107, // 115: crm.AgentService.reviewAgentApply:output_type -> crm_agent.ReviewAgentApplyResp
+	108, // 116: crm.AgentService.getAgentProfile:output_type -> crm_agent.AgentProfile
+	109, // 117: crm.AgentService.resetLoginPassword:output_type -> crm_agent.ResetLoginPasswordResp
+	110, // 118: crm.AgentService.updateLoginPassword:output_type -> crm_agent.Empty
+	110, // 119: crm.AgentService.updateWithdrawPassword:output_type -> crm_agent.Empty
+	110, // 120: crm.AgentService.updateAgentShareRate:output_type -> crm_agent.Empty
+	110, // 121: crm.AgentService.updateAgentPayoutRestricted:output_type -> crm_agent.Empty
+	110, // 122: crm.AgentService.updateAgentStatus:output_type -> crm_agent.Empty
+	110, // 123: crm.AgentService.deleteAgent:output_type -> crm_agent.Empty
+	110, // 124: crm.AgentService.updateAgentRemark:output_type -> crm_agent.Empty
+	108, // 125: crm.AgentService.updateAgentProfile:output_type -> crm_agent.AgentProfile
+	111, // 126: crm.AgentService.listAgentLoginLogs:output_type -> crm_agent.ListAgentLoginLogsResp
+	112, // 127: crm.AgentService.listAgentLoginAssociations:output_type -> crm_agent.ListAgentLoginAssociationsResp
+	113, // 128: crm.AgentService.listAgentOpLogs:output_type -> crm_agent.ListAgentOpLogsResp
+	114, // 129: crm.Member.BatchCreate:output_type -> crm_member.BatchCreateMembersResponse
+	115, // 130: crm.Member.GetBasicInfo:output_type -> crm_member.GetMemberBasicInfoResponse
+	116, // 131: crm.Member.GetVerificationStatus:output_type -> crm_member.GetMemberVerificationStatusResponse
+	117, // 132: crm.Member.ListMemberContactBindingCodes:output_type -> crm_member.ListMemberContactBindingCodesResponse
+	118, // 133: crm.Member.SendMemberContactBindingCode:output_type -> crm_member.SendMemberContactBindingCodeResponse
+	119, // 134: crm.Member.UpdateContact:output_type -> crm_member.MemberOperationResponse
+	120, // 135: crm.Member.ListImages:output_type -> crm_member.ListMemberImagesResponse
+	119, // 136: crm.Member.UpdateStatus:output_type -> crm_member.MemberOperationResponse
+	119, // 137: crm.Member.ResetAuthErrors:output_type -> crm_member.MemberOperationResponse
+	119, // 138: crm.Member.UpdateRemark:output_type -> crm_member.MemberOperationResponse
+	119, // 139: crm.Member.UpdateChat:output_type -> crm_member.MemberOperationResponse
+	119, // 140: crm.Member.UpdateBetting:output_type -> crm_member.MemberOperationResponse
+	119, // 141: crm.Member.UpdateWithdrawal:output_type -> crm_member.MemberOperationResponse
+	121, // 142: crm.Member.UpdateAutoLevel:output_type -> crm_member.UpdateMemberLevelsResponse
+	121, // 143: crm.Member.UpdateFixedLevels:output_type -> crm_member.UpdateMemberLevelsResponse
+	122, // 144: crm.Member.Create:output_type -> crm_member.CreateMemberResponse
+	123, // 145: crm.Member.Register:output_type -> crm_member.RegisterMemberResponse
+	124, // 146: crm.Member.List:output_type -> crm_member.ListMembersResponse
+	125, // 147: crm.Member.GetDetail:output_type -> crm_member.GetMemberDetailResponse
+	126, // 148: crm.Member.GetSensitiveInfo:output_type -> crm_member.GetMemberSensitiveInfoResponse
+	127, // 149: crm.Member.GetParentAgentMember:output_type -> crm_member.GetParentAgentMemberResponse
+	128, // 150: crm.Member.SearchByCode:output_type -> crm_member.SearchMembersByCodeResp
+	129, // 151: crm.Member.checkMemberTaskGlobalConfig:output_type -> crm_member.CheckMemberTaskGlobalConfigResp
+	130, // 152: crm.Member.MemberLogin:output_type -> crm_member.MemberLoginResponse
+	131, // 153: crm.Member.BatchGetMemberCodes:output_type -> crm_member.BatchGetMemberCodesResponse
+	132, // 154: crm.MemberAutoLevel.Create:output_type -> crm_member_auto_level.CreateMemberAutoLevelResponse
+	133, // 155: crm.MemberAutoLevel.Update:output_type -> crm_member_auto_level.UpdateMemberAutoLevelResponse
+	134, // 156: crm.MemberAutoLevel.List:output_type -> crm_member_auto_level.ListMemberAutoLevelsResponse
+	135, // 157: crm.MemberAutoLevel.Delete:output_type -> crm_member_auto_level.DeleteMemberAutoLevelResponse
+	136, // 158: crm.MemberFixedLevel.Create:output_type -> crm_member_fixed_level.CreateMemberFixedLevelResponse
+	137, // 159: crm.MemberFixedLevel.Update:output_type -> crm_member_fixed_level.UpdateMemberFixedLevelResponse
+	138, // 160: crm.MemberFixedLevel.List:output_type -> crm_member_fixed_level.ListMemberFixedLevelsResponse
+	139, // 161: crm.MemberFixedLevel.Delete:output_type -> crm_member_fixed_level.DeleteMemberFixedLevelResponse
+	140, // 162: crm.Vip.GetConfig:output_type -> crm_vip_config.GetVipConfigResponse
+	141, // 163: crm.Vip.UpdateConfig:output_type -> crm_vip_config.UpdateVipConfigResponse
+	142, // 164: crm.Vip.ListLevels:output_type -> crm_vip_level.ListVipLevelsResponse
+	143, // 165: crm.Vip.GetLevel:output_type -> crm_vip_level.GetVipLevelResponse
+	144, // 166: crm.Vip.CreateLevel:output_type -> crm_vip_level.CreateVipLevelResponse
+	145, // 167: crm.Vip.UpdateLevel:output_type -> crm_vip_level.UpdateVipLevelResponse
+	146, // 168: crm.Vip.DeleteLevel:output_type -> crm_vip_level.DeleteVipLevelResponse
+	147, // 169: crm.Vip.ListIconGroups:output_type -> crm_vip_icon_group.ListVipIconGroupsResponse
+	148, // 170: crm.Vip.UpdateIconGroup:output_type -> crm_vip_icon_group.UpdateVipIconGroupResponse
+	149, // 171: crm.Vip.ResetIconGroup:output_type -> crm_vip_icon_group.ResetVipIconGroupResponse
+	150, // 172: crm.TurnoverService.AddTurnover:output_type -> crm_turnover.AddTurnoverResp
+	151, // 173: crm.TurnoverService.ListTurnovers:output_type -> crm_turnover.ListTurnoversResp
+	152, // 174: crm.TurnoverService.GetMemberTurnoverStat:output_type -> crm_turnover.GetMemberTurnoverStatResp
+	153, // 175: crm.MemberDepositOrderService.AddMemberDepositOrder:output_type -> crm_member_deposit_order.AddMemberDepositOrderResp
+	154, // 176: crm.MemberDepositOrderService.ListMemberDepositOrders:output_type -> crm_member_deposit_order.ListMemberDepositOrdersResp
+	155, // 177: crm.MemberDepositOrderService.GetMemberTodayDeposit:output_type -> crm_member_deposit_order.GetMemberTodayDepositResp
+	156, // 178: crm.MemberDepositOrderService.GetMemberDepositStat:output_type -> crm_member_deposit_order.GetMemberDepositStatResp
+	157, // 179: crm.MemberDepositOrderService.ClaimMemberDepositOrder:output_type -> crm_member_deposit_order.ClaimMemberDepositOrderResp
+	158, // 180: crm.MemberDepositOrderService.ReleaseMemberDepositOrder:output_type -> crm_member_deposit_order.ReleaseMemberDepositOrderResp
+	159, // 181: crm.MemberDepositOrderService.ApproveMemberDepositOrder:output_type -> crm_member_deposit_order.ApproveMemberDepositOrderResp
+	160, // 182: crm.MemberDepositOrderService.RejectMemberDepositOrder:output_type -> crm_member_deposit_order.RejectMemberDepositOrderResp
+	161, // 183: crm.MemberDepositOrderService.FreezeMemberDepositOrder:output_type -> crm_member_deposit_order.FreezeMemberDepositOrderResp
+	162, // 184: crm.MemberDepositOrderService.UnfreezeMemberDepositOrder:output_type -> crm_member_deposit_order.UnfreezeMemberDepositOrderResp
+	163, // 185: crm.MemberDepositOrderService.ExportDepositOrders:output_type -> crm_member_deposit_order.ExportDepositOrdersResp
+	164, // 186: crm.MemberDepositOrderService.CreatePaidDepositOrder:output_type -> crm_member_deposit_order.CreatePaidDepositOrderResp
+	165, // 187: crm.MemberDepositOrderService.ConfirmDepositCredited:output_type -> crm_member_deposit_order.ConfirmDepositCreditedResp
+	94,  // [94:188] is the sub-list for method output_type
+	0,   // [0:94] is the sub-list for method input_type
 	0,   // [0:0] is the sub-list for extension type_name
 	0,   // [0:0] is the sub-list for extension extendee
 	0,   // [0:0] is the sub-list for field type_name
