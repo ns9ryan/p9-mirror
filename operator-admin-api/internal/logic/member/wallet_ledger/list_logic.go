@@ -7,10 +7,10 @@ import (
 	"context"
 
 	"github.com/zeromicro/go-zero/core/logx"
-	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 	"oa.98ent.com/p9/operator-admin-api/internal/types"
+	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/pb/memberwalletrpc/ledgerpb"
 )
 
