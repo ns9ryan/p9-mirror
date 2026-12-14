@@ -4303,9 +4303,9 @@ func (x *MemberCodeItem) GetMemberCode() string {
 type BatchGetMemberCodesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 查询到的会员, 未找到的 ID 不返回, 不保证顺序
-	Members       []*MemberCodeItem `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MemberCodeItems []*MemberCodeItem `protobuf:"bytes,1,rep,name=member_code_items,json=memberCodeItems,proto3" json:"member_code_items,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BatchGetMemberCodesResponse) Reset() {
@@ -4338,9 +4338,9 @@ func (*BatchGetMemberCodesResponse) Descriptor() ([]byte, []int) {
 	return file_types_member_proto_rawDescGZIP(), []int{52}
 }
 
-func (x *BatchGetMemberCodesResponse) GetMembers() []*MemberCodeItem {
+func (x *BatchGetMemberCodesResponse) GetMemberCodeItems() []*MemberCodeItem {
 	if x != nil {
-		return x.Members
+		return x.MemberCodeItems
 	}
 	return nil
 }
@@ -4740,9 +4740,9 @@ const file_types_member_proto_rawDesc = "" +
 	"\x0eMemberCodeItem\x12\x1b\n" +
 	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12\x1f\n" +
 	"\vmember_code\x18\x02 \x01(\tR\n" +
-	"memberCode\"S\n" +
-	"\x1bBatchGetMemberCodesResponse\x124\n" +
-	"\amembers\x18\x01 \x03(\v2\x1a.crm_member.MemberCodeItemR\amembers*r\n" +
+	"memberCode\"e\n" +
+	"\x1bBatchGetMemberCodesResponse\x12F\n" +
+	"\x11member_code_items\x18\x01 \x03(\v2\x1a.crm_member.MemberCodeItemR\x0fmemberCodeItems*r\n" +
 	"\x0eMemberTimeType\x12 \n" +
 	"\x1cMEMBER_TIME_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19MEMBER_TIME_TYPE_REGISTER\x10\x01\x12\x1f\n" +
@@ -4856,7 +4856,7 @@ var file_types_member_proto_depIdxs = []int32{
 	47, // 17: crm_member.CheckMemberTaskGlobalConfigReq.config:type_name -> crm_member.TaskGlobalConfig
 	51, // 18: crm_member.MemberLoginResponse.token:type_name -> crm_member.MemberTokenInfo
 	52, // 19: crm_member.MemberLoginResponse.member:type_name -> crm_member.MemberPublic
-	55, // 20: crm_member.BatchGetMemberCodesResponse.members:type_name -> crm_member.MemberCodeItem
+	55, // 20: crm_member.BatchGetMemberCodesResponse.member_code_items:type_name -> crm_member.MemberCodeItem
 	21, // [21:21] is the sub-list for method output_type
 	21, // [21:21] is the sub-list for method input_type
 	21, // [21:21] is the sub-list for extension type_name

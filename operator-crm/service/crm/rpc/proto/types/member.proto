@@ -732,5 +732,5 @@ message MemberCodeItem {
 // 批量查询会员对外编号响应
 message BatchGetMemberCodesResponse {
   // 查询到的会员, 未找到的 ID 不返回, 不保证顺序
-  repeated MemberCodeItem members = 1;
+  repeated MemberCodeItem member_code_items = 1;
 }
