@@ -13,7 +13,7 @@
 
 ### 接口说明
 
-查询当前分站下会员钱包的资金流水，支持按会员、余额类型、业务类型、业务操作、业务单号、钱包操作标识及时间范围筛选。
+查询当前分站下会员钱包的资金流水，支持按会员对外编号、余额类型、业务类型、业务操作、业务单号、钱包操作标识及时间范围筛选。
 
 支持两种主要使用场景：
 
@@ -32,7 +32,7 @@
 
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| member_id | int64 | 否 | CRM会员ID，0或不传表示不限制会员 |
+| member_code | string | 否 | 会员对外编号，精确匹配；不传表示不限制会员 |
 | balance_type | int64 | 否 | 余额类型，0或不传表示不限制 |
 | business_type | int64 | 否 | 一级业务类型，0或不传表示不限制 |
 | business_action | int64 | 否 | 具体资金操作类型，0或不传表示不限制 |
@@ -47,7 +47,7 @@
 
 ### 参数校验规则
 
-1. `member_id`、`balance_type`、`business_type`、`business_action` 不允许为负数。
+1. `balance_type`、`business_type`、`business_action` 不允许为负数；`member_code` 按当前厅会员对外编号精确查询。
 2. `business_action` 必须属于指定的 `business_type`，指定操作类型时必须同时指定业务类型。
 3. `business_no` 不为空时，必须同时指定 `business_type`。
 4. `operation_id` 必须是有效的非空 UUID。
@@ -180,7 +180,8 @@
 | global_id | string | 流水全局唯一标识，UUID |
 | operator_code | string | 所属厅业务编码 |
 | wallet_id | int64 | 所属钱包数据库ID |
-| member_id | int64 | CRM会员ID |
+| member_id | int64 | CRM会员数据库主键，保留内部会员标识 |
+| member_code | string | 会员对外编号，由 CRM 查询补充 |
 | balance_type | int64 | 余额类型 |
 | change_amount | int64 | 变动金额，正数增加，负数减少 |
 | balance_before | int64 | 变动前余额 |
@@ -203,11 +204,13 @@
 
 ### 5.1 查询指定会员流水
 
-传入 `member_id`，查询该会员钱包的资金流水。
+传入 `member_code`，Admin API 先调用 CRM `GetBasicInfo`，按当前厅的会员对外编号查询对应 `member_id`，再调用 Wallet `ListLedgers` 查询该会员钱包的资金流水。`member_code` 使用精确匹配。
 
-未传入 `member_id` 或传入0时，不限制会员，查询当前分站范围内符合其他条件的流水。
+如果当前厅不存在该会员编号，CRM 查询失败，接口返回错误；如果会员存在但尚未创建钱包，Wallet 返回空列表，不返回 NotFound 错误。
 
-指定会员不存在钱包时，返回空列表，不返回 NotFound 错误。
+响应仍保留 CRM 内部 `member_id`，同时返回会员对外编号 `member_code`。
+
+未传入 `member_code` 时，不限制会员，查询当前分站范围内符合其他条件的流水。Admin API 会先查询 Wallet 当前页流水，再收集当前页去重后的 `member_id`，调用 CRM `BatchGetMemberCodes` 批量补充会员编号，并按 `member_id` 映射，不依赖 CRM 返回顺序。若 CRM 未返回某个会员编号映射，仍保留对应流水，`member_code` 为空。
 
 ### 5.2 根据业务订单查询流水
 
@@ -253,7 +256,7 @@ GET /member/wallet/ledger/list?page=1&page_size=20
 ### 6.2 查询指定会员流水
 
 ```http
-GET /member/wallet/ledger/list?member_id=10001&page=1&page_size=20
+GET /member/wallet/ledger/list?member_code=100000010001&page=1&page_size=20
 ```
 
 ### 6.3 查询提现订单流水
@@ -299,6 +302,7 @@ GET /member/wallet/ledger/list?sort_by=1&sort_order=1&page=1&page_size=20
       "operator_code": "OP_DEMO",
       "wallet_id": 10001,
       "member_id": 20001,
+      "member_code": "100000010001",
       "balance_type": 1,
       "change_amount": 5000,
       "balance_before": 10000,
@@ -326,9 +330,10 @@ GET /member/wallet/ledger/list?sort_by=1&sort_order=1&page=1&page_size=20
 
 ## 8. 注意事项
 
-1. 不要从前端传入 `operator_code`，数据范围由服务端认证上下文确定。
-2. `wallet_id` 是数据库内部钱包ID，`global_id` 是流水全局唯一标识，两者用途不同。
-3. `operation_id` 标识一次钱包资金操作；同一次操作可能产生多条流水。
-4. 业务订单查询必须同时指定 `business_type` 和 `business_no`。
-5. 资金流水为只追加的数据记录，不提供修改和删除接口。
-6. 本接口只提供列表查询，不提供单条流水详情查询。
+1. 请求使用 `member_code` 筛选会员，响应中的 `member_id` 是 CRM 内部会员 ID，`member_code` 是会员对外编号。
+2. 不要从前端传入 `operator_code`，数据范围由服务端认证上下文确定。
+3. `wallet_id` 是数据库内部钱包ID，`global_id` 是流水全局唯一标识，两者用途不同。
+4. `operation_id` 标识一次钱包资金操作；同一次操作可能产生多条流水。
+5. 业务订单查询必须同时指定 `business_type` 和 `business_no`。
+6. 资金流水为只追加的数据记录，不提供修改和删除接口。
+7. 本接口只提供列表查询，不提供单条流水详情查询。
