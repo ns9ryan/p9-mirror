@@ -14,6 +14,8 @@ type (
 		WalletId int64 `json:"wallet_id"`
 		// CRM会员ID
 		MemberId int64 `json:"member_id"`
+		// 会员对外编号
+		MemberCode string `json:"member_code"`
 		// ==================== 余额变动 ====================
 		// 余额类型
 		BalanceType int64 `json:"balance_type"`
@@ -39,8 +41,8 @@ type (
 	// 会员钱包资金流水列表请求
 	ListMemberWalletLedgersRequest {
 		// ==================== 筛选条件 ====================
-		// CRM会员ID, 0表示不限制
-		MemberId int64 `form:"member_id,optional" validate:"omitempty,gte=0"`
+		// 会员对外编号, 不传表示查询当前厅全部会员流水
+		MemberCode string `form:"member_code,optional"`
 		// 余额类型, 0表示不限制
 		BalanceType int64 `form:"balance_type,optional" validate:"omitempty,gte=0"`
 		// 一级业务类型, 0表示不限制

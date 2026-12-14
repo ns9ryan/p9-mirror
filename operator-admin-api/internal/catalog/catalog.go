@@ -18,6 +18,22 @@ const (
 func catalogReq(code string) *coreclient.RegisterCatalogReq {
 	return &coreclient.RegisterCatalogReq{
 		Menus: []*coreclient.RegisterMenuReq{
+			{
+				Name:     "System",              // 系统管理父目录，确保站点设置有可绑定的父级。
+				Title:    "menu.route.system",   // 系统管理三语言标题。
+				Path:     "/system",             // 现有系统管理路由。
+				MenuType: menuTypeDir,            // 目录菜单，不绑定页面组件。
+				Sort:     10,                     // 保持系统管理目录顺序。
+			},
+			{
+				Name:       "siteConfig",              // 复用已有站点设置菜单名称，避免大小写不同产生重复入口。
+				Title:      "menu.route.siteConfig",   // 站点设置三语言标题。
+				Path:       "/system/siteConfig",      // 前端站点设置页面路径。
+				MenuType:   menuTypeMenu,              // 页面菜单，默认显示并启用。
+				Component:  "system/siteConfig/index", // 前端页面组件，不带.vue后缀。
+				ParentName: "System",                  // 归属现有系统管理目录。
+				Sort:       17,                        // 系统管理下的同级顺序。
+			},
 			{Name: "Dashboard", Title: "menu.route.dashboard", Path: "/dashboard", MenuType: menuTypeMenu, Component: "dashboard/index", Sort: 1},
 
 			// 会员管理
@@ -34,6 +50,7 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Name: "MemberVip", Title: "menu.route.memberVip", Path: "/member/vip", MenuType: menuTypeMenu, Component: "memberManage/vip/index", ParentName: "MemberManage", Sort: 13},
 
 			{Name: "MemberContactBindingCodeList", Title: "menu.route.memberContactBindingCodeList", Path: "/member/contact/binding-codes/list", MenuType: menuTypeMenu, Component: "memberManage/contactBindingCodes/index", ParentName: "MemberManage", Sort: 14},
+			{Name: "MemberAuditLog", Title: "menu.route.memberAuditLog", Path: "/member/log-center", MenuType: menuTypeMenu, Component: "memberManage/log-center/index", ParentName: "MemberManage", Sort: 15},
 
 			// 自动层级按钮权限
 			{Name: "MemberAutoLevelCreate", Title: "menu.route.memberAutoLevelCreate", MenuType: menuTypeButton, Permission: "member:auto-level:create", ParentName: "MemberLevel", Sort: 121},
@@ -51,6 +68,7 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Name: "AgentLevel", Title: "menu.route.agentLevel", HideMenu: 1, Path: "/agent/level", MenuType: menuTypeMenu, Component: "agent/level/index", ParentName: "Agent", Sort: 24},
 			{Name: "AgentApply", Title: "menu.route.agentApply", HideMenu: 1, Path: "/agent/apply", MenuType: menuTypeMenu, Component: "agent/apply/index", ParentName: "Agent", Sort: 25},
 			{Name: "AgentLoginLog", Title: "menu.route.agentLoginLog", Path: "/agent/login-log", MenuType: menuTypeMenu, Component: "agent/login-log/index", ParentName: "Agent", Sort: 26},
+			{Name: "AgentAuditLog", Title: "menu.route.agentAuditLog", Path: "/agent/log-center", MenuType: menuTypeMenu, Component: "agent/log-center/index", ParentName: "Agent", Sort: 261},
 			{Name: "AgentLoginAssociation", Title: "menu.route.agentLoginAssociation", Path: "/agent/login-association", MenuType: menuTypeMenu, Component: "agent/login-association/index", ParentName: "Agent", Sort: 27},
 			{Name: "AgentCreate", Title: "menu.route.agentCreate", MenuType: menuTypeButton, Permission: "agent:create", ParentName: "AgentList", Sort: 211},
 			{Name: "AgentSearch", Title: "menu.route.agentSearch", MenuType: menuTypeButton, Permission: "agent:search", ParentName: "AgentList", Sort: 212},
@@ -177,6 +195,35 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/member/vip/level/update", Method: http.MethodPost, Description: "api.memberVipLevelUpdate", ApiGroup: "api.group.member", ServiceName: serviceName},
 			{Path: "/member/vip/level/delete", Method: http.MethodPost, Description: "api.memberVipLevelDelete", ApiGroup: "api.group.member", ServiceName: serviceName},
 
+			// 站点配置接口按当前登录分站授权，公开域名识别接口不登记权限。
+			{
+				Path:        "/operator/info",         // 查询本站完整配置。
+				Method:      http.MethodGet,           // 只读请求。
+				Description: "api.operatorSiteInfo",   // 接口名称翻译键。
+				ApiGroup:    "api.group.operatorSite", // 网站管理分组。
+				ServiceName: serviceName,              // 分站管理员API。
+			},
+			{
+				Path:        "/operator/settings",           // 保存本站九项设置。
+				Method:      http.MethodPut,                 // 完整保存请求。
+				Description: "api.operatorSiteSettingsSave", // 接口名称翻译键。
+				ApiGroup:    "api.group.operatorSite",       // 网站管理分组。
+				ServiceName: serviceName,                    // 分站管理员API。
+			},
+			{
+				Path:        "/operator/regions",             // 保存经营地区完整勾选。
+				Method:      http.MethodPut,                  // 完整保存请求。
+				Description: "api.operatorSiteRegionsUpdate", // 接口名称翻译键。
+				ApiGroup:    "api.group.operatorSite",        // 网站管理分组。
+				ServiceName: serviceName,                     // 分站管理员API。
+			},
+			{
+				Path:        "/operator/languages",             // 保存开放语言完整勾选。
+				Method:      http.MethodPut,                    // 完整保存请求。
+				Description: "api.operatorSiteLanguagesUpdate", // 接口名称翻译键。
+				ApiGroup:    "api.group.operatorSite",          // 网站管理分组。
+				ServiceName: serviceName,                       // 分站管理员API。
+			},
 			// 本站图片统一上传 API
 			{
 				Path:        "/resource/upload",   // 本站图片上传，不保存配置。
@@ -200,6 +247,7 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/activity/close", Method: http.MethodPost, Description: "api.activityClose", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/publish", Method: http.MethodPost, Description: "api.activityPublish", ApiGroup: "api.group.activity", ServiceName: serviceName},
 			{Path: "/activity/enum-params", Method: http.MethodGet, Description: "api.activityEnumParams", ApiGroup: "api.group.activity", ServiceName: serviceName},
+			{Path: "/activity/participate", Method: http.MethodPost, Description: "api.activityParticipate", ApiGroup: "api.group.activity", ServiceName: serviceName},
 
 			// 活动订单 API
 			{Path: "/activity/order/list", Method: http.MethodGet, Description: "api.activityOrderList", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
@@ -207,6 +255,10 @@ func catalogReq(code string) *coreclient.RegisterCatalogReq {
 			{Path: "/activity/order/audit", Method: http.MethodPost, Description: "api.activityOrderAudit", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
 			{Path: "/activity/order/claim", Method: http.MethodPost, Description: "api.activityOrderClaim", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
 			{Path: "/activity/order/detail", Method: http.MethodGet, Description: "api.activityOrderDetail", ApiGroup: "api.group.activityOrder", ServiceName: serviceName},
+
+			// 签到记录 API
+			{Path: "/activity/checkin/records", Method: http.MethodGet, Description: "api.activityCheckinRecords", ApiGroup: "api.group.activityCheckin", ServiceName: serviceName},
+			{Path: "/activity/checkin", Method: http.MethodPost, Description: "api.activityCheckin", ApiGroup: "api.group.activityCheckin", ServiceName: serviceName},
 
 			// 任务管理 API
 			{Path: "/task/config/list", Method: http.MethodGet, Description: "api.taskConfigList", ApiGroup: "api.group.task", ServiceName: serviceName},

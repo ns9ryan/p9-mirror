@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	activitycheckin "oa.98ent.com/p9/operator-admin-api/internal/handler/activity/checkin"
 	activitymanage "oa.98ent.com/p9/operator-admin-api/internal/handler/activity/manage"
 	activityorder "oa.98ent.com/p9/operator-admin-api/internal/handler/activity/order"
 	agentapply "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/apply"
@@ -27,6 +28,7 @@ import (
 	publicphone "oa.98ent.com/p9/operator-admin-api/internal/handler/public/phone"
 	publicping "oa.98ent.com/p9/operator-admin-api/internal/handler/public/ping"
 	resource "oa.98ent.com/p9/operator-admin-api/internal/handler/resource"
+	site "oa.98ent.com/p9/operator-admin-api/internal/handler/site"
 	taskmanage "oa.98ent.com/p9/operator-admin-api/internal/handler/task/manage"
 	"oa.98ent.com/p9/operator-admin-api/internal/svc"
 
@@ -34,6 +36,27 @@ import (
 )
 
 func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
+			[]rest.Route{
+				{
+					// 后台代会员签到
+					Method:  http.MethodPost,
+					Path:    "/checkin",
+					Handler: activitycheckin.CheckInHandler(serverCtx),
+				},
+				{
+					// 签到记录列表
+					Method:  http.MethodGet,
+					Path:    "/checkin/records",
+					Handler: activitycheckin.ListCheckInRecordsHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithPrefix("/activity"),
+	)
+
 	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
@@ -67,6 +90,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodGet,
 					Path:    "/list",
 					Handler: activitymanage.ListHandler(serverCtx),
+				},
+				{
+					// 手动参与活动
+					Method:  http.MethodPost,
+					Path:    "/participate",
+					Handler: activitymanage.ParticipateActivityHandler(serverCtx),
 				},
 				{
 					// 发布活动
@@ -726,6 +755,51 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		rest.WithPrefix("/resource"),
 		rest.WithTimeout(60000*time.Millisecond),
 		rest.WithMaxBytes(34603008),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 公开按后台域名查询站点编码，只读，不要求 token 或接口权限
+				Method:  http.MethodGet,
+				Path:    "/operator/code",
+				Handler: site.GetSiteCodeHandler(serverCtx),
+			},
+		},
+		rest.WithTimeout(15000*time.Millisecond),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.SiteAuth},
+			[]rest.Route{
+				{
+					// 根据当前登录身份查询站点配置，只读
+					Method:  http.MethodGet,
+					Path:    "/operator/info",
+					Handler: site.GetSiteConfigHandler(serverCtx),
+				},
+				{
+					// 保存本站开放语言完整勾选结果
+					Method:  http.MethodPut,
+					Path:    "/operator/languages",
+					Handler: site.UpdateSiteLanguagesHandler(serverCtx),
+				},
+				{
+					// 保存本站经营地区完整勾选结果
+					Method:  http.MethodPut,
+					Path:    "/operator/regions",
+					Handler: site.UpdateSiteRegionsHandler(serverCtx),
+				},
+				{
+					// 保存本站设置，0 表示不限制，仅保存配置
+					Method:  http.MethodPut,
+					Path:    "/operator/settings",
+					Handler: site.SaveSiteSettingsHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithTimeout(15000*time.Millisecond),
 	)
 
 	server.AddRoutes(

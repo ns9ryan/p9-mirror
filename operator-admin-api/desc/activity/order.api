@@ -159,3 +159,73 @@ service operator_admin_api {
 	get /order/detail (GetActivityOrderReq) returns (GetActivityOrderResp)
 }
 
+// ==================== CheckIn Records ====================
+type (
+	// 签到记录列表请求
+	ListCheckInRecordsReq {
+		// 会员 ID（可选）
+		MemberId *int64 `form:"member_id,optional"`
+		// 开始时间 unix 秒（可选，含）
+		StartAt *int64 `form:"start_at,optional"`
+		// 结束时间 unix 秒（可选，含，精确到秒）
+		EndAt *int64 `form:"end_at,optional"`
+		// 页码，从 1 开始
+		Page int64 `form:"page"`
+		// 每页数量
+		PageSize int64 `form:"page_size"`
+	}
+	// 签到记录列表项
+	CheckInRecordListItem {
+		Id         int64  `json:"id"`
+		MemberId   int64  `json:"member_id"`
+		MemberCode string `json:"member_code"`
+		Username   string `json:"username"`
+		// 签到日标识 YYYY-MM-DD
+		CalendarDay       string `json:"calendar_day"`
+		CycleRound        int32  `json:"cycle_round"`
+		DayOfCycle        int32  `json:"day_of_cycle"`
+		ConsecutiveStreak int32  `json:"consecutive_streak"`
+		// 签到时间 unix 秒（带时区，精确签到时刻）
+		SignedAtSec int64 `json:"signed_at_sec"`
+		// 签到时间 unix 秒
+		CreatedAtSec int64 `json:"created_at_sec"`
+	}
+	// 签到记录列表响应
+	ListCheckInRecordsResp {
+		Total int64                   `json:"total"`
+		List  []CheckInRecordListItem `json:"list"`
+	}
+)
+
+@server (
+	group:      activity/checkin
+	prefix:     /activity
+	middleware: Jwt,ActionLog,Authority
+)
+service operator_admin_api {
+	@doc "签到记录列表"
+	@handler ListCheckInRecords
+	get /checkin/records (ListCheckInRecordsReq) returns (ListCheckInRecordsResp)
+
+	@doc "后台代会员签到"
+	@handler CheckIn
+	post /checkin (CheckInReq) returns (CheckInResp)
+}
+
+type (
+	// 后台代会员签到请求
+	CheckInReq {
+		// 会员 ID
+		MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	}
+	// 后台代会员签到响应
+	CheckInResp {
+		// 是否签到成功（false 表示今日已签到）
+		Success bool `json:"success"`
+		// 本次签到是周期内第几天
+		DayOfCycle int32 `json:"day_of_cycle"`
+		// 当前第几个循环周期
+		CycleRound int32 `json:"cycle_round"`
+	}
+)
+

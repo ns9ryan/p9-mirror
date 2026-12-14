@@ -27,6 +27,45 @@ type (
 		BetSchemas       []ActivityRewardSchema `json:"bet_schemas,optional"`
 		DepositSchemas   []ActivityRewardSchema `json:"deposit_schemas,optional"`
 	}
+	// 签到单天奖励配置
+	ActivityCheckInDaySchema {
+		// 第几天 1-based
+		Day int32 `json:"day,optional"`
+		// 基础奖励（最小货币单位）；reward_type=1 时有效
+		Amount int64 `json:"amount,optional"`
+		// 额外奖励，0=无
+		ExtraAmount int64 `json:"extra_amount,optional"`
+		// 领取额外奖励的最低当日充值
+		MinDeposit int64 `json:"min_deposit,optional"`
+		// 领取额外奖励的最低当日有效投注
+		MinWagering int64 `json:"min_wagering,optional"`
+		// 奖励类型: 1=固定(默认) 2=随机
+		RewardType int32 `json:"reward_type,optional"`
+		// 随机奖励最小值（reward_type=2 时有效）
+		MinAmount int64 `json:"min_amount,optional"`
+		// 随机奖励最大值（reward_type=2 时有效）
+		MaxAmount int64 `json:"max_amount,optional"`
+	}
+	// VIP 分组签到奖励
+	ActivityCheckInVipGroup {
+		VipLevels  []int64                    `json:"vip_levels,optional"`
+		DaySchemas []ActivityCheckInDaySchema `json:"day_schemas,optional"`
+	}
+	// 签到活动配置
+	ActivityCheckInConfig {
+		// 1=连续签到 2=累计签到
+		Mode int32 `json:"mode,optional"`
+		// 1=全部会员 2=新注册会员
+		MemberScope int32 `json:"member_scope,optional"`
+		// 周期天数
+		CycleDays int32 `json:"cycle_days,optional"`
+		// 强制重置日（每月几号），0=不重置
+		ForceResetDay int32 `json:"force_reset_day,optional"`
+		// 1=阶梯 2=VIP分组
+		RewardMode int32                      `json:"reward_mode,optional"`
+		DaySchemas []ActivityCheckInDaySchema `json:"day_schemas,optional"`
+		VipGroups  []ActivityCheckInVipGroup  `json:"vip_groups,optional"`
+	}
 	// 活动配置
 	ActivitySettings {
 		DepositRewardType int32                    `json:"deposit_reward_type,optional"`
@@ -35,6 +74,8 @@ type (
 		RewardSchemas     []ActivityRewardSchema   `json:"reward_schemas,optional"`
 		ReferConfig       *ActivityReferConfig     `json:"refer_config,optional"`
 		LuckWheel         *ActivityLuckWheelConfig `json:"luck_wheel,optional"`
+		// 签到活动专用配置
+		CheckIn *ActivityCheckInConfig `json:"check_in,omitempty"`
 	}
 	// 活动国际化
 	ActivityI18nItem {
@@ -324,6 +365,17 @@ type (
 		Currency          string             `json:"currency"`
 		Timezone          string             `json:"timezone"`
 	}
+	// 手动参与活动请求
+	ParticipateActivityReq {
+		ActivityId int64  `json:"activity_id" validate:"required,gt=0"`
+		MemberCode string `json:"member_code" validate:"required"`
+	}
+	// 手动参与活动响应
+	ParticipateActivityResp {
+		ActivityId int64  `json:"activity_id"`
+		MemberCode string `json:"member_code"`
+		ApplyAtSec int64  `json:"apply_at_sec"`
+	}
 )
 
 @server (
@@ -367,5 +419,9 @@ service operator_admin_api {
 	@doc "活动枚举参数"
 	@handler GetEnumParams
 	get /enum-params returns (GetActivityEnumParamsResp)
+
+	@doc "手动参与活动"
+	@handler ParticipateActivity
+	post /participate (ParticipateActivityReq) returns (ParticipateActivityResp)
 }
 

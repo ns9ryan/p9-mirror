@@ -18,6 +18,7 @@ func i18nSeeds(i18nCode string) []*coreclient.I18NItem {
 	items = append(items, apiI18n(i18nCode)...)
 	items = append(items, frontI18n(i18nCode)...)
 	items = append(items, errorI18n(i18nCode)...)
+	items = append(items, baseDataI18n(i18nCode)...)
 	return items
 }
 
@@ -31,6 +32,10 @@ func menuI18n(i18nCode string) []*coreclient.I18NItem {
 			&coreclient.I18NItem{I18NCode: i18nCode, I18NGroup: i18n.GroupMenu, TransKey: key, Lang: i18n.LangEN, Value: en},
 		)
 	}
+	add("menu.route.system", "系统管理", "系統管理", "System")
+	add("menu.route.siteConfig", "站点设置", "站點設置", "Site settings")
+	add("menu.route.memberAuditLog", "会员日志", "會員日誌", "Member logs")
+	add("menu.route.agentAuditLog", "代理日志", "代理日誌", "Agent logs")
 	add("menu.route.agent", "代理管理", "代理管理", "Agents")
 	add("menu.route.agentList", "代理列表", "代理列表", "Agent list")
 	add("menu.route.agentTree", "代理树", "代理樹", "Agent tree")
@@ -68,7 +73,7 @@ func menuI18n(i18nCode string) []*coreclient.I18NItem {
 	add("menu.memberManage.list", "会员列表", "會員列表", "Member list")
 	add("menu.route.memberLevel", "层级管理", "層級管理", "Member levels")
 	add("menu.route.memberVip", "VIP管理", "VIP管理", "VIP management")
-	add("menu.route.memberContactBindingCodeList", "联系方式绑定验证码记录", "聯繫方式綁定驗證碼記錄", "Contact binding code records")
+	add("menu.route.memberContactBindingCodeList", "验证码记录", "驗證碼記錄", "Contact binding code records")
 
 	// 层级管理操作权限
 	add("menu.route.memberAutoLevelCreate", "创建自动层级", "建立自動層級", "Create auto level")
@@ -98,6 +103,8 @@ func menuI18n(i18nCode string) []*coreclient.I18NItem {
 	add("menu.route.promoCenter", "优惠中心", "優惠中心", "Promotions")
 	add("menu.route.activityCenter", "活动中心", "活動中心", "Activity Center")
 	add("menu.route.taskCenter", "任务中心", "任務中心", "Task Center")
+	add("menu.route.activityCheckin", "签到活动", "簽到活動", "Check-In Activity")
+	add("menu.route.activityCheckinRecordList", "签到记录", "簽到記錄", "Check-in Records")
 	return out
 }
 
@@ -114,6 +121,13 @@ func apiI18n(i18nCode string) []*coreclient.I18NItem {
 	add("api.memberExport", "导出会员 CSV", "匯出會員 CSV", "Export members CSV")
 	// 初始化 API
 	add("api.initStatus", "初始化状态检测", "初始化狀態檢測", "Init status check")
+
+	// 网站管理 API
+	add("api.group.operatorSite", "网站管理", "網站管理", "Website management")
+	add("api.operatorSiteInfo", "查看网站配置", "查看網站配置", "View website configuration")
+	add("api.operatorSiteSettingsSave", "保存网站配置", "儲存網站配置", "Save website configuration")
+	add("api.operatorSiteRegionsUpdate", "修改经营地区", "修改經營地區", "Update operating regions")
+	add("api.operatorSiteLanguagesUpdate", "修改开放语言", "修改開放語言", "Update website languages")
 
 	// 代理管理 API
 	add("api.group.agent", "代理管理", "代理管理", "Agents")
@@ -185,12 +199,19 @@ func apiI18n(i18nCode string) []*coreclient.I18NItem {
 	add("api.activityClose", "关闭活动", "關閉活動", "Close activity")
 	add("api.activityPublish", "发布活动", "發佈活動", "Publish activity")
 	add("api.activityEnumParams", "活动枚举参数", "活動枚舉參數", "Activity enum params")
+	add("api.activityParticipate", "手动参与活动", "手動參與活動", "Participate in activity")
 	add("api.group.activityOrder", "活动订单", "活動訂單", "Activity orders")
 	add("api.activityOrderList", "活动订单列表", "活動訂單列表", "Activity order list")
 	add("api.activityOrderAuditList", "活动订单审核列表", "活動訂單審核列表", "Activity order audit list")
 	add("api.activityOrderAudit", "活动订单审核", "活動訂單審核", "Audit activity order")
 	add("api.activityOrderClaim", "领取活动奖励", "領取活動獎勵", "Claim activity reward")
 	add("api.activityOrderDetail", "活动订单详情", "活動訂單詳情", "Activity order detail")
+	add("api.group.activityCheckin", "签到活动", "簽到活動", "Check-in Activity")
+	add("api.activityCheckinRecords", "签到记录", "簽到記錄", "Check-in Records")
+	add("api.activityCheckin", "代会员签到", "代會員簽到", "Check-in for member")
+	add("activity.checkinAlreadyDone", "今日已签到", "今日已簽到", "Already checked in today")
+	add("activity.checkinCycleEnd", "签到周期已结束", "簽到週期已結束", "Check-in cycle has ended")
+	add("activity.checkinConditionNotMet", "签到条件未满足", "簽到條件未滿足", "Check-in conditions not met")
 
 	// 任务管理 API
 	add("api.group.task", "任务中心", "任務中心", "Task Center")
@@ -362,6 +383,7 @@ func frontI18n(i18nCode string) []*coreclient.I18NItem {
 	add("activity.claimLimitType.5", "完成姓名填写才能领取", "完成姓名填寫才能領取", "Require real name")
 	add("activity.claimType.1", "用户手动领取", "用戶手動領取", "Manual claim")
 	add("activity.claimType.2", "系统自动领取", "系統自動領取", "Auto claim")
+	add("activity.claimType.3", "管理员手动领取", "管理員手動領取", "Admin claim")
 	return out
 }
 
@@ -438,6 +460,7 @@ func errorI18n(i18nCode string) []*coreclient.I18NItem {
 	add("activity.invalidSection", "活动所属无效", "活動所屬無效", "Invalid activity section")
 	add("activity.luckWheelSettingsRequired", "幸运转盘配置不能为空", "幸運轉盤配置不能為空", "Lucky wheel settings required")
 	add("activity.notDraft", "仅草稿活动可执行此操作", "僅草稿活動可執行此操作", "Only draft activities allow this action")
+	add("activity.checkInOngoing", "已有进行中的签到活动，不能发布第二个", "已有進行中的簽到活動，不能發布第二個", "An ongoing check-in activity already exists")
 	add("activity.closed", "已结束活动不可修改自动审核配置", "已結束活動不可修改自動審核配置", "Closed activities cannot update auto audit settings")
 	add("activity.notFound", "活动不存在", "活動不存在", "Activity not found")
 	add("activity.orderNotFound", "订单不存在", "訂單不存在", "Order not found")
@@ -446,6 +469,21 @@ func errorI18n(i18nCode string) []*coreclient.I18NItem {
 	add("activity.orderNotPendingClaim", "订单不在待领取状态", "訂單不在待領取狀態", "Order is not pending claim")
 	add("activity.orderClaimExpired", "订单领取已过期", "訂單領取已過期", "Order claim has expired")
 	add("activity.engineDisabled", "活动引擎未启动，无法通过审核", "活動引擎未啟動，無法通過審核", "Activity engine is disabled")
+	add("activity.checkInCycleCompleted", "签到已全部完成，本期活动已结束", "簽到已全部完成，本期活動已結束", "All check-in days completed, this cycle has ended")
+	add("activity.checkInNotNewbie", "该签到活动仅限活动开放后注册的新会员参与", "該簽到活動僅限活動開放後註冊的新會員參與", "This check-in activity is only available to members registered after the activity started")
+	add("activity.alreadyParticipated", "您已经参与活动了", "您已經參與活動了", "You have already participated in this activity")
+	add("activity.notManualApplyActivity", "该活动不是手动参与模式", "該活動不是手動參與模式", "Activity is not in manual apply mode")
+	add("activity.depositRewardTypeConflict", "该充值类型已有草稿或进行中的活动", "該充值類型已有草稿或進行中的活動", "An active draft or ongoing activity already exists for this deposit reward type")
+	add("activity.ongoingTypeImmutable", "进行中的活动不可修改活动类型或充值类型", "進行中的活動不可修改活動類型或充值類型", "Cannot change activity type or deposit reward type while ongoing")
+	add("activity.invalidDepositRewardType", "充值类型无效", "充值類型無效", "Invalid deposit reward type")
+	add("activity.immutableFieldChanged", "进行中的活动不允许修改该字段", "進行中的活動不允許修改該欄位", "This field cannot be modified while the activity is ongoing")
+	add("activity.checkInSettingsRequired", "签到活动配置不能为空", "簽到活動配置不能為空", "Check-in activity settings required")
+	add("activity.checkInInvalidMode", "签到方式无效", "簽到方式無效", "Invalid check-in mode")
+	add("activity.checkInInvalidRewardMode", "奖励方式无效", "獎勵方式無效", "Invalid check-in reward mode")
+	add("activity.checkInApplyModeAuto", "签到活动仅支持自动参与", "簽到活動僅支持自動參與", "Check-in activities only support auto apply mode")
+	add("activity.checkInPayoutAuto", "签到活动仅支持自动派发奖励", "簽到活動僅支持自動派發獎勵", "Check-in activities only support auto payout")
+	add("activity.checkInPayoutRealtime", "签到活动派发时机固定为实时", "簽到活動派發時機固定為實時", "Check-in activities payout in real time only")
+	add("activity.checkInCycleMode", "连续签到必须选择循环模式，累计签到可选择不循环或循环", "連續簽到必須選擇循環模式，累計簽到可選擇不循環或循環", "Consecutive check-in requires a cycle mode; cumulative check-in allows no-cycle or any cycle")
 	add("agentDepositOrder.notFound", "存款订单不存在", "存款訂單不存在", "Deposit order not found")
 	add("agentDepositOrder.notClaimable", "订单当前状态不可领取", "訂單當前狀態不可領取", "Order is not claimable")
 	add("agentDepositOrder.alreadyClaimed", "订单已被其他审核人领取", "訂單已被其他審核人領取", "Order already claimed by another reviewer")
@@ -453,5 +491,182 @@ func errorI18n(i18nCode string) []*coreclient.I18NItem {
 	add("agentDepositOrder.frozenOnlyUnfreeze", "订单已冻结，仅可解冻", "訂單已凍結，僅可解凍", "Order is frozen, can only be unfrozen")
 	add("agentDepositOrder.notFrozen", "订单不在冻结状态", "訂單不在凍結狀態", "Order is not frozen")
 	add("agentDepositOrder.rejectNotesRequired", "拒绝原因不能为空", "拒絕原因不能為空", "Reject reason is required")
+	return out
+}
+
+// baseDataI18n 返回基础数据多语言数据
+func baseDataI18n(i18nCode string) []*coreclient.I18NItem {
+	var out []*coreclient.I18NItem
+	addI18n := func(out *[]*coreclient.I18NItem, group, key, zh, hk, en string) {
+		*out = append(*out,
+			&coreclient.I18NItem{I18NCode: i18nCode, I18NGroup: group, TransKey: key, Lang: i18n.LangZH, Value: zh},
+			&coreclient.I18NItem{I18NCode: i18nCode, I18NGroup: group, TransKey: key, Lang: i18n.LangHK, Value: hk},
+			&coreclient.I18NItem{I18NCode: i18nCode, I18NGroup: group, TransKey: key, Lang: i18n.LangEN, Value: en},
+		)
+	}
+
+	const i18nGroupBase = "base" // 基础数据多语言分组
+	// ==================== 时区 ====================
+
+	// 全球
+	addI18n(&out, i18nGroupBase, "base.timezone.etc_utc.name", "协调世界时", "協調世界時", "Coordinated Universal Time")
+
+	// 北美洲
+	addI18n(&out, i18nGroupBase, "base.timezone.america_new_york.name", "纽约时间", "紐約時間", "New York Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_chicago.name", "芝加哥时间", "芝加哥時間", "Chicago Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_denver.name", "丹佛时间", "丹佛時間", "Denver Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_los_angeles.name", "洛杉矶时间", "洛杉磯時間", "Los Angeles Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_toronto.name", "多伦多时间", "多倫多時間", "Toronto Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_vancouver.name", "温哥华时间", "溫哥華時間", "Vancouver Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_mexico_city.name", "墨西哥城时间", "墨西哥城時間", "Mexico City Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_tijuana.name", "蒂华纳时间", "蒂華納時間", "Tijuana Time")
+
+	// 南美洲
+	addI18n(&out, i18nGroupBase, "base.timezone.america_sao_paulo.name", "巴西利亚时间", "巴西利亞時間", "Brasilia Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_manaus.name", "马瑙斯时间", "馬瑙斯時間", "Manaus Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_argentina_buenos_aires.name", "布宜诺斯艾利斯时间", "布宜諾斯艾利斯時間", "Buenos Aires Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_bogota.name", "波哥大时间", "波哥大時間", "Bogota Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_santiago.name", "圣地亚哥时间", "聖地牙哥時間", "Santiago Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.america_lima.name", "利马时间", "利馬時間", "Lima Time")
+
+	// 欧洲
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_london.name", "伦敦时间", "倫敦時間", "London Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_berlin.name", "柏林时间", "柏林時間", "Berlin Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_paris.name", "巴黎时间", "巴黎時間", "Paris Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_rome.name", "罗马时间", "羅馬時間", "Rome Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_madrid.name", "马德里时间", "馬德里時間", "Madrid Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_lisbon.name", "里斯本时间", "里斯本時間", "Lisbon Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_amsterdam.name", "阿姆斯特丹时间", "阿姆斯特丹時間", "Amsterdam Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_zurich.name", "苏黎世时间", "蘇黎世時間", "Zurich Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_warsaw.name", "华沙时间", "華沙時間", "Warsaw Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.europe_stockholm.name", "斯德哥尔摩时间", "斯德哥爾摩時間", "Stockholm Time")
+
+	// 亚洲
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_tokyo.name", "日本标准时间", "日本標準時間", "Japan Standard Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_seoul.name", "韩国标准时间", "韓國標準時間", "Korea Standard Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_kolkata.name", "印度标准时间", "印度標準時間", "India Standard Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_ho_chi_minh.name", "越南时间", "越南時間", "Vietnam Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_manila.name", "菲律宾时间", "菲律賓時間", "Philippine Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_jakarta.name", "印度尼西亚西部时间", "印度尼西亞西部時間", "Western Indonesia Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_makassar.name", "印度尼西亚中部时间", "印度尼西亞中部時間", "Central Indonesia Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_jayapura.name", "印度尼西亚东部时间", "印度尼西亞東部時間", "Eastern Indonesia Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_kuala_lumpur.name", "马来西亚时间", "馬來西亞時間", "Malaysia Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_bangkok.name", "泰国时间", "泰國時間", "Thailand Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_singapore.name", "新加坡标准时间", "新加坡標準時間", "Singapore Standard Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_dubai.name", "迪拜时间", "杜拜時間", "Dubai Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.asia_riyadh.name", "利雅得时间", "利雅得時間", "Riyadh Time")
+
+	// 非洲
+	addI18n(&out, i18nGroupBase, "base.timezone.africa_johannesburg.name", "约翰内斯堡时间", "約翰尼斯堡時間", "Johannesburg Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.africa_cairo.name", "开罗时间", "開羅時間", "Cairo Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.africa_lagos.name", "拉各斯时间", "拉各斯時間", "Lagos Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.africa_nairobi.name", "内罗毕时间", "奈洛比時間", "Nairobi Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.africa_casablanca.name", "卡萨布兰卡时间", "卡薩布蘭卡時間", "Casablanca Time")
+
+	// 大洋洲
+	addI18n(&out, i18nGroupBase, "base.timezone.australia_sydney.name", "悉尼时间", "雪梨時間", "Sydney Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.australia_brisbane.name", "布里斯班时间", "布里斯本時間", "Brisbane Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.australia_adelaide.name", "阿德莱德时间", "阿德雷德時間", "Adelaide Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.australia_perth.name", "珀斯时间", "伯斯時間", "Perth Time")
+	addI18n(&out, i18nGroupBase, "base.timezone.pacific_auckland.name", "奥克兰时间", "奧克蘭時間", "Auckland Time")
+
+	// ==================== 货币 ====================
+
+	// 数字货币
+	addI18n(&out, i18nGroupBase, "base.currency.usdt.name", "泰达币", "泰達幣", "Tether")
+
+	// 北美洲
+	addI18n(&out, i18nGroupBase, "base.currency.usd.name", "美元", "美元", "US Dollar")
+	addI18n(&out, i18nGroupBase, "base.currency.cad.name", "加拿大元", "加拿大元", "Canadian Dollar")
+	addI18n(&out, i18nGroupBase, "base.currency.mxn.name", "墨西哥比索", "墨西哥披索", "Mexican Peso")
+
+	// 南美洲
+	addI18n(&out, i18nGroupBase, "base.currency.brl.name", "巴西雷亚尔", "巴西雷亞爾", "Brazilian Real")
+	addI18n(&out, i18nGroupBase, "base.currency.ars.name", "阿根廷比索", "阿根廷披索", "Argentine Peso")
+	addI18n(&out, i18nGroupBase, "base.currency.cop.name", "哥伦比亚比索", "哥倫比亞披索", "Colombian Peso")
+	addI18n(&out, i18nGroupBase, "base.currency.clp.name", "智利比索", "智利披索", "Chilean Peso")
+	addI18n(&out, i18nGroupBase, "base.currency.pen.name", "秘鲁索尔", "秘魯索爾", "Peruvian Sol")
+
+	// 欧洲
+	addI18n(&out, i18nGroupBase, "base.currency.gbp.name", "英镑", "英鎊", "British Pound")
+	addI18n(&out, i18nGroupBase, "base.currency.eur.name", "欧元", "歐元", "Euro")
+	addI18n(&out, i18nGroupBase, "base.currency.chf.name", "瑞士法郎", "瑞士法郎", "Swiss Franc")
+	addI18n(&out, i18nGroupBase, "base.currency.pln.name", "波兰兹罗提", "波蘭茲羅提", "Polish Zloty")
+	addI18n(&out, i18nGroupBase, "base.currency.sek.name", "瑞典克朗", "瑞典克朗", "Swedish Krona")
+
+	// 亚洲
+	addI18n(&out, i18nGroupBase, "base.currency.jpy.name", "日元", "日圓", "Japanese Yen")
+	addI18n(&out, i18nGroupBase, "base.currency.krw.name", "韩元", "韓元", "South Korean Won")
+	addI18n(&out, i18nGroupBase, "base.currency.inr.name", "印度卢比", "印度盧比", "Indian Rupee")
+	addI18n(&out, i18nGroupBase, "base.currency.vnd.name", "越南盾", "越南盾", "Vietnamese Dong")
+	addI18n(&out, i18nGroupBase, "base.currency.php.name", "菲律宾比索", "菲律賓比索", "Philippine Peso")
+	addI18n(&out, i18nGroupBase, "base.currency.idr.name", "印度尼西亚卢比", "印度尼西亞盧比", "Indonesian Rupiah")
+	addI18n(&out, i18nGroupBase, "base.currency.myr.name", "马来西亚林吉特", "馬來西亞林吉特", "Malaysian Ringgit")
+	addI18n(&out, i18nGroupBase, "base.currency.thb.name", "泰铢", "泰銖", "Thai Baht")
+	addI18n(&out, i18nGroupBase, "base.currency.sgd.name", "新加坡元", "新加坡元", "Singapore Dollar")
+	addI18n(&out, i18nGroupBase, "base.currency.aed.name", "阿联酋迪拉姆", "阿聯酋迪拉姆", "UAE Dirham")
+	addI18n(&out, i18nGroupBase, "base.currency.sar.name", "沙特里亚尔", "沙特里亞爾", "Saudi Riyal")
+
+	// 非洲
+	addI18n(&out, i18nGroupBase, "base.currency.zar.name", "南非兰特", "南非蘭特", "South African Rand")
+	addI18n(&out, i18nGroupBase, "base.currency.egp.name", "埃及镑", "埃及鎊", "Egyptian Pound")
+	addI18n(&out, i18nGroupBase, "base.currency.ngn.name", "尼日利亚奈拉", "奈及利亞奈拉", "Nigerian Naira")
+	addI18n(&out, i18nGroupBase, "base.currency.kes.name", "肯尼亚先令", "肯亞先令", "Kenyan Shilling")
+	addI18n(&out, i18nGroupBase, "base.currency.mad.name", "摩洛哥迪拉姆", "摩洛哥迪拉姆", "Moroccan Dirham")
+
+	// 大洋洲
+	addI18n(&out, i18nGroupBase, "base.currency.aud.name", "澳大利亚元", "澳大利亞元", "Australian Dollar")
+	addI18n(&out, i18nGroupBase, "base.currency.nzd.name", "新西兰元", "紐西蘭元", "New Zealand Dollar")
+
+	// ==================== 国家地区 ====================
+
+	// 北美洲
+	addI18n(&out, i18nGroupBase, "base.region.us.name", "美国", "美國", "United States")
+	addI18n(&out, i18nGroupBase, "base.region.ca.name", "加拿大", "加拿大", "Canada")
+	addI18n(&out, i18nGroupBase, "base.region.mx.name", "墨西哥", "墨西哥", "Mexico")
+
+	// 南美洲
+	addI18n(&out, i18nGroupBase, "base.region.br.name", "巴西", "巴西", "Brazil")
+	addI18n(&out, i18nGroupBase, "base.region.ar.name", "阿根廷", "阿根廷", "Argentina")
+	addI18n(&out, i18nGroupBase, "base.region.co.name", "哥伦比亚", "哥倫比亞", "Colombia")
+	addI18n(&out, i18nGroupBase, "base.region.cl.name", "智利", "智利", "Chile")
+	addI18n(&out, i18nGroupBase, "base.region.pe.name", "秘鲁", "秘魯", "Peru")
+
+	// 欧洲
+	addI18n(&out, i18nGroupBase, "base.region.gb.name", "英国", "英國", "United Kingdom")
+	addI18n(&out, i18nGroupBase, "base.region.de.name", "德国", "德國", "Germany")
+	addI18n(&out, i18nGroupBase, "base.region.fr.name", "法国", "法國", "France")
+	addI18n(&out, i18nGroupBase, "base.region.it.name", "意大利", "意大利", "Italy")
+	addI18n(&out, i18nGroupBase, "base.region.es.name", "西班牙", "西班牙", "Spain")
+	addI18n(&out, i18nGroupBase, "base.region.pt.name", "葡萄牙", "葡萄牙", "Portugal")
+	addI18n(&out, i18nGroupBase, "base.region.nl.name", "荷兰", "荷蘭", "Netherlands")
+	addI18n(&out, i18nGroupBase, "base.region.ch.name", "瑞士", "瑞士", "Switzerland")
+	addI18n(&out, i18nGroupBase, "base.region.pl.name", "波兰", "波蘭", "Poland")
+	addI18n(&out, i18nGroupBase, "base.region.se.name", "瑞典", "瑞典", "Sweden")
+
+	// 亚洲
+	addI18n(&out, i18nGroupBase, "base.region.jp.name", "日本", "日本", "Japan")
+	addI18n(&out, i18nGroupBase, "base.region.kr.name", "韩国", "韓國", "South Korea")
+	addI18n(&out, i18nGroupBase, "base.region.in.name", "印度", "印度", "India")
+	addI18n(&out, i18nGroupBase, "base.region.vn.name", "越南", "越南", "Vietnam")
+	addI18n(&out, i18nGroupBase, "base.region.ph.name", "菲律宾", "菲律賓", "Philippines")
+	addI18n(&out, i18nGroupBase, "base.region.id.name", "印度尼西亚", "印度尼西亞", "Indonesia")
+	addI18n(&out, i18nGroupBase, "base.region.my.name", "马来西亚", "馬來西亞", "Malaysia")
+	addI18n(&out, i18nGroupBase, "base.region.th.name", "泰国", "泰國", "Thailand")
+	addI18n(&out, i18nGroupBase, "base.region.sg.name", "新加坡", "新加坡", "Singapore")
+	addI18n(&out, i18nGroupBase, "base.region.ae.name", "阿联酋", "阿聯酋", "United Arab Emirates")
+	addI18n(&out, i18nGroupBase, "base.region.sa.name", "沙特阿拉伯", "沙特阿拉伯", "Saudi Arabia")
+
+	// 非洲
+	addI18n(&out, i18nGroupBase, "base.region.za.name", "南非", "南非", "South Africa")
+	addI18n(&out, i18nGroupBase, "base.region.eg.name", "埃及", "埃及", "Egypt")
+	addI18n(&out, i18nGroupBase, "base.region.ng.name", "尼日利亚", "尼日利亞", "Nigeria")
+	addI18n(&out, i18nGroupBase, "base.region.ke.name", "肯尼亚", "肯尼亞", "Kenya")
+	addI18n(&out, i18nGroupBase, "base.region.ma.name", "摩洛哥", "摩洛哥", "Morocco")
+
+	// 大洋洲
+	addI18n(&out, i18nGroupBase, "base.region.au.name", "澳大利亚", "澳大利亞", "Australia")
+	addI18n(&out, i18nGroupBase, "base.region.nz.name", "新西兰", "新西蘭", "New Zealand")
+
 	return out
 }

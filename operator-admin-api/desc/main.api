@@ -57,3 +57,10 @@ import (
 )
 
 import "resource.api"
+
+// 分站站点配置及公开域名识别接口。
+import (
+	"site/site_config.api"
+	"site/site_code.api"
+)
+

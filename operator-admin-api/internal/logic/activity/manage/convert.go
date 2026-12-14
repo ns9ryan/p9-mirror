@@ -198,6 +198,9 @@ func toPBActivitySettings(in *types.ActivitySettings) *activitypb.ActivitySettin
 			DepositSchemas:   toPBRewardSchemas(in.LuckWheel.DepositSchemas),
 		}
 	}
+	if in.CheckIn != nil {
+		out.CheckIn = toPBCheckInConfig(in.CheckIn)
+	}
 	return out
 }
 
@@ -225,6 +228,9 @@ func toTypesActivitySettings(in *activitypb.ActivitySettings) *types.ActivitySet
 			BetSchemas:       toTypesRewardSchemas(in.GetLuckWheel().GetBetSchemas()),
 			DepositSchemas:   toTypesRewardSchemas(in.GetLuckWheel().GetDepositSchemas()),
 		}
+	}
+	if in.CheckIn != nil {
+		out.CheckIn = toTypesCheckInConfig(in.CheckIn)
 	}
 	return out
 }
@@ -302,6 +308,110 @@ func toTypesActivityI18nItems(items []*activitypb.ActivityI18NItem) []types.Acti
 			Rule:        item.GetRule(),
 			Description: item.GetDescription(),
 			Image:       item.GetImage(),
+		})
+	}
+	return out
+}
+
+func toPBCheckInConfig(in *types.ActivityCheckInConfig) *activitypb.CheckInConfig {
+	if in == nil {
+		return nil
+	}
+	return &activitypb.CheckInConfig{
+		Mode:          in.Mode,
+		MemberScope:   in.MemberScope,
+		CycleDays:     in.CycleDays,
+		ForceResetDay: in.ForceResetDay,
+		RewardMode:    in.RewardMode,
+		DaySchemas:    toPBCheckInDaySchemas(in.DaySchemas),
+		VipGroups:     toPBCheckInVipGroups(in.VipGroups),
+	}
+}
+
+func toPBCheckInDaySchemas(items []types.ActivityCheckInDaySchema) []*activitypb.CheckInDaySchema {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]*activitypb.CheckInDaySchema, 0, len(items))
+	for _, item := range items {
+		out = append(out, &activitypb.CheckInDaySchema{
+			Day:         item.Day,
+			Amount:      item.Amount,
+			ExtraAmount: item.ExtraAmount,
+			MinDeposit:  item.MinDeposit,
+			MinWagering: item.MinWagering,
+			RewardType:  item.RewardType,
+			MinAmount:   item.MinAmount,
+			MaxAmount:   item.MaxAmount,
+		})
+	}
+	return out
+}
+
+func toPBCheckInVipGroups(items []types.ActivityCheckInVipGroup) []*activitypb.CheckInVipGroup {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]*activitypb.CheckInVipGroup, 0, len(items))
+	for _, item := range items {
+		out = append(out, &activitypb.CheckInVipGroup{
+			VipLevels:  item.VipLevels,
+			DaySchemas: toPBCheckInDaySchemas(item.DaySchemas),
+		})
+	}
+	return out
+}
+
+func toTypesCheckInConfig(in *activitypb.CheckInConfig) *types.ActivityCheckInConfig {
+	if in == nil {
+		return nil
+	}
+	return &types.ActivityCheckInConfig{
+		Mode:          in.GetMode(),
+		MemberScope:   in.GetMemberScope(),
+		CycleDays:     in.GetCycleDays(),
+		ForceResetDay: in.GetForceResetDay(),
+		RewardMode:    in.GetRewardMode(),
+		DaySchemas:    toTypesCheckInDaySchemas(in.GetDaySchemas()),
+		VipGroups:     toTypesCheckInVipGroups(in.GetVipGroups()),
+	}
+}
+
+func toTypesCheckInDaySchemas(items []*activitypb.CheckInDaySchema) []types.ActivityCheckInDaySchema {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]types.ActivityCheckInDaySchema, 0, len(items))
+	for _, item := range items {
+		if item == nil {
+			continue
+		}
+		out = append(out, types.ActivityCheckInDaySchema{
+			Day:         item.GetDay(),
+			Amount:      item.GetAmount(),
+			ExtraAmount: item.GetExtraAmount(),
+			MinDeposit:  item.GetMinDeposit(),
+			MinWagering: item.GetMinWagering(),
+			RewardType:  item.GetRewardType(),
+			MinAmount:   item.GetMinAmount(),
+			MaxAmount:   item.GetMaxAmount(),
+		})
+	}
+	return out
+}
+
+func toTypesCheckInVipGroups(items []*activitypb.CheckInVipGroup) []types.ActivityCheckInVipGroup {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]types.ActivityCheckInVipGroup, 0, len(items))
+	for _, item := range items {
+		if item == nil {
+			continue
+		}
+		out = append(out, types.ActivityCheckInVipGroup{
+			VipLevels:  item.GetVipLevels(),
+			DaySchemas: toTypesCheckInDaySchemas(item.GetDaySchemas()),
 		})
 	}
 	return out

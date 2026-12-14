@@ -20,10 +20,10 @@ import (
 	"oa.98ent.com/p9/integration/rpc/integrationclient"
 	"oa.98ent.com/p9/operator-activity/client/activityservice"
 	"oa.98ent.com/p9/operator-activity/client/taskservice"
-	reportactivitysvc "oa.98ent.com/p9/operator-report/rpc/client/activityservice"
 	"oa.98ent.com/p9/operator-admin-api/internal/config"
 	"oa.98ent.com/p9/operator-admin-api/internal/kafka"
 	"oa.98ent.com/p9/operator-admin-api/internal/locales"
+	localmw "oa.98ent.com/p9/operator-admin-api/internal/middleware"
 	"oa.98ent.com/p9/operator-base/rpc/client/operatorservice"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/agentservice"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/member"
@@ -34,6 +34,7 @@ import (
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/vip"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/memberexportpb"
+	reportactivitysvc "oa.98ent.com/p9/operator-report/rpc/client/activityservice"
 	"oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/client/memberwallet"
 	"oa.98ent.com/p9/platform-base/rpc/client/currencyservice"
 	"oa.98ent.com/p9/platform-base/rpc/client/vipdefaulticonservice"
@@ -88,6 +89,7 @@ type ServiceContext struct {
 	// 认证权限
 	Jwt       rest.Middleware // JWT认证
 	Authority rest.Middleware // 权限校验
+	SiteAuth  rest.Middleware // 站点配置复用同一Core认证连接，校验登录站点身份及接口权限。
 
 	// 日志
 	ActionLog rest.Middleware // 操作日志
@@ -130,7 +132,10 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// 创建 Kafka 生产者
 	var kafkaProducer *kafka.Producer
 	if len(c.Kafka.Brokers) > 0 {
-		kafkaProducer = kafka.NewProducer(c.Kafka.Brokers)
+		kafkaProducer = kafka.NewProducer(c.Kafka.Brokers,
+			c.Kafka.Username,
+			c.Kafka.Password,
+			c.Kafka.CaFile)
 	}
 	eventHandler := kafka.NewEventHandler(
 		kafkaProducer,
@@ -189,6 +194,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 		Jwt:       middleware.JWT(auth),
 		Authority: middleware.Authority(auth),
+		SiteAuth:  localmw.NewSiteAuth(auth), // 站点设置认证链复用当前Core客户端，仅在请求时校验。
 
 		ActionLog: middleware.ActionLog(contactActionRecorder{coreadapt.ActionRecorder(coreRpc)}),
 		ErrorLog:  middleware.ErrorLog(c.Name, exportErrorRecorder{coreadapt.ErrorRecorder(coreRpc)}),

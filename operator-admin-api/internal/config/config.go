@@ -43,8 +43,11 @@ type Config struct {
 	I18n i18n.Config
 
 	Kafka struct {
-		Brokers              []string `json:",optional"`
-		DepositCreditGroup   string   `json:",optional"` // 存款入账消费组，默认 operator-admin-api-deposit-credit
+		ACLPrefix string   // Kafka ACL前缀
+		Brokers   []string // Kafka brokers列表
+		Username  string   // Kafka username
+		Password  string   // Kafka password
+		CaFile    string   // Kafka CA证书文件路径
 	} `json:",optional"`
 }
 

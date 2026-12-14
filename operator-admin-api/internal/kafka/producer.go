@@ -3,6 +3,7 @@ package kafka
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	xkafka "oa.98ent.com/p9/common/xkafka"
@@ -15,9 +16,16 @@ type Producer struct {
 }
 
 // NewProducer 创建新的生产者实例
-func NewProducer(brokers []string) *Producer {
+func NewProducer(brokers []string, username, password, caFile string) *Producer {
 	return &Producer{
-		producer: xkafka.NewProducer(brokers, nil),
+		producer: xkafka.NewProducerFromConfig(xkafka.ProducerConfig{
+			Brokers:                brokers,
+			Username:               username,
+			Password:               password,
+			CaFile:                 caFile,
+			AllowAutoTopicCreation: true,
+			BatchTimeout:           10 * time.Millisecond,
+		}),
 	}
 }
 

@@ -64,3 +64,5 @@ const (
 	DepositExportOSSTimeout             = 10 * time.Second // 整个 OSS 阶段 context 超时
 	DepositExportRPCTimeout             = 15 * time.Second // RPC 查询超时
 )
+
+const ClientTypePCWeb = int32(1) // PC Web

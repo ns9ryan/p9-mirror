@@ -3,6 +3,32 @@
 
 package types
 
+type ActivityCheckInConfig struct {
+	Mode          int32                      `json:"mode,optional"`
+	MemberScope   int32                      `json:"member_scope,optional"`
+	CycleDays     int32                      `json:"cycle_days,optional"`
+	ForceResetDay int32                      `json:"force_reset_day,optional"`
+	RewardMode    int32                      `json:"reward_mode,optional"`
+	DaySchemas    []ActivityCheckInDaySchema `json:"day_schemas,optional"`
+	VipGroups     []ActivityCheckInVipGroup  `json:"vip_groups,optional"`
+}
+
+type ActivityCheckInDaySchema struct {
+	Day         int32 `json:"day,optional"`
+	Amount      int64 `json:"amount,optional"`
+	ExtraAmount int64 `json:"extra_amount,optional"`
+	MinDeposit  int64 `json:"min_deposit,optional"`
+	MinWagering int64 `json:"min_wagering,optional"`
+	RewardType  int32 `json:"reward_type,optional"`
+	MinAmount   int64 `json:"min_amount,optional"`
+	MaxAmount   int64 `json:"max_amount,optional"`
+}
+
+type ActivityCheckInVipGroup struct {
+	VipLevels  []int64                    `json:"vip_levels,optional"`
+	DaySchemas []ActivityCheckInDaySchema `json:"day_schemas,optional"`
+}
+
 type ActivityDetail struct {
 	Id                 int64              `json:"id"`
 	Type               int32              `json:"type"`
@@ -173,6 +199,7 @@ type ActivitySettings struct {
 	RewardSchemas     []ActivityRewardSchema   `json:"reward_schemas,optional"`
 	ReferConfig       *ActivityReferConfig     `json:"refer_config,optional"`
 	LuckWheel         *ActivityLuckWheelConfig `json:"luck_wheel,optional"`
+	CheckIn           *ActivityCheckInConfig   `json:"check_in,omitempty"`
 }
 
 type ActivityStatsListItem struct {
@@ -446,6 +473,29 @@ type BatchCreatedMember struct {
 	Account string `json:"account"`
 }
 
+type CheckInRecordListItem struct {
+	Id                int64  `json:"id"`
+	MemberId          int64  `json:"member_id"`
+	MemberCode        string `json:"member_code"`
+	Username          string `json:"username"`
+	CalendarDay       string `json:"calendar_day"`
+	CycleRound        int32  `json:"cycle_round"`
+	DayOfCycle        int32  `json:"day_of_cycle"`
+	ConsecutiveStreak int32  `json:"consecutive_streak"`
+	SignedAtSec       int64  `json:"signed_at_sec"`
+	CreatedAtSec      int64  `json:"created_at_sec"`
+}
+
+type CheckInReq struct {
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+}
+
+type CheckInResp struct {
+	Success    bool  `json:"success"`
+	DayOfCycle int32 `json:"day_of_cycle"`
+	CycleRound int32 `json:"cycle_round"`
+}
+
 type ClaimActivityOrderReq struct {
 	OrderNo    string `json:"order_no" validate:"required"`
 	MemberCode string `json:"member_code" validate:"required"`
@@ -548,6 +598,17 @@ type CreateVipLevelRequest struct {
 type CreateVipLevelResponse struct {
 	Id    int64 `json:"id"`
 	Level int64 `json:"level"`
+}
+
+type CurrencyInfo struct {
+	Id           int64  `json:"id"`
+	Code         string `json:"code"`
+	NameKey      string `json:"name_key"`
+	CurrencyType int64  `json:"currency_type"`
+	Symbol       string `json:"symbol"`
+	AmountFactor int64  `json:"amount_factor"`
+	Status       int64  `json:"status"`
+	SortNo       int64  `json:"sort_no"`
 }
 
 type DeleteMemberFixedLevelRequest struct {
@@ -698,6 +759,25 @@ type GetMemberDetailResponse struct {
 	UnsettledBalance   *int64          `json:"unsettled_balance,optional"`
 }
 
+type GetSiteCodeRequest struct {
+	DomainName string `form:"domain_name"`
+}
+
+type GetSiteCodeResponse struct {
+	OperatorCode string `json:"operator_code"`
+}
+
+type GetSiteConfigResponse struct {
+	SiteConfig             SiteConfig         `json:"site_config"`
+	Languages              []LanguageInfo     `json:"languages"`
+	RegionOptions          []SiteRegionOption `json:"region_options"`
+	EffectiveRegionCodes   []string           `json:"effective_region_codes"`
+	EffectiveLanguageCodes []string           `json:"effective_language_codes"`
+	Currency               CurrencyInfo       `json:"currency"`
+	Timezone               TimezoneInfo       `json:"timezone"`
+	SiteSettings           SiteSettingsInfo   `json:"site_settings"`
+}
+
 type GetVipConfigRequest struct {
 }
 
@@ -718,6 +798,19 @@ type InitStatusResp struct {
 	LevelsReady bool             `json:"levels_ready"`
 	LevelCount  int32            `json:"level_count"`
 	Lines       []LineInitStatus `json:"lines"`
+}
+
+type LanguageInfo struct {
+	Id              int64  `json:"id"`
+	Lang            string `json:"lang"`
+	Disabled        int32  `json:"disabled"`
+	Status          int64  `json:"status"`
+	EffectiveStatus int64  `json:"effective_status"`
+	CreatedAt       int64  `json:"created_at"`
+	UpdatedAt       int64  `json:"updated_at"`
+	Name            string `json:"name"`
+	SortNo          int32  `json:"sort_no"`
+	I18NKey         string `json:"i18n_key"`
 }
 
 type LineDefaultAgent struct {
@@ -883,6 +976,19 @@ type ListAgentsResp struct {
 	Total int64           `json:"total"`
 }
 
+type ListCheckInRecordsReq struct {
+	MemberId *int64 `form:"member_id,optional"`
+	StartAt  *int64 `form:"start_at,optional"`
+	EndAt    *int64 `form:"end_at,optional"`
+	Page     int64  `form:"page"`
+	PageSize int64  `form:"page_size"`
+}
+
+type ListCheckInRecordsResp struct {
+	Total int64                   `json:"total"`
+	List  []CheckInRecordListItem `json:"list"`
+}
+
 type ListMemberAutoLevelsRequest struct {
 	Name string `form:"name,optional" validate:"omitempty,max=100"`
 	PageRequest
@@ -967,7 +1073,7 @@ type ListMemberTaskRewardResp struct {
 }
 
 type ListMemberWalletLedgersRequest struct {
-	MemberId       int64  `form:"member_id,optional" validate:"omitempty,gte=0"`
+	MemberCode     string `form:"member_code,optional"`
 	BalanceType    int64  `form:"balance_type,optional" validate:"omitempty,gte=0"`
 	BusinessType   int64  `form:"business_type,optional" validate:"omitempty,gte=0"`
 	BusinessAction int64  `form:"business_action,optional" validate:"omitempty,gte=0"`
@@ -1246,6 +1352,7 @@ type MemberWalletLedgerItem struct {
 	OperatorCode   string `json:"operator_code"`
 	WalletId       int64  `json:"wallet_id"`
 	MemberId       int64  `json:"member_id"`
+	MemberCode     string `json:"member_code"`
 	BalanceType    int64  `json:"balance_type"`
 	ChangeAmount   int64  `json:"change_amount"`
 	BalanceBefore  int64  `json:"balance_before"`
@@ -1267,6 +1374,17 @@ type PageRequest struct {
 	PageSize int64 `form:"page_size" validate:"required,gte=1,lte=100"`
 }
 
+type ParticipateActivityReq struct {
+	ActivityId int64  `json:"activity_id" validate:"required,gt=0"`
+	MemberCode string `json:"member_code" validate:"required"`
+}
+
+type ParticipateActivityResp struct {
+	ActivityId int64  `json:"activity_id"`
+	MemberCode string `json:"member_code"`
+	ApplyAtSec int64  `json:"apply_at_sec"`
+}
+
 type PhoneCallingCodeItem struct {
 	Region string `json:"region"`
 	Code   string `json:"code"`
@@ -1284,6 +1402,15 @@ type PublishActivityReq struct {
 
 type PublishActivityResp struct {
 	Id int64 `json:"id"`
+}
+
+type RegionInfo struct {
+	Id          int64  `json:"id"`
+	Code        string `json:"code"`
+	CallingCode string `json:"calling_code"`
+	NameKey     string `json:"name_key"`
+	Status      int64  `json:"status"`
+	SortNo      int64  `json:"sort_no"`
 }
 
 type ResetLoginPasswordReq struct {
@@ -1312,6 +1439,22 @@ type ReviewAgentApplyReq struct {
 type ReviewAgentApplyResp struct {
 	Apply    AgentApplyItem `json:"apply"`
 	Password string         `json:"password"`
+}
+
+type SaveSiteSettingsRequest struct {
+	SiteTitle                *string `json:"site_title"`
+	SiteLogoUrl              *string `json:"site_logo_url"`
+	EmailLoginLimit          *int64  `json:"email_login_limit"`
+	SmsLoginLimit            *int64  `json:"sms_login_limit"`
+	MemberPasswordErrorLimit *int64  `json:"member_password_error_limit"`
+	IpMemberRegisterLimit    *int64  `json:"ip_member_register_limit"`
+	AgentMemberLimit         *int64  `json:"agent_member_limit"`
+	RegisterCaptchaMode      *int64  `json:"register_captcha_mode"`
+	LoginCaptchaMode         *int64  `json:"login_captcha_mode"`
+}
+
+type SaveSiteSettingsResponse struct {
+	SiteSettingsInfo
 }
 
 type SearchAgentsReq struct {
@@ -1352,6 +1495,38 @@ type SendMemberContactBindingCodeResponse struct {
 	ExpiresAt int64 `json:"expires_at"`
 }
 
+type SiteConfig struct {
+	OperatorCode           string   `json:"operator_code"`
+	DomainName             string   `json:"domain_name"`
+	LanguageCodes          []string `json:"language_codes"`
+	RegionCodes            []string `json:"region_codes"`
+	SettlementCurrencyCode string   `json:"settlement_currency_code"`
+	TimezoneCode           string   `json:"timezone_code"`
+}
+
+type SiteRegionOption struct {
+	Region          RegionInfo `json:"region"`
+	Status          int64      `json:"status"`
+	EffectiveStatus int64      `json:"effective_status"`
+}
+
+type SiteSettingsInfo struct {
+	OperatorCode             string `json:"operator_code"`
+	SiteTitle                string `json:"site_title"`
+	SiteLogoUrl              string `json:"site_logo_url"`
+	EmailLoginLimit          int64  `json:"email_login_limit"`
+	SmsLoginLimit            int64  `json:"sms_login_limit"`
+	MemberPasswordErrorLimit int64  `json:"member_password_error_limit"`
+	IpMemberRegisterLimit    int64  `json:"ip_member_register_limit"`
+	AgentMemberLimit         int64  `json:"agent_member_limit"`
+	RegisterCaptchaMode      int64  `json:"register_captcha_mode"`
+	LoginCaptchaMode         int64  `json:"login_captcha_mode"`
+	UpdatedBy                int64  `json:"updated_by"`
+	CreatedAt                int64  `json:"created_at"`
+	UpdatedAt                int64  `json:"updated_at"`
+	Configured               bool   `json:"configured"`
+}
+
 type TaskConfig struct {
 	Id                  int64  `json:"id"`
 	OperatorCode        string `json:"operator_code"`
@@ -1389,6 +1564,14 @@ type TaskGlobalConfig struct {
 	CreatedAt        int64   `json:"created_at"`
 	UpdatedAt        int64   `json:"updated_at"`
 	Active           bool    `json:"active"`
+}
+
+type TimezoneInfo struct {
+	Id      int64  `json:"id"`
+	Code    string `json:"code"`
+	NameKey string `json:"name_key"`
+	Status  int64  `json:"status"`
+	SortNo  int64  `json:"sort_no"`
 }
 
 type TreeNodeAgentItem struct {
@@ -1583,6 +1766,22 @@ type UpdateMemberTaskRewardStatusReq struct {
 
 type UpdateMemberTaskRewardStatusResp struct {
 	MemberTaskReward MemberTaskReward `json:"member_task_reward"`
+}
+
+type UpdateSiteLanguagesRequest struct {
+	LanguageCodes []string `json:"language_codes"`
+}
+
+type UpdateSiteLanguagesResponse struct {
+	LanguageCodes []string `json:"language_codes"`
+}
+
+type UpdateSiteRegionsRequest struct {
+	RegionCodes []string `json:"region_codes"`
+}
+
+type UpdateSiteRegionsResponse struct {
+	RegionCodes []string `json:"region_codes"`
 }
 
 type UpdateTaskConfigReq struct {

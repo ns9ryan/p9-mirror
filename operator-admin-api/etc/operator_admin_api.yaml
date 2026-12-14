@@ -62,7 +62,12 @@ IntegrationRpc:
   Target: 192.168.10.220:19005
 
 Kafka:
+  ACLPrefix: "p9-operator-node01-"
   Brokers:
     - 127.0.0.1:9094
+  Username: ""
+  Password: ""
+  CaFile: ""
+
 
 OssApiBaseURL: http://192.168.10.220:18006

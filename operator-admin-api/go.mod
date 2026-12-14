@@ -31,6 +31,8 @@ replace oa.98ent.com/p9/core => ../core
 
 replace oa.98ent.com/p9/integration => ../integration
 
+replace oa.98ent.com/p9/operator-report => ../operator-report
+
 require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
@@ -140,5 +142,7 @@ require (
 require (
 	github.com/pierrec/lz4/v4 v4.1.33 // indirect
 	github.com/segmentio/kafka-go v0.4.51 // indirect
+	github.com/xdg-go/scram v1.4.0 // indirect
+	github.com/xdg-go/stringprep v1.0.4 // indirect
 	github.com/yuin/gopher-lua v1.1.1 // indirect
 )
