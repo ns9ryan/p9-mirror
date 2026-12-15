@@ -72,6 +72,9 @@ service GameOrder {
   // 查询订单操作结果
   rpc GetOperation(game_order_operation.GetOperationRequest) returns (game_order_operation.GetOperationResponse);
 
+  // 批量查询订单操作结果
+  rpc BatchGetOperations(game_order_operation.BatchGetOperationsRequest) returns (game_order_operation.BatchGetOperationsResponse);
+
 
   // ==================== 订单列表 ====================
 

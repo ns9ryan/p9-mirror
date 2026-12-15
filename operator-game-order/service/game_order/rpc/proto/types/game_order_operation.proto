@@ -176,6 +176,28 @@ message GetOperationResponse {
   OperationInfo operation = 1;
 }
 
+// 批量查询游戏订单操作请求
+message BatchGetOperationsRequest {
+  // Game Order 写操作唯一标识列表, UUID, 最多 100 个
+  repeated string order_operation_ids = 1;
+}
+
+// 批量查询中的单笔结果
+message BatchGetOperationItemResult {
+  // 原始请求中的位置, 从 0 开始
+  int32 index = 1;
+  // Game Order 写操作唯一标识, UUID
+  string order_operation_id = 2;
+  // 操作回执, 未找到时不设置
+  OperationInfo operation = 3;
+}
+
+// 批量查询游戏订单操作响应
+message BatchGetOperationsResponse {
+  // 每笔查询结果, 顺序与请求一致
+  repeated BatchGetOperationItemResult results = 1;
+}
+
 
 // ==================== 系统异常补偿 ====================
 
