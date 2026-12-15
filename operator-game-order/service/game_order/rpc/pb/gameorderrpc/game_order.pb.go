@@ -9,6 +9,9 @@ package gameorderrpc
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	listpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/listpb"
+	operationpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/operationpb"
+	orderpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/orderpb"
 	pingpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/pingpb"
 	reflect "reflect"
 	unsafe "unsafe"
@@ -26,22 +29,81 @@ var File_game_order_proto protoreflect.FileDescriptor
 const file_game_order_proto_rawDesc = "" +
 	"\n" +
 	"\x10game_order.proto\x12\n" +
-	"game_order\x1a\x1btypes/game_order_ping.proto2K\n" +
+	"game_order\x1a\x1btypes/game_order_ping.proto\x1a\x1ctypes/game_order_order.proto\x1a types/game_order_operation.proto\x1a\x1btypes/game_order_list.proto2K\n" +
 	"\x04Ping\x12C\n" +
-	"\x04Ping\x12\x1c.game_order_ping.PingRequest\x1a\x1d.game_order_ping.PingResponseBLZJoa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpcb\x06proto3"
+	"\x04Ping\x12\x1c.game_order_ping.PingRequest\x1a\x1d.game_order_ping.PingResponse2\x80\v\n" +
+	"\tGameOrder\x12\\\n" +
+	"\vCreateOrder\x12$.game_order_order.CreateOrderRequest\x1a'.game_order_operation.OperationResponse\x12m\n" +
+	"\x11BatchCreateOrders\x12*.game_order_order.BatchCreateOrdersRequest\x1a,.game_order_operation.BatchOperationResponse\x12\\\n" +
+	"\vSettleOrder\x12$.game_order_order.SettleOrderRequest\x1a'.game_order_operation.OperationResponse\x12m\n" +
+	"\x11BatchSettleOrders\x12*.game_order_order.BatchSettleOrdersRequest\x1a,.game_order_operation.BatchOperationResponse\x12X\n" +
+	"\tCancelBet\x12\".game_order_order.CancelBetRequest\x1a'.game_order_operation.OperationResponse\x12i\n" +
+	"\x0fBatchCancelBets\x12(.game_order_order.BatchCancelBetsRequest\x1a,.game_order_operation.BatchOperationResponse\x12j\n" +
+	"\x12RollbackSettlement\x12+.game_order_order.RollbackSettlementRequest\x1a'.game_order_operation.OperationResponse\x12{\n" +
+	"\x18BatchRollbackSettlements\x121.game_order_order.BatchRollbackSettlementsRequest\x1a,.game_order_operation.BatchOperationResponse\x12p\n" +
+	"\x13CompensateOperation\x120.game_order_operation.CompensateOperationRequest\x1a'.game_order_operation.OperationResponse\x12\x81\x01\n" +
+	"\x19BatchCompensateOperations\x126.game_order_operation.BatchCompensateOperationsRequest\x1a,.game_order_operation.BatchOperationResponse\x12e\n" +
+	"\fGetOperation\x12).game_order_operation.GetOperationRequest\x1a*.game_order_operation.GetOperationResponse\x12w\n" +
+	"\x12BatchGetOperations\x12/.game_order_operation.BatchGetOperationsRequest\x1a0.game_order_operation.BatchGetOperationsResponse\x12U\n" +
+	"\n" +
+	"ListOrders\x12\".game_order_list.ListOrdersRequest\x1a#.game_order_list.ListOrdersResponseBLZJoa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpcb\x06proto3"
 
 var file_game_order_proto_goTypes = []any{
-	(*pingpb.PingRequest)(nil),  // 0: game_order_ping.PingRequest
-	(*pingpb.PingResponse)(nil), // 1: game_order_ping.PingResponse
+	(*pingpb.PingRequest)(nil),                           // 0: game_order_ping.PingRequest
+	(*orderpb.CreateOrderRequest)(nil),                   // 1: game_order_order.CreateOrderRequest
+	(*orderpb.BatchCreateOrdersRequest)(nil),             // 2: game_order_order.BatchCreateOrdersRequest
+	(*orderpb.SettleOrderRequest)(nil),                   // 3: game_order_order.SettleOrderRequest
+	(*orderpb.BatchSettleOrdersRequest)(nil),             // 4: game_order_order.BatchSettleOrdersRequest
+	(*orderpb.CancelBetRequest)(nil),                     // 5: game_order_order.CancelBetRequest
+	(*orderpb.BatchCancelBetsRequest)(nil),               // 6: game_order_order.BatchCancelBetsRequest
+	(*orderpb.RollbackSettlementRequest)(nil),            // 7: game_order_order.RollbackSettlementRequest
+	(*orderpb.BatchRollbackSettlementsRequest)(nil),      // 8: game_order_order.BatchRollbackSettlementsRequest
+	(*operationpb.CompensateOperationRequest)(nil),       // 9: game_order_operation.CompensateOperationRequest
+	(*operationpb.BatchCompensateOperationsRequest)(nil), // 10: game_order_operation.BatchCompensateOperationsRequest
+	(*operationpb.GetOperationRequest)(nil),              // 11: game_order_operation.GetOperationRequest
+	(*operationpb.BatchGetOperationsRequest)(nil),        // 12: game_order_operation.BatchGetOperationsRequest
+	(*listpb.ListOrdersRequest)(nil),                     // 13: game_order_list.ListOrdersRequest
+	(*pingpb.PingResponse)(nil),                          // 14: game_order_ping.PingResponse
+	(*operationpb.OperationResponse)(nil),                // 15: game_order_operation.OperationResponse
+	(*operationpb.BatchOperationResponse)(nil),           // 16: game_order_operation.BatchOperationResponse
+	(*operationpb.GetOperationResponse)(nil),             // 17: game_order_operation.GetOperationResponse
+	(*operationpb.BatchGetOperationsResponse)(nil),       // 18: game_order_operation.BatchGetOperationsResponse
+	(*listpb.ListOrdersResponse)(nil),                    // 19: game_order_list.ListOrdersResponse
 }
 var file_game_order_proto_depIdxs = []int32{
-	0, // 0: game_order.Ping.Ping:input_type -> game_order_ping.PingRequest
-	1, // 1: game_order.Ping.Ping:output_type -> game_order_ping.PingResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: game_order.Ping.Ping:input_type -> game_order_ping.PingRequest
+	1,  // 1: game_order.GameOrder.CreateOrder:input_type -> game_order_order.CreateOrderRequest
+	2,  // 2: game_order.GameOrder.BatchCreateOrders:input_type -> game_order_order.BatchCreateOrdersRequest
+	3,  // 3: game_order.GameOrder.SettleOrder:input_type -> game_order_order.SettleOrderRequest
+	4,  // 4: game_order.GameOrder.BatchSettleOrders:input_type -> game_order_order.BatchSettleOrdersRequest
+	5,  // 5: game_order.GameOrder.CancelBet:input_type -> game_order_order.CancelBetRequest
+	6,  // 6: game_order.GameOrder.BatchCancelBets:input_type -> game_order_order.BatchCancelBetsRequest
+	7,  // 7: game_order.GameOrder.RollbackSettlement:input_type -> game_order_order.RollbackSettlementRequest
+	8,  // 8: game_order.GameOrder.BatchRollbackSettlements:input_type -> game_order_order.BatchRollbackSettlementsRequest
+	9,  // 9: game_order.GameOrder.CompensateOperation:input_type -> game_order_operation.CompensateOperationRequest
+	10, // 10: game_order.GameOrder.BatchCompensateOperations:input_type -> game_order_operation.BatchCompensateOperationsRequest
+	11, // 11: game_order.GameOrder.GetOperation:input_type -> game_order_operation.GetOperationRequest
+	12, // 12: game_order.GameOrder.BatchGetOperations:input_type -> game_order_operation.BatchGetOperationsRequest
+	13, // 13: game_order.GameOrder.ListOrders:input_type -> game_order_list.ListOrdersRequest
+	14, // 14: game_order.Ping.Ping:output_type -> game_order_ping.PingResponse
+	15, // 15: game_order.GameOrder.CreateOrder:output_type -> game_order_operation.OperationResponse
+	16, // 16: game_order.GameOrder.BatchCreateOrders:output_type -> game_order_operation.BatchOperationResponse
+	15, // 17: game_order.GameOrder.SettleOrder:output_type -> game_order_operation.OperationResponse
+	16, // 18: game_order.GameOrder.BatchSettleOrders:output_type -> game_order_operation.BatchOperationResponse
+	15, // 19: game_order.GameOrder.CancelBet:output_type -> game_order_operation.OperationResponse
+	16, // 20: game_order.GameOrder.BatchCancelBets:output_type -> game_order_operation.BatchOperationResponse
+	15, // 21: game_order.GameOrder.RollbackSettlement:output_type -> game_order_operation.OperationResponse
+	16, // 22: game_order.GameOrder.BatchRollbackSettlements:output_type -> game_order_operation.BatchOperationResponse
+	15, // 23: game_order.GameOrder.CompensateOperation:output_type -> game_order_operation.OperationResponse
+	16, // 24: game_order.GameOrder.BatchCompensateOperations:output_type -> game_order_operation.BatchOperationResponse
+	17, // 25: game_order.GameOrder.GetOperation:output_type -> game_order_operation.GetOperationResponse
+	18, // 26: game_order.GameOrder.BatchGetOperations:output_type -> game_order_operation.BatchGetOperationsResponse
+	19, // 27: game_order.GameOrder.ListOrders:output_type -> game_order_list.ListOrdersResponse
+	14, // [14:28] is the sub-list for method output_type
+	0,  // [0:14] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_game_order_proto_init() }
@@ -57,7 +119,7 @@ func file_game_order_proto_init() {
 			NumEnums:      0,
 			NumMessages:   0,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_game_order_proto_goTypes,
 		DependencyIndexes: file_game_order_proto_depIdxs,

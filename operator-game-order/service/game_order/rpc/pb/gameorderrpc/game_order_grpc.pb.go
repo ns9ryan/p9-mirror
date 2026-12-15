@@ -11,6 +11,9 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	listpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/listpb"
+	operationpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/operationpb"
+	orderpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/orderpb"
 	pingpb "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/pingpb"
 )
 
@@ -121,6 +124,594 @@ var Ping_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Ping",
 			Handler:    _Ping_Ping_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "game_order.proto",
+}
+
+const (
+	GameOrder_CreateOrder_FullMethodName               = "/game_order.GameOrder/CreateOrder"
+	GameOrder_BatchCreateOrders_FullMethodName         = "/game_order.GameOrder/BatchCreateOrders"
+	GameOrder_SettleOrder_FullMethodName               = "/game_order.GameOrder/SettleOrder"
+	GameOrder_BatchSettleOrders_FullMethodName         = "/game_order.GameOrder/BatchSettleOrders"
+	GameOrder_CancelBet_FullMethodName                 = "/game_order.GameOrder/CancelBet"
+	GameOrder_BatchCancelBets_FullMethodName           = "/game_order.GameOrder/BatchCancelBets"
+	GameOrder_RollbackSettlement_FullMethodName        = "/game_order.GameOrder/RollbackSettlement"
+	GameOrder_BatchRollbackSettlements_FullMethodName  = "/game_order.GameOrder/BatchRollbackSettlements"
+	GameOrder_CompensateOperation_FullMethodName       = "/game_order.GameOrder/CompensateOperation"
+	GameOrder_BatchCompensateOperations_FullMethodName = "/game_order.GameOrder/BatchCompensateOperations"
+	GameOrder_GetOperation_FullMethodName              = "/game_order.GameOrder/GetOperation"
+	GameOrder_BatchGetOperations_FullMethodName        = "/game_order.GameOrder/BatchGetOperations"
+	GameOrder_ListOrders_FullMethodName                = "/game_order.GameOrder/ListOrders"
+)
+
+// GameOrderClient is the client API for GameOrder service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// 会员游戏订单服务
+type GameOrderClient interface {
+	// 创建会员游戏明细
+	CreateOrder(ctx context.Context, in *orderpb.CreateOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
+	// 批量创建会员游戏明细
+	BatchCreateOrders(ctx context.Context, in *orderpb.BatchCreateOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
+	// 结算会员游戏明细
+	SettleOrder(ctx context.Context, in *orderpb.SettleOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
+	// 批量结算会员游戏明细
+	BatchSettleOrders(ctx context.Context, in *orderpb.BatchSettleOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
+	// 取消待结算订单
+	CancelBet(ctx context.Context, in *orderpb.CancelBetRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
+	// 批量取消待结算订单
+	BatchCancelBets(ctx context.Context, in *orderpb.BatchCancelBetsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
+	// 回滚已结算订单
+	RollbackSettlement(ctx context.Context, in *orderpb.RollbackSettlementRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
+	// 批量回滚结算
+	BatchRollbackSettlements(ctx context.Context, in *orderpb.BatchRollbackSettlementsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
+	// 补偿指定订单操作
+	CompensateOperation(ctx context.Context, in *operationpb.CompensateOperationRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
+	// 批量补偿订单操作
+	BatchCompensateOperations(ctx context.Context, in *operationpb.BatchCompensateOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
+	// 查询订单操作结果
+	GetOperation(ctx context.Context, in *operationpb.GetOperationRequest, opts ...grpc.CallOption) (*operationpb.GetOperationResponse, error)
+	// 批量查询订单操作结果
+	BatchGetOperations(ctx context.Context, in *operationpb.BatchGetOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchGetOperationsResponse, error)
+	// 查询会员游戏明细列表
+	ListOrders(ctx context.Context, in *listpb.ListOrdersRequest, opts ...grpc.CallOption) (*listpb.ListOrdersResponse, error)
+}
+
+type gameOrderClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewGameOrderClient(cc grpc.ClientConnInterface) GameOrderClient {
+	return &gameOrderClient{cc}
+}
+
+func (c *gameOrderClient) CreateOrder(ctx context.Context, in *orderpb.CreateOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.OperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_CreateOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) BatchCreateOrders(ctx context.Context, in *orderpb.BatchCreateOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.BatchOperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_BatchCreateOrders_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) SettleOrder(ctx context.Context, in *orderpb.SettleOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.OperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_SettleOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) BatchSettleOrders(ctx context.Context, in *orderpb.BatchSettleOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.BatchOperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_BatchSettleOrders_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) CancelBet(ctx context.Context, in *orderpb.CancelBetRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.OperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_CancelBet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) BatchCancelBets(ctx context.Context, in *orderpb.BatchCancelBetsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.BatchOperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_BatchCancelBets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) RollbackSettlement(ctx context.Context, in *orderpb.RollbackSettlementRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.OperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_RollbackSettlement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) BatchRollbackSettlements(ctx context.Context, in *orderpb.BatchRollbackSettlementsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.BatchOperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_BatchRollbackSettlements_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) CompensateOperation(ctx context.Context, in *operationpb.CompensateOperationRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.OperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_CompensateOperation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) BatchCompensateOperations(ctx context.Context, in *operationpb.BatchCompensateOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.BatchOperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_BatchCompensateOperations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) GetOperation(ctx context.Context, in *operationpb.GetOperationRequest, opts ...grpc.CallOption) (*operationpb.GetOperationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.GetOperationResponse)
+	err := c.cc.Invoke(ctx, GameOrder_GetOperation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) BatchGetOperations(ctx context.Context, in *operationpb.BatchGetOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchGetOperationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(operationpb.BatchGetOperationsResponse)
+	err := c.cc.Invoke(ctx, GameOrder_BatchGetOperations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameOrderClient) ListOrders(ctx context.Context, in *listpb.ListOrdersRequest, opts ...grpc.CallOption) (*listpb.ListOrdersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(listpb.ListOrdersResponse)
+	err := c.cc.Invoke(ctx, GameOrder_ListOrders_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GameOrderServer is the server API for GameOrder service.
+// All implementations must embed UnimplementedGameOrderServer
+// for forward compatibility.
+//
+// 会员游戏订单服务
+type GameOrderServer interface {
+	// 创建会员游戏明细
+	CreateOrder(context.Context, *orderpb.CreateOrderRequest) (*operationpb.OperationResponse, error)
+	// 批量创建会员游戏明细
+	BatchCreateOrders(context.Context, *orderpb.BatchCreateOrdersRequest) (*operationpb.BatchOperationResponse, error)
+	// 结算会员游戏明细
+	SettleOrder(context.Context, *orderpb.SettleOrderRequest) (*operationpb.OperationResponse, error)
+	// 批量结算会员游戏明细
+	BatchSettleOrders(context.Context, *orderpb.BatchSettleOrdersRequest) (*operationpb.BatchOperationResponse, error)
+	// 取消待结算订单
+	CancelBet(context.Context, *orderpb.CancelBetRequest) (*operationpb.OperationResponse, error)
+	// 批量取消待结算订单
+	BatchCancelBets(context.Context, *orderpb.BatchCancelBetsRequest) (*operationpb.BatchOperationResponse, error)
+	// 回滚已结算订单
+	RollbackSettlement(context.Context, *orderpb.RollbackSettlementRequest) (*operationpb.OperationResponse, error)
+	// 批量回滚结算
+	BatchRollbackSettlements(context.Context, *orderpb.BatchRollbackSettlementsRequest) (*operationpb.BatchOperationResponse, error)
+	// 补偿指定订单操作
+	CompensateOperation(context.Context, *operationpb.CompensateOperationRequest) (*operationpb.OperationResponse, error)
+	// 批量补偿订单操作
+	BatchCompensateOperations(context.Context, *operationpb.BatchCompensateOperationsRequest) (*operationpb.BatchOperationResponse, error)
+	// 查询订单操作结果
+	GetOperation(context.Context, *operationpb.GetOperationRequest) (*operationpb.GetOperationResponse, error)
+	// 批量查询订单操作结果
+	BatchGetOperations(context.Context, *operationpb.BatchGetOperationsRequest) (*operationpb.BatchGetOperationsResponse, error)
+	// 查询会员游戏明细列表
+	ListOrders(context.Context, *listpb.ListOrdersRequest) (*listpb.ListOrdersResponse, error)
+	mustEmbedUnimplementedGameOrderServer()
+}
+
+// UnimplementedGameOrderServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedGameOrderServer struct{}
+
+func (UnimplementedGameOrderServer) CreateOrder(context.Context, *orderpb.CreateOrderRequest) (*operationpb.OperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateOrder not implemented")
+}
+func (UnimplementedGameOrderServer) BatchCreateOrders(context.Context, *orderpb.BatchCreateOrdersRequest) (*operationpb.BatchOperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchCreateOrders not implemented")
+}
+func (UnimplementedGameOrderServer) SettleOrder(context.Context, *orderpb.SettleOrderRequest) (*operationpb.OperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SettleOrder not implemented")
+}
+func (UnimplementedGameOrderServer) BatchSettleOrders(context.Context, *orderpb.BatchSettleOrdersRequest) (*operationpb.BatchOperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchSettleOrders not implemented")
+}
+func (UnimplementedGameOrderServer) CancelBet(context.Context, *orderpb.CancelBetRequest) (*operationpb.OperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelBet not implemented")
+}
+func (UnimplementedGameOrderServer) BatchCancelBets(context.Context, *orderpb.BatchCancelBetsRequest) (*operationpb.BatchOperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchCancelBets not implemented")
+}
+func (UnimplementedGameOrderServer) RollbackSettlement(context.Context, *orderpb.RollbackSettlementRequest) (*operationpb.OperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RollbackSettlement not implemented")
+}
+func (UnimplementedGameOrderServer) BatchRollbackSettlements(context.Context, *orderpb.BatchRollbackSettlementsRequest) (*operationpb.BatchOperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchRollbackSettlements not implemented")
+}
+func (UnimplementedGameOrderServer) CompensateOperation(context.Context, *operationpb.CompensateOperationRequest) (*operationpb.OperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompensateOperation not implemented")
+}
+func (UnimplementedGameOrderServer) BatchCompensateOperations(context.Context, *operationpb.BatchCompensateOperationsRequest) (*operationpb.BatchOperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchCompensateOperations not implemented")
+}
+func (UnimplementedGameOrderServer) GetOperation(context.Context, *operationpb.GetOperationRequest) (*operationpb.GetOperationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOperation not implemented")
+}
+func (UnimplementedGameOrderServer) BatchGetOperations(context.Context, *operationpb.BatchGetOperationsRequest) (*operationpb.BatchGetOperationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchGetOperations not implemented")
+}
+func (UnimplementedGameOrderServer) ListOrders(context.Context, *listpb.ListOrdersRequest) (*listpb.ListOrdersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOrders not implemented")
+}
+func (UnimplementedGameOrderServer) mustEmbedUnimplementedGameOrderServer() {}
+func (UnimplementedGameOrderServer) testEmbeddedByValue()                   {}
+
+// UnsafeGameOrderServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to GameOrderServer will
+// result in compilation errors.
+type UnsafeGameOrderServer interface {
+	mustEmbedUnimplementedGameOrderServer()
+}
+
+func RegisterGameOrderServer(s grpc.ServiceRegistrar, srv GameOrderServer) {
+	// If the following call panics, it indicates UnimplementedGameOrderServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&GameOrder_ServiceDesc, srv)
+}
+
+func _GameOrder_CreateOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.CreateOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).CreateOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_CreateOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).CreateOrder(ctx, req.(*orderpb.CreateOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_BatchCreateOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.BatchCreateOrdersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).BatchCreateOrders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_BatchCreateOrders_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).BatchCreateOrders(ctx, req.(*orderpb.BatchCreateOrdersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_SettleOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.SettleOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).SettleOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_SettleOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).SettleOrder(ctx, req.(*orderpb.SettleOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_BatchSettleOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.BatchSettleOrdersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).BatchSettleOrders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_BatchSettleOrders_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).BatchSettleOrders(ctx, req.(*orderpb.BatchSettleOrdersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_CancelBet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.CancelBetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).CancelBet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_CancelBet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).CancelBet(ctx, req.(*orderpb.CancelBetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_BatchCancelBets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.BatchCancelBetsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).BatchCancelBets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_BatchCancelBets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).BatchCancelBets(ctx, req.(*orderpb.BatchCancelBetsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_RollbackSettlement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.RollbackSettlementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).RollbackSettlement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_RollbackSettlement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).RollbackSettlement(ctx, req.(*orderpb.RollbackSettlementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_BatchRollbackSettlements_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(orderpb.BatchRollbackSettlementsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).BatchRollbackSettlements(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_BatchRollbackSettlements_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).BatchRollbackSettlements(ctx, req.(*orderpb.BatchRollbackSettlementsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_CompensateOperation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(operationpb.CompensateOperationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).CompensateOperation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_CompensateOperation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).CompensateOperation(ctx, req.(*operationpb.CompensateOperationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_BatchCompensateOperations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(operationpb.BatchCompensateOperationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).BatchCompensateOperations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_BatchCompensateOperations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).BatchCompensateOperations(ctx, req.(*operationpb.BatchCompensateOperationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_GetOperation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(operationpb.GetOperationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).GetOperation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_GetOperation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).GetOperation(ctx, req.(*operationpb.GetOperationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_BatchGetOperations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(operationpb.BatchGetOperationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).BatchGetOperations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_BatchGetOperations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).BatchGetOperations(ctx, req.(*operationpb.BatchGetOperationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameOrder_ListOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(listpb.ListOrdersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameOrderServer).ListOrders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameOrder_ListOrders_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameOrderServer).ListOrders(ctx, req.(*listpb.ListOrdersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// GameOrder_ServiceDesc is the grpc.ServiceDesc for GameOrder service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var GameOrder_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "game_order.GameOrder",
+	HandlerType: (*GameOrderServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateOrder",
+			Handler:    _GameOrder_CreateOrder_Handler,
+		},
+		{
+			MethodName: "BatchCreateOrders",
+			Handler:    _GameOrder_BatchCreateOrders_Handler,
+		},
+		{
+			MethodName: "SettleOrder",
+			Handler:    _GameOrder_SettleOrder_Handler,
+		},
+		{
+			MethodName: "BatchSettleOrders",
+			Handler:    _GameOrder_BatchSettleOrders_Handler,
+		},
+		{
+			MethodName: "CancelBet",
+			Handler:    _GameOrder_CancelBet_Handler,
+		},
+		{
+			MethodName: "BatchCancelBets",
+			Handler:    _GameOrder_BatchCancelBets_Handler,
+		},
+		{
+			MethodName: "RollbackSettlement",
+			Handler:    _GameOrder_RollbackSettlement_Handler,
+		},
+		{
+			MethodName: "BatchRollbackSettlements",
+			Handler:    _GameOrder_BatchRollbackSettlements_Handler,
+		},
+		{
+			MethodName: "CompensateOperation",
+			Handler:    _GameOrder_CompensateOperation_Handler,
+		},
+		{
+			MethodName: "BatchCompensateOperations",
+			Handler:    _GameOrder_BatchCompensateOperations_Handler,
+		},
+		{
+			MethodName: "GetOperation",
+			Handler:    _GameOrder_GetOperation_Handler,
+		},
+		{
+			MethodName: "BatchGetOperations",
+			Handler:    _GameOrder_BatchGetOperations_Handler,
+		},
+		{
+			MethodName: "ListOrders",
+			Handler:    _GameOrder_ListOrders_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
