@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package game_order_list;
+
+option go_package = "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/listpb";
+
+import "types/game_order_order.proto";
+
+// ==================== 枚举定义 ====================
+
+// 订单列表排序字段
+enum OrderSortField {
+  // 未指定时, 默认按投注时间倒序
+  ORDER_SORT_FIELD_UNSPECIFIED = 0;
+  // 投注时间
+  ORDER_SORT_FIELD_BET_AT = 1;
+  // 结算时间
+  ORDER_SORT_FIELD_SETTLED_AT = 2;
+}
+
+// 订单列表排序方向
+enum OrderSortOrder {
+  // 未指定时, 默认降序
+  ORDER_SORT_ORDER_UNSPECIFIED = 0;
+  // 升序
+  ORDER_SORT_ORDER_ASC = 1;
+  // 降序
+  ORDER_SORT_ORDER_DESC = 2;
+}
+
+
+// ==================== 订单列表 ====================
+
+// 会员游戏明细列表请求
+message ListOrdersRequest {
+  // ==================== 分页 ====================
+
+  // 页码, 从 1 开始
+  int64 page = 1;
+  // 每页数量, 建议范围 1-100, 默认 20
+  int64 page_size = 2;
+
+  // ==================== 订单与会员筛选 ====================
+
+  // P9 内部订单号
+  optional string order_no = 3;
+  // 会员全局唯一标识, UUID
+  optional string member_global_id = 4;
+
+  // ==================== 游戏筛选 ====================
+
+  // 游戏厂商编码
+  optional string provider_code = 5;
+  // 游戏分类编码
+  optional string category_code = 6;
+  // 游戏编码
+  optional string game_code = 7;
+
+  // 订单状态, 未指定表示不筛选
+  optional game_order_order.OrderStatus status = 8;
+
+  // ==================== 投注时间筛选 ====================
+
+  // 投注开始时间, Unix 毫秒时间戳, 包含该时刻
+  optional int64 bet_at_start = 9;
+  // 投注结束时间, Unix 毫秒时间戳, 不包含该时刻
+  optional int64 bet_at_end = 10;
+
+  // ==================== 结算时间筛选 ====================
+
+  // 结算开始时间, Unix 毫秒时间戳, 包含该时刻
+  optional int64 settled_at_start = 11;
+  // 结算结束时间, Unix 毫秒时间戳, 不包含该时刻
+  optional int64 settled_at_end = 12;
+
+  // ==================== 排序 ====================
+
+  // 排序字段, 未指定时按投注时间倒序
+  OrderSortField sort_by = 13;
+  // 排序方向, 未指定时默认降序; 未指定排序字段时不生效
+  OrderSortOrder sort_order = 14;
+}
+
+
+// 会员游戏明细列表项
+message MemberGameOrderItem {
+  // ==================== 订单与会员信息 ====================
+
+  // P9 内部订单号
+  string order_no = 1;
+  // 会员全局唯一标识, UUID
+  string member_global_id = 2;
+
+  // ==================== 游戏关联信息 ====================
+
+  // 游戏厂商编码
+  string provider_code = 3;
+  // 游戏分类编码
+  string category_code = 4;
+  // 游戏编码
+  string game_code = 5;
+  // 游戏局号, 允许为空
+  optional string game_round_no = 6;
+
+  // ==================== 投注与输赢 ====================
+
+  // 投注金额, 币种最小单位
+  int64 bet_amount = 7;
+  // 会员净输赢, 正数盈利, 负数亏损, 未结算时为空
+  optional int64 member_win_loss = 8;
+
+  // 订单状态
+  game_order_order.OrderStatus status = 9;
+
+  // ==================== 钱包关联 ====================
+
+  // GameBet 钱包操作唯一标识, UUID, 用于查询对应钱包流水
+  optional string game_bet_operation_id = 10;
+
+  // ==================== 业务时间 ====================
+
+  // 投注时间, Unix 毫秒时间戳
+  int64 bet_at = 11;
+  // 结算时间, Unix 毫秒时间戳, 未结算时为空
+  optional int64 settled_at = 12;
+}
+
+
+// 会员游戏明细列表响应
+message ListOrdersResponse {
+  // 符合筛选条件的订单总数
+  int64 total = 1;
+  // 当前页游戏明细列表
+  repeated MemberGameOrderItem orders = 2;
+}

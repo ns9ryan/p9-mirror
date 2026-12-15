@@ -4,11 +4,77 @@ package game_order;
 
 option go_package = "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc";
 
-// 基础服务
+// ==================== 基础服务 ====================
+
 import "types/game_order_ping.proto";
+
+// ==================== 游戏订单 ====================
+
+import "types/game_order_order.proto";
+import "types/game_order_operation.proto";
+import "types/game_order_list.proto";
 
 // 游戏订单健康检查服务
 service Ping {
   // 健康检查
   rpc Ping(game_order_ping.PingRequest) returns (game_order_ping.PingResponse);
+}
+
+// 会员游戏订单服务
+service GameOrder {
+  // ==================== 订单创建 ====================
+
+  // 创建会员游戏明细
+  rpc CreateOrder(game_order_order.CreateOrderRequest) returns (game_order_operation.OperationResponse);
+
+  // 批量创建会员游戏明细
+  rpc BatchCreateOrders(game_order_order.BatchCreateOrdersRequest) returns (game_order_operation.BatchOperationResponse);
+
+
+  // ==================== 订单结算 ====================
+
+  // 结算会员游戏明细
+  rpc SettleOrder(game_order_order.SettleOrderRequest) returns (game_order_operation.OperationResponse);
+
+  // 批量结算会员游戏明细
+  rpc BatchSettleOrders(game_order_order.BatchSettleOrdersRequest) returns (game_order_operation.BatchOperationResponse);
+
+
+  // ==================== 下注取消 ====================
+
+  // 取消待结算订单
+  rpc CancelBet(game_order_order.CancelBetRequest) returns (game_order_operation.OperationResponse);
+
+  // 批量取消待结算订单
+  rpc BatchCancelBets(game_order_order.BatchCancelBetsRequest) returns (game_order_operation.BatchOperationResponse);
+
+
+  // ==================== 结算回滚 ====================
+
+  // 回滚已结算订单
+  rpc RollbackSettlement(game_order_order.RollbackSettlementRequest) returns (game_order_operation.OperationResponse);
+
+  // 批量回滚结算
+  rpc BatchRollbackSettlements(game_order_order.BatchRollbackSettlementsRequest) returns (game_order_operation.BatchOperationResponse);
+
+
+  // ==================== 系统异常补偿 ====================
+
+  // 补偿指定订单操作
+  rpc CompensateOperation(game_order_operation.CompensateOperationRequest) returns (game_order_operation.OperationResponse);
+
+  // 批量补偿订单操作
+  rpc BatchCompensateOperations(game_order_operation.BatchCompensateOperationsRequest) returns (game_order_operation.BatchOperationResponse);
+
+
+  // ==================== 操作结果查询 ====================
+
+  // 查询订单操作结果
+  rpc GetOperation(game_order_operation.GetOperationRequest) returns (game_order_operation.GetOperationResponse);
+
+
+  // ==================== 订单列表 ====================
+
+  // 查询会员游戏明细列表
+  rpc ListOrders(game_order_list.ListOrdersRequest) returns (game_order_list.ListOrdersResponse);
 }

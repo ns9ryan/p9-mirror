@@ -1,0 +1,207 @@
+syntax = "proto3";
+
+package game_order_operation;
+
+option go_package = "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/operationpb";
+
+// ==================== 操作类型 ====================
+
+// 游戏订单写操作类型
+enum OrderOperationType {
+  // 无效值
+  ORDER_OPERATION_TYPE_UNSPECIFIED = 0;
+
+  // 创建订单
+  ORDER_OPERATION_TYPE_CREATE_ORDER = 1;
+  // 订单结算
+  ORDER_OPERATION_TYPE_SETTLE_ORDER = 2;
+  // 下注取消
+  ORDER_OPERATION_TYPE_CANCEL_BET = 3;
+  // 结算回滚
+  ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT = 4;
+  // 系统异常补偿
+  ORDER_OPERATION_TYPE_COMPENSATE_OPERATION = 5;
+}
+
+
+// ==================== 操作回执状态 ====================
+
+// 已持久化的操作回执状态
+enum OrderOperationStatus {
+  // 无效值
+  ORDER_OPERATION_STATUS_UNSPECIFIED = 0;
+
+  // 操作成功
+  ORDER_OPERATION_STATUS_SUCCEEDED = 1;
+  // 永久业务拒绝
+  ORDER_OPERATION_STATUS_REJECTED = 2;
+}
+
+
+// ==================== 操作响应状态 ====================
+
+// 本次 RPC 操作结果
+enum OperationResultStatus {
+  // 无效值
+  OPERATION_RESULT_STATUS_UNSPECIFIED = 0;
+
+  // 操作成功, 已持久化回执
+  OPERATION_RESULT_STATUS_SUCCEEDED = 1;
+  // 永久业务拒绝, 已持久化回执
+  OPERATION_RESULT_STATUS_REJECTED = 2;
+  // 临时或系统异常, 未持久化回执, 可以使用原操作 ID 重试
+  OPERATION_RESULT_STATUS_RETRYABLE_FAILURE = 3;
+  // 操作 ID 已存在, 但请求参数与原请求不一致
+  OPERATION_RESULT_STATUS_IDEMPOTENCY_CONFLICT = 4;
+  // 请求参数无效, 未持久化回执
+  OPERATION_RESULT_STATUS_INVALID_REQUEST = 5;
+}
+
+
+// ==================== 操作错误码 ====================
+
+// 游戏订单操作错误码
+enum OperationErrorCode {
+  // 无错误
+  OPERATION_ERROR_CODE_UNSPECIFIED = 0;
+
+  // 请求参数不合法
+  OPERATION_ERROR_CODE_INVALID_ARGUMENT = 1;
+  // 游戏订单不存在
+  OPERATION_ERROR_CODE_ORDER_NOT_FOUND = 2;
+  // 游戏订单已存在
+  OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS = 3;
+  // 当前订单状态不允许执行该操作
+  OPERATION_ERROR_CODE_INVALID_ORDER_STATUS = 4;
+  // 相同操作 ID 对应的请求参数不一致
+  OPERATION_ERROR_CODE_IDEMPOTENCY_CONFLICT = 5;
+  // 目标操作不存在
+  OPERATION_ERROR_CODE_TARGET_OPERATION_NOT_FOUND = 6;
+  // 目标操作不属于当前订单或不符合补偿要求
+  OPERATION_ERROR_CODE_INVALID_TARGET_OPERATION = 7;
+  // 目标操作已经被补偿
+  OPERATION_ERROR_CODE_OPERATION_ALREADY_COMPENSATED = 8;
+  // 目标操作不是当前订单最后一个有效操作, 不允许越序补偿
+  OPERATION_ERROR_CODE_COMPENSATION_OUT_OF_ORDER = 9;
+  // 目标操作不支持系统补偿
+  OPERATION_ERROR_CODE_OPERATION_NOT_COMPENSATABLE = 10;
+  // 补偿提供的原始结算数据与原结算操作不一致
+  OPERATION_ERROR_CODE_SETTLEMENT_DATA_MISMATCH = 11;
+  // 临时系统异常, 可以重试
+  OPERATION_ERROR_CODE_TEMPORARY_FAILURE = 12;
+}
+
+
+// ==================== 操作回执 ====================
+
+// 游戏订单操作回执
+message OperationInfo {
+  // Game Order 写操作唯一标识, UUID
+  string order_operation_id = 1;
+  // P9 内部订单号
+  string order_no = 2;
+
+  // 操作类型
+  OrderOperationType operation_type = 3;
+  // 持久化操作状态
+  OrderOperationStatus operation_status = 4;
+
+  // 操作前的上一有效操作 ID; 创建操作时为空
+  optional string previous_operation_id = 5;
+  // 关联的目标操作 ID; 例如结算回滚或系统补偿
+  optional string target_operation_id = 6;
+
+  // 操作错误码, 成功时为 UNSPECIFIED
+  OperationErrorCode error_code = 7;
+
+  // 回执创建时间, Unix 毫秒时间戳
+  int64 created_at = 8;
+  // 回执更新时间, Unix 毫秒时间戳
+  int64 updated_at = 9;
+
+  // 当前操作是否已经被系统补偿
+  bool is_compensated = 10;
+  // 执行补偿的操作 ID, 未补偿时不设置
+  optional string compensated_by_operation_id = 11;
+}
+
+
+// ==================== 单笔操作响应 ====================
+
+// 单笔游戏订单操作响应
+message OperationResponse {
+  // 本次操作结果状态
+  OperationResultStatus result_status = 1;
+  // 操作错误码, 成功时为 UNSPECIFIED
+  OperationErrorCode error_code = 2;
+  // 是否复用了已有操作回执
+  bool replayed = 3;
+  // 已持久化的操作回执, 未持久化时不返回
+  OperationInfo operation = 4;
+}
+
+
+// ==================== 批量操作响应 ====================
+
+// 批量操作中的单笔处理结果
+message BatchOperationItemResult {
+  // 原始请求中的位置, 从 0 开始
+  int32 index = 1;
+  // Game Order 写操作唯一标识, UUID
+  string order_operation_id = 2;
+  // P9 内部订单号
+  string order_no = 3;
+  // 当前业务项的处理结果
+  OperationResponse result = 4;
+}
+
+// 批量游戏订单操作响应
+message BatchOperationResponse {
+  // 每笔业务项的处理结果, 顺序与请求一致
+  repeated BatchOperationItemResult results = 1;
+}
+
+
+// ==================== 操作结果查询 ====================
+
+// 查询游戏订单操作请求
+message GetOperationRequest {
+  // Game Order 写操作唯一标识, UUID
+  string order_operation_id = 1;
+}
+
+// 查询游戏订单操作响应
+message GetOperationResponse {
+  // 操作回执及补偿关联信息
+  OperationInfo operation = 1;
+}
+
+
+// ==================== 系统异常补偿 ====================
+
+// 原始结算数据
+message OriginalSettlement {
+  // 原结算的会员净输赢, 正数盈利, 负数亏损, 币种最小单位
+  int64 member_win_loss = 1;
+  // 原结算时间, Unix 毫秒时间戳
+  int64 settled_at = 2;
+}
+
+// 系统异常补偿请求
+message CompensateOperationRequest {
+  // 本次补偿操作唯一标识, UUID, 由 API 团队生成
+  string order_operation_id = 1;
+  // P9 内部订单号
+  string order_no = 2;
+  // 需要补偿的原操作唯一标识, UUID
+  string target_operation_id = 3;
+
+  // 原始结算数据, 仅补偿 RollbackSettlement 时需要提供
+  OriginalSettlement original_settlement = 4;
+}
+
+// 批量系统异常补偿请求
+message BatchCompensateOperationsRequest {
+  // 补偿请求列表, 每项使用独立的 order_operation_id
+  repeated CompensateOperationRequest requests = 1;
+}
