@@ -12,6 +12,7 @@ import (
 	"google.golang.org/grpc/reflection"
 
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/config"
+	gameOrderServer "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/server/gameorder"
 	pingServer "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/server/ping"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc"
@@ -45,6 +46,9 @@ func main() {
 	s = zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		// 健康检查服务
 		gameorderrpc.RegisterPingServer(grpcServer, pingServer.NewPingServer(svcCtx))
+
+		// 游戏订单服务
+		gameorderrpc.RegisterGameOrderServer(grpcServer, gameOrderServer.NewGameOrderServer(svcCtx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)
