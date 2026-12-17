@@ -3,21 +3,27 @@ package svc
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"ergo.services/ergo/gen"
+	"github.com/twmb/franz-go/pkg/kgo"
 	"github.com/zeromicro/go-zero/core/logx"
 
 	"oa.98ent.com/p9/operator-game-order/ent"
 	"oa.98ent.com/p9/operator-game-order/ent/migrate"
 	_ "oa.98ent.com/p9/operator-game-order/ent/runtime"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/config"
+	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/kafka"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/order"
 )
 
 // ServiceContext 游戏订单RPC服务上下文
 type ServiceContext struct {
-	Config        config.Config
-	DB            *ent.Client     // Ent数据库客户端
+	Config config.Config // RPC服务配置
+	DB     *ent.Client   // Ent数据库客户端
+
+	KafkaProducer *kgo.Client // 游戏订单事件生产者
+
 	OrderNode     gen.Node        // 游戏订单Actor运行时
 	OrderRegistry *order.Registry // 订单Actor管理器
 }
@@ -55,18 +61,38 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 		return nil, fmt.Errorf("sync game order database schema: %w", err)
 	}
 
+	// 创建Kafka生产者
+	producer, err := kafka.NewProducer(c.KafkaConf)
+	if err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("create game order kafka producer: %w", err)
+	}
+
+	// 检查Kafka连接
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	err = producer.Ping(ctx)
+	cancel()
+
+	if err != nil {
+		producer.Close()
+		_ = db.Close()
+		return nil, fmt.Errorf("connect game order kafka: %w", err)
+	}
+
 	// 启动游戏订单Actor运行时
 	orderNode, err := order.StartNode()
 	if err != nil {
+		producer.Close()
 		_ = db.Close()
 		return nil, fmt.Errorf("start game order actor node: %w", err)
 	}
 
 	return &ServiceContext{
-		Config:        c,
-		DB:            db,
-		OrderNode:     orderNode,
-		OrderRegistry: order.NewRegistry(orderNode),
+		Config:        c,                            // RPC服务配置
+		DB:            db,                           // Ent数据库客户端
+		KafkaProducer: producer,                     // 游戏订单事件生产者
+		OrderNode:     orderNode,                    // 游戏订单Actor运行时
+		OrderRegistry: order.NewRegistry(orderNode), // 订单Actor管理器
 	}, nil
 }
 
@@ -75,6 +101,9 @@ func (s *ServiceContext) Close() error {
 	// 停止Actor运行时
 	s.OrderNode.Stop()
 	s.OrderNode.Wait()
+
+	// 关闭Kafka生产者
+	s.KafkaProducer.Close()
 
 	// 关闭数据库连接
 	if err := s.DB.Close(); err != nil {

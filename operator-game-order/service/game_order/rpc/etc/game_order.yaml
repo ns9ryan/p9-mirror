@@ -5,8 +5,8 @@ Mode:     dev                   # 运行模式
 
 # Etcd服务注册配置
 Etcd:
-  Hosts:
-  - 192.168.10.220:2379         # Etcd地址
+  Hosts:                        # Etcd地址
+  - 192.168.10.220:2379
   Key: game-order-rpc           # 服务注册Key
 
 # 数据库配置
@@ -17,3 +17,18 @@ DatabaseConf:
   Username: root                # 数据库用户名
   Password: root                # 数据库密码
   SSLMode:  disable             # SSL模式
+
+# Kafka配置
+KafkaConf:
+  Brokers:                      # Kafka Broker地址列表
+    - 192.168.10.220:9194
+    - 192.168.10.220:9195
+    - 192.168.10.220:9196
+  Topic: p9-game-order-events   # 游戏订单事件Topic
+
+  # SASL认证配置
+  SASL:
+    Enabled: false              # 是否启用SASL
+    Mechanism: SCRAM-SHA-512    # 认证机制
+    Username:  ""               # 认证用户名
+    Password:  ""               # 认证密码
