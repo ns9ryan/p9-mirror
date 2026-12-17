@@ -9,7 +9,7 @@ import (
 	"ergo.services/ergo/gen"
 )
 
-// TestRegistryGetOrCreate 测试订单Actor的并发创建、唯一性及订单隔离
+// TestRegistryGetOrCreate 验证订单Actor查找及并发创建
 func TestRegistryGetOrCreate(t *testing.T) {
 	node, err := StartNode()
 	if err != nil {
@@ -60,8 +60,8 @@ func TestRegistryGetOrCreate(t *testing.T) {
 
 	// 不同订单必须使用独立的Actor
 	otherPID, err := registry.GetOrCreate(Key{
-		OperatorCode: "OP_001",
-		OrderNo:      "ORDER_002",
+		OperatorCode: "OP_001",    // 所属厅业务编码
+		OrderNo:      "ORDER_002", // P9内部订单号
 	})
 	if err != nil {
 		t.Fatalf("create another order actor: %v", err)
@@ -73,8 +73,8 @@ func TestRegistryGetOrCreate(t *testing.T) {
 
 	// 不同厅的相同订单号必须相互隔离
 	otherOperatorPID, err := registry.GetOrCreate(Key{
-		OperatorCode: "OP_002",
-		OrderNo:      "ORDER_001",
+		OperatorCode: "OP_002",    // 所属厅业务编码
+		OrderNo:      "ORDER_001", // P9内部订单号
 	})
 	if err != nil {
 		t.Fatalf("create another operator actor: %v", err)
@@ -229,9 +229,10 @@ func TestRegistryCallSerial(t *testing.T) {
 	close(start)
 	wg.Wait()
 
-	// 每个请求必须获得独立且连续的处理序号
-	seen := make([]bool, concurrency+1)
+	// 记录各处理序号是否已返回, 下标0不使用
+	receivedCounts := make([]bool, concurrency+1)
 
+	// 验证处理序号在有效范围内且不重复
 	for i := range concurrency {
 		if errs[i] != nil {
 			t.Fatalf("call order actor: %v", errs[i])
@@ -242,10 +243,10 @@ func TestRegistryCallSerial(t *testing.T) {
 			t.Fatalf("unexpected response: %v", responses[i])
 		}
 
-		if seen[count] {
+		if receivedCounts[count] {
 			t.Fatalf("duplicate response count: %d", count)
 		}
 
-		seen[count] = true
+		receivedCounts[count] = true
 	}
 }

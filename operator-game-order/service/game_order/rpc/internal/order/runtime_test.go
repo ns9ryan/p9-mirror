@@ -12,14 +12,11 @@ type probeActor struct {
 	act.Actor
 }
 
-func (a *probeActor) HandleCall(
-	_ gen.PID,
-	_ gen.Ref,
-	request any,
-) (any, error) {
+func (a *probeActor) HandleCall(_ gen.PID, _ gen.Ref, request any) (any, error) {
 	return request, nil
 }
 
+// TestStartNode 测试Actor节点启动,创建及同步消息通信
 func TestStartNode(t *testing.T) {
 	node, err := StartNode()
 	if err != nil {
