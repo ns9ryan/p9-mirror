@@ -64,6 +64,26 @@ func (r *Registry) GetOrCreate(key Key) (gen.PID, error) {
 	return result.(gen.PID), nil
 }
 
+// Call 向指定订单Actor发送同步请求
+func (r *Registry) Call(key Key, request any) (any, error) {
+	// 查找或创建订单Actor
+	pid, err := r.GetOrCreate(key)
+	if err != nil {
+		return nil, err
+	}
+
+	// 发送同步请求并等待处理结果
+	response, err := r.node.Call(pid, callMessage{
+		Key:     key,     // 订单唯一标识
+		Payload: request, // 具体请求消息
+	})
+	if err != nil {
+		return nil, fmt.Errorf("call order actor: %w", err)
+	}
+
+	return response, nil
+}
+
 // actorName 根据订单标识生成固定长度的Actor注册名称
 func (k Key) actorName() gen.Atom {
 	raw := strconv.Itoa(len(k.OperatorCode)) + ":" + k.OperatorCode + k.OrderNo

@@ -24,6 +24,46 @@ func newActor(key Key) gen.ProcessBehavior {
 	}
 }
 
+// HandleCall 处理订单Actor同步请求
+func (a *Actor) HandleCall(from gen.PID, ref gen.Ref, request any) (any, error) {
+	response, err := a.handleRequest(request)
+	if err == nil {
+		return response, nil
+	}
+
+	// 返回请求错误, 不终止当前Actor
+	if err := a.SendResponseError(from, ref, err); err != nil {
+		a.Log().Warning("send order actor error response: %v", err)
+	}
+
+	return nil, nil
+}
+
+// handleRequest 校验并分发订单请求
+func (a *Actor) handleRequest(request any) (any, error) {
+	message, ok := request.(callMessage)
+	if !ok {
+		return nil, gen.ErrUnsupported
+	}
+
+	// 确保请求属于当前订单
+	if message.Key != a.state.Key {
+		return nil, gen.ErrIncorrect
+	}
+
+	switch message.Payload.(type) {
+	case stateInfoRequest:
+		return stateInfoResponse{
+			Key:         a.state.Key,     // 订单唯一标识
+			StateLoaded: a.stateLoaded,   // 是否已加载订单状态
+			Version:     a.state.Version, // 订单状态版本号
+		}, nil
+
+	default:
+		return nil, gen.ErrUnsupported
+	}
+}
+
 // HandleInspect 提供订单Actor运行状态供诊断工具查看
 func (a *Actor) HandleInspect(_ gen.PID, _ ...string) map[string]string {
 	return map[string]string{

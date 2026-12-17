@@ -1,12 +1,15 @@
 package order
 
 import (
+	"errors"
 	"sync"
 	"testing"
 
+	"ergo.services/ergo/act"
 	"ergo.services/ergo/gen"
 )
 
+// TestRegistryGetOrCreate 测试订单Actor的并发创建、唯一性及订单隔离
 func TestRegistryGetOrCreate(t *testing.T) {
 	node, err := StartNode()
 	if err != nil {
@@ -21,8 +24,8 @@ func TestRegistryGetOrCreate(t *testing.T) {
 	registry := NewRegistry(node)
 
 	key := Key{
-		OperatorCode: "OP_001",
-		OrderNo:      "ORDER_001",
+		OperatorCode: "OP_001",    // 所属厅业务编码
+		OrderNo:      "ORDER_001", // P9内部订单号
 	}
 
 	// 并发查找和创建同一个订单Actor
@@ -89,5 +92,160 @@ func TestRegistryGetOrCreate(t *testing.T) {
 
 	if info["operator_code"] != key.OperatorCode || info["order_no"] != key.OrderNo {
 		t.Fatalf("unexpected actor state: %v", info)
+	}
+}
+
+// TestRegistryCall 验证订单Actor同步调用及错误处理
+func TestRegistryCall(t *testing.T) {
+	node, err := StartNode()
+	if err != nil {
+		t.Fatalf("start actor node: %v", err)
+	}
+
+	t.Cleanup(func() {
+		node.Stop()
+		node.Wait()
+	})
+
+	registry := NewRegistry(node)
+
+	key := Key{
+		OperatorCode: "OP_001",    // 所属厅业务编码
+		OrderNo:      "ORDER_001", // P9内部订单号
+	}
+
+	// 验证同步请求及自动创建Actor
+	response, err := registry.Call(key, stateInfoRequest{})
+	if err != nil {
+		t.Fatalf("call order actor: %v", err)
+	}
+
+	info, ok := response.(stateInfoResponse)
+	if !ok {
+		t.Fatalf("unexpected response type: %T", response)
+	}
+
+	if info.Key != key || info.StateLoaded || info.Version != 0 {
+		t.Fatalf("unexpected actor state: %+v", info)
+	}
+
+	pid, err := registry.GetOrCreate(key)
+	if err != nil {
+		t.Fatalf("get order actor: %v", err)
+	}
+
+	// 验证不支持的消息
+	_, err = registry.Call(key, struct{}{})
+	if !errors.Is(err, gen.ErrUnsupported) {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	// 验证订单标识不匹配的消息
+	_, err = node.Call(pid, callMessage{
+		Key: Key{
+			OperatorCode: "OP_002",    // 所属厅业务编码
+			OrderNo:      "ORDER_001", // P9内部订单号
+		},
+		Payload: stateInfoRequest{}, // 查询运行时状态信息
+	})
+	if !errors.Is(err, gen.ErrIncorrect) {
+		t.Fatalf("unexpected order key error: %v", err)
+	}
+
+	// 验证请求失败后Actor仍可正常处理消息
+	if _, err := registry.Call(key, stateInfoRequest{}); err != nil {
+		t.Fatalf("call actor after invalid request: %v", err)
+	}
+
+	currentPID, err := registry.GetOrCreate(key)
+	if err != nil {
+		t.Fatalf("get order actor after invalid request: %v", err)
+	}
+
+	if currentPID != pid {
+		t.Fatal("order actor was replaced after invalid request")
+	}
+}
+
+// serialProbeActor 用于验证Actor串行处理请求
+type serialProbeActor struct {
+	act.Actor
+
+	count int // 已处理请求数量
+}
+
+func (a *serialProbeActor) HandleCall(_ gen.PID, _ gen.Ref, _ any) (any, error) {
+	a.count++
+	return a.count, nil
+}
+
+// TestRegistryCallSerial 验证同一订单的并发请求串行处理
+func TestRegistryCallSerial(t *testing.T) {
+	node, err := StartNode()
+	if err != nil {
+		t.Fatalf("start actor node: %v", err)
+	}
+
+	t.Cleanup(func() {
+		node.Stop()
+		node.Wait()
+	})
+
+	registry := NewRegistry(node)
+
+	key := Key{
+		OperatorCode: "OP_001",    // 所属厅业务编码
+		OrderNo:      "ORDER_001", // P9内部订单号
+	}
+
+	// 注册用于测试串行处理的Actor
+	_, err = node.SpawnRegister(
+		key.actorName(),
+		func() gen.ProcessBehavior {
+			return &serialProbeActor{}
+		},
+		gen.ProcessOptions{},
+	)
+	if err != nil {
+		t.Fatalf("spawn serial probe actor: %v", err)
+	}
+
+	// 并发调用同一个订单Actor
+	const concurrency = 32
+
+	responses := make([]any, concurrency)
+	errs := make([]error, concurrency)
+
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+
+	for i := range concurrency {
+		wg.Go(func() {
+			<-start
+			responses[i], errs[i] = registry.Call(key, struct{}{})
+		})
+	}
+
+	close(start)
+	wg.Wait()
+
+	// 每个请求必须获得独立且连续的处理序号
+	seen := make([]bool, concurrency+1)
+
+	for i := range concurrency {
+		if errs[i] != nil {
+			t.Fatalf("call order actor: %v", errs[i])
+		}
+
+		count, ok := responses[i].(int)
+		if !ok || count < 1 || count > concurrency {
+			t.Fatalf("unexpected response: %v", responses[i])
+		}
+
+		if seen[count] {
+			t.Fatalf("duplicate response count: %d", count)
+		}
+
+		seen[count] = true
 	}
 }
