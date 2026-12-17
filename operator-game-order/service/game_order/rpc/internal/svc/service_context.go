@@ -16,9 +16,10 @@ import (
 
 // ServiceContext 游戏订单RPC服务上下文
 type ServiceContext struct {
-	Config    config.Config
-	DB        *ent.Client // Ent数据库客户端
-	OrderNode gen.Node    // 游戏订单Actor运行时
+	Config        config.Config
+	DB            *ent.Client     // Ent数据库客户端
+	OrderNode     gen.Node        // 游戏订单Actor运行时
+	OrderRegistry *order.Registry // 订单Actor管理器
 }
 
 // NewServiceContext 创建游戏订单RPC服务上下文
@@ -62,9 +63,10 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 	}
 
 	return &ServiceContext{
-		Config:    c,
-		DB:        db,
-		OrderNode: orderNode,
+		Config:        c,
+		DB:            db,
+		OrderNode:     orderNode,
+		OrderRegistry: order.NewRegistry(orderNode),
 	}, nil
 }
 
