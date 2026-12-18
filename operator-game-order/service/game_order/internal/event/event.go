@@ -13,25 +13,22 @@ import (
 // CurrentSchemaVersion 当前事件协议版本
 const CurrentSchemaVersion = 1
 
-// OrderEvent 游戏订单操作事件
+// OrderEvent 记录一次成功的游戏订单变更
 type OrderEvent struct {
 	SchemaVersion int    `json:"schema_version"` // 事件协议版本
 	OperatorCode  string `json:"operator_code"`  // 所属厅业务编码
 	OrderNo       string `json:"order_no"`       // P9内部订单号
 	OccurredAt    int64  `json:"occurred_at"`    // 事件产生时间, Unix毫秒
 
-	Operation OperationReceipt `json:"operation"`        // 本次操作回执
-	Change    *OrderChange     `json:"change,omitempty"` // 订单变更结果
+	Operation OperationReceipt `json:"operation"` // 成功操作回执
+	Change    *OrderChange     `json:"change"`    // 订单变更结果
 }
 
-// OperationReceipt 游戏订单操作回执
+// OperationReceipt 记录成功操作的幂等信息
 type OperationReceipt struct {
-	OrderOperationID uuid.UUID `json:"order_operation_id"` // 本次订单操作唯一标识
-	RequestHash      string    `json:"request_hash"`       // 请求参数摘要
-
-	OperationType   operationpb.OrderOperationType   `json:"operation_type"`   // 操作类型
-	OperationStatus operationpb.OrderOperationStatus `json:"operation_status"` // 操作状态
-	ErrorCode       operationpb.OperationErrorCode   `json:"error_code"`       // 操作错误码
+	OrderOperationID uuid.UUID                      `json:"order_operation_id"` // 本次订单操作唯一标识
+	RequestHash      string                         `json:"request_hash"`       // 请求参数摘要
+	OperationType    operationpb.OrderOperationType `json:"operation_type"`     // 操作类型
 
 	PreviousOperationID *uuid.UUID `json:"previous_operation_id,omitempty"` // 操作前的有效操作ID
 	TargetOperationID   *uuid.UUID `json:"target_operation_id,omitempty"`   // 关联的目标操作ID
@@ -114,39 +111,11 @@ func (e OrderEvent) validate() error {
 		return fmt.Errorf("event: invalid operation type")
 	}
 
-	// 校验操作结果与订单变更的一致性
-	switch e.Operation.OperationStatus {
-	// 操作成功
-	case operationpb.OrderOperationStatus_ORDER_OPERATION_STATUS_SUCCEEDED:
-		if e.Change == nil {
-			return fmt.Errorf("event: successful operation requires order change")
-		}
-
-		// 成功操作不允许携带错误码
-		if e.Operation.ErrorCode != operationpb.OperationErrorCode_OPERATION_ERROR_CODE_UNSPECIFIED {
-			return fmt.Errorf("event: successful operation cannot contain error code")
-		}
-
-	// 永久业务拒绝
-	case operationpb.OrderOperationStatus_ORDER_OPERATION_STATUS_REJECTED:
-		if e.Change != nil {
-			return fmt.Errorf("event: rejected operation cannot change order")
-		}
-
-		// 拒绝操作必须携带具体错误码
-		if e.Operation.ErrorCode == operationpb.OperationErrorCode_OPERATION_ERROR_CODE_UNSPECIFIED {
-			return fmt.Errorf("event: rejected operation requires error code")
-		}
-
-		// 永久业务拒绝仅记录操作回执, 无需校验订单变更
-		return nil
-
-	// 不支持的操作状态
-	default:
-		return fmt.Errorf("event: invalid operation status")
+	// 只有成功改变订单的操作才能生成事件
+	if e.Change == nil {
+		return fmt.Errorf("event: missing order change")
 	}
 
-	// 校验订单变更信息
 	if e.Change.Version <= 0 {
 		return fmt.Errorf("event: invalid order version")
 	}

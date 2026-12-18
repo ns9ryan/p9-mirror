@@ -28,6 +28,11 @@ func TestCreateOrderEvent(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// 成功回执不再携带操作状态和错误码
+	if bytes.Contains(data, []byte(`"operation_status"`)) || bytes.Contains(data, []byte(`"error_code"`)) {
+		t.Fatal("unexpected result fields in order event")
+	}
+
 	// 验证编解码前后的数据一致性
 	if !reflect.DeepEqual(event, decoded) {
 		t.Fatalf("decoded event mismatch: %+v", decoded)
@@ -121,34 +126,30 @@ func TestOrderChangeEvent(t *testing.T) {
 	}
 }
 
-// TestRejectedOrderEvent 测试永久业务拒绝事件仅记录操作回执
-func TestRejectedOrderEvent(t *testing.T) {
-	event := newTestCreateOrderEvent()
-
-	// 模拟订单已存在导致创建操作被拒绝
-	event.Operation.OperationStatus = operationpb.OrderOperationStatus_ORDER_OPERATION_STATUS_REJECTED   // 永久业务拒绝
-	event.Operation.ErrorCode = operationpb.OperationErrorCode_OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS // 订单已存在
-	event.Change = nil
-
-	// 编解码拒绝事件
-	data, err := Encode(event)
+// TestDecodeMissingChange 测试缺少订单变更的事件不能用于恢复订单
+func TestDecodeMissingChange(t *testing.T) {
+	data, err := Encode(newTestCreateOrderEvent())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	decoded, err := Decode(data)
+	// 删除整个字段, 与change为null的场景区分
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+
+	delete(fields, "change")
+
+	// 重新编码缺少订单变更的事件
+	data, err = json.Marshal(fields)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	// 验证编解码前后的数据一致性
-	if !reflect.DeepEqual(event, decoded) {
-		t.Fatalf("decoded event mismatch: %+v", decoded)
-	}
-
-	// 永久业务拒绝事件不应包含订单变更数据
-	if bytes.Contains(data, []byte(`"change"`)) {
-		t.Fatal("rejected event must not contain order change")
+	// 缺少订单变更时必须解码失败
+	if _, err := Decode(data); err == nil {
+		t.Fatal("expected missing order change to be rejected")
 	}
 }
 
@@ -183,7 +184,7 @@ func TestInvalidOrderEvent(t *testing.T) {
 			},
 		},
 		{
-			name: "missing successful order change",
+			name: "null order change",
 			change: func(e *OrderEvent) {
 				e.Change = nil
 			},
@@ -198,14 +199,6 @@ func TestInvalidOrderEvent(t *testing.T) {
 			name: "invalid create version",
 			change: func(e *OrderEvent) {
 				e.Change.Version = 2
-			},
-		},
-		{
-			name: "rejected operation with order change",
-			change: func(e *OrderEvent) {
-				// 永久业务拒绝不允许包含订单变更
-				e.Operation.OperationStatus = operationpb.OrderOperationStatus_ORDER_OPERATION_STATUS_REJECTED
-				e.Operation.ErrorCode = operationpb.OperationErrorCode_OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS
 			},
 		},
 	}
@@ -249,10 +242,9 @@ func newTestCreateOrderEvent() OrderEvent {
 
 		// 本次操作回执
 		Operation: OperationReceipt{
-			OrderOperationID: orderOperationID,                                                  // 本次订单操作唯一标识
-			RequestHash:      "test-request-hash",                                               // 请求参数摘要
-			OperationType:    operationpb.OrderOperationType_ORDER_OPERATION_TYPE_CREATE_ORDER,  // 创建订单
-			OperationStatus:  operationpb.OrderOperationStatus_ORDER_OPERATION_STATUS_SUCCEEDED, // 操作成功
+			OrderOperationID: orderOperationID,                                                 // 本次订单操作唯一标识
+			RequestHash:      "test-request-hash",                                              // 请求参数摘要
+			OperationType:    operationpb.OrderOperationType_ORDER_OPERATION_TYPE_CREATE_ORDER, // 创建订单
 		},
 
 		// 订单变更结果

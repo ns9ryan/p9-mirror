@@ -87,7 +87,7 @@ func (MemberGameOrder) Fields() []ent.Field {
 			SchemaType(map[string]string{
 				dialect.Postgres: "smallint",
 			}).
-			Comment("订单状态: 1待结算, 2已结算, 3已取消, 4已作废"),
+			Comment("订单状态: 1待结算, 2已结算, 3已取消"),
 
 		// ==================== 钱包关联 ====================
 
