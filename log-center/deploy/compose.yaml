@@ -1,0 +1,11 @@
+name: log-center
+
+services:
+  rpc:
+    stop_grace_period: 40s
+    image: ${DOCKER_REPO:-192.168.10.220:5000/p9}/log-center-rpc:${VERSION:-1.0.0}
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ../rpc/etc/log_center.yaml:/app/etc/log_center.yaml:ro
+    command: ["-f", "/app/etc/log_center.yaml"]

@@ -1,0 +1,8 @@
+/log_center_api
+/log_center_rpc
+/log_center_api.exe
+/log_center_rpc.exe
+/deploy/.env
+/logs/
+/api/logs/
+/rpc/logs/
