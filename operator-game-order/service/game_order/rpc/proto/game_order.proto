@@ -20,13 +20,13 @@ service GameOrder {
   // 按顺序执行单个订单的操作
   rpc ExecuteOrderOperations(game_order_order.ExecuteOrderOperationsRequest) returns (game_order_operation.ExecuteOrderOperationsResponse);
 
-  // 批量执行订单操作，全部参数校验通过后按订单分发
+  // 批量执行订单操作, 全部参数校验通过后按订单分发
   rpc BatchExecuteOrderOperations(game_order_order.BatchExecuteOrderOperationsRequest) returns (game_order_operation.BatchExecuteOrderOperationsResponse);
 
   // 查询订单当前可靠状态
   rpc GetOrder(game_order_order.GetOrderRequest) returns (game_order_order.GetOrderResponse);
 
-  // 批量查询订单，按请求顺序返回
+  // 批量查询订单, 按请求顺序返回
   rpc BatchGetOrders(game_order_order.BatchGetOrdersRequest) returns (game_order_order.BatchGetOrdersResponse);
 
   // 查询会员游戏明细列表
