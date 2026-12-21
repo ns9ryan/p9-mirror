@@ -1,4 +1,3 @@
-
 syntax = "proto3";
 
 package game_order_order;
@@ -9,7 +8,7 @@ option go_package = "oa.98ent.com/p9/operator-game-order/service/game_order/rpc/
 
 // 会员游戏订单状态
 enum OrderStatus {
-  // 无效值, 不对应实际订单状态
+  // 未指定
   ORDER_STATUS_UNSPECIFIED = 0;
 
   // 待结算
@@ -18,100 +17,155 @@ enum OrderStatus {
   ORDER_STATUS_SETTLED = 2;
   // 已取消
   ORDER_STATUS_CANCELED = 3;
-  // 已作废, 创建操作已被系统补偿
-  ORDER_STATUS_VOIDED = 4;
+}
+
+
+// ==================== 订单写入请求 ====================
+
+// 单订单写入请求, 整组作为一条消息交给订单 Actor 顺序执行
+message ExecuteOrderOperationsRequest {
+  // P9 内部订单号, 厅内唯一
+  string order_no = 1;
+  // 预期订单版本, 首项为创建投注时不传, 其他情况必传且大于 0
+  optional int64 expected_version = 2;
+  // 操作列表, 按业务顺序传入 1-10 项
+  repeated OrderOperation operations = 3;
+}
+
+// 批量订单写入请求, 任一参数错误则整批拒绝
+message BatchExecuteOrderOperationsRequest {
+  // 订单组列表, 1-100 组, 订单号不可重复, 操作总数不超过 100 项
+  repeated ExecuteOrderOperationsRequest orders = 1;
+}
+
+// 单项订单操作, 必须且只能选择一种操作
+message OrderOperation {
+  oneof action {
+    // 创建投注
+    CreateOrder create_order = 1;
+    // 结算
+    SettleOrder settle_order = 2;
+    // 取消投注
+    CancelBet cancel_bet = 3;
+    // 结算回滚
+    RollbackSettlement rollback_settlement = 4;
+    // 恢复投注
+    RestoreBet restore_bet = 5;
+  }
 }
 
 
 // ==================== 订单创建 ====================
 
-// 创建会员游戏明细请求
-message CreateOrderRequest {
-  // 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-  string order_operation_id = 1;
-  // P9 内部订单号, 由 API 团队生成, operator 内唯一
-  string order_no = 2;
+// 创建投注, 订单初始状态为待结算
+message CreateOrder {
   // CRM 会员全局唯一标识, UUID
-  string member_global_id = 3;
+  string member_global_id = 1;
 
   // 游戏厂商编码
-  string provider_code = 4;
+  string provider_code = 2;
   // 游戏分类编码
-  string category_code = 5;
+  string category_code = 3;
   // 游戏编码
-  string game_code = 6;
-  // 游戏局号, 允许为空
-  optional string game_round_no = 7;
+  string game_code = 4;
+  // 游戏局号, 厂商未提供时不传
+  optional string game_round_no = 5;
 
-  // 投注金额, 币种最小单位, 允许为 0
-  int64 bet_amount = 8;
-  // GameBet 钱包操作唯一标识, UUID, 无对应钱包操作时不传
-  optional string game_bet_operation_id = 9;
-
+  // 投注金额, 币种最小单位, 必传且允许为 0
+  optional int64 bet_amount = 6;
+  // GameBet 钱包操作 ID, UUID, 有对应钱包操作时必传
+  optional string game_bet_operation_id = 7;
   // 投注时间, Unix 毫秒时间戳
-  int64 bet_at = 10;
-}
-
-// 批量创建会员游戏明细请求
-message BatchCreateOrdersRequest {
-  // 创建订单请求列表, 每项使用独立的 order_operation_id
-  repeated CreateOrderRequest requests = 1;
+  int64 bet_at = 8;
 }
 
 
 // ==================== 订单结算 ====================
 
-// 结算会员游戏明细请求
-message SettleOrderRequest {
-  // 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-  string order_operation_id = 1;
-  // P9 内部订单号
-  string order_no = 2;
-
-  // 会员净输赢, 正数盈利, 负数亏损, 0 表示无输赢, 币种最小单位
-  int64 member_win_loss = 3;
+// 订单结算, 仅允许待结算订单转为已结算
+message SettleOrder {
+  // 会员净输赢, 币种最小单位, 必传, 正数盈利, 负数亏损, 0 表示无输赢
+  optional int64 member_win_loss = 1;
   // 结算时间, Unix 毫秒时间戳
-  int64 settled_at = 4;
-}
-
-// 批量结算会员游戏明细请求
-message BatchSettleOrdersRequest {
-  // 结算请求列表, 每项使用独立的 order_operation_id
-  repeated SettleOrderRequest requests = 1;
+  int64 settled_at = 2;
 }
 
 
-// ==================== 下注取消 ====================
+// ==================== 订单状态调整 ====================
 
-// 取消待结算订单请求
-message CancelBetRequest {
-  // 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-  string order_operation_id = 1;
+// 取消投注, 仅允许待结算订单转为已取消
+message CancelBet {}
+
+// 结算回滚, 已结算订单恢复为待结算并清空净输赢和结算时间
+message RollbackSettlement {}
+
+// 恢复投注, 已取消订单恢复为待结算
+message RestoreBet {}
+
+
+// ==================== 当前订单查询 ====================
+
+// 订单查询结果
+enum OrderQueryResult {
+  // 未指定
+  ORDER_QUERY_RESULT_UNSPECIFIED = 0;
+
+  // 已取得订单最新可靠状态
+  ORDER_QUERY_RESULT_FOUND = 1;
+  // 已确认订单不存在
+  ORDER_QUERY_RESULT_NOT_FOUND = 2;
+  // 暂时无法确认订单是否存在或状态是否最新, 稍后重查
+  ORDER_QUERY_RESULT_UNKNOWN = 3;
+}
+
+// 单笔订单查询请求
+message GetOrderRequest {
   // P9 内部订单号
-  string order_no = 2;
+  string order_no = 1;
 }
 
-// 批量取消待结算订单请求
-message BatchCancelBetsRequest {
-  // 下注取消请求列表, 每项使用独立的 order_operation_id
-  repeated CancelBetRequest requests = 1;
-}
-
-
-// ==================== 结算回滚 ====================
-
-// 回滚已结算订单请求
-message RollbackSettlementRequest {
-  // 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-  string order_operation_id = 1;
+// 单笔订单查询响应, 批量查询复用该结构
+message GetOrderResponse {
   // P9 内部订单号
-  string order_no = 2;
-  // 被回滚的原结算操作唯一标识, UUID
-  string target_settlement_operation_id = 3;
+  string order_no = 1;
+  // 查询结果
+  OrderQueryResult result = 2;
+  // 当前订单信息, 仅 FOUND 时返回
+  OrderInfo order = 3;
 }
 
-// 批量回滚结算请求
-message BatchRollbackSettlementsRequest {
-  // 结算回滚请求列表, 每项使用独立的 order_operation_id
-  repeated RollbackSettlementRequest requests = 1;
+// 订单当前可靠状态
+message OrderInfo {
+  // CRM 会员全局唯一标识, UUID
+  string member_global_id = 1;
+
+  // 投注金额, 币种最小单位
+  int64 bet_amount = 2;
+  // GameBet 钱包操作 ID, 无对应钱包操作时为空
+  optional string game_bet_operation_id = 3;
+
+  // 当前订单状态
+  OrderStatus status = 4;
+  // 会员净输赢, 币种最小单位, 仅已结算时返回, 允许为 0
+  optional int64 member_win_loss = 5;
+  // 结算时间, Unix 毫秒时间戳, 仅已结算时返回
+  optional int64 settled_at = 6;
+
+  // 当前订单版本, 创建成功后为 1, 每次变更成功后递增 1
+  int64 version = 7;
+}
+
+
+// ==================== 批量订单查询 ====================
+
+// 批量订单查询请求
+message BatchGetOrdersRequest {
+  // P9 内部订单号列表, 允许重复, 去重前为 1-100 项
+  repeated string order_nos = 1;
+}
+
+// 批量订单查询响应
+message BatchGetOrdersResponse {
+  // 与请求的数量和顺序一致, 重复订单号复用同一查询结果
+  repeated GetOrderResponse results = 1;
 }

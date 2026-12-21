@@ -19,30 +19,14 @@ import (
 
 type (
 	GameOrder interface {
-		// 创建会员游戏明细
-		CreateOrder(ctx context.Context, in *orderpb.CreateOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
-		// 批量创建会员游戏明细
-		BatchCreateOrders(ctx context.Context, in *orderpb.BatchCreateOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
-		// 结算会员游戏明细
-		SettleOrder(ctx context.Context, in *orderpb.SettleOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
-		// 批量结算会员游戏明细
-		BatchSettleOrders(ctx context.Context, in *orderpb.BatchSettleOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
-		// 取消待结算订单
-		CancelBet(ctx context.Context, in *orderpb.CancelBetRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
-		// 批量取消待结算订单
-		BatchCancelBets(ctx context.Context, in *orderpb.BatchCancelBetsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
-		// 回滚已结算订单
-		RollbackSettlement(ctx context.Context, in *orderpb.RollbackSettlementRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
-		// 批量回滚结算
-		BatchRollbackSettlements(ctx context.Context, in *orderpb.BatchRollbackSettlementsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
-		// 补偿指定订单操作
-		CompensateOperation(ctx context.Context, in *operationpb.CompensateOperationRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error)
-		// 批量补偿订单操作
-		BatchCompensateOperations(ctx context.Context, in *operationpb.BatchCompensateOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error)
-		// 查询订单操作结果
-		GetOperation(ctx context.Context, in *operationpb.GetOperationRequest, opts ...grpc.CallOption) (*operationpb.GetOperationResponse, error)
-		// 批量查询订单操作结果
-		BatchGetOperations(ctx context.Context, in *operationpb.BatchGetOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchGetOperationsResponse, error)
+		// 按顺序执行单个订单的操作
+		ExecuteOrderOperations(ctx context.Context, in *orderpb.ExecuteOrderOperationsRequest, opts ...grpc.CallOption) (*operationpb.ExecuteOrderOperationsResponse, error)
+		// 批量执行订单操作，全部参数校验通过后按订单分发
+		BatchExecuteOrderOperations(ctx context.Context, in *orderpb.BatchExecuteOrderOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchExecuteOrderOperationsResponse, error)
+		// 查询订单当前可靠状态
+		GetOrder(ctx context.Context, in *orderpb.GetOrderRequest, opts ...grpc.CallOption) (*orderpb.GetOrderResponse, error)
+		// 批量查询订单，按请求顺序返回
+		BatchGetOrders(ctx context.Context, in *orderpb.BatchGetOrdersRequest, opts ...grpc.CallOption) (*orderpb.BatchGetOrdersResponse, error)
 		// 查询会员游戏明细列表
 		ListOrders(ctx context.Context, in *listpb.ListOrdersRequest, opts ...grpc.CallOption) (*listpb.ListOrdersResponse, error)
 	}
@@ -58,76 +42,28 @@ func NewGameOrder(cli zrpc.Client) GameOrder {
 	}
 }
 
-// 创建会员游戏明细
-func (m *defaultGameOrder) CreateOrder(ctx context.Context, in *orderpb.CreateOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+// 按顺序执行单个订单的操作
+func (m *defaultGameOrder) ExecuteOrderOperations(ctx context.Context, in *orderpb.ExecuteOrderOperationsRequest, opts ...grpc.CallOption) (*operationpb.ExecuteOrderOperationsResponse, error) {
 	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.CreateOrder(ctx, in, opts...)
+	return client.ExecuteOrderOperations(ctx, in, opts...)
 }
 
-// 批量创建会员游戏明细
-func (m *defaultGameOrder) BatchCreateOrders(ctx context.Context, in *orderpb.BatchCreateOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+// 批量执行订单操作，全部参数校验通过后按订单分发
+func (m *defaultGameOrder) BatchExecuteOrderOperations(ctx context.Context, in *orderpb.BatchExecuteOrderOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchExecuteOrderOperationsResponse, error) {
 	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.BatchCreateOrders(ctx, in, opts...)
+	return client.BatchExecuteOrderOperations(ctx, in, opts...)
 }
 
-// 结算会员游戏明细
-func (m *defaultGameOrder) SettleOrder(ctx context.Context, in *orderpb.SettleOrderRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
+// 查询订单当前可靠状态
+func (m *defaultGameOrder) GetOrder(ctx context.Context, in *orderpb.GetOrderRequest, opts ...grpc.CallOption) (*orderpb.GetOrderResponse, error) {
 	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.SettleOrder(ctx, in, opts...)
+	return client.GetOrder(ctx, in, opts...)
 }
 
-// 批量结算会员游戏明细
-func (m *defaultGameOrder) BatchSettleOrders(ctx context.Context, in *orderpb.BatchSettleOrdersRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
+// 批量查询订单，按请求顺序返回
+func (m *defaultGameOrder) BatchGetOrders(ctx context.Context, in *orderpb.BatchGetOrdersRequest, opts ...grpc.CallOption) (*orderpb.BatchGetOrdersResponse, error) {
 	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.BatchSettleOrders(ctx, in, opts...)
-}
-
-// 取消待结算订单
-func (m *defaultGameOrder) CancelBet(ctx context.Context, in *orderpb.CancelBetRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.CancelBet(ctx, in, opts...)
-}
-
-// 批量取消待结算订单
-func (m *defaultGameOrder) BatchCancelBets(ctx context.Context, in *orderpb.BatchCancelBetsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.BatchCancelBets(ctx, in, opts...)
-}
-
-// 回滚已结算订单
-func (m *defaultGameOrder) RollbackSettlement(ctx context.Context, in *orderpb.RollbackSettlementRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.RollbackSettlement(ctx, in, opts...)
-}
-
-// 批量回滚结算
-func (m *defaultGameOrder) BatchRollbackSettlements(ctx context.Context, in *orderpb.BatchRollbackSettlementsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.BatchRollbackSettlements(ctx, in, opts...)
-}
-
-// 补偿指定订单操作
-func (m *defaultGameOrder) CompensateOperation(ctx context.Context, in *operationpb.CompensateOperationRequest, opts ...grpc.CallOption) (*operationpb.OperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.CompensateOperation(ctx, in, opts...)
-}
-
-// 批量补偿订单操作
-func (m *defaultGameOrder) BatchCompensateOperations(ctx context.Context, in *operationpb.BatchCompensateOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchOperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.BatchCompensateOperations(ctx, in, opts...)
-}
-
-// 查询订单操作结果
-func (m *defaultGameOrder) GetOperation(ctx context.Context, in *operationpb.GetOperationRequest, opts ...grpc.CallOption) (*operationpb.GetOperationResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.GetOperation(ctx, in, opts...)
-}
-
-// 批量查询订单操作结果
-func (m *defaultGameOrder) BatchGetOperations(ctx context.Context, in *operationpb.BatchGetOperationsRequest, opts ...grpc.CallOption) (*operationpb.BatchGetOperationsResponse, error) {
-	client := gameorderrpc.NewGameOrderClient(m.cli.Conn())
-	return client.BatchGetOperations(ctx, in, opts...)
+	return client.BatchGetOrders(ctx, in, opts...)
 }
 
 // 查询会员游戏明细列表

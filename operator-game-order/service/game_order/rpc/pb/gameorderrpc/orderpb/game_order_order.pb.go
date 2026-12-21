@@ -25,7 +25,7 @@ const (
 type OrderStatus int32
 
 const (
-	// 无效值, 不对应实际订单状态
+	// 未指定
 	OrderStatus_ORDER_STATUS_UNSPECIFIED OrderStatus = 0
 	// 待结算
 	OrderStatus_ORDER_STATUS_PENDING_SETTLEMENT OrderStatus = 1
@@ -33,8 +33,6 @@ const (
 	OrderStatus_ORDER_STATUS_SETTLED OrderStatus = 2
 	// 已取消
 	OrderStatus_ORDER_STATUS_CANCELED OrderStatus = 3
-	// 已作废, 创建操作已被系统补偿
-	OrderStatus_ORDER_STATUS_VOIDED OrderStatus = 4
 )
 
 // Enum value maps for OrderStatus.
@@ -44,14 +42,12 @@ var (
 		1: "ORDER_STATUS_PENDING_SETTLEMENT",
 		2: "ORDER_STATUS_SETTLED",
 		3: "ORDER_STATUS_CANCELED",
-		4: "ORDER_STATUS_VOIDED",
 	}
 	OrderStatus_value = map[string]int32{
 		"ORDER_STATUS_UNSPECIFIED":        0,
 		"ORDER_STATUS_PENDING_SETTLEMENT": 1,
 		"ORDER_STATUS_SETTLED":            2,
 		"ORDER_STATUS_CANCELED":           3,
-		"ORDER_STATUS_VOIDED":             4,
 	}
 )
 
@@ -82,47 +78,90 @@ func (OrderStatus) EnumDescriptor() ([]byte, []int) {
 	return file_types_game_order_order_proto_rawDescGZIP(), []int{0}
 }
 
-// 创建会员游戏明细请求
-type CreateOrderRequest struct {
+// 订单查询结果
+type OrderQueryResult int32
+
+const (
+	// 未指定
+	OrderQueryResult_ORDER_QUERY_RESULT_UNSPECIFIED OrderQueryResult = 0
+	// 已取得订单最新可靠状态
+	OrderQueryResult_ORDER_QUERY_RESULT_FOUND OrderQueryResult = 1
+	// 已确认订单不存在
+	OrderQueryResult_ORDER_QUERY_RESULT_NOT_FOUND OrderQueryResult = 2
+	// 暂时无法确认订单是否存在或状态是否最新, 稍后重查
+	OrderQueryResult_ORDER_QUERY_RESULT_UNKNOWN OrderQueryResult = 3
+)
+
+// Enum value maps for OrderQueryResult.
+var (
+	OrderQueryResult_name = map[int32]string{
+		0: "ORDER_QUERY_RESULT_UNSPECIFIED",
+		1: "ORDER_QUERY_RESULT_FOUND",
+		2: "ORDER_QUERY_RESULT_NOT_FOUND",
+		3: "ORDER_QUERY_RESULT_UNKNOWN",
+	}
+	OrderQueryResult_value = map[string]int32{
+		"ORDER_QUERY_RESULT_UNSPECIFIED": 0,
+		"ORDER_QUERY_RESULT_FOUND":       1,
+		"ORDER_QUERY_RESULT_NOT_FOUND":   2,
+		"ORDER_QUERY_RESULT_UNKNOWN":     3,
+	}
+)
+
+func (x OrderQueryResult) Enum() *OrderQueryResult {
+	p := new(OrderQueryResult)
+	*p = x
+	return p
+}
+
+func (x OrderQueryResult) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OrderQueryResult) Descriptor() protoreflect.EnumDescriptor {
+	return file_types_game_order_order_proto_enumTypes[1].Descriptor()
+}
+
+func (OrderQueryResult) Type() protoreflect.EnumType {
+	return &file_types_game_order_order_proto_enumTypes[1]
+}
+
+func (x OrderQueryResult) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OrderQueryResult.Descriptor instead.
+func (OrderQueryResult) EnumDescriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{1}
+}
+
+// 单订单写入请求, 整组作为一条消息交给订单 Actor 顺序执行
+type ExecuteOrderOperationsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// P9 内部订单号, 由 API 团队生成, operator 内唯一
-	OrderNo string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	// CRM 会员全局唯一标识, UUID
-	MemberGlobalId string `protobuf:"bytes,3,opt,name=member_global_id,json=memberGlobalId,proto3" json:"member_global_id,omitempty"`
-	// 游戏厂商编码
-	ProviderCode string `protobuf:"bytes,4,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`
-	// 游戏分类编码
-	CategoryCode string `protobuf:"bytes,5,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`
-	// 游戏编码
-	GameCode string `protobuf:"bytes,6,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`
-	// 游戏局号, 允许为空
-	GameRoundNo *string `protobuf:"bytes,7,opt,name=game_round_no,json=gameRoundNo,proto3,oneof" json:"game_round_no,omitempty"`
-	// 投注金额, 币种最小单位, 允许为 0
-	BetAmount int64 `protobuf:"varint,8,opt,name=bet_amount,json=betAmount,proto3" json:"bet_amount,omitempty"`
-	// GameBet 钱包操作唯一标识, UUID, 无对应钱包操作时不传
-	GameBetOperationId *string `protobuf:"bytes,9,opt,name=game_bet_operation_id,json=gameBetOperationId,proto3,oneof" json:"game_bet_operation_id,omitempty"`
-	// 投注时间, Unix 毫秒时间戳
-	BetAt         int64 `protobuf:"varint,10,opt,name=bet_at,json=betAt,proto3" json:"bet_at,omitempty"`
+	// P9 内部订单号, 厅内唯一
+	OrderNo string `protobuf:"bytes,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	// 预期订单版本, 首项为创建投注时不传, 其他情况必传且大于 0
+	ExpectedVersion *int64 `protobuf:"varint,2,opt,name=expected_version,json=expectedVersion,proto3,oneof" json:"expected_version,omitempty"`
+	// 操作列表, 按业务顺序传入 1-10 项
+	Operations    []*OrderOperation `protobuf:"bytes,3,rep,name=operations,proto3" json:"operations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateOrderRequest) Reset() {
-	*x = CreateOrderRequest{}
+func (x *ExecuteOrderOperationsRequest) Reset() {
+	*x = ExecuteOrderOperationsRequest{}
 	mi := &file_types_game_order_order_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateOrderRequest) String() string {
+func (x *ExecuteOrderOperationsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateOrderRequest) ProtoMessage() {}
+func (*ExecuteOrderOperationsRequest) ProtoMessage() {}
 
-func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
+func (x *ExecuteOrderOperationsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_order_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -134,157 +173,349 @@ func (x *CreateOrderRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateOrderRequest.ProtoReflect.Descriptor instead.
-func (*CreateOrderRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ExecuteOrderOperationsRequest.ProtoReflect.Descriptor instead.
+func (*ExecuteOrderOperationsRequest) Descriptor() ([]byte, []int) {
 	return file_types_game_order_order_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *CreateOrderRequest) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *CreateOrderRequest) GetOrderNo() string {
+func (x *ExecuteOrderOperationsRequest) GetOrderNo() string {
 	if x != nil {
 		return x.OrderNo
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetMemberGlobalId() string {
+func (x *ExecuteOrderOperationsRequest) GetExpectedVersion() int64 {
+	if x != nil && x.ExpectedVersion != nil {
+		return *x.ExpectedVersion
+	}
+	return 0
+}
+
+func (x *ExecuteOrderOperationsRequest) GetOperations() []*OrderOperation {
+	if x != nil {
+		return x.Operations
+	}
+	return nil
+}
+
+// 批量订单写入请求, 任一参数错误则整批拒绝
+type BatchExecuteOrderOperationsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 订单组列表, 1-100 组, 订单号不可重复, 操作总数不超过 100 项
+	Orders        []*ExecuteOrderOperationsRequest `protobuf:"bytes,1,rep,name=orders,proto3" json:"orders,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchExecuteOrderOperationsRequest) Reset() {
+	*x = BatchExecuteOrderOperationsRequest{}
+	mi := &file_types_game_order_order_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchExecuteOrderOperationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchExecuteOrderOperationsRequest) ProtoMessage() {}
+
+func (x *BatchExecuteOrderOperationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchExecuteOrderOperationsRequest.ProtoReflect.Descriptor instead.
+func (*BatchExecuteOrderOperationsRequest) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BatchExecuteOrderOperationsRequest) GetOrders() []*ExecuteOrderOperationsRequest {
+	if x != nil {
+		return x.Orders
+	}
+	return nil
+}
+
+// 单项订单操作, 必须且只能选择一种操作
+type OrderOperation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Action:
+	//
+	//	*OrderOperation_CreateOrder
+	//	*OrderOperation_SettleOrder
+	//	*OrderOperation_CancelBet
+	//	*OrderOperation_RollbackSettlement
+	//	*OrderOperation_RestoreBet
+	Action        isOrderOperation_Action `protobuf_oneof:"action"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrderOperation) Reset() {
+	*x = OrderOperation{}
+	mi := &file_types_game_order_order_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderOperation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderOperation) ProtoMessage() {}
+
+func (x *OrderOperation) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderOperation.ProtoReflect.Descriptor instead.
+func (*OrderOperation) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *OrderOperation) GetAction() isOrderOperation_Action {
+	if x != nil {
+		return x.Action
+	}
+	return nil
+}
+
+func (x *OrderOperation) GetCreateOrder() *CreateOrder {
+	if x != nil {
+		if x, ok := x.Action.(*OrderOperation_CreateOrder); ok {
+			return x.CreateOrder
+		}
+	}
+	return nil
+}
+
+func (x *OrderOperation) GetSettleOrder() *SettleOrder {
+	if x != nil {
+		if x, ok := x.Action.(*OrderOperation_SettleOrder); ok {
+			return x.SettleOrder
+		}
+	}
+	return nil
+}
+
+func (x *OrderOperation) GetCancelBet() *CancelBet {
+	if x != nil {
+		if x, ok := x.Action.(*OrderOperation_CancelBet); ok {
+			return x.CancelBet
+		}
+	}
+	return nil
+}
+
+func (x *OrderOperation) GetRollbackSettlement() *RollbackSettlement {
+	if x != nil {
+		if x, ok := x.Action.(*OrderOperation_RollbackSettlement); ok {
+			return x.RollbackSettlement
+		}
+	}
+	return nil
+}
+
+func (x *OrderOperation) GetRestoreBet() *RestoreBet {
+	if x != nil {
+		if x, ok := x.Action.(*OrderOperation_RestoreBet); ok {
+			return x.RestoreBet
+		}
+	}
+	return nil
+}
+
+type isOrderOperation_Action interface {
+	isOrderOperation_Action()
+}
+
+type OrderOperation_CreateOrder struct {
+	// 创建投注
+	CreateOrder *CreateOrder `protobuf:"bytes,1,opt,name=create_order,json=createOrder,proto3,oneof"`
+}
+
+type OrderOperation_SettleOrder struct {
+	// 结算
+	SettleOrder *SettleOrder `protobuf:"bytes,2,opt,name=settle_order,json=settleOrder,proto3,oneof"`
+}
+
+type OrderOperation_CancelBet struct {
+	// 取消投注
+	CancelBet *CancelBet `protobuf:"bytes,3,opt,name=cancel_bet,json=cancelBet,proto3,oneof"`
+}
+
+type OrderOperation_RollbackSettlement struct {
+	// 结算回滚
+	RollbackSettlement *RollbackSettlement `protobuf:"bytes,4,opt,name=rollback_settlement,json=rollbackSettlement,proto3,oneof"`
+}
+
+type OrderOperation_RestoreBet struct {
+	// 恢复投注
+	RestoreBet *RestoreBet `protobuf:"bytes,5,opt,name=restore_bet,json=restoreBet,proto3,oneof"`
+}
+
+func (*OrderOperation_CreateOrder) isOrderOperation_Action() {}
+
+func (*OrderOperation_SettleOrder) isOrderOperation_Action() {}
+
+func (*OrderOperation_CancelBet) isOrderOperation_Action() {}
+
+func (*OrderOperation_RollbackSettlement) isOrderOperation_Action() {}
+
+func (*OrderOperation_RestoreBet) isOrderOperation_Action() {}
+
+// 创建投注, 订单初始状态为待结算
+type CreateOrder struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// CRM 会员全局唯一标识, UUID
+	MemberGlobalId string `protobuf:"bytes,1,opt,name=member_global_id,json=memberGlobalId,proto3" json:"member_global_id,omitempty"`
+	// 游戏厂商编码
+	ProviderCode string `protobuf:"bytes,2,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`
+	// 游戏分类编码
+	CategoryCode string `protobuf:"bytes,3,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`
+	// 游戏编码
+	GameCode string `protobuf:"bytes,4,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`
+	// 游戏局号, 厂商未提供时不传
+	GameRoundNo *string `protobuf:"bytes,5,opt,name=game_round_no,json=gameRoundNo,proto3,oneof" json:"game_round_no,omitempty"`
+	// 投注金额, 币种最小单位, 必传且允许为 0
+	BetAmount *int64 `protobuf:"varint,6,opt,name=bet_amount,json=betAmount,proto3,oneof" json:"bet_amount,omitempty"`
+	// GameBet 钱包操作 ID, UUID, 有对应钱包操作时必传
+	GameBetOperationId *string `protobuf:"bytes,7,opt,name=game_bet_operation_id,json=gameBetOperationId,proto3,oneof" json:"game_bet_operation_id,omitempty"`
+	// 投注时间, Unix 毫秒时间戳
+	BetAt         int64 `protobuf:"varint,8,opt,name=bet_at,json=betAt,proto3" json:"bet_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateOrder) Reset() {
+	*x = CreateOrder{}
+	mi := &file_types_game_order_order_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateOrder) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateOrder) ProtoMessage() {}
+
+func (x *CreateOrder) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateOrder.ProtoReflect.Descriptor instead.
+func (*CreateOrder) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CreateOrder) GetMemberGlobalId() string {
 	if x != nil {
 		return x.MemberGlobalId
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetProviderCode() string {
+func (x *CreateOrder) GetProviderCode() string {
 	if x != nil {
 		return x.ProviderCode
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetCategoryCode() string {
+func (x *CreateOrder) GetCategoryCode() string {
 	if x != nil {
 		return x.CategoryCode
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetGameCode() string {
+func (x *CreateOrder) GetGameCode() string {
 	if x != nil {
 		return x.GameCode
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetGameRoundNo() string {
+func (x *CreateOrder) GetGameRoundNo() string {
 	if x != nil && x.GameRoundNo != nil {
 		return *x.GameRoundNo
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetBetAmount() int64 {
-	if x != nil {
-		return x.BetAmount
+func (x *CreateOrder) GetBetAmount() int64 {
+	if x != nil && x.BetAmount != nil {
+		return *x.BetAmount
 	}
 	return 0
 }
 
-func (x *CreateOrderRequest) GetGameBetOperationId() string {
+func (x *CreateOrder) GetGameBetOperationId() string {
 	if x != nil && x.GameBetOperationId != nil {
 		return *x.GameBetOperationId
 	}
 	return ""
 }
 
-func (x *CreateOrderRequest) GetBetAt() int64 {
+func (x *CreateOrder) GetBetAt() int64 {
 	if x != nil {
 		return x.BetAt
 	}
 	return 0
 }
 
-// 批量创建会员游戏明细请求
-type BatchCreateOrdersRequest struct {
+// 订单结算, 仅允许待结算订单转为已结算
+type SettleOrder struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 创建订单请求列表, 每项使用独立的 order_operation_id
-	Requests      []*CreateOrderRequest `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BatchCreateOrdersRequest) Reset() {
-	*x = BatchCreateOrdersRequest{}
-	mi := &file_types_game_order_order_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchCreateOrdersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchCreateOrdersRequest) ProtoMessage() {}
-
-func (x *BatchCreateOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_order_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchCreateOrdersRequest.ProtoReflect.Descriptor instead.
-func (*BatchCreateOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_order_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *BatchCreateOrdersRequest) GetRequests() []*CreateOrderRequest {
-	if x != nil {
-		return x.Requests
-	}
-	return nil
-}
-
-// 结算会员游戏明细请求
-type SettleOrderRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// P9 内部订单号
-	OrderNo string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	// 会员净输赢, 正数盈利, 负数亏损, 0 表示无输赢, 币种最小单位
-	MemberWinLoss int64 `protobuf:"varint,3,opt,name=member_win_loss,json=memberWinLoss,proto3" json:"member_win_loss,omitempty"`
+	// 会员净输赢, 币种最小单位, 必传, 正数盈利, 负数亏损, 0 表示无输赢
+	MemberWinLoss *int64 `protobuf:"varint,1,opt,name=member_win_loss,json=memberWinLoss,proto3,oneof" json:"member_win_loss,omitempty"`
 	// 结算时间, Unix 毫秒时间戳
-	SettledAt     int64 `protobuf:"varint,4,opt,name=settled_at,json=settledAt,proto3" json:"settled_at,omitempty"`
+	SettledAt     int64 `protobuf:"varint,2,opt,name=settled_at,json=settledAt,proto3" json:"settled_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SettleOrderRequest) Reset() {
-	*x = SettleOrderRequest{}
-	mi := &file_types_game_order_order_proto_msgTypes[2]
+func (x *SettleOrder) Reset() {
+	*x = SettleOrder{}
+	mi := &file_types_game_order_order_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SettleOrderRequest) String() string {
+func (x *SettleOrder) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SettleOrderRequest) ProtoMessage() {}
+func (*SettleOrder) ProtoMessage() {}
 
-func (x *SettleOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_order_proto_msgTypes[2]
+func (x *SettleOrder) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -295,163 +526,46 @@ func (x *SettleOrderRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SettleOrderRequest.ProtoReflect.Descriptor instead.
-func (*SettleOrderRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_order_proto_rawDescGZIP(), []int{2}
+// Deprecated: Use SettleOrder.ProtoReflect.Descriptor instead.
+func (*SettleOrder) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *SettleOrderRequest) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *SettleOrderRequest) GetOrderNo() string {
-	if x != nil {
-		return x.OrderNo
-	}
-	return ""
-}
-
-func (x *SettleOrderRequest) GetMemberWinLoss() int64 {
-	if x != nil {
-		return x.MemberWinLoss
+func (x *SettleOrder) GetMemberWinLoss() int64 {
+	if x != nil && x.MemberWinLoss != nil {
+		return *x.MemberWinLoss
 	}
 	return 0
 }
 
-func (x *SettleOrderRequest) GetSettledAt() int64 {
+func (x *SettleOrder) GetSettledAt() int64 {
 	if x != nil {
 		return x.SettledAt
 	}
 	return 0
 }
 
-// 批量结算会员游戏明细请求
-type BatchSettleOrdersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 结算请求列表, 每项使用独立的 order_operation_id
-	Requests      []*SettleOrderRequest `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
+// 取消投注, 仅允许待结算订单转为已取消
+type CancelBet struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *BatchSettleOrdersRequest) Reset() {
-	*x = BatchSettleOrdersRequest{}
-	mi := &file_types_game_order_order_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchSettleOrdersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchSettleOrdersRequest) ProtoMessage() {}
-
-func (x *BatchSettleOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_order_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchSettleOrdersRequest.ProtoReflect.Descriptor instead.
-func (*BatchSettleOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_order_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *BatchSettleOrdersRequest) GetRequests() []*SettleOrderRequest {
-	if x != nil {
-		return x.Requests
-	}
-	return nil
-}
-
-// 取消待结算订单请求
-type CancelBetRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// P9 内部订单号
-	OrderNo       string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CancelBetRequest) Reset() {
-	*x = CancelBetRequest{}
-	mi := &file_types_game_order_order_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CancelBetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CancelBetRequest) ProtoMessage() {}
-
-func (x *CancelBetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_order_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CancelBetRequest.ProtoReflect.Descriptor instead.
-func (*CancelBetRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_order_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *CancelBetRequest) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *CancelBetRequest) GetOrderNo() string {
-	if x != nil {
-		return x.OrderNo
-	}
-	return ""
-}
-
-// 批量取消待结算订单请求
-type BatchCancelBetsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 下注取消请求列表, 每项使用独立的 order_operation_id
-	Requests      []*CancelBetRequest `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BatchCancelBetsRequest) Reset() {
-	*x = BatchCancelBetsRequest{}
+func (x *CancelBet) Reset() {
+	*x = CancelBet{}
 	mi := &file_types_game_order_order_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *BatchCancelBetsRequest) String() string {
+func (x *CancelBet) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*BatchCancelBetsRequest) ProtoMessage() {}
+func (*CancelBet) ProtoMessage() {}
 
-func (x *BatchCancelBetsRequest) ProtoReflect() protoreflect.Message {
+func (x *CancelBet) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_order_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -463,45 +577,32 @@ func (x *BatchCancelBetsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use BatchCancelBetsRequest.ProtoReflect.Descriptor instead.
-func (*BatchCancelBetsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CancelBet.ProtoReflect.Descriptor instead.
+func (*CancelBet) Descriptor() ([]byte, []int) {
 	return file_types_game_order_order_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *BatchCancelBetsRequest) GetRequests() []*CancelBetRequest {
-	if x != nil {
-		return x.Requests
-	}
-	return nil
+// 结算回滚, 已结算订单恢复为待结算并清空净输赢和结算时间
+type RollbackSettlement struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-// 回滚已结算订单请求
-type RollbackSettlementRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本次 Game Order 写操作唯一标识, UUID, 由 API 团队生成
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// P9 内部订单号
-	OrderNo string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	// 被回滚的原结算操作唯一标识, UUID
-	TargetSettlementOperationId string `protobuf:"bytes,3,opt,name=target_settlement_operation_id,json=targetSettlementOperationId,proto3" json:"target_settlement_operation_id,omitempty"`
-	unknownFields               protoimpl.UnknownFields
-	sizeCache                   protoimpl.SizeCache
-}
-
-func (x *RollbackSettlementRequest) Reset() {
-	*x = RollbackSettlementRequest{}
+func (x *RollbackSettlement) Reset() {
+	*x = RollbackSettlement{}
 	mi := &file_types_game_order_order_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RollbackSettlementRequest) String() string {
+func (x *RollbackSettlement) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RollbackSettlementRequest) ProtoMessage() {}
+func (*RollbackSettlement) ProtoMessage() {}
 
-func (x *RollbackSettlementRequest) ProtoReflect() protoreflect.Message {
+func (x *RollbackSettlement) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_order_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -513,56 +614,122 @@ func (x *RollbackSettlementRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RollbackSettlementRequest.ProtoReflect.Descriptor instead.
-func (*RollbackSettlementRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use RollbackSettlement.ProtoReflect.Descriptor instead.
+func (*RollbackSettlement) Descriptor() ([]byte, []int) {
 	return file_types_game_order_order_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *RollbackSettlementRequest) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
+// 恢复投注, 已取消订单恢复为待结算
+type RestoreBet struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RollbackSettlementRequest) GetOrderNo() string {
+func (x *RestoreBet) Reset() {
+	*x = RestoreBet{}
+	mi := &file_types_game_order_order_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreBet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreBet) ProtoMessage() {}
+
+func (x *RestoreBet) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreBet.ProtoReflect.Descriptor instead.
+func (*RestoreBet) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{7}
+}
+
+// 单笔订单查询请求
+type GetOrderRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// P9 内部订单号
+	OrderNo       string `protobuf:"bytes,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrderRequest) Reset() {
+	*x = GetOrderRequest{}
+	mi := &file_types_game_order_order_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrderRequest) ProtoMessage() {}
+
+func (x *GetOrderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrderRequest.ProtoReflect.Descriptor instead.
+func (*GetOrderRequest) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetOrderRequest) GetOrderNo() string {
 	if x != nil {
 		return x.OrderNo
 	}
 	return ""
 }
 
-func (x *RollbackSettlementRequest) GetTargetSettlementOperationId() string {
-	if x != nil {
-		return x.TargetSettlementOperationId
-	}
-	return ""
-}
-
-// 批量回滚结算请求
-type BatchRollbackSettlementsRequest struct {
+// 单笔订单查询响应, 批量查询复用该结构
+type GetOrderResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 结算回滚请求列表, 每项使用独立的 order_operation_id
-	Requests      []*RollbackSettlementRequest `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
+	// P9 内部订单号
+	OrderNo string `protobuf:"bytes,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	// 查询结果
+	Result OrderQueryResult `protobuf:"varint,2,opt,name=result,proto3,enum=game_order_order.OrderQueryResult" json:"result,omitempty"`
+	// 当前订单信息, 仅 FOUND 时返回
+	Order         *OrderInfo `protobuf:"bytes,3,opt,name=order,proto3" json:"order,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *BatchRollbackSettlementsRequest) Reset() {
-	*x = BatchRollbackSettlementsRequest{}
-	mi := &file_types_game_order_order_proto_msgTypes[7]
+func (x *GetOrderResponse) Reset() {
+	*x = GetOrderResponse{}
+	mi := &file_types_game_order_order_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *BatchRollbackSettlementsRequest) String() string {
+func (x *GetOrderResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*BatchRollbackSettlementsRequest) ProtoMessage() {}
+func (*GetOrderResponse) ProtoMessage() {}
 
-func (x *BatchRollbackSettlementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_order_proto_msgTypes[7]
+func (x *GetOrderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -573,14 +740,220 @@ func (x *BatchRollbackSettlementsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use BatchRollbackSettlementsRequest.ProtoReflect.Descriptor instead.
-func (*BatchRollbackSettlementsRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_order_proto_rawDescGZIP(), []int{7}
+// Deprecated: Use GetOrderResponse.ProtoReflect.Descriptor instead.
+func (*GetOrderResponse) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *BatchRollbackSettlementsRequest) GetRequests() []*RollbackSettlementRequest {
+func (x *GetOrderResponse) GetOrderNo() string {
 	if x != nil {
-		return x.Requests
+		return x.OrderNo
+	}
+	return ""
+}
+
+func (x *GetOrderResponse) GetResult() OrderQueryResult {
+	if x != nil {
+		return x.Result
+	}
+	return OrderQueryResult_ORDER_QUERY_RESULT_UNSPECIFIED
+}
+
+func (x *GetOrderResponse) GetOrder() *OrderInfo {
+	if x != nil {
+		return x.Order
+	}
+	return nil
+}
+
+// 订单当前可靠状态
+type OrderInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// CRM 会员全局唯一标识, UUID
+	MemberGlobalId string `protobuf:"bytes,1,opt,name=member_global_id,json=memberGlobalId,proto3" json:"member_global_id,omitempty"`
+	// 投注金额, 币种最小单位
+	BetAmount int64 `protobuf:"varint,2,opt,name=bet_amount,json=betAmount,proto3" json:"bet_amount,omitempty"`
+	// GameBet 钱包操作 ID, 无对应钱包操作时为空
+	GameBetOperationId *string `protobuf:"bytes,3,opt,name=game_bet_operation_id,json=gameBetOperationId,proto3,oneof" json:"game_bet_operation_id,omitempty"`
+	// 当前订单状态
+	Status OrderStatus `protobuf:"varint,4,opt,name=status,proto3,enum=game_order_order.OrderStatus" json:"status,omitempty"`
+	// 会员净输赢, 币种最小单位, 仅已结算时返回, 允许为 0
+	MemberWinLoss *int64 `protobuf:"varint,5,opt,name=member_win_loss,json=memberWinLoss,proto3,oneof" json:"member_win_loss,omitempty"`
+	// 结算时间, Unix 毫秒时间戳, 仅已结算时返回
+	SettledAt *int64 `protobuf:"varint,6,opt,name=settled_at,json=settledAt,proto3,oneof" json:"settled_at,omitempty"`
+	// 当前订单版本, 创建成功后为 1, 每次变更成功后递增 1
+	Version       int64 `protobuf:"varint,7,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrderInfo) Reset() {
+	*x = OrderInfo{}
+	mi := &file_types_game_order_order_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderInfo) ProtoMessage() {}
+
+func (x *OrderInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderInfo.ProtoReflect.Descriptor instead.
+func (*OrderInfo) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *OrderInfo) GetMemberGlobalId() string {
+	if x != nil {
+		return x.MemberGlobalId
+	}
+	return ""
+}
+
+func (x *OrderInfo) GetBetAmount() int64 {
+	if x != nil {
+		return x.BetAmount
+	}
+	return 0
+}
+
+func (x *OrderInfo) GetGameBetOperationId() string {
+	if x != nil && x.GameBetOperationId != nil {
+		return *x.GameBetOperationId
+	}
+	return ""
+}
+
+func (x *OrderInfo) GetStatus() OrderStatus {
+	if x != nil {
+		return x.Status
+	}
+	return OrderStatus_ORDER_STATUS_UNSPECIFIED
+}
+
+func (x *OrderInfo) GetMemberWinLoss() int64 {
+	if x != nil && x.MemberWinLoss != nil {
+		return *x.MemberWinLoss
+	}
+	return 0
+}
+
+func (x *OrderInfo) GetSettledAt() int64 {
+	if x != nil && x.SettledAt != nil {
+		return *x.SettledAt
+	}
+	return 0
+}
+
+func (x *OrderInfo) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+// 批量订单查询请求
+type BatchGetOrdersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// P9 内部订单号列表, 允许重复, 去重前为 1-100 项
+	OrderNos      []string `protobuf:"bytes,1,rep,name=order_nos,json=orderNos,proto3" json:"order_nos,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetOrdersRequest) Reset() {
+	*x = BatchGetOrdersRequest{}
+	mi := &file_types_game_order_order_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetOrdersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetOrdersRequest) ProtoMessage() {}
+
+func (x *BatchGetOrdersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetOrdersRequest.ProtoReflect.Descriptor instead.
+func (*BatchGetOrdersRequest) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *BatchGetOrdersRequest) GetOrderNos() []string {
+	if x != nil {
+		return x.OrderNos
+	}
+	return nil
+}
+
+// 批量订单查询响应
+type BatchGetOrdersResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 与请求的数量和顺序一致, 重复订单号复用同一查询结果
+	Results       []*GetOrderResponse `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetOrdersResponse) Reset() {
+	*x = BatchGetOrdersResponse{}
+	mi := &file_types_game_order_order_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetOrdersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetOrdersResponse) ProtoMessage() {}
+
+func (x *BatchGetOrdersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_order_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetOrdersResponse.ProtoReflect.Descriptor instead.
+func (*BatchGetOrdersResponse) Descriptor() ([]byte, []int) {
+	return file_types_game_order_order_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *BatchGetOrdersResponse) GetResults() []*GetOrderResponse {
+	if x != nil {
+		return x.Results
 	}
 	return nil
 }
@@ -589,49 +962,80 @@ var File_types_game_order_order_proto protoreflect.FileDescriptor
 
 const file_types_game_order_order_proto_rawDesc = "" +
 	"\n" +
-	"\x1ctypes/game_order_order.proto\x12\x10game_order_order\"\xb1\x03\n" +
-	"\x12CreateOrderRequest\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x02 \x01(\tR\aorderNo\x12(\n" +
-	"\x10member_global_id\x18\x03 \x01(\tR\x0ememberGlobalId\x12#\n" +
-	"\rprovider_code\x18\x04 \x01(\tR\fproviderCode\x12#\n" +
-	"\rcategory_code\x18\x05 \x01(\tR\fcategoryCode\x12\x1b\n" +
-	"\tgame_code\x18\x06 \x01(\tR\bgameCode\x12'\n" +
-	"\rgame_round_no\x18\a \x01(\tH\x00R\vgameRoundNo\x88\x01\x01\x12\x1d\n" +
+	"\x1ctypes/game_order_order.proto\x12\x10game_order_order\"\xc1\x01\n" +
+	"\x1dExecuteOrderOperationsRequest\x12\x19\n" +
+	"\border_no\x18\x01 \x01(\tR\aorderNo\x12.\n" +
+	"\x10expected_version\x18\x02 \x01(\x03H\x00R\x0fexpectedVersion\x88\x01\x01\x12@\n" +
 	"\n" +
-	"bet_amount\x18\b \x01(\x03R\tbetAmount\x126\n" +
-	"\x15game_bet_operation_id\x18\t \x01(\tH\x01R\x12gameBetOperationId\x88\x01\x01\x12\x15\n" +
-	"\x06bet_at\x18\n" +
-	" \x01(\x03R\x05betAtB\x10\n" +
-	"\x0e_game_round_noB\x18\n" +
-	"\x16_game_bet_operation_id\"\\\n" +
-	"\x18BatchCreateOrdersRequest\x12@\n" +
-	"\brequests\x18\x01 \x03(\v2$.game_order_order.CreateOrderRequestR\brequests\"\xa4\x01\n" +
-	"\x12SettleOrderRequest\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x02 \x01(\tR\aorderNo\x12&\n" +
-	"\x0fmember_win_loss\x18\x03 \x01(\x03R\rmemberWinLoss\x12\x1d\n" +
+	"operations\x18\x03 \x03(\v2 .game_order_order.OrderOperationR\n" +
+	"operationsB\x13\n" +
+	"\x11_expected_version\"m\n" +
+	"\"BatchExecuteOrderOperationsRequest\x12G\n" +
+	"\x06orders\x18\x01 \x03(\v2/.game_order_order.ExecuteOrderOperationsRequestR\x06orders\"\xfa\x02\n" +
+	"\x0eOrderOperation\x12B\n" +
+	"\fcreate_order\x18\x01 \x01(\v2\x1d.game_order_order.CreateOrderH\x00R\vcreateOrder\x12B\n" +
+	"\fsettle_order\x18\x02 \x01(\v2\x1d.game_order_order.SettleOrderH\x00R\vsettleOrder\x12<\n" +
 	"\n" +
-	"settled_at\x18\x04 \x01(\x03R\tsettledAt\"\\\n" +
-	"\x18BatchSettleOrdersRequest\x12@\n" +
-	"\brequests\x18\x01 \x03(\v2$.game_order_order.SettleOrderRequestR\brequests\"[\n" +
-	"\x10CancelBetRequest\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x02 \x01(\tR\aorderNo\"X\n" +
-	"\x16BatchCancelBetsRequest\x12>\n" +
-	"\brequests\x18\x01 \x03(\v2\".game_order_order.CancelBetRequestR\brequests\"\xa9\x01\n" +
-	"\x19RollbackSettlementRequest\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x02 \x01(\tR\aorderNo\x12C\n" +
-	"\x1etarget_settlement_operation_id\x18\x03 \x01(\tR\x1btargetSettlementOperationId\"j\n" +
-	"\x1fBatchRollbackSettlementsRequest\x12G\n" +
-	"\brequests\x18\x01 \x03(\v2+.game_order_order.RollbackSettlementRequestR\brequests*\x9e\x01\n" +
+	"cancel_bet\x18\x03 \x01(\v2\x1b.game_order_order.CancelBetH\x00R\tcancelBet\x12W\n" +
+	"\x13rollback_settlement\x18\x04 \x01(\v2$.game_order_order.RollbackSettlementH\x00R\x12rollbackSettlement\x12?\n" +
+	"\vrestore_bet\x18\x05 \x01(\v2\x1c.game_order_order.RestoreBetH\x00R\n" +
+	"restoreBetB\b\n" +
+	"\x06action\"\xf5\x02\n" +
+	"\vCreateOrder\x12(\n" +
+	"\x10member_global_id\x18\x01 \x01(\tR\x0ememberGlobalId\x12#\n" +
+	"\rprovider_code\x18\x02 \x01(\tR\fproviderCode\x12#\n" +
+	"\rcategory_code\x18\x03 \x01(\tR\fcategoryCode\x12\x1b\n" +
+	"\tgame_code\x18\x04 \x01(\tR\bgameCode\x12'\n" +
+	"\rgame_round_no\x18\x05 \x01(\tH\x00R\vgameRoundNo\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"bet_amount\x18\x06 \x01(\x03H\x01R\tbetAmount\x88\x01\x01\x126\n" +
+	"\x15game_bet_operation_id\x18\a \x01(\tH\x02R\x12gameBetOperationId\x88\x01\x01\x12\x15\n" +
+	"\x06bet_at\x18\b \x01(\x03R\x05betAtB\x10\n" +
+	"\x0e_game_round_noB\r\n" +
+	"\v_bet_amountB\x18\n" +
+	"\x16_game_bet_operation_id\"m\n" +
+	"\vSettleOrder\x12+\n" +
+	"\x0fmember_win_loss\x18\x01 \x01(\x03H\x00R\rmemberWinLoss\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"settled_at\x18\x02 \x01(\x03R\tsettledAtB\x12\n" +
+	"\x10_member_win_loss\"\v\n" +
+	"\tCancelBet\"\x14\n" +
+	"\x12RollbackSettlement\"\f\n" +
+	"\n" +
+	"RestoreBet\",\n" +
+	"\x0fGetOrderRequest\x12\x19\n" +
+	"\border_no\x18\x01 \x01(\tR\aorderNo\"\x9c\x01\n" +
+	"\x10GetOrderResponse\x12\x19\n" +
+	"\border_no\x18\x01 \x01(\tR\aorderNo\x12:\n" +
+	"\x06result\x18\x02 \x01(\x0e2\".game_order_order.OrderQueryResultR\x06result\x121\n" +
+	"\x05order\x18\x03 \x01(\v2\x1b.game_order_order.OrderInfoR\x05order\"\xeb\x02\n" +
+	"\tOrderInfo\x12(\n" +
+	"\x10member_global_id\x18\x01 \x01(\tR\x0ememberGlobalId\x12\x1d\n" +
+	"\n" +
+	"bet_amount\x18\x02 \x01(\x03R\tbetAmount\x126\n" +
+	"\x15game_bet_operation_id\x18\x03 \x01(\tH\x00R\x12gameBetOperationId\x88\x01\x01\x125\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x1d.game_order_order.OrderStatusR\x06status\x12+\n" +
+	"\x0fmember_win_loss\x18\x05 \x01(\x03H\x01R\rmemberWinLoss\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"settled_at\x18\x06 \x01(\x03H\x02R\tsettledAt\x88\x01\x01\x12\x18\n" +
+	"\aversion\x18\a \x01(\x03R\aversionB\x18\n" +
+	"\x16_game_bet_operation_idB\x12\n" +
+	"\x10_member_win_lossB\r\n" +
+	"\v_settled_at\"4\n" +
+	"\x15BatchGetOrdersRequest\x12\x1b\n" +
+	"\torder_nos\x18\x01 \x03(\tR\borderNos\"V\n" +
+	"\x16BatchGetOrdersResponse\x12<\n" +
+	"\aresults\x18\x01 \x03(\v2\".game_order_order.GetOrderResponseR\aresults*\x85\x01\n" +
 	"\vOrderStatus\x12\x1c\n" +
 	"\x18ORDER_STATUS_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fORDER_STATUS_PENDING_SETTLEMENT\x10\x01\x12\x18\n" +
 	"\x14ORDER_STATUS_SETTLED\x10\x02\x12\x19\n" +
-	"\x15ORDER_STATUS_CANCELED\x10\x03\x12\x17\n" +
-	"\x13ORDER_STATUS_VOIDED\x10\x04BTZRoa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/orderpbb\x06proto3"
+	"\x15ORDER_STATUS_CANCELED\x10\x03*\x96\x01\n" +
+	"\x10OrderQueryResult\x12\"\n" +
+	"\x1eORDER_QUERY_RESULT_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18ORDER_QUERY_RESULT_FOUND\x10\x01\x12 \n" +
+	"\x1cORDER_QUERY_RESULT_NOT_FOUND\x10\x02\x12\x1e\n" +
+	"\x1aORDER_QUERY_RESULT_UNKNOWN\x10\x03BTZRoa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/orderpbb\x06proto3"
 
 var (
 	file_types_game_order_order_proto_rawDescOnce sync.Once
@@ -645,29 +1049,42 @@ func file_types_game_order_order_proto_rawDescGZIP() []byte {
 	return file_types_game_order_order_proto_rawDescData
 }
 
-var file_types_game_order_order_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_types_game_order_order_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_types_game_order_order_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_types_game_order_order_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_types_game_order_order_proto_goTypes = []any{
-	(OrderStatus)(0),                        // 0: game_order_order.OrderStatus
-	(*CreateOrderRequest)(nil),              // 1: game_order_order.CreateOrderRequest
-	(*BatchCreateOrdersRequest)(nil),        // 2: game_order_order.BatchCreateOrdersRequest
-	(*SettleOrderRequest)(nil),              // 3: game_order_order.SettleOrderRequest
-	(*BatchSettleOrdersRequest)(nil),        // 4: game_order_order.BatchSettleOrdersRequest
-	(*CancelBetRequest)(nil),                // 5: game_order_order.CancelBetRequest
-	(*BatchCancelBetsRequest)(nil),          // 6: game_order_order.BatchCancelBetsRequest
-	(*RollbackSettlementRequest)(nil),       // 7: game_order_order.RollbackSettlementRequest
-	(*BatchRollbackSettlementsRequest)(nil), // 8: game_order_order.BatchRollbackSettlementsRequest
+	(OrderStatus)(0),                           // 0: game_order_order.OrderStatus
+	(OrderQueryResult)(0),                      // 1: game_order_order.OrderQueryResult
+	(*ExecuteOrderOperationsRequest)(nil),      // 2: game_order_order.ExecuteOrderOperationsRequest
+	(*BatchExecuteOrderOperationsRequest)(nil), // 3: game_order_order.BatchExecuteOrderOperationsRequest
+	(*OrderOperation)(nil),                     // 4: game_order_order.OrderOperation
+	(*CreateOrder)(nil),                        // 5: game_order_order.CreateOrder
+	(*SettleOrder)(nil),                        // 6: game_order_order.SettleOrder
+	(*CancelBet)(nil),                          // 7: game_order_order.CancelBet
+	(*RollbackSettlement)(nil),                 // 8: game_order_order.RollbackSettlement
+	(*RestoreBet)(nil),                         // 9: game_order_order.RestoreBet
+	(*GetOrderRequest)(nil),                    // 10: game_order_order.GetOrderRequest
+	(*GetOrderResponse)(nil),                   // 11: game_order_order.GetOrderResponse
+	(*OrderInfo)(nil),                          // 12: game_order_order.OrderInfo
+	(*BatchGetOrdersRequest)(nil),              // 13: game_order_order.BatchGetOrdersRequest
+	(*BatchGetOrdersResponse)(nil),             // 14: game_order_order.BatchGetOrdersResponse
 }
 var file_types_game_order_order_proto_depIdxs = []int32{
-	1, // 0: game_order_order.BatchCreateOrdersRequest.requests:type_name -> game_order_order.CreateOrderRequest
-	3, // 1: game_order_order.BatchSettleOrdersRequest.requests:type_name -> game_order_order.SettleOrderRequest
-	5, // 2: game_order_order.BatchCancelBetsRequest.requests:type_name -> game_order_order.CancelBetRequest
-	7, // 3: game_order_order.BatchRollbackSettlementsRequest.requests:type_name -> game_order_order.RollbackSettlementRequest
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4,  // 0: game_order_order.ExecuteOrderOperationsRequest.operations:type_name -> game_order_order.OrderOperation
+	2,  // 1: game_order_order.BatchExecuteOrderOperationsRequest.orders:type_name -> game_order_order.ExecuteOrderOperationsRequest
+	5,  // 2: game_order_order.OrderOperation.create_order:type_name -> game_order_order.CreateOrder
+	6,  // 3: game_order_order.OrderOperation.settle_order:type_name -> game_order_order.SettleOrder
+	7,  // 4: game_order_order.OrderOperation.cancel_bet:type_name -> game_order_order.CancelBet
+	8,  // 5: game_order_order.OrderOperation.rollback_settlement:type_name -> game_order_order.RollbackSettlement
+	9,  // 6: game_order_order.OrderOperation.restore_bet:type_name -> game_order_order.RestoreBet
+	1,  // 7: game_order_order.GetOrderResponse.result:type_name -> game_order_order.OrderQueryResult
+	12, // 8: game_order_order.GetOrderResponse.order:type_name -> game_order_order.OrderInfo
+	0,  // 9: game_order_order.OrderInfo.status:type_name -> game_order_order.OrderStatus
+	11, // 10: game_order_order.BatchGetOrdersResponse.results:type_name -> game_order_order.GetOrderResponse
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_types_game_order_order_proto_init() }
@@ -676,13 +1093,23 @@ func file_types_game_order_order_proto_init() {
 		return
 	}
 	file_types_game_order_order_proto_msgTypes[0].OneofWrappers = []any{}
+	file_types_game_order_order_proto_msgTypes[2].OneofWrappers = []any{
+		(*OrderOperation_CreateOrder)(nil),
+		(*OrderOperation_SettleOrder)(nil),
+		(*OrderOperation_CancelBet)(nil),
+		(*OrderOperation_RollbackSettlement)(nil),
+		(*OrderOperation_RestoreBet)(nil),
+	}
+	file_types_game_order_order_proto_msgTypes[3].OneofWrappers = []any{}
+	file_types_game_order_order_proto_msgTypes[4].OneofWrappers = []any{}
+	file_types_game_order_order_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_game_order_order_proto_rawDesc), len(file_types_game_order_order_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   8,
+			NumEnums:      2,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

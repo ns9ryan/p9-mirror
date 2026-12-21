@@ -26,76 +26,28 @@ func NewGameOrderServer(svcCtx *svc.ServiceContext) *GameOrderServer {
 	}
 }
 
-// 创建会员游戏明细
-func (s *GameOrderServer) CreateOrder(ctx context.Context, in *orderpb.CreateOrderRequest) (*operationpb.OperationResponse, error) {
-	l := gameorderlogic.NewCreateOrderLogic(ctx, s.svcCtx)
-	return l.CreateOrder(in)
+// 按顺序执行单个订单的操作
+func (s *GameOrderServer) ExecuteOrderOperations(ctx context.Context, in *orderpb.ExecuteOrderOperationsRequest) (*operationpb.ExecuteOrderOperationsResponse, error) {
+	l := gameorderlogic.NewExecuteOrderOperationsLogic(ctx, s.svcCtx)
+	return l.ExecuteOrderOperations(in)
 }
 
-// 批量创建会员游戏明细
-func (s *GameOrderServer) BatchCreateOrders(ctx context.Context, in *orderpb.BatchCreateOrdersRequest) (*operationpb.BatchOperationResponse, error) {
-	l := gameorderlogic.NewBatchCreateOrdersLogic(ctx, s.svcCtx)
-	return l.BatchCreateOrders(in)
+// 批量执行订单操作，全部参数校验通过后按订单分发
+func (s *GameOrderServer) BatchExecuteOrderOperations(ctx context.Context, in *orderpb.BatchExecuteOrderOperationsRequest) (*operationpb.BatchExecuteOrderOperationsResponse, error) {
+	l := gameorderlogic.NewBatchExecuteOrderOperationsLogic(ctx, s.svcCtx)
+	return l.BatchExecuteOrderOperations(in)
 }
 
-// 结算会员游戏明细
-func (s *GameOrderServer) SettleOrder(ctx context.Context, in *orderpb.SettleOrderRequest) (*operationpb.OperationResponse, error) {
-	l := gameorderlogic.NewSettleOrderLogic(ctx, s.svcCtx)
-	return l.SettleOrder(in)
+// 查询订单当前可靠状态
+func (s *GameOrderServer) GetOrder(ctx context.Context, in *orderpb.GetOrderRequest) (*orderpb.GetOrderResponse, error) {
+	l := gameorderlogic.NewGetOrderLogic(ctx, s.svcCtx)
+	return l.GetOrder(in)
 }
 
-// 批量结算会员游戏明细
-func (s *GameOrderServer) BatchSettleOrders(ctx context.Context, in *orderpb.BatchSettleOrdersRequest) (*operationpb.BatchOperationResponse, error) {
-	l := gameorderlogic.NewBatchSettleOrdersLogic(ctx, s.svcCtx)
-	return l.BatchSettleOrders(in)
-}
-
-// 取消待结算订单
-func (s *GameOrderServer) CancelBet(ctx context.Context, in *orderpb.CancelBetRequest) (*operationpb.OperationResponse, error) {
-	l := gameorderlogic.NewCancelBetLogic(ctx, s.svcCtx)
-	return l.CancelBet(in)
-}
-
-// 批量取消待结算订单
-func (s *GameOrderServer) BatchCancelBets(ctx context.Context, in *orderpb.BatchCancelBetsRequest) (*operationpb.BatchOperationResponse, error) {
-	l := gameorderlogic.NewBatchCancelBetsLogic(ctx, s.svcCtx)
-	return l.BatchCancelBets(in)
-}
-
-// 回滚已结算订单
-func (s *GameOrderServer) RollbackSettlement(ctx context.Context, in *orderpb.RollbackSettlementRequest) (*operationpb.OperationResponse, error) {
-	l := gameorderlogic.NewRollbackSettlementLogic(ctx, s.svcCtx)
-	return l.RollbackSettlement(in)
-}
-
-// 批量回滚结算
-func (s *GameOrderServer) BatchRollbackSettlements(ctx context.Context, in *orderpb.BatchRollbackSettlementsRequest) (*operationpb.BatchOperationResponse, error) {
-	l := gameorderlogic.NewBatchRollbackSettlementsLogic(ctx, s.svcCtx)
-	return l.BatchRollbackSettlements(in)
-}
-
-// 补偿指定订单操作
-func (s *GameOrderServer) CompensateOperation(ctx context.Context, in *operationpb.CompensateOperationRequest) (*operationpb.OperationResponse, error) {
-	l := gameorderlogic.NewCompensateOperationLogic(ctx, s.svcCtx)
-	return l.CompensateOperation(in)
-}
-
-// 批量补偿订单操作
-func (s *GameOrderServer) BatchCompensateOperations(ctx context.Context, in *operationpb.BatchCompensateOperationsRequest) (*operationpb.BatchOperationResponse, error) {
-	l := gameorderlogic.NewBatchCompensateOperationsLogic(ctx, s.svcCtx)
-	return l.BatchCompensateOperations(in)
-}
-
-// 查询订单操作结果
-func (s *GameOrderServer) GetOperation(ctx context.Context, in *operationpb.GetOperationRequest) (*operationpb.GetOperationResponse, error) {
-	l := gameorderlogic.NewGetOperationLogic(ctx, s.svcCtx)
-	return l.GetOperation(in)
-}
-
-// 批量查询订单操作结果
-func (s *GameOrderServer) BatchGetOperations(ctx context.Context, in *operationpb.BatchGetOperationsRequest) (*operationpb.BatchGetOperationsResponse, error) {
-	l := gameorderlogic.NewBatchGetOperationsLogic(ctx, s.svcCtx)
-	return l.BatchGetOperations(in)
+// 批量查询订单，按请求顺序返回
+func (s *GameOrderServer) BatchGetOrders(ctx context.Context, in *orderpb.BatchGetOrdersRequest) (*orderpb.BatchGetOrdersResponse, error) {
+	l := gameorderlogic.NewBatchGetOrdersLogic(ctx, s.svcCtx)
+	return l.BatchGetOrders(in)
 }
 
 // 查询会员游戏明细列表

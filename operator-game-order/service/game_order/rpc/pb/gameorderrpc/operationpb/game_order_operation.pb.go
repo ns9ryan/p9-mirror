@@ -21,22 +21,22 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// 游戏订单写操作类型
+// 订单变更事件记录的操作类型
 type OrderOperationType int32
 
 const (
-	// 无效值
+	// 未指定
 	OrderOperationType_ORDER_OPERATION_TYPE_UNSPECIFIED OrderOperationType = 0
-	// 创建订单
+	// 创建投注
 	OrderOperationType_ORDER_OPERATION_TYPE_CREATE_ORDER OrderOperationType = 1
-	// 订单结算
+	// 结算
 	OrderOperationType_ORDER_OPERATION_TYPE_SETTLE_ORDER OrderOperationType = 2
-	// 下注取消
+	// 取消投注
 	OrderOperationType_ORDER_OPERATION_TYPE_CANCEL_BET OrderOperationType = 3
 	// 结算回滚
 	OrderOperationType_ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT OrderOperationType = 4
-	// 系统异常补偿
-	OrderOperationType_ORDER_OPERATION_TYPE_COMPENSATE_OPERATION OrderOperationType = 5
+	// 恢复投注
+	OrderOperationType_ORDER_OPERATION_TYPE_RESTORE_BET OrderOperationType = 5
 )
 
 // Enum value maps for OrderOperationType.
@@ -47,15 +47,15 @@ var (
 		2: "ORDER_OPERATION_TYPE_SETTLE_ORDER",
 		3: "ORDER_OPERATION_TYPE_CANCEL_BET",
 		4: "ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT",
-		5: "ORDER_OPERATION_TYPE_COMPENSATE_OPERATION",
+		5: "ORDER_OPERATION_TYPE_RESTORE_BET",
 	}
 	OrderOperationType_value = map[string]int32{
-		"ORDER_OPERATION_TYPE_UNSPECIFIED":          0,
-		"ORDER_OPERATION_TYPE_CREATE_ORDER":         1,
-		"ORDER_OPERATION_TYPE_SETTLE_ORDER":         2,
-		"ORDER_OPERATION_TYPE_CANCEL_BET":           3,
-		"ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT":  4,
-		"ORDER_OPERATION_TYPE_COMPENSATE_OPERATION": 5,
+		"ORDER_OPERATION_TYPE_UNSPECIFIED":         0,
+		"ORDER_OPERATION_TYPE_CREATE_ORDER":        1,
+		"ORDER_OPERATION_TYPE_SETTLE_ORDER":        2,
+		"ORDER_OPERATION_TYPE_CANCEL_BET":          3,
+		"ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT": 4,
+		"ORDER_OPERATION_TYPE_RESTORE_BET":         5,
 	}
 )
 
@@ -86,75 +86,20 @@ func (OrderOperationType) EnumDescriptor() ([]byte, []int) {
 	return file_types_game_order_operation_proto_rawDescGZIP(), []int{0}
 }
 
-// 已持久化的操作回执状态
-type OrderOperationStatus int32
-
-const (
-	// 无效值
-	OrderOperationStatus_ORDER_OPERATION_STATUS_UNSPECIFIED OrderOperationStatus = 0
-	// 操作成功
-	OrderOperationStatus_ORDER_OPERATION_STATUS_SUCCEEDED OrderOperationStatus = 1
-	// 永久业务拒绝
-	OrderOperationStatus_ORDER_OPERATION_STATUS_REJECTED OrderOperationStatus = 2
-)
-
-// Enum value maps for OrderOperationStatus.
-var (
-	OrderOperationStatus_name = map[int32]string{
-		0: "ORDER_OPERATION_STATUS_UNSPECIFIED",
-		1: "ORDER_OPERATION_STATUS_SUCCEEDED",
-		2: "ORDER_OPERATION_STATUS_REJECTED",
-	}
-	OrderOperationStatus_value = map[string]int32{
-		"ORDER_OPERATION_STATUS_UNSPECIFIED": 0,
-		"ORDER_OPERATION_STATUS_SUCCEEDED":   1,
-		"ORDER_OPERATION_STATUS_REJECTED":    2,
-	}
-)
-
-func (x OrderOperationStatus) Enum() *OrderOperationStatus {
-	p := new(OrderOperationStatus)
-	*p = x
-	return p
-}
-
-func (x OrderOperationStatus) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (OrderOperationStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_types_game_order_operation_proto_enumTypes[1].Descriptor()
-}
-
-func (OrderOperationStatus) Type() protoreflect.EnumType {
-	return &file_types_game_order_operation_proto_enumTypes[1]
-}
-
-func (x OrderOperationStatus) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use OrderOperationStatus.Descriptor instead.
-func (OrderOperationStatus) EnumDescriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{1}
-}
-
-// 本次 RPC 操作结果
+// 单项订单操作的执行状态
 type OperationResultStatus int32
 
 const (
-	// 无效值
+	// 未指定
 	OperationResultStatus_OPERATION_RESULT_STATUS_UNSPECIFIED OperationResultStatus = 0
-	// 操作成功, 已持久化回执
+	// 执行成功, 订单变更已可靠提交
 	OperationResultStatus_OPERATION_RESULT_STATUS_SUCCEEDED OperationResultStatus = 1
-	// 永久业务拒绝, 已持久化回执
-	OperationResultStatus_OPERATION_RESULT_STATUS_REJECTED OperationResultStatus = 2
-	// 临时或系统异常, 未持久化回执, 可以使用原操作 ID 重试
-	OperationResultStatus_OPERATION_RESULT_STATUS_RETRYABLE_FAILURE OperationResultStatus = 3
-	// 操作 ID 已存在, 但请求参数与原请求不一致
-	OperationResultStatus_OPERATION_RESULT_STATUS_IDEMPOTENCY_CONFLICT OperationResultStatus = 4
-	// 请求参数无效, 未持久化回执
-	OperationResultStatus_OPERATION_RESULT_STATUS_INVALID_REQUEST OperationResultStatus = 5
+	// 明确失败, 本次操作未提交
+	OperationResultStatus_OPERATION_RESULT_STATUS_FAILED OperationResultStatus = 2
+	// 提交结果未知, 需查询订单当前状态及版本
+	OperationResultStatus_OPERATION_RESULT_STATUS_UNKNOWN OperationResultStatus = 3
+	// 同组前序操作失败或结果未知, 本项未执行
+	OperationResultStatus_OPERATION_RESULT_STATUS_NOT_EXECUTED OperationResultStatus = 4
 )
 
 // Enum value maps for OperationResultStatus.
@@ -162,18 +107,16 @@ var (
 	OperationResultStatus_name = map[int32]string{
 		0: "OPERATION_RESULT_STATUS_UNSPECIFIED",
 		1: "OPERATION_RESULT_STATUS_SUCCEEDED",
-		2: "OPERATION_RESULT_STATUS_REJECTED",
-		3: "OPERATION_RESULT_STATUS_RETRYABLE_FAILURE",
-		4: "OPERATION_RESULT_STATUS_IDEMPOTENCY_CONFLICT",
-		5: "OPERATION_RESULT_STATUS_INVALID_REQUEST",
+		2: "OPERATION_RESULT_STATUS_FAILED",
+		3: "OPERATION_RESULT_STATUS_UNKNOWN",
+		4: "OPERATION_RESULT_STATUS_NOT_EXECUTED",
 	}
 	OperationResultStatus_value = map[string]int32{
-		"OPERATION_RESULT_STATUS_UNSPECIFIED":          0,
-		"OPERATION_RESULT_STATUS_SUCCEEDED":            1,
-		"OPERATION_RESULT_STATUS_REJECTED":             2,
-		"OPERATION_RESULT_STATUS_RETRYABLE_FAILURE":    3,
-		"OPERATION_RESULT_STATUS_IDEMPOTENCY_CONFLICT": 4,
-		"OPERATION_RESULT_STATUS_INVALID_REQUEST":      5,
+		"OPERATION_RESULT_STATUS_UNSPECIFIED":  0,
+		"OPERATION_RESULT_STATUS_SUCCEEDED":    1,
+		"OPERATION_RESULT_STATUS_FAILED":       2,
+		"OPERATION_RESULT_STATUS_UNKNOWN":      3,
+		"OPERATION_RESULT_STATUS_NOT_EXECUTED": 4,
 	}
 )
 
@@ -188,11 +131,11 @@ func (x OperationResultStatus) String() string {
 }
 
 func (OperationResultStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_types_game_order_operation_proto_enumTypes[2].Descriptor()
+	return file_types_game_order_operation_proto_enumTypes[1].Descriptor()
 }
 
 func (OperationResultStatus) Type() protoreflect.EnumType {
-	return &file_types_game_order_operation_proto_enumTypes[2]
+	return &file_types_game_order_operation_proto_enumTypes[1]
 }
 
 func (x OperationResultStatus) Number() protoreflect.EnumNumber {
@@ -201,72 +144,52 @@ func (x OperationResultStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use OperationResultStatus.Descriptor instead.
 func (OperationResultStatus) EnumDescriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{2}
+	return file_types_game_order_operation_proto_rawDescGZIP(), []int{1}
 }
 
-// 游戏订单操作错误码
+// 请求参数校验及订单操作共用的错误码
 type OperationErrorCode int32
 
 const (
-	// 无错误
+	// 未指定错误码
 	OperationErrorCode_OPERATION_ERROR_CODE_UNSPECIFIED OperationErrorCode = 0
 	// 请求参数不合法
 	OperationErrorCode_OPERATION_ERROR_CODE_INVALID_ARGUMENT OperationErrorCode = 1
-	// 游戏订单不存在
+	// 订单不存在
 	OperationErrorCode_OPERATION_ERROR_CODE_ORDER_NOT_FOUND OperationErrorCode = 2
-	// 游戏订单已存在
+	// 订单已存在, 不允许重复创建
 	OperationErrorCode_OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS OperationErrorCode = 3
 	// 当前订单状态不允许执行该操作
 	OperationErrorCode_OPERATION_ERROR_CODE_INVALID_ORDER_STATUS OperationErrorCode = 4
-	// 相同操作 ID 对应的请求参数不一致
-	OperationErrorCode_OPERATION_ERROR_CODE_IDEMPOTENCY_CONFLICT OperationErrorCode = 5
-	// 目标操作不存在
-	OperationErrorCode_OPERATION_ERROR_CODE_TARGET_OPERATION_NOT_FOUND OperationErrorCode = 6
-	// 目标操作不属于当前订单或不符合补偿要求
-	OperationErrorCode_OPERATION_ERROR_CODE_INVALID_TARGET_OPERATION OperationErrorCode = 7
-	// 目标操作已经被补偿
-	OperationErrorCode_OPERATION_ERROR_CODE_OPERATION_ALREADY_COMPENSATED OperationErrorCode = 8
-	// 目标操作不是当前订单最后一个有效操作, 不允许越序补偿
-	OperationErrorCode_OPERATION_ERROR_CODE_COMPENSATION_OUT_OF_ORDER OperationErrorCode = 9
-	// 目标操作不支持系统补偿
-	OperationErrorCode_OPERATION_ERROR_CODE_OPERATION_NOT_COMPENSATABLE OperationErrorCode = 10
-	// 补偿提供的原始结算数据与原结算操作不一致
-	OperationErrorCode_OPERATION_ERROR_CODE_SETTLEMENT_DATA_MISMATCH OperationErrorCode = 11
-	// 临时系统异常, 可以重试
-	OperationErrorCode_OPERATION_ERROR_CODE_TEMPORARY_FAILURE OperationErrorCode = 12
+	// 临时故障, 已确认本次操作未提交
+	OperationErrorCode_OPERATION_ERROR_CODE_TEMPORARY_FAILURE OperationErrorCode = 5
+	// 预期版本与订单当前版本不一致
+	OperationErrorCode_OPERATION_ERROR_CODE_VERSION_CONFLICT OperationErrorCode = 6
+	// 同一写入批次中存在重复订单号
+	OperationErrorCode_OPERATION_ERROR_CODE_DUPLICATE_ORDER_NO OperationErrorCode = 7
 )
 
 // Enum value maps for OperationErrorCode.
 var (
 	OperationErrorCode_name = map[int32]string{
-		0:  "OPERATION_ERROR_CODE_UNSPECIFIED",
-		1:  "OPERATION_ERROR_CODE_INVALID_ARGUMENT",
-		2:  "OPERATION_ERROR_CODE_ORDER_NOT_FOUND",
-		3:  "OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS",
-		4:  "OPERATION_ERROR_CODE_INVALID_ORDER_STATUS",
-		5:  "OPERATION_ERROR_CODE_IDEMPOTENCY_CONFLICT",
-		6:  "OPERATION_ERROR_CODE_TARGET_OPERATION_NOT_FOUND",
-		7:  "OPERATION_ERROR_CODE_INVALID_TARGET_OPERATION",
-		8:  "OPERATION_ERROR_CODE_OPERATION_ALREADY_COMPENSATED",
-		9:  "OPERATION_ERROR_CODE_COMPENSATION_OUT_OF_ORDER",
-		10: "OPERATION_ERROR_CODE_OPERATION_NOT_COMPENSATABLE",
-		11: "OPERATION_ERROR_CODE_SETTLEMENT_DATA_MISMATCH",
-		12: "OPERATION_ERROR_CODE_TEMPORARY_FAILURE",
+		0: "OPERATION_ERROR_CODE_UNSPECIFIED",
+		1: "OPERATION_ERROR_CODE_INVALID_ARGUMENT",
+		2: "OPERATION_ERROR_CODE_ORDER_NOT_FOUND",
+		3: "OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS",
+		4: "OPERATION_ERROR_CODE_INVALID_ORDER_STATUS",
+		5: "OPERATION_ERROR_CODE_TEMPORARY_FAILURE",
+		6: "OPERATION_ERROR_CODE_VERSION_CONFLICT",
+		7: "OPERATION_ERROR_CODE_DUPLICATE_ORDER_NO",
 	}
 	OperationErrorCode_value = map[string]int32{
-		"OPERATION_ERROR_CODE_UNSPECIFIED":                   0,
-		"OPERATION_ERROR_CODE_INVALID_ARGUMENT":              1,
-		"OPERATION_ERROR_CODE_ORDER_NOT_FOUND":               2,
-		"OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS":          3,
-		"OPERATION_ERROR_CODE_INVALID_ORDER_STATUS":          4,
-		"OPERATION_ERROR_CODE_IDEMPOTENCY_CONFLICT":          5,
-		"OPERATION_ERROR_CODE_TARGET_OPERATION_NOT_FOUND":    6,
-		"OPERATION_ERROR_CODE_INVALID_TARGET_OPERATION":      7,
-		"OPERATION_ERROR_CODE_OPERATION_ALREADY_COMPENSATED": 8,
-		"OPERATION_ERROR_CODE_COMPENSATION_OUT_OF_ORDER":     9,
-		"OPERATION_ERROR_CODE_OPERATION_NOT_COMPENSATABLE":   10,
-		"OPERATION_ERROR_CODE_SETTLEMENT_DATA_MISMATCH":      11,
-		"OPERATION_ERROR_CODE_TEMPORARY_FAILURE":             12,
+		"OPERATION_ERROR_CODE_UNSPECIFIED":          0,
+		"OPERATION_ERROR_CODE_INVALID_ARGUMENT":     1,
+		"OPERATION_ERROR_CODE_ORDER_NOT_FOUND":      2,
+		"OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS": 3,
+		"OPERATION_ERROR_CODE_INVALID_ORDER_STATUS": 4,
+		"OPERATION_ERROR_CODE_TEMPORARY_FAILURE":    5,
+		"OPERATION_ERROR_CODE_VERSION_CONFLICT":     6,
+		"OPERATION_ERROR_CODE_DUPLICATE_ORDER_NO":   7,
 	}
 )
 
@@ -281,11 +204,11 @@ func (x OperationErrorCode) String() string {
 }
 
 func (OperationErrorCode) Descriptor() protoreflect.EnumDescriptor {
-	return file_types_game_order_operation_proto_enumTypes[3].Descriptor()
+	return file_types_game_order_operation_proto_enumTypes[2].Descriptor()
 }
 
 func (OperationErrorCode) Type() protoreflect.EnumType {
-	return &file_types_game_order_operation_proto_enumTypes[3]
+	return &file_types_game_order_operation_proto_enumTypes[2]
 }
 
 func (x OperationErrorCode) Number() protoreflect.EnumNumber {
@@ -294,52 +217,36 @@ func (x OperationErrorCode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use OperationErrorCode.Descriptor instead.
 func (OperationErrorCode) EnumDescriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{3}
+	return file_types_game_order_operation_proto_rawDescGZIP(), []int{2}
 }
 
-// 游戏订单操作回执
-type OperationInfo struct {
+// 分发前的参数校验错误, 整个请求均未执行
+type RequestError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Game Order 写操作唯一标识, UUID
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// P9 内部订单号
-	OrderNo string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	// 操作类型
-	OperationType OrderOperationType `protobuf:"varint,3,opt,name=operation_type,json=operationType,proto3,enum=game_order_operation.OrderOperationType" json:"operation_type,omitempty"`
-	// 持久化操作状态
-	OperationStatus OrderOperationStatus `protobuf:"varint,4,opt,name=operation_status,json=operationStatus,proto3,enum=game_order_operation.OrderOperationStatus" json:"operation_status,omitempty"`
-	// 操作前的上一有效操作 ID; 创建操作时为空
-	PreviousOperationId *string `protobuf:"bytes,5,opt,name=previous_operation_id,json=previousOperationId,proto3,oneof" json:"previous_operation_id,omitempty"`
-	// 关联的目标操作 ID; 例如结算回滚或系统补偿
-	TargetOperationId *string `protobuf:"bytes,6,opt,name=target_operation_id,json=targetOperationId,proto3,oneof" json:"target_operation_id,omitempty"`
-	// 操作错误码, 成功时为 UNSPECIFIED
-	ErrorCode OperationErrorCode `protobuf:"varint,7,opt,name=error_code,json=errorCode,proto3,enum=game_order_operation.OperationErrorCode" json:"error_code,omitempty"`
-	// 回执创建时间, Unix 毫秒时间戳
-	CreatedAt int64 `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	// 回执更新时间, Unix 毫秒时间戳
-	UpdatedAt int64 `protobuf:"varint,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	// 当前操作是否已经被系统补偿
-	IsCompensated bool `protobuf:"varint,10,opt,name=is_compensated,json=isCompensated,proto3" json:"is_compensated,omitempty"`
-	// 执行补偿的操作 ID, 未补偿时不设置
-	CompensatedByOperationId *string `protobuf:"bytes,11,opt,name=compensated_by_operation_id,json=compensatedByOperationId,proto3,oneof" json:"compensated_by_operation_id,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// 参数错误码, 仅使用 INVALID_ARGUMENT 或 DUPLICATE_ORDER_NO
+	ErrorCode OperationErrorCode `protobuf:"varint,1,opt,name=error_code,json=errorCode,proto3,enum=game_order_operation.OperationErrorCode" json:"error_code,omitempty"`
+	// 错误字段路径, 下标从 0 开始, 例如 orders[1].order_no
+	Field string `protobuf:"bytes,2,opt,name=field,proto3" json:"field,omitempty"`
+	// 参数校验失败的具体原因
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *OperationInfo) Reset() {
-	*x = OperationInfo{}
+func (x *RequestError) Reset() {
+	*x = RequestError{}
 	mi := &file_types_game_order_operation_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *OperationInfo) String() string {
+func (x *RequestError) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*OperationInfo) ProtoMessage() {}
+func (*RequestError) ProtoMessage() {}
 
-func (x *OperationInfo) ProtoReflect() protoreflect.Message {
+func (x *RequestError) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_operation_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -351,117 +258,59 @@ func (x *OperationInfo) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use OperationInfo.ProtoReflect.Descriptor instead.
-func (*OperationInfo) Descriptor() ([]byte, []int) {
+// Deprecated: Use RequestError.ProtoReflect.Descriptor instead.
+func (*RequestError) Descriptor() ([]byte, []int) {
 	return file_types_game_order_operation_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *OperationInfo) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *OperationInfo) GetOrderNo() string {
-	if x != nil {
-		return x.OrderNo
-	}
-	return ""
-}
-
-func (x *OperationInfo) GetOperationType() OrderOperationType {
-	if x != nil {
-		return x.OperationType
-	}
-	return OrderOperationType_ORDER_OPERATION_TYPE_UNSPECIFIED
-}
-
-func (x *OperationInfo) GetOperationStatus() OrderOperationStatus {
-	if x != nil {
-		return x.OperationStatus
-	}
-	return OrderOperationStatus_ORDER_OPERATION_STATUS_UNSPECIFIED
-}
-
-func (x *OperationInfo) GetPreviousOperationId() string {
-	if x != nil && x.PreviousOperationId != nil {
-		return *x.PreviousOperationId
-	}
-	return ""
-}
-
-func (x *OperationInfo) GetTargetOperationId() string {
-	if x != nil && x.TargetOperationId != nil {
-		return *x.TargetOperationId
-	}
-	return ""
-}
-
-func (x *OperationInfo) GetErrorCode() OperationErrorCode {
+func (x *RequestError) GetErrorCode() OperationErrorCode {
 	if x != nil {
 		return x.ErrorCode
 	}
 	return OperationErrorCode_OPERATION_ERROR_CODE_UNSPECIFIED
 }
 
-func (x *OperationInfo) GetCreatedAt() int64 {
+func (x *RequestError) GetField() string {
 	if x != nil {
-		return x.CreatedAt
-	}
-	return 0
-}
-
-func (x *OperationInfo) GetUpdatedAt() int64 {
-	if x != nil {
-		return x.UpdatedAt
-	}
-	return 0
-}
-
-func (x *OperationInfo) GetIsCompensated() bool {
-	if x != nil {
-		return x.IsCompensated
-	}
-	return false
-}
-
-func (x *OperationInfo) GetCompensatedByOperationId() string {
-	if x != nil && x.CompensatedByOperationId != nil {
-		return *x.CompensatedByOperationId
+		return x.Field
 	}
 	return ""
 }
 
-// 单笔游戏订单操作响应
-type OperationResponse struct {
+func (x *RequestError) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// 单项操作的执行结果
+type OperationResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本次操作结果状态
+	// 操作执行状态
 	ResultStatus OperationResultStatus `protobuf:"varint,1,opt,name=result_status,json=resultStatus,proto3,enum=game_order_operation.OperationResultStatus" json:"result_status,omitempty"`
-	// 操作错误码, 成功时为 UNSPECIFIED
+	// 操作错误码, 仅 FAILED 时设置
 	ErrorCode OperationErrorCode `protobuf:"varint,2,opt,name=error_code,json=errorCode,proto3,enum=game_order_operation.OperationErrorCode" json:"error_code,omitempty"`
-	// 是否复用了已有操作回执
-	Replayed bool `protobuf:"varint,3,opt,name=replayed,proto3" json:"replayed,omitempty"`
-	// 已持久化的操作回执, 未持久化时不返回
-	Operation     *OperationInfo `protobuf:"bytes,4,opt,name=operation,proto3" json:"operation,omitempty"`
+	// 本项提交后的订单版本, 仅 SUCCEEDED 时返回
+	Version       *int64 `protobuf:"varint,3,opt,name=version,proto3,oneof" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *OperationResponse) Reset() {
-	*x = OperationResponse{}
+func (x *OperationResult) Reset() {
+	*x = OperationResult{}
 	mi := &file_types_game_order_operation_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *OperationResponse) String() string {
+func (x *OperationResult) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*OperationResponse) ProtoMessage() {}
+func (*OperationResult) ProtoMessage() {}
 
-func (x *OperationResponse) ProtoReflect() protoreflect.Message {
+func (x *OperationResult) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_operation_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -473,68 +322,57 @@ func (x *OperationResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use OperationResponse.ProtoReflect.Descriptor instead.
-func (*OperationResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use OperationResult.ProtoReflect.Descriptor instead.
+func (*OperationResult) Descriptor() ([]byte, []int) {
 	return file_types_game_order_operation_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *OperationResponse) GetResultStatus() OperationResultStatus {
+func (x *OperationResult) GetResultStatus() OperationResultStatus {
 	if x != nil {
 		return x.ResultStatus
 	}
 	return OperationResultStatus_OPERATION_RESULT_STATUS_UNSPECIFIED
 }
 
-func (x *OperationResponse) GetErrorCode() OperationErrorCode {
+func (x *OperationResult) GetErrorCode() OperationErrorCode {
 	if x != nil {
 		return x.ErrorCode
 	}
 	return OperationErrorCode_OPERATION_ERROR_CODE_UNSPECIFIED
 }
 
-func (x *OperationResponse) GetReplayed() bool {
-	if x != nil {
-		return x.Replayed
+func (x *OperationResult) GetVersion() int64 {
+	if x != nil && x.Version != nil {
+		return *x.Version
 	}
-	return false
+	return 0
 }
 
-func (x *OperationResponse) GetOperation() *OperationInfo {
-	if x != nil {
-		return x.Operation
-	}
-	return nil
-}
-
-// 批量操作中的单笔处理结果
-type BatchOperationItemResult struct {
+// 单个订单组的执行结果
+type OrderExecutionResult struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 原始请求中的位置, 从 0 开始
-	Index int32 `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
-	// Game Order 写操作唯一标识, UUID
-	OrderOperationId string `protobuf:"bytes,2,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
 	// P9 内部订单号
-	OrderNo string `protobuf:"bytes,3,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	// 当前业务项的处理结果
-	Result        *OperationResponse `protobuf:"bytes,4,opt,name=result,proto3" json:"result,omitempty"`
+	OrderNo string `protobuf:"bytes,1,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
+	// 按请求中的操作顺序逐项返回, 保留未执行项
+	Results       []*OperationResult `protobuf:"bytes,2,rep,name=results,proto3" json:"results,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *BatchOperationItemResult) Reset() {
-	*x = BatchOperationItemResult{}
+func (x *OrderExecutionResult) Reset() {
+	*x = OrderExecutionResult{}
 	mi := &file_types_game_order_operation_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *BatchOperationItemResult) String() string {
+func (x *OrderExecutionResult) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*BatchOperationItemResult) ProtoMessage() {}
+func (*OrderExecutionResult) ProtoMessage() {}
 
-func (x *BatchOperationItemResult) ProtoReflect() protoreflect.Message {
+func (x *OrderExecutionResult) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_operation_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -546,108 +384,105 @@ func (x *BatchOperationItemResult) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use BatchOperationItemResult.ProtoReflect.Descriptor instead.
-func (*BatchOperationItemResult) Descriptor() ([]byte, []int) {
+// Deprecated: Use OrderExecutionResult.ProtoReflect.Descriptor instead.
+func (*OrderExecutionResult) Descriptor() ([]byte, []int) {
 	return file_types_game_order_operation_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *BatchOperationItemResult) GetIndex() int32 {
-	if x != nil {
-		return x.Index
-	}
-	return 0
-}
-
-func (x *BatchOperationItemResult) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *BatchOperationItemResult) GetOrderNo() string {
+func (x *OrderExecutionResult) GetOrderNo() string {
 	if x != nil {
 		return x.OrderNo
 	}
 	return ""
 }
 
-func (x *BatchOperationItemResult) GetResult() *OperationResponse {
+func (x *OrderExecutionResult) GetResults() []*OperationResult {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
+// 单订单写入响应
+type ExecuteOrderOperationsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 参数校验失败时返回, 此时不返回 result
+	RequestError *RequestError `protobuf:"bytes,1,opt,name=request_error,json=requestError,proto3" json:"request_error,omitempty"`
+	// 参数校验通过后返回该订单组的执行结果
+	Result        *OrderExecutionResult `protobuf:"bytes,2,opt,name=result,proto3" json:"result,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecuteOrderOperationsResponse) Reset() {
+	*x = ExecuteOrderOperationsResponse{}
+	mi := &file_types_game_order_operation_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecuteOrderOperationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecuteOrderOperationsResponse) ProtoMessage() {}
+
+func (x *ExecuteOrderOperationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_order_operation_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecuteOrderOperationsResponse.ProtoReflect.Descriptor instead.
+func (*ExecuteOrderOperationsResponse) Descriptor() ([]byte, []int) {
+	return file_types_game_order_operation_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ExecuteOrderOperationsResponse) GetRequestError() *RequestError {
+	if x != nil {
+		return x.RequestError
+	}
+	return nil
+}
+
+func (x *ExecuteOrderOperationsResponse) GetResult() *OrderExecutionResult {
 	if x != nil {
 		return x.Result
 	}
 	return nil
 }
 
-// 批量游戏订单操作响应
-type BatchOperationResponse struct {
+// 批量订单写入响应
+type BatchExecuteOrderOperationsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 每笔业务项的处理结果, 顺序与请求一致
-	Results       []*BatchOperationItemResult `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	// 任一参数错误时整批拒绝, 此时 results 为空
+	RequestError *RequestError `protobuf:"bytes,1,opt,name=request_error,json=requestError,proto3" json:"request_error,omitempty"`
+	// 参数校验通过后按请求中的订单组顺序逐组返回
+	Results       []*OrderExecutionResult `protobuf:"bytes,2,rep,name=results,proto3" json:"results,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *BatchOperationResponse) Reset() {
-	*x = BatchOperationResponse{}
-	mi := &file_types_game_order_operation_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchOperationResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchOperationResponse) ProtoMessage() {}
-
-func (x *BatchOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchOperationResponse.ProtoReflect.Descriptor instead.
-func (*BatchOperationResponse) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *BatchOperationResponse) GetResults() []*BatchOperationItemResult {
-	if x != nil {
-		return x.Results
-	}
-	return nil
-}
-
-// 查询游戏订单操作请求
-type GetOperationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Game Order 写操作唯一标识, UUID
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *GetOperationRequest) Reset() {
-	*x = GetOperationRequest{}
+func (x *BatchExecuteOrderOperationsResponse) Reset() {
+	*x = BatchExecuteOrderOperationsResponse{}
 	mi := &file_types_game_order_operation_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetOperationRequest) String() string {
+func (x *BatchExecuteOrderOperationsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetOperationRequest) ProtoMessage() {}
+func (*BatchExecuteOrderOperationsResponse) ProtoMessage() {}
 
-func (x *GetOperationRequest) ProtoReflect() protoreflect.Message {
+func (x *BatchExecuteOrderOperationsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_types_game_order_operation_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -659,390 +494,21 @@ func (x *GetOperationRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetOperationRequest.ProtoReflect.Descriptor instead.
-func (*GetOperationRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use BatchExecuteOrderOperationsResponse.ProtoReflect.Descriptor instead.
+func (*BatchExecuteOrderOperationsResponse) Descriptor() ([]byte, []int) {
 	return file_types_game_order_operation_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *GetOperationRequest) GetOrderOperationId() string {
+func (x *BatchExecuteOrderOperationsResponse) GetRequestError() *RequestError {
 	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-// 查询游戏订单操作响应
-type GetOperationResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 操作回执及补偿关联信息
-	Operation     *OperationInfo `protobuf:"bytes,1,opt,name=operation,proto3" json:"operation,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetOperationResponse) Reset() {
-	*x = GetOperationResponse{}
-	mi := &file_types_game_order_operation_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetOperationResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetOperationResponse) ProtoMessage() {}
-
-func (x *GetOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetOperationResponse.ProtoReflect.Descriptor instead.
-func (*GetOperationResponse) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *GetOperationResponse) GetOperation() *OperationInfo {
-	if x != nil {
-		return x.Operation
+		return x.RequestError
 	}
 	return nil
 }
 
-// 批量查询游戏订单操作请求
-type BatchGetOperationsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Game Order 写操作唯一标识列表, UUID, 最多 100 个
-	OrderOperationIds []string `protobuf:"bytes,1,rep,name=order_operation_ids,json=orderOperationIds,proto3" json:"order_operation_ids,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *BatchGetOperationsRequest) Reset() {
-	*x = BatchGetOperationsRequest{}
-	mi := &file_types_game_order_operation_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchGetOperationsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchGetOperationsRequest) ProtoMessage() {}
-
-func (x *BatchGetOperationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchGetOperationsRequest.ProtoReflect.Descriptor instead.
-func (*BatchGetOperationsRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *BatchGetOperationsRequest) GetOrderOperationIds() []string {
-	if x != nil {
-		return x.OrderOperationIds
-	}
-	return nil
-}
-
-// 批量查询中的单笔结果
-type BatchGetOperationItemResult struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 原始请求中的位置, 从 0 开始
-	Index int32 `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
-	// Game Order 写操作唯一标识, UUID
-	OrderOperationId string `protobuf:"bytes,2,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// 操作回执, 未找到时不设置
-	Operation     *OperationInfo `protobuf:"bytes,3,opt,name=operation,proto3" json:"operation,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BatchGetOperationItemResult) Reset() {
-	*x = BatchGetOperationItemResult{}
-	mi := &file_types_game_order_operation_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchGetOperationItemResult) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchGetOperationItemResult) ProtoMessage() {}
-
-func (x *BatchGetOperationItemResult) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchGetOperationItemResult.ProtoReflect.Descriptor instead.
-func (*BatchGetOperationItemResult) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *BatchGetOperationItemResult) GetIndex() int32 {
-	if x != nil {
-		return x.Index
-	}
-	return 0
-}
-
-func (x *BatchGetOperationItemResult) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *BatchGetOperationItemResult) GetOperation() *OperationInfo {
-	if x != nil {
-		return x.Operation
-	}
-	return nil
-}
-
-// 批量查询游戏订单操作响应
-type BatchGetOperationsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 每笔查询结果, 顺序与请求一致
-	Results       []*BatchGetOperationItemResult `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BatchGetOperationsResponse) Reset() {
-	*x = BatchGetOperationsResponse{}
-	mi := &file_types_game_order_operation_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchGetOperationsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchGetOperationsResponse) ProtoMessage() {}
-
-func (x *BatchGetOperationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchGetOperationsResponse.ProtoReflect.Descriptor instead.
-func (*BatchGetOperationsResponse) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *BatchGetOperationsResponse) GetResults() []*BatchGetOperationItemResult {
+func (x *BatchExecuteOrderOperationsResponse) GetResults() []*OrderExecutionResult {
 	if x != nil {
 		return x.Results
-	}
-	return nil
-}
-
-// 原始结算数据
-type OriginalSettlement struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 原结算的会员净输赢, 正数盈利, 负数亏损, 币种最小单位
-	MemberWinLoss int64 `protobuf:"varint,1,opt,name=member_win_loss,json=memberWinLoss,proto3" json:"member_win_loss,omitempty"`
-	// 原结算时间, Unix 毫秒时间戳
-	SettledAt     int64 `protobuf:"varint,2,opt,name=settled_at,json=settledAt,proto3" json:"settled_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *OriginalSettlement) Reset() {
-	*x = OriginalSettlement{}
-	mi := &file_types_game_order_operation_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *OriginalSettlement) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*OriginalSettlement) ProtoMessage() {}
-
-func (x *OriginalSettlement) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use OriginalSettlement.ProtoReflect.Descriptor instead.
-func (*OriginalSettlement) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *OriginalSettlement) GetMemberWinLoss() int64 {
-	if x != nil {
-		return x.MemberWinLoss
-	}
-	return 0
-}
-
-func (x *OriginalSettlement) GetSettledAt() int64 {
-	if x != nil {
-		return x.SettledAt
-	}
-	return 0
-}
-
-// 系统异常补偿请求
-type CompensateOperationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本次补偿操作唯一标识, UUID, 由 API 团队生成
-	OrderOperationId string `protobuf:"bytes,1,opt,name=order_operation_id,json=orderOperationId,proto3" json:"order_operation_id,omitempty"`
-	// P9 内部订单号
-	OrderNo string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
-	// 需要补偿的原操作唯一标识, UUID
-	TargetOperationId string `protobuf:"bytes,3,opt,name=target_operation_id,json=targetOperationId,proto3" json:"target_operation_id,omitempty"`
-	// 原始结算数据, 仅补偿 RollbackSettlement 时需要提供
-	OriginalSettlement *OriginalSettlement `protobuf:"bytes,4,opt,name=original_settlement,json=originalSettlement,proto3" json:"original_settlement,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *CompensateOperationRequest) Reset() {
-	*x = CompensateOperationRequest{}
-	mi := &file_types_game_order_operation_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CompensateOperationRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CompensateOperationRequest) ProtoMessage() {}
-
-func (x *CompensateOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CompensateOperationRequest.ProtoReflect.Descriptor instead.
-func (*CompensateOperationRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *CompensateOperationRequest) GetOrderOperationId() string {
-	if x != nil {
-		return x.OrderOperationId
-	}
-	return ""
-}
-
-func (x *CompensateOperationRequest) GetOrderNo() string {
-	if x != nil {
-		return x.OrderNo
-	}
-	return ""
-}
-
-func (x *CompensateOperationRequest) GetTargetOperationId() string {
-	if x != nil {
-		return x.TargetOperationId
-	}
-	return ""
-}
-
-func (x *CompensateOperationRequest) GetOriginalSettlement() *OriginalSettlement {
-	if x != nil {
-		return x.OriginalSettlement
-	}
-	return nil
-}
-
-// 批量系统异常补偿请求
-type BatchCompensateOperationsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 补偿请求列表, 每项使用独立的 order_operation_id
-	Requests      []*CompensateOperationRequest `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BatchCompensateOperationsRequest) Reset() {
-	*x = BatchCompensateOperationsRequest{}
-	mi := &file_types_game_order_operation_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BatchCompensateOperationsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BatchCompensateOperationsRequest) ProtoMessage() {}
-
-func (x *BatchCompensateOperationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_game_order_operation_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BatchCompensateOperationsRequest.ProtoReflect.Descriptor instead.
-func (*BatchCompensateOperationsRequest) Descriptor() ([]byte, []int) {
-	return file_types_game_order_operation_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *BatchCompensateOperationsRequest) GetRequests() []*CompensateOperationRequest {
-	if x != nil {
-		return x.Requests
 	}
 	return nil
 }
@@ -1051,95 +517,50 @@ var File_types_game_order_operation_proto protoreflect.FileDescriptor
 
 const file_types_game_order_operation_proto_rawDesc = "" +
 	"\n" +
-	" types/game_order_operation.proto\x12\x14game_order_operation\"\xb2\x05\n" +
-	"\rOperationInfo\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x02 \x01(\tR\aorderNo\x12O\n" +
-	"\x0eoperation_type\x18\x03 \x01(\x0e2(.game_order_operation.OrderOperationTypeR\roperationType\x12U\n" +
-	"\x10operation_status\x18\x04 \x01(\x0e2*.game_order_operation.OrderOperationStatusR\x0foperationStatus\x127\n" +
-	"\x15previous_operation_id\x18\x05 \x01(\tH\x00R\x13previousOperationId\x88\x01\x01\x123\n" +
-	"\x13target_operation_id\x18\x06 \x01(\tH\x01R\x11targetOperationId\x88\x01\x01\x12G\n" +
+	" types/game_order_operation.proto\x12\x14game_order_operation\"\x85\x01\n" +
+	"\fRequestError\x12G\n" +
 	"\n" +
-	"error_code\x18\a \x01(\x0e2(.game_order_operation.OperationErrorCodeR\terrorCode\x12\x1d\n" +
-	"\n" +
-	"created_at\x18\b \x01(\x03R\tcreatedAt\x12\x1d\n" +
-	"\n" +
-	"updated_at\x18\t \x01(\x03R\tupdatedAt\x12%\n" +
-	"\x0eis_compensated\x18\n" +
-	" \x01(\bR\risCompensated\x12B\n" +
-	"\x1bcompensated_by_operation_id\x18\v \x01(\tH\x02R\x18compensatedByOperationId\x88\x01\x01B\x18\n" +
-	"\x16_previous_operation_idB\x16\n" +
-	"\x14_target_operation_idB\x1e\n" +
-	"\x1c_compensated_by_operation_id\"\x8d\x02\n" +
-	"\x11OperationResponse\x12P\n" +
+	"error_code\x18\x01 \x01(\x0e2(.game_order_operation.OperationErrorCodeR\terrorCode\x12\x14\n" +
+	"\x05field\x18\x02 \x01(\tR\x05field\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xd7\x01\n" +
+	"\x0fOperationResult\x12P\n" +
 	"\rresult_status\x18\x01 \x01(\x0e2+.game_order_operation.OperationResultStatusR\fresultStatus\x12G\n" +
 	"\n" +
-	"error_code\x18\x02 \x01(\x0e2(.game_order_operation.OperationErrorCodeR\terrorCode\x12\x1a\n" +
-	"\breplayed\x18\x03 \x01(\bR\breplayed\x12A\n" +
-	"\toperation\x18\x04 \x01(\v2#.game_order_operation.OperationInfoR\toperation\"\xba\x01\n" +
-	"\x18BatchOperationItemResult\x12\x14\n" +
-	"\x05index\x18\x01 \x01(\x05R\x05index\x12,\n" +
-	"\x12order_operation_id\x18\x02 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x03 \x01(\tR\aorderNo\x12?\n" +
-	"\x06result\x18\x04 \x01(\v2'.game_order_operation.OperationResponseR\x06result\"b\n" +
-	"\x16BatchOperationResponse\x12H\n" +
-	"\aresults\x18\x01 \x03(\v2..game_order_operation.BatchOperationItemResultR\aresults\"C\n" +
-	"\x13GetOperationRequest\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\"Y\n" +
-	"\x14GetOperationResponse\x12A\n" +
-	"\toperation\x18\x01 \x01(\v2#.game_order_operation.OperationInfoR\toperation\"K\n" +
-	"\x19BatchGetOperationsRequest\x12.\n" +
-	"\x13order_operation_ids\x18\x01 \x03(\tR\x11orderOperationIds\"\xa4\x01\n" +
-	"\x1bBatchGetOperationItemResult\x12\x14\n" +
-	"\x05index\x18\x01 \x01(\x05R\x05index\x12,\n" +
-	"\x12order_operation_id\x18\x02 \x01(\tR\x10orderOperationId\x12A\n" +
-	"\toperation\x18\x03 \x01(\v2#.game_order_operation.OperationInfoR\toperation\"i\n" +
-	"\x1aBatchGetOperationsResponse\x12K\n" +
-	"\aresults\x18\x01 \x03(\v21.game_order_operation.BatchGetOperationItemResultR\aresults\"[\n" +
-	"\x12OriginalSettlement\x12&\n" +
-	"\x0fmember_win_loss\x18\x01 \x01(\x03R\rmemberWinLoss\x12\x1d\n" +
+	"error_code\x18\x02 \x01(\x0e2(.game_order_operation.OperationErrorCodeR\terrorCode\x12\x1d\n" +
+	"\aversion\x18\x03 \x01(\x03H\x00R\aversion\x88\x01\x01B\n" +
 	"\n" +
-	"settled_at\x18\x02 \x01(\x03R\tsettledAt\"\xf0\x01\n" +
-	"\x1aCompensateOperationRequest\x12,\n" +
-	"\x12order_operation_id\x18\x01 \x01(\tR\x10orderOperationId\x12\x19\n" +
-	"\border_no\x18\x02 \x01(\tR\aorderNo\x12.\n" +
-	"\x13target_operation_id\x18\x03 \x01(\tR\x11targetOperationId\x12Y\n" +
-	"\x13original_settlement\x18\x04 \x01(\v2(.game_order_operation.OriginalSettlementR\x12originalSettlement\"p\n" +
-	" BatchCompensateOperationsRequest\x12L\n" +
-	"\brequests\x18\x01 \x03(\v20.game_order_operation.CompensateOperationRequestR\brequests*\x8a\x02\n" +
+	"\b_version\"r\n" +
+	"\x14OrderExecutionResult\x12\x19\n" +
+	"\border_no\x18\x01 \x01(\tR\aorderNo\x12?\n" +
+	"\aresults\x18\x02 \x03(\v2%.game_order_operation.OperationResultR\aresults\"\xad\x01\n" +
+	"\x1eExecuteOrderOperationsResponse\x12G\n" +
+	"\rrequest_error\x18\x01 \x01(\v2\".game_order_operation.RequestErrorR\frequestError\x12B\n" +
+	"\x06result\x18\x02 \x01(\v2*.game_order_operation.OrderExecutionResultR\x06result\"\xb4\x01\n" +
+	"#BatchExecuteOrderOperationsResponse\x12G\n" +
+	"\rrequest_error\x18\x01 \x01(\v2\".game_order_operation.RequestErrorR\frequestError\x12D\n" +
+	"\aresults\x18\x02 \x03(\v2*.game_order_operation.OrderExecutionResultR\aresults*\x81\x02\n" +
 	"\x12OrderOperationType\x12$\n" +
 	" ORDER_OPERATION_TYPE_UNSPECIFIED\x10\x00\x12%\n" +
 	"!ORDER_OPERATION_TYPE_CREATE_ORDER\x10\x01\x12%\n" +
 	"!ORDER_OPERATION_TYPE_SETTLE_ORDER\x10\x02\x12#\n" +
 	"\x1fORDER_OPERATION_TYPE_CANCEL_BET\x10\x03\x12,\n" +
-	"(ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT\x10\x04\x12-\n" +
-	")ORDER_OPERATION_TYPE_COMPENSATE_OPERATION\x10\x05*\x89\x01\n" +
-	"\x14OrderOperationStatus\x12&\n" +
-	"\"ORDER_OPERATION_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
-	" ORDER_OPERATION_STATUS_SUCCEEDED\x10\x01\x12#\n" +
-	"\x1fORDER_OPERATION_STATUS_REJECTED\x10\x02*\x9b\x02\n" +
+	"(ORDER_OPERATION_TYPE_ROLLBACK_SETTLEMENT\x10\x04\x12$\n" +
+	" ORDER_OPERATION_TYPE_RESTORE_BET\x10\x05*\xda\x01\n" +
 	"\x15OperationResultStatus\x12'\n" +
 	"#OPERATION_RESULT_STATUS_UNSPECIFIED\x10\x00\x12%\n" +
-	"!OPERATION_RESULT_STATUS_SUCCEEDED\x10\x01\x12$\n" +
-	" OPERATION_RESULT_STATUS_REJECTED\x10\x02\x12-\n" +
-	")OPERATION_RESULT_STATUS_RETRYABLE_FAILURE\x10\x03\x120\n" +
-	",OPERATION_RESULT_STATUS_IDEMPOTENCY_CONFLICT\x10\x04\x12+\n" +
-	"'OPERATION_RESULT_STATUS_INVALID_REQUEST\x10\x05*\x85\x05\n" +
+	"!OPERATION_RESULT_STATUS_SUCCEEDED\x10\x01\x12\"\n" +
+	"\x1eOPERATION_RESULT_STATUS_FAILED\x10\x02\x12#\n" +
+	"\x1fOPERATION_RESULT_STATUS_UNKNOWN\x10\x03\x12(\n" +
+	"$OPERATION_RESULT_STATUS_NOT_EXECUTED\x10\x04*\xf1\x02\n" +
 	"\x12OperationErrorCode\x12$\n" +
 	" OPERATION_ERROR_CODE_UNSPECIFIED\x10\x00\x12)\n" +
 	"%OPERATION_ERROR_CODE_INVALID_ARGUMENT\x10\x01\x12(\n" +
 	"$OPERATION_ERROR_CODE_ORDER_NOT_FOUND\x10\x02\x12-\n" +
 	")OPERATION_ERROR_CODE_ORDER_ALREADY_EXISTS\x10\x03\x12-\n" +
-	")OPERATION_ERROR_CODE_INVALID_ORDER_STATUS\x10\x04\x12-\n" +
-	")OPERATION_ERROR_CODE_IDEMPOTENCY_CONFLICT\x10\x05\x123\n" +
-	"/OPERATION_ERROR_CODE_TARGET_OPERATION_NOT_FOUND\x10\x06\x121\n" +
-	"-OPERATION_ERROR_CODE_INVALID_TARGET_OPERATION\x10\a\x126\n" +
-	"2OPERATION_ERROR_CODE_OPERATION_ALREADY_COMPENSATED\x10\b\x122\n" +
-	".OPERATION_ERROR_CODE_COMPENSATION_OUT_OF_ORDER\x10\t\x124\n" +
-	"0OPERATION_ERROR_CODE_OPERATION_NOT_COMPENSATABLE\x10\n" +
-	"\x121\n" +
-	"-OPERATION_ERROR_CODE_SETTLEMENT_DATA_MISMATCH\x10\v\x12*\n" +
-	"&OPERATION_ERROR_CODE_TEMPORARY_FAILURE\x10\fBXZVoa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/operationpbb\x06proto3"
+	")OPERATION_ERROR_CODE_INVALID_ORDER_STATUS\x10\x04\x12*\n" +
+	"&OPERATION_ERROR_CODE_TEMPORARY_FAILURE\x10\x05\x12)\n" +
+	"%OPERATION_ERROR_CODE_VERSION_CONFLICT\x10\x06\x12+\n" +
+	"'OPERATION_ERROR_CODE_DUPLICATE_ORDER_NO\x10\aBXZVoa.98ent.com/p9/operator-game-order/service/game_order/rpc/pb/gameorderrpc/operationpbb\x06proto3"
 
 var (
 	file_types_game_order_operation_proto_rawDescOnce sync.Once
@@ -1153,45 +574,32 @@ func file_types_game_order_operation_proto_rawDescGZIP() []byte {
 	return file_types_game_order_operation_proto_rawDescData
 }
 
-var file_types_game_order_operation_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_types_game_order_operation_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_types_game_order_operation_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_types_game_order_operation_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_types_game_order_operation_proto_goTypes = []any{
-	(OrderOperationType)(0),                  // 0: game_order_operation.OrderOperationType
-	(OrderOperationStatus)(0),                // 1: game_order_operation.OrderOperationStatus
-	(OperationResultStatus)(0),               // 2: game_order_operation.OperationResultStatus
-	(OperationErrorCode)(0),                  // 3: game_order_operation.OperationErrorCode
-	(*OperationInfo)(nil),                    // 4: game_order_operation.OperationInfo
-	(*OperationResponse)(nil),                // 5: game_order_operation.OperationResponse
-	(*BatchOperationItemResult)(nil),         // 6: game_order_operation.BatchOperationItemResult
-	(*BatchOperationResponse)(nil),           // 7: game_order_operation.BatchOperationResponse
-	(*GetOperationRequest)(nil),              // 8: game_order_operation.GetOperationRequest
-	(*GetOperationResponse)(nil),             // 9: game_order_operation.GetOperationResponse
-	(*BatchGetOperationsRequest)(nil),        // 10: game_order_operation.BatchGetOperationsRequest
-	(*BatchGetOperationItemResult)(nil),      // 11: game_order_operation.BatchGetOperationItemResult
-	(*BatchGetOperationsResponse)(nil),       // 12: game_order_operation.BatchGetOperationsResponse
-	(*OriginalSettlement)(nil),               // 13: game_order_operation.OriginalSettlement
-	(*CompensateOperationRequest)(nil),       // 14: game_order_operation.CompensateOperationRequest
-	(*BatchCompensateOperationsRequest)(nil), // 15: game_order_operation.BatchCompensateOperationsRequest
+	(OrderOperationType)(0),                     // 0: game_order_operation.OrderOperationType
+	(OperationResultStatus)(0),                  // 1: game_order_operation.OperationResultStatus
+	(OperationErrorCode)(0),                     // 2: game_order_operation.OperationErrorCode
+	(*RequestError)(nil),                        // 3: game_order_operation.RequestError
+	(*OperationResult)(nil),                     // 4: game_order_operation.OperationResult
+	(*OrderExecutionResult)(nil),                // 5: game_order_operation.OrderExecutionResult
+	(*ExecuteOrderOperationsResponse)(nil),      // 6: game_order_operation.ExecuteOrderOperationsResponse
+	(*BatchExecuteOrderOperationsResponse)(nil), // 7: game_order_operation.BatchExecuteOrderOperationsResponse
 }
 var file_types_game_order_operation_proto_depIdxs = []int32{
-	0,  // 0: game_order_operation.OperationInfo.operation_type:type_name -> game_order_operation.OrderOperationType
-	1,  // 1: game_order_operation.OperationInfo.operation_status:type_name -> game_order_operation.OrderOperationStatus
-	3,  // 2: game_order_operation.OperationInfo.error_code:type_name -> game_order_operation.OperationErrorCode
-	2,  // 3: game_order_operation.OperationResponse.result_status:type_name -> game_order_operation.OperationResultStatus
-	3,  // 4: game_order_operation.OperationResponse.error_code:type_name -> game_order_operation.OperationErrorCode
-	4,  // 5: game_order_operation.OperationResponse.operation:type_name -> game_order_operation.OperationInfo
-	5,  // 6: game_order_operation.BatchOperationItemResult.result:type_name -> game_order_operation.OperationResponse
-	6,  // 7: game_order_operation.BatchOperationResponse.results:type_name -> game_order_operation.BatchOperationItemResult
-	4,  // 8: game_order_operation.GetOperationResponse.operation:type_name -> game_order_operation.OperationInfo
-	4,  // 9: game_order_operation.BatchGetOperationItemResult.operation:type_name -> game_order_operation.OperationInfo
-	11, // 10: game_order_operation.BatchGetOperationsResponse.results:type_name -> game_order_operation.BatchGetOperationItemResult
-	13, // 11: game_order_operation.CompensateOperationRequest.original_settlement:type_name -> game_order_operation.OriginalSettlement
-	14, // 12: game_order_operation.BatchCompensateOperationsRequest.requests:type_name -> game_order_operation.CompensateOperationRequest
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	2, // 0: game_order_operation.RequestError.error_code:type_name -> game_order_operation.OperationErrorCode
+	1, // 1: game_order_operation.OperationResult.result_status:type_name -> game_order_operation.OperationResultStatus
+	2, // 2: game_order_operation.OperationResult.error_code:type_name -> game_order_operation.OperationErrorCode
+	4, // 3: game_order_operation.OrderExecutionResult.results:type_name -> game_order_operation.OperationResult
+	3, // 4: game_order_operation.ExecuteOrderOperationsResponse.request_error:type_name -> game_order_operation.RequestError
+	5, // 5: game_order_operation.ExecuteOrderOperationsResponse.result:type_name -> game_order_operation.OrderExecutionResult
+	3, // 6: game_order_operation.BatchExecuteOrderOperationsResponse.request_error:type_name -> game_order_operation.RequestError
+	5, // 7: game_order_operation.BatchExecuteOrderOperationsResponse.results:type_name -> game_order_operation.OrderExecutionResult
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_types_game_order_operation_proto_init() }
@@ -1199,14 +607,14 @@ func file_types_game_order_operation_proto_init() {
 	if File_types_game_order_operation_proto != nil {
 		return
 	}
-	file_types_game_order_operation_proto_msgTypes[0].OneofWrappers = []any{}
+	file_types_game_order_operation_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_game_order_operation_proto_rawDesc), len(file_types_game_order_operation_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   12,
+			NumEnums:      3,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
