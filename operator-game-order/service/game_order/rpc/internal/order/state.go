@@ -11,7 +11,7 @@ import (
 // Key 游戏订单唯一业务标识
 type Key struct {
 	OperatorCode string // 所属厅业务编码
-	OrderNo      string // P9内部订单号
+	OrderNo      string // P9 内部订单号
 }
 
 // State 游戏订单运行时状态
@@ -27,13 +27,12 @@ type State struct {
 
 	// 投注信息
 	BetAmount          int64      // 投注金额
-	GameBetOperationID *uuid.UUID // GameBet钱包操作唯一标识
+	GameBetOperationID *uuid.UUID // GameBet 钱包操作 ID
 	BetAt              time.Time  // 投注时间
 
 	// 订单状态
-	Status               orderpb.OrderStatus // 当前订单状态
-	MemberWinLoss        *int64              // 会员净输赢
-	SettledAt            *time.Time          // 结算时间
-	LastOrderOperationID *uuid.UUID          // 当前有效操作ID
-	Version              int64               // 订单状态版本号
+	Status        orderpb.OrderStatus // 当前订单状态
+	MemberWinLoss *int64              // 会员净输赢
+	SettledAt     *time.Time          // 结算时间
+	Version       int64               // 订单状态版本号
 }
