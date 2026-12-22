@@ -9,16 +9,19 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/task/constants"
-	"oa.98ent.com/p9/operator-activity/task/utils"
+	"oa.98ent.com/p9/operator-crm/service/crm/rpc/client/member"
+	walletmemberservice "oa.98ent.com/p9/operator-wallet/service/member_wallet/rpc/client/memberwallet"
 )
 
 // QueueConsumer Redis 队列消费者。
 type QueueConsumer struct {
-	ctx          context.Context
-	redisQueue   *RedisQueue
-	db           *ent.Client
-	done         chan struct{}
-	pollInterval time.Duration
+	ctx               context.Context
+	redisQueue        *RedisQueue
+	db                *ent.Client
+	memberWalletRpc   walletmemberservice.MemberWallet
+	operatorMemberRpc member.Member
+	done              chan struct{}
+	pollInterval      time.Duration
 
 	mu sync.RWMutex
 	logx.Logger
@@ -35,6 +38,8 @@ func NewQueueConsumer(
 	ctx context.Context,
 	redisQueue *RedisQueue,
 	db *ent.Client,
+	memberWalletRpc walletmemberservice.MemberWallet,
+	operatorMemberRpc member.Member,
 	pollInterval time.Duration,
 ) *QueueConsumer {
 	if pollInterval <= 0 {
@@ -42,12 +47,14 @@ func NewQueueConsumer(
 	}
 
 	return &QueueConsumer{
-		ctx:          ctx,
-		redisQueue:   redisQueue,
-		db:           db,
-		done:         make(chan struct{}),
-		Logger:       logx.WithContext(ctx),
-		pollInterval: pollInterval,
+		ctx:               ctx,
+		redisQueue:        redisQueue,
+		db:                db,
+		memberWalletRpc:   memberWalletRpc,
+		operatorMemberRpc: operatorMemberRpc,
+		done:              make(chan struct{}),
+		Logger:            logx.WithContext(ctx),
+		pollInterval:      pollInterval,
 	}
 }
 
@@ -61,14 +68,17 @@ func (qc *QueueConsumer) Start(ctx context.Context) error {
 
 func (qc *QueueConsumer) consume(ctx context.Context) {
 	// 创建 BatchProcessor
-	instanceID := utils.GenerateInstanceID()
-	processor := NewBatchProcessor(qc.ctx, qc.redisQueue, qc.db, instanceID)
+	processor := NewBatchProcessor(qc.ctx, qc.redisQueue, qc.db, qc.memberWalletRpc, qc.operatorMemberRpc)
 
 	// 使用配置中的扫描间隔
 	normalTicker := time.NewTicker(time.Duration(constants.NormalQueueScanInterval) * time.Second)
 	retryTicker := time.NewTicker(time.Duration(constants.RetryQueueScanInterval) * time.Second)
+	
+	// 每分钟检查一次待生效的全局任务配置，整分执行
+	effectiveConfigTicker := qc.createEffectiveConfigTicker()
 	defer normalTicker.Stop()
 	defer retryTicker.Stop()
+	defer effectiveConfigTicker.Stop()
 
 	for {
 		select {
@@ -83,13 +93,17 @@ func (qc *QueueConsumer) consume(ctx context.Context) {
 
 		case <-retryTicker.C:
 			// 处理重试队列
-			qc.Infof("扫描重试队列: task_retry_prefix=%s, payout_retry_prefix=%s",
-				constants.RedisPrefixTaskRetry, constants.RedisPrefixPayoutRetry)
 			if err := processor.ProcessRetryTaskBatchQueue(ctx); err != nil {
 				qc.Errorf("处理任务重试队列失败: %v", err)
 			}
 			if err := processor.ProcessRetryPayoutBatchQueue(ctx); err != nil {
 				qc.Errorf("处理派发重试队列失败: %v", err)
+			}
+
+		case <-effectiveConfigTicker.C:
+			// 每分钟扫描一次待生效的全局任务配置
+			if err := qc.redisQueue.ScanAndUpdateEffectiveTaskGlobalConfigs(ctx); err != nil {
+				qc.Errorf("扫描和更新待生效的全局任务配置失败: %v", err)
 			}
 
 		case <-qc.done:
@@ -103,13 +117,31 @@ func (qc *QueueConsumer) consume(ctx context.Context) {
 	}
 }
 
+// createEffectiveConfigTicker 创建一个在整分时刻触发的 ticker（每分钟执行一次）
+func (qc *QueueConsumer) createEffectiveConfigTicker() *time.Ticker {
+	now := time.Now()
+	// 计算下一个整分时刻
+	nextMinute := now.Add(time.Minute).Truncate(time.Minute)
+	duration := nextMinute.Sub(now)
+	
+	// 使用 time.AfterFunc 在第一次到达整分时触发，然后启动 1 分钟间隔的 ticker
+	// 为了简化，直接使用 1 分钟间隔的 ticker，误差在秒级范围内是可以接受的
+	ticker := time.NewTicker(time.Minute)
+	
+	// 调整初始触发时间到整分
+	go func() {
+		time.Sleep(duration)
+		ticker.Reset(time.Minute)
+	}()
+	
+	return ticker
+}
+
 // FlushNow 关闭前刷新所有活动队列中的数据。
 func (qc *QueueConsumer) FlushNow(ctx context.Context) error {
 	qc.Infof("开始关闭前最后 Flush：刷新所有活动队列中的数据...")
 
-	// 创建 BatchProcessor 用于最后的处理
-	instanceID := utils.GenerateInstanceID()
-	processor := NewBatchProcessor(qc.ctx, qc.redisQueue, qc.db, instanceID)
+	processor := NewBatchProcessor(qc.ctx, qc.redisQueue, qc.db, qc.memberWalletRpc, qc.operatorMemberRpc)
 
 	// 处理所有待处理的队列
 	if err := processor.ProcessTaskBatchQueue(ctx); err != nil {

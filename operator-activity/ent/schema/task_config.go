@@ -68,58 +68,33 @@ func (TaskConfig) Fields() []ent.Field {
 		field.Int("completion_amount").
 			Default(0).
 			NonNegative().
-			Comment("完成条件USD金额"),
-
-		// field.Int("reward_rank").
-		// 	Default(1).
-		// 	SchemaType(map[string]string{
-		// 		dialect.Postgres: "smallint",
-		// 	}).
-		// 	Comment("奖励等级"),
+			Comment("完成条件金额"),
 
 		field.Int64("reward_amount").
 			Default(0).
 			NonNegative().
 			Comment("奖励金额（最小货币单位）"),
 
-		// field.String("reward_currency").
-		// 	MaxLen(16).
-		// 	Optional().
-		// 	Comment("奖励货币代码"),
-
 		field.String("payout_mode").
 			MaxLen(16).
 			Default("MANUAL").
 			Comment("派发方式：MANUAL|AUTO"),
 
-		// field.Int("config_version").
-		// 	Default(1).
-		// 	NonNegative().
-		// 	SchemaType(map[string]string{
-		// 		dialect.Postgres: "integer",
-		// 	}).
-		// 	Comment("配置版本号"),
-
 		field.Int64("sort").
 			Default(0).
 			Comment("任务排序"),
 
-		// 放到报表服务统计
-		// field.Int64("claimed_count").
-		// 	Default(0).
-		// 	NonNegative().
-		// 	Comment("已领取计数（缓存字段）"),
+		// 操作人编码
+		field.String("user_code").
+			MaxLen(64).
+			Default("").
+			Comment("操作员代码"),
 
-		// field.Int64("claimed_amount").
-		// 	Default(0).
-		// 	NonNegative().
-		// 	Comment("已领取总额（缓存字段）"),
-
-		// field.Time("effective_at").
-		// 	SchemaType(map[string]string{
-		// 		dialect.Postgres: "timestamptz(3)",
-		// 	}).
-		// 	Comment("生效时间, 可为空，用于指定任务生效的起始时间"),
+		// 操作人名称
+		field.String("user_name").
+			MaxLen(64).
+			Default("-").
+			Comment("操作员名称"),
 	}
 }
 

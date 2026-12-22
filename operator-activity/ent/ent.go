@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"oa.98ent.com/p9/operator-activity/ent/activity"
 	"oa.98ent.com/p9/operator-activity/ent/activityapplication"
+	"oa.98ent.com/p9/operator-activity/ent/activitycheckinrecord"
 	"oa.98ent.com/p9/operator-activity/ent/activityi18n"
 	"oa.98ent.com/p9/operator-activity/ent/activityorder"
 	"oa.98ent.com/p9/operator-activity/ent/activityorderitem"
@@ -23,9 +24,9 @@ import (
 	"oa.98ent.com/p9/operator-activity/ent/activitystatsorder"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancebalance"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancegrant"
-	"oa.98ent.com/p9/operator-activity/ent/eventinbox"
 	"oa.98ent.com/p9/operator-activity/ent/membertaskreward"
 	"oa.98ent.com/p9/operator-activity/ent/taskconfig"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -88,6 +89,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			activity.Table:                   activity.ValidColumn,
 			activityapplication.Table:        activityapplication.ValidColumn,
+			activitycheckinrecord.Table:      activitycheckinrecord.ValidColumn,
 			activityi18n.Table:               activityi18n.ValidColumn,
 			activityorder.Table:              activityorder.ValidColumn,
 			activityorderitem.Table:          activityorderitem.ValidColumn,
@@ -97,9 +99,9 @@ func checkColumn(t, c string) error {
 			activitystatsorder.Table:         activitystatsorder.ValidColumn,
 			activitywheelchancebalance.Table: activitywheelchancebalance.ValidColumn,
 			activitywheelchancegrant.Table:   activitywheelchancegrant.ValidColumn,
-			eventinbox.Table:                 eventinbox.ValidColumn,
 			membertaskreward.Table:           membertaskreward.ValidColumn,
 			taskconfig.Table:                 taskconfig.ValidColumn,
+			taskglobalconfig.Table:           taskglobalconfig.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

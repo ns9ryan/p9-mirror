@@ -29,8 +29,8 @@ type CrmLookup interface {
 type ChanceStore interface {
 	ExistsWheelChanceGrant(ctx context.Context, key string) (bool, error)
 	GrantWheelChances(ctx context.Context, m *repository.WheelChanceGrantModel) error
-	GetWheelChanceBalance(ctx context.Context, activityID, memberID int64) (int, error)
-	ConsumeWheelChance(ctx context.Context, activityID, memberID int64) error
+	GetWheelChanceBalance(ctx context.Context, activityID int64, memberCode string) (int, error)
+	ConsumeWheelChance(ctx context.Context, activityID int64, memberCode string) error
 	LoadOngoingActivities(ctx context.Context, activityType types.ActivityType) ([]*types.Activity, error)
 	IdempKeyExists(ctx context.Context, key string) (bool, error)
 	SaveOrders(ctx context.Context, orders []*types.ActivityOrder, activity *types.Activity, user *types.MemberInfo) error
@@ -127,8 +127,14 @@ func (noopReward) Calculate(*pipeline.EvalContext) ([]types.RewardItem, error) {
 func (s *Service) GrantChances(ctx context.Context, evt *Event, user *types.MemberInfo) error {
 	activities, err := s.store.LoadOngoingActivities(ctx, types.ActivityTypeLuckyWheel)
 	if err != nil {
-		return perr.Retryable(fmt.Errorf("luckywheel: load activities: %w", err))
+		return perr.Retryable(fmt.Errorf("activity][luckywheel]: load activities: %w", err))
 	}
+	memberID := int64(0)
+	if user != nil {
+		memberID = user.ID
+	}
+	logx.Debugf("[activity][luckywheel] 发放抽奖机会 member_id=%d event_type=%d amount=%d activities=%d",
+		memberID, evt.EventType, evt.Amount, len(activities))
 	for _, activity := range activities {
 		if !matchTrigger(activity, evt) {
 			continue
@@ -201,7 +207,12 @@ func (s *Service) grantOne(ctx context.Context, activity *types.Activity, evt *E
 
 	round := evalCtx.Round
 	if round <= 0 {
-		round, _, _ = s.deps.CycleMgr.CurrentRound(activity, evt.EventTime)
+		var ok bool
+		round, _, ok = s.deps.CycleMgr.CurrentRound(activity, evt.EventTime)
+		if !ok {
+			logx.Infof("[activity][luckywheel] CurrentRound 无效 activity_id=%d member_id=%d", activity.ID, memberInfo.ID)
+			return perr.Permanentf("luckywheel: current round out of range activity=%d", activity.ID)
+		}
 		evalCtx.Round = round
 	}
 
@@ -225,7 +236,7 @@ func (s *Service) grantOne(ctx context.Context, activity *types.Activity, evt *E
 		if err := s.store.GrantWheelChances(ctx, &repository.WheelChanceGrantModel{
 			OperatorCode: activity.OperatorCode,
 			ActivityID:   activity.ID,
-			MemberID:     memberInfo.ID,
+			MemberCode:   memberInfo.Code,
 			Round:        round,
 			SchemaID:     schema.ID,
 			EventType:    evt.EventType,
@@ -249,6 +260,7 @@ type SpinResult struct {
 
 // Spin 消耗一次机会并按奖池权重抽奖，创建奖励订单（复用 Audit/Payout）
 func (s *Service) Spin(ctx context.Context, activityID int64, memberID int64) (*SpinResult, error) {
+	logx.Debugf("[activity][luckywheel] 开始抽奖 activity_id=%d member_id=%d", activityID, memberID)
 	activity, err := s.store.GetActivity(ctx, activityID)
 	if err != nil {
 		return nil, perr.Classify(fmt.Errorf("luckywheel: load promo: %w", err))
@@ -270,7 +282,11 @@ func (s *Service) Spin(ctx context.Context, activityID int64, memberID int64) (*
 	}
 
 	now := time.Now()
-	round, window, _ := s.deps.CycleMgr.CurrentRound(activity, now)
+	round, window, ok := s.deps.CycleMgr.CurrentRound(activity, now)
+	if !ok {
+		logx.Infof("[activity][luckywheel] CurrentRound 无效 activity_id=%d member_id=%d", activityID, memberID)
+		return nil, perr.Permanentf("luckywheel: current round out of range activity=%d", activityID)
+	}
 
 	// 领取/发奖次数限制（与其它活动一致）
 	claimCond := &condition.ClaimLimitCondition{Limits: activity.ClaimLimit, Repo: s.deps.Store}
@@ -287,7 +303,7 @@ func (s *Service) Spin(ctx context.Context, activityID int64, memberID int64) (*
 		return nil, perr.Permanentf("luckywheel: claim limit exceeded")
 	}
 
-	if err := s.store.ConsumeWheelChance(ctx, activity.ID, memberID); err != nil {
+	if err := s.store.ConsumeWheelChance(ctx, activity.ID, memberInfo.Code); err != nil {
 		return nil, perr.Permanentf("luckywheel: %v", err)
 	}
 
@@ -295,6 +311,7 @@ func (s *Service) Spin(ctx context.Context, activityID int64, memberID int64) (*
 	if err != nil {
 		return nil, perr.Permanent(err)
 	}
+	logx.Debugf("[activity][luckywheel] 抽奖结果 schema_id=%d amount=%d", prize.ID, prize.Amount)
 
 	evt := &Event{
 		EventType:    EventSpin,
@@ -335,10 +352,13 @@ func (s *Service) Spin(ctx context.Context, activityID int64, memberID int64) (*
 		}
 	}
 	if err := s.store.PublishOrderCreated(ctx, orders); err != nil {
-		logx.Errorf("[luckywheel] publish order created err=%v", err)
+		logx.Errorf("[activity][luckywheel] publish order created err=%v", err)
 	}
 
-	remain, _ := s.store.GetWheelChanceBalance(ctx, activityID, memberID)
+	remain, err := s.store.GetWheelChanceBalance(ctx, activityID, memberInfo.Code)
+	if err != nil {
+		return nil, perr.Classify(fmt.Errorf("luckywheel: get chance balance: %w", err))
+	}
 	return &SpinResult{Order: o, Prize: prize, Remain: remain}, nil
 }
 

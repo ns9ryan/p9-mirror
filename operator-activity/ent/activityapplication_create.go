@@ -62,9 +62,9 @@ func (_c *ActivityApplicationCreate) SetActivityID(v int64) *ActivityApplication
 	return _c
 }
 
-// SetMemberID sets the "member_id" field.
-func (_c *ActivityApplicationCreate) SetMemberID(v int64) *ActivityApplicationCreate {
-	_c.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_c *ActivityApplicationCreate) SetMemberCode(v string) *ActivityApplicationCreate {
+	_c.mutation.SetMemberCode(v)
 	return _c
 }
 
@@ -211,8 +211,13 @@ func (_c *ActivityApplicationCreate) check() error {
 	if _, ok := _c.mutation.ActivityID(); !ok {
 		return &ValidationError{Name: "activity_id", err: errors.New(`ent: missing required field "ActivityApplication.activity_id"`)}
 	}
-	if _, ok := _c.mutation.MemberID(); !ok {
-		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "ActivityApplication.member_id"`)}
+	if _, ok := _c.mutation.MemberCode(); !ok {
+		return &ValidationError{Name: "member_code", err: errors.New(`ent: missing required field "ActivityApplication.member_code"`)}
+	}
+	if v, ok := _c.mutation.MemberCode(); ok {
+		if err := activityapplication.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityApplication.member_code": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.ApplyMode(); !ok {
 		return &ValidationError{Name: "apply_mode", err: errors.New(`ent: missing required field "ActivityApplication.apply_mode"`)}
@@ -274,9 +279,9 @@ func (_c *ActivityApplicationCreate) createSpec() (*ActivityApplication, *sqlgra
 		_spec.SetField(activityapplication.FieldActivityID, field.TypeInt64, value)
 		_node.ActivityID = value
 	}
-	if value, ok := _c.mutation.MemberID(); ok {
-		_spec.SetField(activityapplication.FieldMemberID, field.TypeInt64, value)
-		_node.MemberID = value
+	if value, ok := _c.mutation.MemberCode(); ok {
+		_spec.SetField(activityapplication.FieldMemberCode, field.TypeString, value)
+		_node.MemberCode = value
 	}
 	if value, ok := _c.mutation.ApplyMode(); ok {
 		_spec.SetField(activityapplication.FieldApplyMode, field.TypeInt, value)
@@ -376,21 +381,15 @@ func (u *ActivityApplicationUpsert) AddActivityID(v int64) *ActivityApplicationU
 	return u
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityApplicationUpsert) SetMemberID(v int64) *ActivityApplicationUpsert {
-	u.Set(activityapplication.FieldMemberID, v)
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityApplicationUpsert) SetMemberCode(v string) *ActivityApplicationUpsert {
+	u.Set(activityapplication.FieldMemberCode, v)
 	return u
 }
 
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityApplicationUpsert) UpdateMemberID() *ActivityApplicationUpsert {
-	u.SetExcluded(activityapplication.FieldMemberID)
-	return u
-}
-
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityApplicationUpsert) AddMemberID(v int64) *ActivityApplicationUpsert {
-	u.Add(activityapplication.FieldMemberID, v)
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityApplicationUpsert) UpdateMemberCode() *ActivityApplicationUpsert {
+	u.SetExcluded(activityapplication.FieldMemberCode)
 	return u
 }
 
@@ -549,24 +548,17 @@ func (u *ActivityApplicationUpsertOne) UpdateActivityID() *ActivityApplicationUp
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityApplicationUpsertOne) SetMemberID(v int64) *ActivityApplicationUpsertOne {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityApplicationUpsertOne) SetMemberCode(v string) *ActivityApplicationUpsertOne {
 	return u.Update(func(s *ActivityApplicationUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityApplicationUpsertOne) AddMemberID(v int64) *ActivityApplicationUpsertOne {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityApplicationUpsertOne) UpdateMemberCode() *ActivityApplicationUpsertOne {
 	return u.Update(func(s *ActivityApplicationUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityApplicationUpsertOne) UpdateMemberID() *ActivityApplicationUpsertOne {
-	return u.Update(func(s *ActivityApplicationUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -902,24 +894,17 @@ func (u *ActivityApplicationUpsertBulk) UpdateActivityID() *ActivityApplicationU
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityApplicationUpsertBulk) SetMemberID(v int64) *ActivityApplicationUpsertBulk {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityApplicationUpsertBulk) SetMemberCode(v string) *ActivityApplicationUpsertBulk {
 	return u.Update(func(s *ActivityApplicationUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityApplicationUpsertBulk) AddMemberID(v int64) *ActivityApplicationUpsertBulk {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityApplicationUpsertBulk) UpdateMemberCode() *ActivityApplicationUpsertBulk {
 	return u.Update(func(s *ActivityApplicationUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityApplicationUpsertBulk) UpdateMemberID() *ActivityApplicationUpsertBulk {
-	return u.Update(func(s *ActivityApplicationUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 

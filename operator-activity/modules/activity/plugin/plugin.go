@@ -11,6 +11,7 @@ const (
 	NameBetting    = "betting"
 	NameReferral   = "referral"
 	NameLuckyWheel = "luckywheel"
+	NameCheckIn    = "checkin"
 )
 
 // EventProcessor 活动引擎抽象，供插件回调发奖（避免插件依赖 promotion 包造成循环引用）

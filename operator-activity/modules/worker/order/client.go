@@ -33,7 +33,10 @@ func ToCreateOrderReq(order *types.ActivityOrder) CreateOrderReq {
 		OrderNo:      order.OrderNo,
 		OperatorCode: order.OperatorCode,
 		ActivityID:   order.ActivityID,
+		AgentID:      order.AgentID,
+		GlobalID:     order.GlobalID,
 		MemberID:     order.MemberID,
+		MemberCode:   order.MemberCode,
 		RewardsTotal: order.RewardsTotal,
 		ClaimExp:     order.ClaimExp,
 		ApplyAt:      order.AppliedAt,
@@ -62,7 +65,7 @@ func StartCreateOrderWf(ctx context.Context, order CreateOrderReq) error {
 			MaximumInterval:    time.Minute * 10,
 			MaximumAttempts:    3,
 		},
-		SearchAttributes: map[string]interface{}{},
+		SearchAttributes: map[string]any{},
 	}
 
 	we, err := temporal.StartWorkflow(ctx, StartActivityOrderWorkflow, options, order)
@@ -75,15 +78,26 @@ func StartCreateOrderWf(ctx context.Context, order CreateOrderReq) error {
 	return nil
 }
 
+// UserClaimSignalReq 用户领取信号请求
+type UserClaimSignalReq struct {
+	OrderNo   string
+	ClaimType types.ClaimType
+}
+
 // UserClaimSignal 用户领取信号
-func UserClaimSignal(opCode string, orderNo string) error {
+func UserClaimSignal(opCode, orderNo string, claimType types.ClaimType) error {
 	workflowID := getCreateOrderWorkflowID(opCode, orderNo)
 	c, err := temporal.GetClient()
 	if err != nil {
 		return fmt.Errorf("无法获取 Temporal 客户端: %w", err)
 	}
 
-	err = c.SignalWorkflow(context.Background(), workflowID, "", constants.WorkflowUserClaimSignal, orderNo)
+	req := UserClaimSignalReq{
+		OrderNo:   orderNo,
+		ClaimType: claimType,
+	}
+
+	err = c.SignalWorkflow(context.Background(), workflowID, "", constants.WorkflowUserClaimSignal, req)
 	if err != nil {
 		return fmt.Errorf("发送用户领取信号失败: %w", err)
 	}

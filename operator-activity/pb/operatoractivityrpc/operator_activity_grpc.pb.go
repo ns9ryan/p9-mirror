@@ -130,16 +130,24 @@ var PingService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	ActivityService_Create_FullMethodName          = "/operator_activity.ActivityService/Create"
-	ActivityService_Update_FullMethodName          = "/operator_activity.ActivityService/Update"
-	ActivityService_Get_FullMethodName             = "/operator_activity.ActivityService/Get"
-	ActivityService_List_FullMethodName            = "/operator_activity.ActivityService/List"
-	ActivityService_Close_FullMethodName           = "/operator_activity.ActivityService/Close"
-	ActivityService_Publish_FullMethodName         = "/operator_activity.ActivityService/Publish"
-	ActivityService_GetEnumParams_FullMethodName   = "/operator_activity.ActivityService/GetEnumParams"
-	ActivityService_ListOrders_FullMethodName      = "/operator_activity.ActivityService/ListOrders"
-	ActivityService_ListAuditOrders_FullMethodName = "/operator_activity.ActivityService/ListAuditOrders"
-	ActivityService_AuditOrder_FullMethodName      = "/operator_activity.ActivityService/AuditOrder"
+	ActivityService_Create_FullMethodName              = "/operator_activity.ActivityService/Create"
+	ActivityService_Update_FullMethodName              = "/operator_activity.ActivityService/Update"
+	ActivityService_UpdateAutoAudit_FullMethodName     = "/operator_activity.ActivityService/UpdateAutoAudit"
+	ActivityService_Get_FullMethodName                 = "/operator_activity.ActivityService/Get"
+	ActivityService_List_FullMethodName                = "/operator_activity.ActivityService/List"
+	ActivityService_ListActivityStats_FullMethodName   = "/operator_activity.ActivityService/ListActivityStats"
+	ActivityService_Close_FullMethodName               = "/operator_activity.ActivityService/Close"
+	ActivityService_Publish_FullMethodName             = "/operator_activity.ActivityService/Publish"
+	ActivityService_GetEnumParams_FullMethodName       = "/operator_activity.ActivityService/GetEnumParams"
+	ActivityService_ParticipateActivity_FullMethodName = "/operator_activity.ActivityService/ParticipateActivity"
+	ActivityService_ListOrders_FullMethodName          = "/operator_activity.ActivityService/ListOrders"
+	ActivityService_ListAuditOrders_FullMethodName     = "/operator_activity.ActivityService/ListAuditOrders"
+	ActivityService_AuditOrder_FullMethodName          = "/operator_activity.ActivityService/AuditOrder"
+	ActivityService_ClaimOrder_FullMethodName          = "/operator_activity.ActivityService/ClaimOrder"
+	ActivityService_GetOrder_FullMethodName            = "/operator_activity.ActivityService/GetOrder"
+	ActivityService_CheckIn_FullMethodName             = "/operator_activity.ActivityService/CheckIn"
+	ActivityService_GetCheckInInfo_FullMethodName      = "/operator_activity.ActivityService/GetCheckInInfo"
+	ActivityService_ListCheckInRecords_FullMethodName  = "/operator_activity.ActivityService/ListCheckInRecords"
 )
 
 // ActivityServiceClient is the client API for ActivityService service.
@@ -152,22 +160,38 @@ type ActivityServiceClient interface {
 	Create(ctx context.Context, in *activitypb.CreateActivityReq, opts ...grpc.CallOption) (*activitypb.CreateActivityResp, error)
 	// group: activity 编辑活动（仅草稿）
 	Update(ctx context.Context, in *activitypb.UpdateActivityReq, opts ...grpc.CallOption) (*activitypb.UpdateActivityResp, error)
+	// group: activity 修改活动自动审核配置
+	UpdateAutoAudit(ctx context.Context, in *activitypb.UpdateAutoAuditReq, opts ...grpc.CallOption) (*activitypb.UpdateAutoAuditResp, error)
 	// group: activity 活动详情
 	Get(ctx context.Context, in *activitypb.GetActivityReq, opts ...grpc.CallOption) (*activitypb.GetActivityResp, error)
 	// group: activity 活动列表
 	List(ctx context.Context, in *activitypb.ListActivitiesReq, opts ...grpc.CallOption) (*activitypb.ListActivitiesResp, error)
+	// group: activity 活动统计列表
+	ListActivityStats(ctx context.Context, in *activitypb.ListActivityStatsReq, opts ...grpc.CallOption) (*activitypb.ListActivityStatsResp, error)
 	// group: activity 关闭活动
 	Close(ctx context.Context, in *activitypb.CloseActivityReq, opts ...grpc.CallOption) (*activitypb.CloseActivityResp, error)
 	// group: activity 发布活动
 	Publish(ctx context.Context, in *activitypb.PublishActivityReq, opts ...grpc.CallOption) (*activitypb.PublishActivityResp, error)
 	// group: activity 活动枚举参数（多语言 label）
 	GetEnumParams(ctx context.Context, in *activitypb.GetActivityEnumParamsReq, opts ...grpc.CallOption) (*activitypb.GetActivityEnumParamsResp, error)
+	// group: activity 会员手动参与活动
+	ParticipateActivity(ctx context.Context, in *activitypb.ParticipateActivityReq, opts ...grpc.CallOption) (*activitypb.ParticipateActivityResp, error)
 	// group: activity_order 活动订单列表
 	ListOrders(ctx context.Context, in *activitypb.ListActivityOrdersReq, opts ...grpc.CallOption) (*activitypb.ListActivityOrdersResp, error)
 	// group: activity_order 活动订单审核列表
 	ListAuditOrders(ctx context.Context, in *activitypb.ListActivityOrderAuditsReq, opts ...grpc.CallOption) (*activitypb.ListActivityOrderAuditsResp, error)
 	// group: activity_order 活动订单审核（通过或拒绝）
 	AuditOrder(ctx context.Context, in *activitypb.AuditActivityOrderReq, opts ...grpc.CallOption) (*activitypb.AuditActivityOrderResp, error)
+	// group: activity_order 会员领取活动奖励
+	ClaimOrder(ctx context.Context, in *activitypb.ClaimActivityOrderReq, opts ...grpc.CallOption) (*activitypb.ClaimActivityOrderResp, error)
+	// group: activity_order 活动订单详情
+	GetOrder(ctx context.Context, in *activitypb.GetActivityOrderReq, opts ...grpc.CallOption) (*activitypb.GetActivityOrderResp, error)
+	// group: checkin 会员签到（记录签到并发布 Kafka 消息，奖励由引擎异步发放）
+	CheckIn(ctx context.Context, in *activitypb.CheckInReq, opts ...grpc.CallOption) (*activitypb.CheckInResp, error)
+	// group: checkin 查询会员签到状态（周期天数、签到日历、奖励金额）
+	GetCheckInInfo(ctx context.Context, in *activitypb.GetCheckInInfoReq, opts ...grpc.CallOption) (*activitypb.CheckInInfo, error)
+	// group: checkin 后台查询签到记录列表
+	ListCheckInRecords(ctx context.Context, in *activitypb.ListCheckInRecordsReq, opts ...grpc.CallOption) (*activitypb.ListCheckInRecordsResp, error)
 }
 
 type activityServiceClient struct {
@@ -198,6 +222,16 @@ func (c *activityServiceClient) Update(ctx context.Context, in *activitypb.Updat
 	return out, nil
 }
 
+func (c *activityServiceClient) UpdateAutoAudit(ctx context.Context, in *activitypb.UpdateAutoAuditReq, opts ...grpc.CallOption) (*activitypb.UpdateAutoAuditResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.UpdateAutoAuditResp)
+	err := c.cc.Invoke(ctx, ActivityService_UpdateAutoAudit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *activityServiceClient) Get(ctx context.Context, in *activitypb.GetActivityReq, opts ...grpc.CallOption) (*activitypb.GetActivityResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(activitypb.GetActivityResp)
@@ -212,6 +246,16 @@ func (c *activityServiceClient) List(ctx context.Context, in *activitypb.ListAct
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(activitypb.ListActivitiesResp)
 	err := c.cc.Invoke(ctx, ActivityService_List_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *activityServiceClient) ListActivityStats(ctx context.Context, in *activitypb.ListActivityStatsReq, opts ...grpc.CallOption) (*activitypb.ListActivityStatsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.ListActivityStatsResp)
+	err := c.cc.Invoke(ctx, ActivityService_ListActivityStats_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -248,6 +292,16 @@ func (c *activityServiceClient) GetEnumParams(ctx context.Context, in *activityp
 	return out, nil
 }
 
+func (c *activityServiceClient) ParticipateActivity(ctx context.Context, in *activitypb.ParticipateActivityReq, opts ...grpc.CallOption) (*activitypb.ParticipateActivityResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.ParticipateActivityResp)
+	err := c.cc.Invoke(ctx, ActivityService_ParticipateActivity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *activityServiceClient) ListOrders(ctx context.Context, in *activitypb.ListActivityOrdersReq, opts ...grpc.CallOption) (*activitypb.ListActivityOrdersResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(activitypb.ListActivityOrdersResp)
@@ -278,6 +332,56 @@ func (c *activityServiceClient) AuditOrder(ctx context.Context, in *activitypb.A
 	return out, nil
 }
 
+func (c *activityServiceClient) ClaimOrder(ctx context.Context, in *activitypb.ClaimActivityOrderReq, opts ...grpc.CallOption) (*activitypb.ClaimActivityOrderResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.ClaimActivityOrderResp)
+	err := c.cc.Invoke(ctx, ActivityService_ClaimOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *activityServiceClient) GetOrder(ctx context.Context, in *activitypb.GetActivityOrderReq, opts ...grpc.CallOption) (*activitypb.GetActivityOrderResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.GetActivityOrderResp)
+	err := c.cc.Invoke(ctx, ActivityService_GetOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *activityServiceClient) CheckIn(ctx context.Context, in *activitypb.CheckInReq, opts ...grpc.CallOption) (*activitypb.CheckInResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.CheckInResp)
+	err := c.cc.Invoke(ctx, ActivityService_CheckIn_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *activityServiceClient) GetCheckInInfo(ctx context.Context, in *activitypb.GetCheckInInfoReq, opts ...grpc.CallOption) (*activitypb.CheckInInfo, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.CheckInInfo)
+	err := c.cc.Invoke(ctx, ActivityService_GetCheckInInfo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *activityServiceClient) ListCheckInRecords(ctx context.Context, in *activitypb.ListCheckInRecordsReq, opts ...grpc.CallOption) (*activitypb.ListCheckInRecordsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(activitypb.ListCheckInRecordsResp)
+	err := c.cc.Invoke(ctx, ActivityService_ListCheckInRecords_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ActivityServiceServer is the server API for ActivityService service.
 // All implementations must embed UnimplementedActivityServiceServer
 // for forward compatibility.
@@ -288,22 +392,38 @@ type ActivityServiceServer interface {
 	Create(context.Context, *activitypb.CreateActivityReq) (*activitypb.CreateActivityResp, error)
 	// group: activity 编辑活动（仅草稿）
 	Update(context.Context, *activitypb.UpdateActivityReq) (*activitypb.UpdateActivityResp, error)
+	// group: activity 修改活动自动审核配置
+	UpdateAutoAudit(context.Context, *activitypb.UpdateAutoAuditReq) (*activitypb.UpdateAutoAuditResp, error)
 	// group: activity 活动详情
 	Get(context.Context, *activitypb.GetActivityReq) (*activitypb.GetActivityResp, error)
 	// group: activity 活动列表
 	List(context.Context, *activitypb.ListActivitiesReq) (*activitypb.ListActivitiesResp, error)
+	// group: activity 活动统计列表
+	ListActivityStats(context.Context, *activitypb.ListActivityStatsReq) (*activitypb.ListActivityStatsResp, error)
 	// group: activity 关闭活动
 	Close(context.Context, *activitypb.CloseActivityReq) (*activitypb.CloseActivityResp, error)
 	// group: activity 发布活动
 	Publish(context.Context, *activitypb.PublishActivityReq) (*activitypb.PublishActivityResp, error)
 	// group: activity 活动枚举参数（多语言 label）
 	GetEnumParams(context.Context, *activitypb.GetActivityEnumParamsReq) (*activitypb.GetActivityEnumParamsResp, error)
+	// group: activity 会员手动参与活动
+	ParticipateActivity(context.Context, *activitypb.ParticipateActivityReq) (*activitypb.ParticipateActivityResp, error)
 	// group: activity_order 活动订单列表
 	ListOrders(context.Context, *activitypb.ListActivityOrdersReq) (*activitypb.ListActivityOrdersResp, error)
 	// group: activity_order 活动订单审核列表
 	ListAuditOrders(context.Context, *activitypb.ListActivityOrderAuditsReq) (*activitypb.ListActivityOrderAuditsResp, error)
 	// group: activity_order 活动订单审核（通过或拒绝）
 	AuditOrder(context.Context, *activitypb.AuditActivityOrderReq) (*activitypb.AuditActivityOrderResp, error)
+	// group: activity_order 会员领取活动奖励
+	ClaimOrder(context.Context, *activitypb.ClaimActivityOrderReq) (*activitypb.ClaimActivityOrderResp, error)
+	// group: activity_order 活动订单详情
+	GetOrder(context.Context, *activitypb.GetActivityOrderReq) (*activitypb.GetActivityOrderResp, error)
+	// group: checkin 会员签到（记录签到并发布 Kafka 消息，奖励由引擎异步发放）
+	CheckIn(context.Context, *activitypb.CheckInReq) (*activitypb.CheckInResp, error)
+	// group: checkin 查询会员签到状态（周期天数、签到日历、奖励金额）
+	GetCheckInInfo(context.Context, *activitypb.GetCheckInInfoReq) (*activitypb.CheckInInfo, error)
+	// group: checkin 后台查询签到记录列表
+	ListCheckInRecords(context.Context, *activitypb.ListCheckInRecordsReq) (*activitypb.ListCheckInRecordsResp, error)
 	mustEmbedUnimplementedActivityServiceServer()
 }
 
@@ -320,11 +440,17 @@ func (UnimplementedActivityServiceServer) Create(context.Context, *activitypb.Cr
 func (UnimplementedActivityServiceServer) Update(context.Context, *activitypb.UpdateActivityReq) (*activitypb.UpdateActivityResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Update not implemented")
 }
+func (UnimplementedActivityServiceServer) UpdateAutoAudit(context.Context, *activitypb.UpdateAutoAuditReq) (*activitypb.UpdateAutoAuditResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateAutoAudit not implemented")
+}
 func (UnimplementedActivityServiceServer) Get(context.Context, *activitypb.GetActivityReq) (*activitypb.GetActivityResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Get not implemented")
 }
 func (UnimplementedActivityServiceServer) List(context.Context, *activitypb.ListActivitiesReq) (*activitypb.ListActivitiesResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method List not implemented")
+}
+func (UnimplementedActivityServiceServer) ListActivityStats(context.Context, *activitypb.ListActivityStatsReq) (*activitypb.ListActivityStatsResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListActivityStats not implemented")
 }
 func (UnimplementedActivityServiceServer) Close(context.Context, *activitypb.CloseActivityReq) (*activitypb.CloseActivityResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Close not implemented")
@@ -335,6 +461,9 @@ func (UnimplementedActivityServiceServer) Publish(context.Context, *activitypb.P
 func (UnimplementedActivityServiceServer) GetEnumParams(context.Context, *activitypb.GetActivityEnumParamsReq) (*activitypb.GetActivityEnumParamsResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetEnumParams not implemented")
 }
+func (UnimplementedActivityServiceServer) ParticipateActivity(context.Context, *activitypb.ParticipateActivityReq) (*activitypb.ParticipateActivityResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ParticipateActivity not implemented")
+}
 func (UnimplementedActivityServiceServer) ListOrders(context.Context, *activitypb.ListActivityOrdersReq) (*activitypb.ListActivityOrdersResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListOrders not implemented")
 }
@@ -343,6 +472,21 @@ func (UnimplementedActivityServiceServer) ListAuditOrders(context.Context, *acti
 }
 func (UnimplementedActivityServiceServer) AuditOrder(context.Context, *activitypb.AuditActivityOrderReq) (*activitypb.AuditActivityOrderResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AuditOrder not implemented")
+}
+func (UnimplementedActivityServiceServer) ClaimOrder(context.Context, *activitypb.ClaimActivityOrderReq) (*activitypb.ClaimActivityOrderResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ClaimOrder not implemented")
+}
+func (UnimplementedActivityServiceServer) GetOrder(context.Context, *activitypb.GetActivityOrderReq) (*activitypb.GetActivityOrderResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetOrder not implemented")
+}
+func (UnimplementedActivityServiceServer) CheckIn(context.Context, *activitypb.CheckInReq) (*activitypb.CheckInResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CheckIn not implemented")
+}
+func (UnimplementedActivityServiceServer) GetCheckInInfo(context.Context, *activitypb.GetCheckInInfoReq) (*activitypb.CheckInInfo, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCheckInInfo not implemented")
+}
+func (UnimplementedActivityServiceServer) ListCheckInRecords(context.Context, *activitypb.ListCheckInRecordsReq) (*activitypb.ListCheckInRecordsResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListCheckInRecords not implemented")
 }
 func (UnimplementedActivityServiceServer) mustEmbedUnimplementedActivityServiceServer() {}
 func (UnimplementedActivityServiceServer) testEmbeddedByValue()                         {}
@@ -401,6 +545,24 @@ func _ActivityService_Update_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActivityService_UpdateAutoAudit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.UpdateAutoAuditReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).UpdateAutoAudit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_UpdateAutoAudit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).UpdateAutoAudit(ctx, req.(*activitypb.UpdateAutoAuditReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ActivityService_Get_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(activitypb.GetActivityReq)
 	if err := dec(in); err != nil {
@@ -433,6 +595,24 @@ func _ActivityService_List_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ActivityServiceServer).List(ctx, req.(*activitypb.ListActivitiesReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActivityService_ListActivityStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.ListActivityStatsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).ListActivityStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_ListActivityStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).ListActivityStats(ctx, req.(*activitypb.ListActivityStatsReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -491,6 +671,24 @@ func _ActivityService_GetEnumParams_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActivityService_ParticipateActivity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.ParticipateActivityReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).ParticipateActivity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_ParticipateActivity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).ParticipateActivity(ctx, req.(*activitypb.ParticipateActivityReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ActivityService_ListOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(activitypb.ListActivityOrdersReq)
 	if err := dec(in); err != nil {
@@ -545,6 +743,96 @@ func _ActivityService_AuditOrder_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ActivityService_ClaimOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.ClaimActivityOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).ClaimOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_ClaimOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).ClaimOrder(ctx, req.(*activitypb.ClaimActivityOrderReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActivityService_GetOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.GetActivityOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).GetOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_GetOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).GetOrder(ctx, req.(*activitypb.GetActivityOrderReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActivityService_CheckIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.CheckInReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).CheckIn(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_CheckIn_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).CheckIn(ctx, req.(*activitypb.CheckInReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActivityService_GetCheckInInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.GetCheckInInfoReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).GetCheckInInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_GetCheckInInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).GetCheckInInfo(ctx, req.(*activitypb.GetCheckInInfoReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ActivityService_ListCheckInRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(activitypb.ListCheckInRecordsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ActivityServiceServer).ListCheckInRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ActivityService_ListCheckInRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ActivityServiceServer).ListCheckInRecords(ctx, req.(*activitypb.ListCheckInRecordsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ActivityService_ServiceDesc is the grpc.ServiceDesc for ActivityService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -561,12 +849,20 @@ var ActivityService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ActivityService_Update_Handler,
 		},
 		{
+			MethodName: "UpdateAutoAudit",
+			Handler:    _ActivityService_UpdateAutoAudit_Handler,
+		},
+		{
 			MethodName: "Get",
 			Handler:    _ActivityService_Get_Handler,
 		},
 		{
 			MethodName: "List",
 			Handler:    _ActivityService_List_Handler,
+		},
+		{
+			MethodName: "ListActivityStats",
+			Handler:    _ActivityService_ListActivityStats_Handler,
 		},
 		{
 			MethodName: "Close",
@@ -581,6 +877,10 @@ var ActivityService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ActivityService_GetEnumParams_Handler,
 		},
 		{
+			MethodName: "ParticipateActivity",
+			Handler:    _ActivityService_ParticipateActivity_Handler,
+		},
+		{
 			MethodName: "ListOrders",
 			Handler:    _ActivityService_ListOrders_Handler,
 		},
@@ -591,6 +891,26 @@ var ActivityService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AuditOrder",
 			Handler:    _ActivityService_AuditOrder_Handler,
+		},
+		{
+			MethodName: "ClaimOrder",
+			Handler:    _ActivityService_ClaimOrder_Handler,
+		},
+		{
+			MethodName: "GetOrder",
+			Handler:    _ActivityService_GetOrder_Handler,
+		},
+		{
+			MethodName: "CheckIn",
+			Handler:    _ActivityService_CheckIn_Handler,
+		},
+		{
+			MethodName: "GetCheckInInfo",
+			Handler:    _ActivityService_GetCheckInInfo_Handler,
+		},
+		{
+			MethodName: "ListCheckInRecords",
+			Handler:    _ActivityService_ListCheckInRecords_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -603,6 +923,9 @@ const (
 	TaskService_MemberTaskRewardList_FullMethodName         = "/operator_activity.TaskService/MemberTaskRewardList"
 	TaskService_MemberTaskRewardUpdateStatus_FullMethodName = "/operator_activity.TaskService/MemberTaskRewardUpdateStatus"
 	TaskService_GetTaskConfig_FullMethodName                = "/operator_activity.TaskService/GetTaskConfig"
+	TaskService_TaskGlobalConfigList_FullMethodName         = "/operator_activity.TaskService/TaskGlobalConfigList"
+	TaskService_UpdateTaskGlobalConfig_FullMethodName       = "/operator_activity.TaskService/UpdateTaskGlobalConfig"
+	TaskService_GetTaskClaimStats_FullMethodName            = "/operator_activity.TaskService/GetTaskClaimStats"
 )
 
 // TaskServiceClient is the client API for TaskService service.
@@ -621,6 +944,12 @@ type TaskServiceClient interface {
 	MemberTaskRewardUpdateStatus(ctx context.Context, in *taskpb.UpdateMemberTaskRewardStatusReq, opts ...grpc.CallOption) (*taskpb.UpdateMemberTaskRewardStatusResp, error)
 	// group: task_config 获取单个任务配置
 	GetTaskConfig(ctx context.Context, in *taskpb.GetTaskConfigReq, opts ...grpc.CallOption) (*taskpb.GetTaskConfigResp, error)
+	// group: task_global_config 获取任务全局配置
+	TaskGlobalConfigList(ctx context.Context, in *taskpb.ListTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.ListTaskGlobalConfigResp, error)
+	// group: task_global_config 更新任务全局配置
+	UpdateTaskGlobalConfig(ctx context.Context, in *taskpb.UpdateTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.UpdateTaskGlobalConfigResp, error)
+	// group: task_claim_stats 获取任务领取统计（已领取人数、已领取金额）
+	GetTaskClaimStats(ctx context.Context, in *taskpb.GetTaskClaimStatsReq, opts ...grpc.CallOption) (*taskpb.GetTaskClaimStatsResp, error)
 }
 
 type taskServiceClient struct {
@@ -681,6 +1010,36 @@ func (c *taskServiceClient) GetTaskConfig(ctx context.Context, in *taskpb.GetTas
 	return out, nil
 }
 
+func (c *taskServiceClient) TaskGlobalConfigList(ctx context.Context, in *taskpb.ListTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.ListTaskGlobalConfigResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(taskpb.ListTaskGlobalConfigResp)
+	err := c.cc.Invoke(ctx, TaskService_TaskGlobalConfigList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *taskServiceClient) UpdateTaskGlobalConfig(ctx context.Context, in *taskpb.UpdateTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.UpdateTaskGlobalConfigResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(taskpb.UpdateTaskGlobalConfigResp)
+	err := c.cc.Invoke(ctx, TaskService_UpdateTaskGlobalConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *taskServiceClient) GetTaskClaimStats(ctx context.Context, in *taskpb.GetTaskClaimStatsReq, opts ...grpc.CallOption) (*taskpb.GetTaskClaimStatsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(taskpb.GetTaskClaimStatsResp)
+	err := c.cc.Invoke(ctx, TaskService_GetTaskClaimStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TaskServiceServer is the server API for TaskService service.
 // All implementations must embed UnimplementedTaskServiceServer
 // for forward compatibility.
@@ -697,6 +1056,12 @@ type TaskServiceServer interface {
 	MemberTaskRewardUpdateStatus(context.Context, *taskpb.UpdateMemberTaskRewardStatusReq) (*taskpb.UpdateMemberTaskRewardStatusResp, error)
 	// group: task_config 获取单个任务配置
 	GetTaskConfig(context.Context, *taskpb.GetTaskConfigReq) (*taskpb.GetTaskConfigResp, error)
+	// group: task_global_config 获取任务全局配置
+	TaskGlobalConfigList(context.Context, *taskpb.ListTaskGlobalConfigReq) (*taskpb.ListTaskGlobalConfigResp, error)
+	// group: task_global_config 更新任务全局配置
+	UpdateTaskGlobalConfig(context.Context, *taskpb.UpdateTaskGlobalConfigReq) (*taskpb.UpdateTaskGlobalConfigResp, error)
+	// group: task_claim_stats 获取任务领取统计（已领取人数、已领取金额）
+	GetTaskClaimStats(context.Context, *taskpb.GetTaskClaimStatsReq) (*taskpb.GetTaskClaimStatsResp, error)
 	mustEmbedUnimplementedTaskServiceServer()
 }
 
@@ -721,6 +1086,15 @@ func (UnimplementedTaskServiceServer) MemberTaskRewardUpdateStatus(context.Conte
 }
 func (UnimplementedTaskServiceServer) GetTaskConfig(context.Context, *taskpb.GetTaskConfigReq) (*taskpb.GetTaskConfigResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetTaskConfig not implemented")
+}
+func (UnimplementedTaskServiceServer) TaskGlobalConfigList(context.Context, *taskpb.ListTaskGlobalConfigReq) (*taskpb.ListTaskGlobalConfigResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TaskGlobalConfigList not implemented")
+}
+func (UnimplementedTaskServiceServer) UpdateTaskGlobalConfig(context.Context, *taskpb.UpdateTaskGlobalConfigReq) (*taskpb.UpdateTaskGlobalConfigResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateTaskGlobalConfig not implemented")
+}
+func (UnimplementedTaskServiceServer) GetTaskClaimStats(context.Context, *taskpb.GetTaskClaimStatsReq) (*taskpb.GetTaskClaimStatsResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetTaskClaimStats not implemented")
 }
 func (UnimplementedTaskServiceServer) mustEmbedUnimplementedTaskServiceServer() {}
 func (UnimplementedTaskServiceServer) testEmbeddedByValue()                     {}
@@ -833,6 +1207,60 @@ func _TaskService_GetTaskConfig_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TaskService_TaskGlobalConfigList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(taskpb.ListTaskGlobalConfigReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).TaskGlobalConfigList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_TaskGlobalConfigList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).TaskGlobalConfigList(ctx, req.(*taskpb.ListTaskGlobalConfigReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TaskService_UpdateTaskGlobalConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(taskpb.UpdateTaskGlobalConfigReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).UpdateTaskGlobalConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_UpdateTaskGlobalConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).UpdateTaskGlobalConfig(ctx, req.(*taskpb.UpdateTaskGlobalConfigReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TaskService_GetTaskClaimStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(taskpb.GetTaskClaimStatsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TaskServiceServer).GetTaskClaimStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TaskService_GetTaskClaimStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TaskServiceServer).GetTaskClaimStats(ctx, req.(*taskpb.GetTaskClaimStatsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // TaskService_ServiceDesc is the grpc.ServiceDesc for TaskService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -859,6 +1287,18 @@ var TaskService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTaskConfig",
 			Handler:    _TaskService_GetTaskConfig_Handler,
+		},
+		{
+			MethodName: "TaskGlobalConfigList",
+			Handler:    _TaskService_TaskGlobalConfigList_Handler,
+		},
+		{
+			MethodName: "UpdateTaskGlobalConfig",
+			Handler:    _TaskService_UpdateTaskGlobalConfig_Handler,
+		},
+		{
+			MethodName: "GetTaskClaimStats",
+			Handler:    _TaskService_GetTaskClaimStats_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

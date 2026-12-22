@@ -51,20 +51,22 @@ func (e *Engine) ProcessEvent(
 	}
 	activities, err := e.repo.LoadOngoingActivities(ctx, activityType)
 	if err != nil {
-		return perr.Retryable(fmt.Errorf("load activities: %w", err))
+		return perr.Retryable(fmt.Errorf("[engine] load activities error: %w", err))
 	}
 	if len(activities) == 0 {
-		logx.Infof("[engine] no ongoing activities operator_code=%s type=%d", evt.GetOperatorCode(), activityType)
+		logx.Debugf("[activity][engine] 无进行中活动 operator_code=%s type=%d", evt.GetOperatorCode(), activityType)
 		return nil
 	}
 	// 遍历活动，逐个处理
 	for _, activity := range activities {
+		// 打印活动信息
+		logx.Debugf("[activity][engine] 开始处理活动 activity_id=%d type=%d member_id=%d", activity.ID, activity.Type, memberInfo.ID)
 		// 构建流水线
 		pipe := pipelines.BuildPipeline(activity)
 		// 处理活动
 		if err := e.processOne(ctx, activity, evt, memberInfo, pipe); err != nil {
 			err = perr.Classify(err)
-			logx.Errorf("[engine] process activity=%d err=%v retryable=%v",
+			logx.Errorf("[activity][engine] process activity=%d err=%v retryable=%v",
 				activity.ID, err, perr.IsRetryable(err))
 			return err
 		}
@@ -80,6 +82,7 @@ func (e *Engine) processOne(
 	pipe plugin.ActivityPipeline,
 ) error {
 	if e.locker != nil {
+		logx.Debugf("[activity][engine] 获取分布式锁 activity_id=%d member_id=%d", activity.ID, memberInfo.ID)
 		unlock, err := e.locker.Lock(ctx, activity.ID, memberInfo.ID)
 		if err != nil {
 			return err
@@ -179,6 +182,11 @@ func (e *Engine) processOne(
 	}
 	// 创建活动奖励订单
 	if err := e.repo.SaveOrders(ctx, orders, activity, memberInfo); err != nil {
+		// 唯一约束冲突：事务已回滚，库中无本批订单；视为幂等竞态，跳过后续调度/发消息
+		if perr.IsDuplicate(err) {
+			stepLog.Stepf("save_orders", "skip", "duplicate count=%d err=%v", len(orders), err)
+			return nil
+		}
 		stepLog.Stepf("save_orders", "error", "count=%d err=%v", len(orders), err)
 		return perr.Classify(fmt.Errorf("save orders: %w", err))
 	}

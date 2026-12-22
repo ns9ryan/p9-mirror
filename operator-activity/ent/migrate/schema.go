@@ -67,7 +67,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "申请的活动 ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "申请会员 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "申请会员编码"},
 		{Name: "apply_mode", Type: field.TypeInt, Comment: "申请方式，取值见业务常量", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
 		{Name: "apply_at", Type: field.TypeTime, Nullable: true, Comment: "申请时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "apply_ip", Type: field.TypeString, Nullable: true, Comment: "申请客户端 IP", SchemaType: map[string]string{"postgres": "inet"}},
@@ -84,6 +84,44 @@ var (
 				Name:    "uk_activity_application_activity_member",
 				Unique:  true,
 				Columns: []*schema.Column{ActivityApplicationColumns[3], ActivityApplicationColumns[4], ActivityApplicationColumns[5]},
+			},
+		},
+	}
+	// ActivityCheckinRecordColumns holds the columns for the "activity_checkin_record" table.
+	ActivityCheckinRecordColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "activity_id", Type: field.TypeInt64, Comment: "关联活动 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "会员编码"},
+		{Name: "member_id", Type: field.TypeInt64, Comment: "会员 ID", Default: 0},
+		{Name: "agent_id", Type: field.TypeInt64, Comment: "会员所属代理 ID，无代理为 0", Default: 0},
+		{Name: "calendar_day", Type: field.TypeString, Size: 20, Comment: "签到日历日期 YYYY-MM-DD（测试模式为桶编号），幂等键"},
+		{Name: "cycle_round", Type: field.TypeInt, Comment: "第几个循环周期（从1开始）", Default: 1},
+		{Name: "day_of_cycle", Type: field.TypeInt, Comment: "周期内第几天（1-based；连续=当前连续天数，累计=累计次数）", Default: 1},
+		{Name: "consecutive_streak", Type: field.TypeInt, Comment: "当前连续签到天数（连续模式用；累计模式为0）", Default: 0},
+		{Name: "cumulative_count", Type: field.TypeInt, Comment: "当前周期内累计签到次数（累计模式用；连续模式为0）", Default: 0},
+		{Name: "signed_at", Type: field.TypeTime, Comment: "签到时间（带时区，timestamptz）"},
+		{Name: "order_no", Type: field.TypeString, Size: 64, Comment: "关联奖励订单号，无奖励/待领取时为空", Default: ""},
+		{Name: "status", Type: field.TypeInt16, Comment: "签到状态: 1=已签到(奖励已创建), 2=已签到(无奖励/奖励条件未满足)", Default: 1, SchemaType: map[string]string{"postgres": "smallint"}},
+	}
+	// ActivityCheckinRecordTable holds the schema information for the "activity_checkin_record" table.
+	ActivityCheckinRecordTable = &schema.Table{
+		Name:       "activity_checkin_record",
+		Comment:    "活动签到记录表",
+		Columns:    ActivityCheckinRecordColumns,
+		PrimaryKey: []*schema.Column{ActivityCheckinRecordColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uk_checkin_record_once_per_day",
+				Unique:  true,
+				Columns: []*schema.Column{ActivityCheckinRecordColumns[3], ActivityCheckinRecordColumns[4], ActivityCheckinRecordColumns[5], ActivityCheckinRecordColumns[8]},
+			},
+			{
+				Name:    "idx_checkin_record_cycle",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityCheckinRecordColumns[3], ActivityCheckinRecordColumns[4], ActivityCheckinRecordColumns[5], ActivityCheckinRecordColumns[9]},
 			},
 		},
 	}
@@ -129,7 +167,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "order_no", Type: field.TypeString, Size: 64, Comment: "订单编号"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "领奖/申请会员 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "领奖/申请会员编码"},
 		{Name: "agent_id", Type: field.TypeInt64, Comment: "会员所属代理 ID，无代理为 0", Default: 0},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "关联活动 ID"},
 		{Name: "type", Type: field.TypeInt, Comment: "活动类型快照，取值见业务常量", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
@@ -139,6 +177,7 @@ var (
 		{Name: "rel_amount", Type: field.TypeInt64, Comment: "关联业务金额（最小货币单位）", Default: 0},
 		{Name: "status", Type: field.TypeInt, Comment: "订单状态: 1待审核, 2审核通过, 3审核拒绝, 4待领取, 5已领取, 6已过期, 7待派发, 8已派发", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
 		{Name: "audit_status", Type: field.TypeInt, Comment: "审核状态: 1人工审核, 2风控拦截", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "payout_status", Type: field.TypeInt, Comment: "奖励派发状态: 0待处理, 1处理中, 2已处理", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
 		{Name: "approved_at", Type: field.TypeTime, Nullable: true, Comment: "审批时间，未审批为空", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "approver_uid", Type: field.TypeInt64, Comment: "审批人后台用户 ID，没有审批人为 0", Default: 0},
 		{Name: "rewards_total", Type: field.TypeInt64, Comment: "奖励总额", Default: 0},
@@ -146,6 +185,7 @@ var (
 		{Name: "payout_timing", Type: field.TypeInt, Comment: "发放时机: 1 实时, 2 次日", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
 		{Name: "payout_at", Type: field.TypeTime, Nullable: true, Comment: "计划/实际发放时间，未定为空", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "claim_expire_at", Type: field.TypeTime, Nullable: true, Comment: "领取截止时间，过期不可领，未限制为空", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "claim_type", Type: field.TypeInt, Comment: "实际领取方式: 0未设置, 1用户手动领取, 2系统自动领取, 3管理员手动领取", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
 		{Name: "remark", Type: field.TypeString, Size: 512, Comment: "订单备注", Default: ""},
 		{Name: "version", Type: field.TypeInt, Comment: "订单版本号，乐观锁", Default: 0, SchemaType: map[string]string{"postgres": "integer"}},
 		{Name: "sub_order_count", Type: field.TypeInt, Comment: "子订单/发放项数量", Default: 0, SchemaType: map[string]string{"postgres": "integer"}},
@@ -183,7 +223,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_order_id", Type: field.TypeInt64, Comment: "所属活动订单 ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "会员编码"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "活动 ID"},
 		{Name: "activity_type", Type: field.TypeInt, Comment: "活动类型快照，取值见业务常量", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
 		{Name: "activity_round", Type: field.TypeInt, Comment: "活动轮次快照", Default: 0, SchemaType: map[string]string{"postgres": "integer"}},
@@ -217,7 +257,7 @@ var (
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "所属活动 ID"},
 		{Name: "activity_order_id", Type: field.TypeInt64, Comment: "所属活动订单 ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "会员编码"},
 		{Name: "rewards_amount", Type: field.TypeInt64, Comment: "奖励金额", Default: 0},
 		{Name: "payout_at", Type: field.TypeTime, Comment: "计划发放时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "status", Type: field.TypeInt, Comment: "发放计划状态，取值见业务常量", Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
@@ -278,7 +318,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "活动 ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "已领取过该活动的会员 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "已领取过该活动的会员编码"},
 	}
 	// ActivityStatsClaimerTable holds the schema information for the "activity_stats_claimer" table.
 	ActivityStatsClaimerTable = &schema.Table{
@@ -302,7 +342,7 @@ var (
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_order_id", Type: field.TypeInt64, Comment: "已计入统计的活动订单 ID，唯一"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "活动 ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "领取会员 ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "领取会员编码"},
 		{Name: "amount", Type: field.TypeInt64, Comment: "本订单计入统计的领取金额（最小货币单位）", Default: 0},
 	}
 	// ActivityStatsOrderTable holds the schema information for the "activity_stats_order" table.
@@ -331,7 +371,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "活动ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "会员编码"},
 		{Name: "granted", Type: field.TypeInt, Comment: "发放数量", Default: 0},
 		{Name: "used", Type: field.TypeInt, Comment: "使用数量", Default: 0},
 	}
@@ -356,7 +396,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
 		{Name: "activity_id", Type: field.TypeInt64, Comment: "活动ID"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员ID"},
+		{Name: "member_code", Type: field.TypeString, Size: 12, Comment: "会员编码"},
 		{Name: "round", Type: field.TypeInt, Comment: "周期轮次", Default: 0},
 		{Name: "schema_id", Type: field.TypeInt64, Comment: "SchemaID", Default: 0},
 		{Name: "event_type", Type: field.TypeInt, Comment: "事件类型", Default: 0},
@@ -378,37 +418,13 @@ var (
 			},
 		},
 	}
-	// EventInboxColumns holds the columns for the "event_inbox" table.
-	EventInboxColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
-		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
-		{Name: "kafka_id", Type: field.TypeString, Size: 128, Comment: "Kafka 消息 ID"},
-		{Name: "msg_value", Type: field.TypeString, Comment: "Kafka 消息原始值", Default: ""},
-		{Name: "group", Type: field.TypeString, Size: 128, Comment: "Kafka Consumer Group"},
-		{Name: "topic", Type: field.TypeString, Size: 128, Comment: "Kafka Topic"},
-		{Name: "offset", Type: field.TypeInt64, Comment: "偏移量", Default: 0},
-		{Name: "partition", Type: field.TypeInt64, Comment: "分区", Default: 0},
-	}
-	// EventInboxTable holds the schema information for the "event_inbox" table.
-	EventInboxTable = &schema.Table{
-		Name:       "event_inbox",
-		Comment:    "Kafka 事件幂等消费记录表",
-		Columns:    EventInboxColumns,
-		PrimaryKey: []*schema.Column{EventInboxColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "idx_event_inbox_unique",
-				Unique:  true,
-				Columns: []*schema.Column{EventInboxColumns[4], EventInboxColumns[5], EventInboxColumns[7], EventInboxColumns[6]},
-			},
-		},
-	}
 	// MemberTaskRewardColumns holds the columns for the "member_task_reward" table.
 	MemberTaskRewardColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
 		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "member_global_id", Type: field.TypeString, Size: 64, Comment: "会员全局 ID"},
 		{Name: "member_id", Type: field.TypeInt64, Comment: "会员 ID"},
 		{Name: "task_code", Type: field.TypeString, Size: 64, Comment: "任务编码"},
 		{Name: "kafka_id", Type: field.TypeString, Size: 128, Comment: "Kafka ID"},
@@ -416,10 +432,11 @@ var (
 		{Name: "period_key", Type: field.TypeString, Size: 32, Comment: "周期键：ALL|20261103|2026-W45|202611"},
 		{Name: "payout_mode", Type: field.TypeString, Size: 16, Comment: "派发方式：MANUAL|AUTO"},
 		{Name: "amount", Type: field.TypeInt64, Comment: "金额（最小货币单位）"},
-		{Name: "status", Type: field.TypeInt, Comment: "订单状态：1=待领取|2=待派发|11=任务已拒绝|12=派发被拒绝|99=已派发", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "status", Type: field.TypeInt, Comment: "订单状态：1=待领取|2=待派发|11=任务已拒绝|12=派发被拒绝|13=全局任务配置拦截|99=已派发", SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "reject_reason", Type: field.TypeString, Nullable: true, Size: 256, Comment: "拒绝原因"},
 		{Name: "order_no", Type: field.TypeString, Unique: true, Size: 64, Comment: "订单号"},
 		{Name: "wallet_transaction_id", Type: field.TypeString, Nullable: true, Size: 128, Comment: "钱包交易 ID"},
-		{Name: "device_id", Type: field.TypeString, Nullable: true, Size: 128, Comment: "领取设备 ID"},
+		{Name: "device_id", Type: field.TypeString, Nullable: true, Size: 256, Comment: "领取设备 ID"},
 		{Name: "wallet_id", Type: field.TypeString, Nullable: true, Size: 128, Comment: "领取钱包 ID"},
 		{Name: "claim_ip", Type: field.TypeString, Nullable: true, Size: 45, Comment: "领取 IP"},
 		{Name: "payout_at", Type: field.TypeTime, Nullable: true, Comment: "派发时间/领取时间/钱包实际变更时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
@@ -434,17 +451,22 @@ var (
 			{
 				Name:    "idx_reward_unique",
 				Unique:  true,
-				Columns: []*schema.Column{MemberTaskRewardColumns[3], MemberTaskRewardColumns[4], MemberTaskRewardColumns[5], MemberTaskRewardColumns[8]},
+				Columns: []*schema.Column{MemberTaskRewardColumns[3], MemberTaskRewardColumns[5], MemberTaskRewardColumns[6], MemberTaskRewardColumns[9]},
 			},
 			{
 				Name:    "idx_reward_status",
 				Unique:  false,
-				Columns: []*schema.Column{MemberTaskRewardColumns[11]},
+				Columns: []*schema.Column{MemberTaskRewardColumns[12]},
 			},
 			{
 				Name:    "idx_reward_order_no",
 				Unique:  false,
-				Columns: []*schema.Column{MemberTaskRewardColumns[12]},
+				Columns: []*schema.Column{MemberTaskRewardColumns[14]},
+			},
+			{
+				Name:    "idx_reward_operator_code_task_code_status",
+				Unique:  false,
+				Columns: []*schema.Column{MemberTaskRewardColumns[3], MemberTaskRewardColumns[6], MemberTaskRewardColumns[12]},
 			},
 		},
 	}
@@ -462,10 +484,12 @@ var (
 		{Name: "description_i18n", Type: field.TypeString, Comment: "任务描述国际化 JSON", Default: "{}", SchemaType: map[string]string{"postgres": "jsonb"}},
 		{Name: "timezone", Type: field.TypeString, Size: 64, Comment: "分站时区，如 Asia/Shanghai", Default: "UTC"},
 		{Name: "status", Type: field.TypeInt, Comment: "任务状态：1=启用，2=禁用", Default: 2, SchemaType: map[string]string{"postgres": "smallint"}},
-		{Name: "completion_amount", Type: field.TypeInt, Comment: "完成条件USD金额", Default: 0},
+		{Name: "completion_amount", Type: field.TypeInt, Comment: "完成条件金额", Default: 0},
 		{Name: "reward_amount", Type: field.TypeInt64, Comment: "奖励金额（最小货币单位）", Default: 0},
 		{Name: "payout_mode", Type: field.TypeString, Size: 16, Comment: "派发方式：MANUAL|AUTO", Default: "MANUAL"},
 		{Name: "sort", Type: field.TypeInt64, Comment: "任务排序", Default: 0},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
 	}
 	// TaskConfigTable holds the schema information for the "task_config" table.
 	TaskConfigTable = &schema.Table{
@@ -486,10 +510,41 @@ var (
 			},
 		},
 	}
+	// TaskGlobalConfigColumns holds the columns for the "task_global_config" table.
+	TaskGlobalConfigColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "auto_level_ids", Type: field.TypeJSON, Comment: "会员自动层级过滤条件，使用自动层级ID列表"},
+		{Name: "fixed_level_ids", Type: field.TypeJSON, Comment: "会员固定层级过滤条件，使用固定层级ID列表"},
+		{Name: "turnover_multiple", Type: field.TypeInt, Comment: "完成任务需要的洗码倍数要求", Default: 0},
+		{Name: "client_types", Type: field.TypeJSON, Comment: "支持的客户端类型（位运算）：1=PC_WEB，2=MOBILE_WEB，4=ANDROID_APP，8=IOS_APP"},
+		{Name: "limit_device", Type: field.TypeBool, Comment: "是否限制同设备号领取一次", Default: false},
+		{Name: "effect_time", Type: field.TypeTime, Nullable: true, Comment: "任务生效时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "status", Type: field.TypeBool, Comment: "任务开关，是否启用会员任务系统", Default: false},
+		{Name: "timezone", Type: field.TypeString, Size: 64, Comment: "分站时区，如 Asia/Shanghai", Default: "UTC"},
+		{Name: "currency_code", Type: field.TypeString, Size: 64, Comment: "分站默认货币代码", Default: "USDT"},
+	}
+	// TaskGlobalConfigTable holds the schema information for the "task_global_config" table.
+	TaskGlobalConfigTable = &schema.Table{
+		Name:       "task_global_config",
+		Comment:    "任务全局配置表",
+		Columns:    TaskGlobalConfigColumns,
+		PrimaryKey: []*schema.Column{TaskGlobalConfigColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uk_task_global_config_operator",
+				Unique:  true,
+				Columns: []*schema.Column{TaskGlobalConfigColumns[3]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		ActivityTable,
 		ActivityApplicationTable,
+		ActivityCheckinRecordTable,
 		ActivityI18nTable,
 		ActivityOrderTable,
 		ActivityOrderItemTable,
@@ -499,9 +554,9 @@ var (
 		ActivityStatsOrderTable,
 		ActivityWheelChanceBalanceTable,
 		ActivityWheelChanceGrantTable,
-		EventInboxTable,
 		MemberTaskRewardTable,
 		TaskConfigTable,
+		TaskGlobalConfigTable,
 	}
 )
 
@@ -511,6 +566,9 @@ func init() {
 	}
 	ActivityApplicationTable.Annotation = &entsql.Annotation{
 		Table: "activity_application",
+	}
+	ActivityCheckinRecordTable.Annotation = &entsql.Annotation{
+		Table: "activity_checkin_record",
 	}
 	ActivityI18nTable.ForeignKeys[0].RefTable = ActivityTable
 	ActivityI18nTable.Annotation = &entsql.Annotation{
@@ -540,13 +598,13 @@ func init() {
 	ActivityWheelChanceGrantTable.Annotation = &entsql.Annotation{
 		Table: "activity_wheel_chance_grant",
 	}
-	EventInboxTable.Annotation = &entsql.Annotation{
-		Table: "event_inbox",
-	}
 	MemberTaskRewardTable.Annotation = &entsql.Annotation{
 		Table: "member_task_reward",
 	}
 	TaskConfigTable.Annotation = &entsql.Annotation{
 		Table: "task_config",
+	}
+	TaskGlobalConfigTable.Annotation = &entsql.Annotation{
+		Table: "task_global_config",
 	}
 }

@@ -48,24 +48,17 @@ func (_u *ActivityOrderUpdate) SetNillableOrderNo(v *string) *ActivityOrderUpdat
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityOrderUpdate) SetMemberID(v int64) *ActivityOrderUpdate {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityOrderUpdate) SetMemberCode(v string) *ActivityOrderUpdate {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityOrderUpdate) SetNillableMemberID(v *int64) *ActivityOrderUpdate {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityOrderUpdate) SetNillableMemberCode(v *string) *ActivityOrderUpdate {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityOrderUpdate) AddMemberID(v int64) *ActivityOrderUpdate {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -258,6 +251,27 @@ func (_u *ActivityOrderUpdate) AddAuditStatus(v int) *ActivityOrderUpdate {
 	return _u
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (_u *ActivityOrderUpdate) SetPayoutStatus(v int) *ActivityOrderUpdate {
+	_u.mutation.ResetPayoutStatus()
+	_u.mutation.SetPayoutStatus(v)
+	return _u
+}
+
+// SetNillablePayoutStatus sets the "payout_status" field if the given value is not nil.
+func (_u *ActivityOrderUpdate) SetNillablePayoutStatus(v *int) *ActivityOrderUpdate {
+	if v != nil {
+		_u.SetPayoutStatus(*v)
+	}
+	return _u
+}
+
+// AddPayoutStatus adds value to the "payout_status" field.
+func (_u *ActivityOrderUpdate) AddPayoutStatus(v int) *ActivityOrderUpdate {
+	_u.mutation.AddPayoutStatus(v)
+	return _u
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (_u *ActivityOrderUpdate) SetApprovedAt(v time.Time) *ActivityOrderUpdate {
 	_u.mutation.SetApprovedAt(v)
@@ -399,6 +413,27 @@ func (_u *ActivityOrderUpdate) SetNillableClaimExpireAt(v *time.Time) *ActivityO
 // ClearClaimExpireAt clears the value of the "claim_expire_at" field.
 func (_u *ActivityOrderUpdate) ClearClaimExpireAt() *ActivityOrderUpdate {
 	_u.mutation.ClearClaimExpireAt()
+	return _u
+}
+
+// SetClaimType sets the "claim_type" field.
+func (_u *ActivityOrderUpdate) SetClaimType(v int) *ActivityOrderUpdate {
+	_u.mutation.ResetClaimType()
+	_u.mutation.SetClaimType(v)
+	return _u
+}
+
+// SetNillableClaimType sets the "claim_type" field if the given value is not nil.
+func (_u *ActivityOrderUpdate) SetNillableClaimType(v *int) *ActivityOrderUpdate {
+	if v != nil {
+		_u.SetClaimType(*v)
+	}
+	return _u
+}
+
+// AddClaimType adds value to the "claim_type" field.
+func (_u *ActivityOrderUpdate) AddClaimType(v int) *ActivityOrderUpdate {
+	_u.mutation.AddClaimType(v)
 	return _u
 }
 
@@ -553,6 +588,11 @@ func (_u *ActivityOrderUpdate) check() error {
 			return &ValidationError{Name: "order_no", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.order_no": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activityorder.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Round(); ok {
 		if err := activityorder.RoundValidator(v); err != nil {
 			return &ValidationError{Name: "round", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.round": %w`, err)}
@@ -604,11 +644,8 @@ func (_u *ActivityOrderUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.OrderNo(); ok {
 		_spec.SetField(activityorder.FieldOrderNo, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activityorder.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activityorder.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activityorder.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.AgentID(); ok {
 		_spec.SetField(activityorder.FieldAgentID, field.TypeInt64, value)
@@ -664,6 +701,12 @@ func (_u *ActivityOrderUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.AddedAuditStatus(); ok {
 		_spec.AddField(activityorder.FieldAuditStatus, field.TypeInt, value)
 	}
+	if value, ok := _u.mutation.PayoutStatus(); ok {
+		_spec.SetField(activityorder.FieldPayoutStatus, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPayoutStatus(); ok {
+		_spec.AddField(activityorder.FieldPayoutStatus, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.ApprovedAt(); ok {
 		_spec.SetField(activityorder.FieldApprovedAt, field.TypeTime, value)
 	}
@@ -705,6 +748,12 @@ func (_u *ActivityOrderUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.ClaimExpireAtCleared() {
 		_spec.ClearField(activityorder.FieldClaimExpireAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ClaimType(); ok {
+		_spec.SetField(activityorder.FieldClaimType, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedClaimType(); ok {
+		_spec.AddField(activityorder.FieldClaimType, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(activityorder.FieldRemark, field.TypeString, value)
@@ -773,24 +822,17 @@ func (_u *ActivityOrderUpdateOne) SetNillableOrderNo(v *string) *ActivityOrderUp
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityOrderUpdateOne) SetMemberID(v int64) *ActivityOrderUpdateOne {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityOrderUpdateOne) SetMemberCode(v string) *ActivityOrderUpdateOne {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityOrderUpdateOne) SetNillableMemberID(v *int64) *ActivityOrderUpdateOne {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityOrderUpdateOne) SetNillableMemberCode(v *string) *ActivityOrderUpdateOne {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityOrderUpdateOne) AddMemberID(v int64) *ActivityOrderUpdateOne {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -983,6 +1025,27 @@ func (_u *ActivityOrderUpdateOne) AddAuditStatus(v int) *ActivityOrderUpdateOne 
 	return _u
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (_u *ActivityOrderUpdateOne) SetPayoutStatus(v int) *ActivityOrderUpdateOne {
+	_u.mutation.ResetPayoutStatus()
+	_u.mutation.SetPayoutStatus(v)
+	return _u
+}
+
+// SetNillablePayoutStatus sets the "payout_status" field if the given value is not nil.
+func (_u *ActivityOrderUpdateOne) SetNillablePayoutStatus(v *int) *ActivityOrderUpdateOne {
+	if v != nil {
+		_u.SetPayoutStatus(*v)
+	}
+	return _u
+}
+
+// AddPayoutStatus adds value to the "payout_status" field.
+func (_u *ActivityOrderUpdateOne) AddPayoutStatus(v int) *ActivityOrderUpdateOne {
+	_u.mutation.AddPayoutStatus(v)
+	return _u
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (_u *ActivityOrderUpdateOne) SetApprovedAt(v time.Time) *ActivityOrderUpdateOne {
 	_u.mutation.SetApprovedAt(v)
@@ -1124,6 +1187,27 @@ func (_u *ActivityOrderUpdateOne) SetNillableClaimExpireAt(v *time.Time) *Activi
 // ClearClaimExpireAt clears the value of the "claim_expire_at" field.
 func (_u *ActivityOrderUpdateOne) ClearClaimExpireAt() *ActivityOrderUpdateOne {
 	_u.mutation.ClearClaimExpireAt()
+	return _u
+}
+
+// SetClaimType sets the "claim_type" field.
+func (_u *ActivityOrderUpdateOne) SetClaimType(v int) *ActivityOrderUpdateOne {
+	_u.mutation.ResetClaimType()
+	_u.mutation.SetClaimType(v)
+	return _u
+}
+
+// SetNillableClaimType sets the "claim_type" field if the given value is not nil.
+func (_u *ActivityOrderUpdateOne) SetNillableClaimType(v *int) *ActivityOrderUpdateOne {
+	if v != nil {
+		_u.SetClaimType(*v)
+	}
+	return _u
+}
+
+// AddClaimType adds value to the "claim_type" field.
+func (_u *ActivityOrderUpdateOne) AddClaimType(v int) *ActivityOrderUpdateOne {
+	_u.mutation.AddClaimType(v)
 	return _u
 }
 
@@ -1291,6 +1375,11 @@ func (_u *ActivityOrderUpdateOne) check() error {
 			return &ValidationError{Name: "order_no", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.order_no": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activityorder.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Round(); ok {
 		if err := activityorder.RoundValidator(v); err != nil {
 			return &ValidationError{Name: "round", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.round": %w`, err)}
@@ -1359,11 +1448,8 @@ func (_u *ActivityOrderUpdateOne) sqlSave(ctx context.Context) (_node *ActivityO
 	if value, ok := _u.mutation.OrderNo(); ok {
 		_spec.SetField(activityorder.FieldOrderNo, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activityorder.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activityorder.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activityorder.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.AgentID(); ok {
 		_spec.SetField(activityorder.FieldAgentID, field.TypeInt64, value)
@@ -1419,6 +1505,12 @@ func (_u *ActivityOrderUpdateOne) sqlSave(ctx context.Context) (_node *ActivityO
 	if value, ok := _u.mutation.AddedAuditStatus(); ok {
 		_spec.AddField(activityorder.FieldAuditStatus, field.TypeInt, value)
 	}
+	if value, ok := _u.mutation.PayoutStatus(); ok {
+		_spec.SetField(activityorder.FieldPayoutStatus, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedPayoutStatus(); ok {
+		_spec.AddField(activityorder.FieldPayoutStatus, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.ApprovedAt(); ok {
 		_spec.SetField(activityorder.FieldApprovedAt, field.TypeTime, value)
 	}
@@ -1460,6 +1552,12 @@ func (_u *ActivityOrderUpdateOne) sqlSave(ctx context.Context) (_node *ActivityO
 	}
 	if _u.mutation.ClaimExpireAtCleared() {
 		_spec.ClearField(activityorder.FieldClaimExpireAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ClaimType(); ok {
+		_spec.SetField(activityorder.FieldClaimType, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedClaimType(); ok {
+		_spec.AddField(activityorder.FieldClaimType, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(activityorder.FieldRemark, field.TypeString, value)

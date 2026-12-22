@@ -5,7 +5,10 @@ import (
 
 	"oa.98ent.com/p9/operator-activity/modules/activity/pipeline"
 
+	"oa.98ent.com/p9/common/constants"
 	"oa.98ent.com/p9/operator-activity/modules/activity/types"
+
+	"github.com/zeromicro/go-zero/core/logx"
 )
 
 // FixedCalculator 固定金额
@@ -59,6 +62,8 @@ func (c *FixedCalculator) Calculate(ctx *pipeline.EvalContext) ([]types.RewardIt
 			IdempotencyKey: c.idempotencyKey(ctx, schema.ID),
 		})
 	}
+	logx.Debugf("[activity][reward] 固定金额奖励 mode=%d schemas=%d metric=%d matched=%d",
+		types.BonusFixed, len(c.Schemas), pipeline.MetricValue(ctx), len(items))
 	return items, nil
 }
 
@@ -73,7 +78,8 @@ func (c *PercentCalculator) Calculate(ctx *pipeline.EvalContext) ([]types.Reward
 		if !pipeline.MatchThreshold(ctx, schema) || pipeline.FilterThreshold(ctx, schema) {
 			continue
 		}
-		amount := ctx.Event.GetAmount() * int64(schema.Rate)
+		// 百分比前端已统一放大倍率，这里除以放大倍率
+		amount := ctx.Event.GetAmount() * int64(schema.Rate) / constants.PercentageMultiplier
 		if schema.MaxBonus > 0 && amount > schema.MaxBonus {
 			amount = schema.MaxBonus
 		}
@@ -87,6 +93,8 @@ func (c *PercentCalculator) Calculate(ctx *pipeline.EvalContext) ([]types.Reward
 			IdempotencyKey: c.idempotencyKey(ctx, schema.ID),
 		})
 	}
+	logx.Debugf("[activity][reward] 比例奖励 mode=%d schemas=%d metric=%d matched=%d",
+		types.BonusPercentage, len(c.Schemas), pipeline.MetricValue(ctx), len(items))
 	return items, nil
 }
 
@@ -107,8 +115,12 @@ func (c *FixedTieredCalculator) Calculate(ctx *pipeline.EvalContext) ([]types.Re
 		}
 	}
 	if matched == nil || pipeline.FilterThreshold(ctx, *matched) {
+		logx.Debugf("[activity][reward] 固定阶梯奖励 mode=%d schemas=%d metric=%d matched=%d",
+			types.BonusFixedTiered, len(c.Schemas), value, 0)
 		return nil, nil
 	}
+	logx.Debugf("[activity][reward] 固定阶梯奖励 mode=%d schemas=%d metric=%d matched=%d",
+		types.BonusFixedTiered, len(c.Schemas), value, 1)
 	return []types.RewardItem{{
 		SchemaID:       matched.ID,
 		Amount:         matched.Amount,
@@ -123,21 +135,26 @@ type PercentageTieredCalculator struct {
 }
 
 func (c *PercentageTieredCalculator) Calculate(ctx *pipeline.EvalContext) ([]types.RewardItem, error) {
+	value := pipeline.MetricValue(ctx)
 	var matched *types.RewardSchema
 	for i := range c.Schemas {
 		s := &c.Schemas[i]
-		if pipeline.MetricValue(ctx) >= s.Threshold {
+		if value >= s.Threshold {
 			if matched == nil || s.Threshold > matched.Threshold {
 				matched = s
 			}
 		}
 	}
 	if matched == nil || pipeline.FilterThreshold(ctx, *matched) {
+		logx.Debugf("[activity][reward] 比例阶梯奖励 mode=%d schemas=%d metric=%d matched=%d",
+			types.BonusPercentageTiered, len(c.Schemas), value, 0)
 		return nil, nil
 	}
+	logx.Debugf("[activity][reward] 比例阶梯奖励 mode=%d schemas=%d metric=%d matched=%d",
+		types.BonusPercentageTiered, len(c.Schemas), value, 1)
 	return []types.RewardItem{{
 		SchemaID:       matched.ID,
-		Amount:         ctx.Event.GetAmount() * int64(matched.Rate),
+		Amount:         ctx.Event.GetAmount() * int64(matched.Rate) / constants.PercentageMultiplier,
 		Remark:         fmt.Sprintf("percentage tiered reward threshold=%d rate=%d", matched.Threshold, matched.Rate),
 		IdempotencyKey: c.idempotencyKey(ctx, matched.ID),
 	}}, nil
@@ -149,15 +166,22 @@ type SeparateCalculator struct {
 }
 
 func (c *SeparateCalculator) Calculate(ctx *pipeline.EvalContext) ([]types.RewardItem, error) {
+	value := pipeline.MetricValue(ctx)
 	if len(c.Schemas) == 0 {
+		logx.Debugf("[activity][reward] 单独奖励 mode=%d schemas=%d metric=%d matched=%d",
+			types.BonusSeparate, 0, value, 0)
 		return nil, nil
 	}
 	schema := c.Schemas[0]
 
-	if pipeline.MetricValue(ctx) < schema.Threshold {
+	if value < schema.Threshold {
+		logx.Debugf("[activity][reward] 单独奖励 mode=%d schemas=%d metric=%d matched=%d",
+			types.BonusSeparate, len(c.Schemas), value, 0)
 		return nil, nil
 	}
 
+	logx.Debugf("[activity][reward] 单独奖励 mode=%d schemas=%d metric=%d matched=%d",
+		types.BonusSeparate, len(c.Schemas), value, 1)
 	return []types.RewardItem{{
 		SchemaID:       schema.ID,
 		Amount:         schema.Amount,

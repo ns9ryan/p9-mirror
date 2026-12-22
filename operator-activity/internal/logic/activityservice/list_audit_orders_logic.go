@@ -46,9 +46,9 @@ func (l *ListAuditOrdersLogic) ListAuditOrders(in *activitypb.ListActivityOrderA
 		v := in.GetActivityId()
 		params.ActivityID = &v
 	}
-	if in.MemberId != nil {
-		v := in.GetMemberId()
-		params.MemberID = &v
+	if in.MemberCode != nil {
+		v := strings.TrimSpace(in.GetMemberCode())
+		params.MemberCode = &v
 	}
 	if in.Type != nil {
 		v := in.GetType()

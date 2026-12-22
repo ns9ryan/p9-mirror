@@ -22,8 +22,8 @@ const (
 	FieldOperatorCode = "operator_code"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
 	FieldActivityID = "activity_id"
-	// FieldMemberID holds the string denoting the member_id field in the database.
-	FieldMemberID = "member_id"
+	// FieldMemberCode holds the string denoting the member_code field in the database.
+	FieldMemberCode = "member_code"
 	// Table holds the table name of the activitystatsclaimer in the database.
 	Table = "activity_stats_claimer"
 )
@@ -35,7 +35,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldOperatorCode,
 	FieldActivityID,
-	FieldMemberID,
+	FieldMemberCode,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -64,6 +64,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
 	OperatorCodeValidator func(string) error
+	// MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	MemberCodeValidator func(string) error
 )
 
 // OrderOption defines the ordering options for the ActivityStatsClaimer queries.
@@ -94,7 +96,7 @@ func ByActivityID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityID, opts...).ToFunc()
 }
 
-// ByMemberID orders the results by the member_id field.
-func ByMemberID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMemberID, opts...).ToFunc()
+// ByMemberCode orders the results by the member_code field.
+func ByMemberCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberCode, opts...).ToFunc()
 }

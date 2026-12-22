@@ -25,8 +25,10 @@ func (ActivityApplication) Fields() []ent.Field {
 		field.Int64("activity_id").
 			Comment("申请的活动 ID"),
 
-		field.Int64("member_id").
-			Comment("申请会员 ID"),
+		field.String("member_code").
+			NotEmpty().
+			MaxLen(12).
+			Comment("申请会员编码"),
 
 		field.Int("apply_mode").
 			Default(0).
@@ -61,7 +63,7 @@ func (ActivityApplication) Fields() []ent.Field {
 // Indexes 定义活动申请表索引
 func (ActivityApplication) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("operator_code", "activity_id", "member_id").
+		index.Fields("operator_code", "activity_id", "member_code").
 			Unique().
 			StorageKey("uk_activity_application_activity_member"),
 	}

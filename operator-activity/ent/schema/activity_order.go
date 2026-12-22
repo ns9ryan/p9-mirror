@@ -27,8 +27,10 @@ func (ActivityOrder) Fields() []ent.Field {
 			NotEmpty().
 			Comment("订单编号"),
 
-		field.Int64("member_id").
-			Comment("领奖/申请会员 ID"),
+		field.String("member_code").
+			NotEmpty().
+			MaxLen(12).
+			Comment("领奖/申请会员编码"),
 
 		field.Int64("agent_id").
 			Default(0).
@@ -82,6 +84,13 @@ func (ActivityOrder) Fields() []ent.Field {
 			}).
 			Comment("审核状态: 1人工审核, 2风控拦截"),
 
+		field.Int("payout_status").
+			Default(0).
+			SchemaType(map[string]string{
+				dialect.Postgres: "smallint",
+			}).
+			Comment("奖励派发状态: 0待处理, 1处理中, 2已处理"),
+
 		field.Time("approved_at").
 			Optional().
 			Nillable().
@@ -129,6 +138,13 @@ func (ActivityOrder) Fields() []ent.Field {
 			}).
 			Comment("领取截止时间，过期不可领，未限制为空"),
 
+		field.Int("claim_type").
+			Default(0).
+			SchemaType(map[string]string{
+				dialect.Postgres: "smallint",
+			}).
+			Comment("实际领取方式: 0未设置, 1用户手动领取, 2系统自动领取, 3管理员手动领取"),
+
 		field.String("remark").
 			MaxLen(512).
 			Default("").
@@ -175,7 +191,7 @@ func (ActivityOrder) Indexes() []ent.Index {
 			StorageKey("uk_activity_order_operator_order_no"),
 		index.Fields("operator_code", "activity_id").
 			StorageKey("idx_activity_order_operator_activity_id"),
-		index.Fields("operator_code", "member_id").
+		index.Fields("operator_code", "member_code").
 			StorageKey("idx_activity_order_operator_member"),
 	}
 }

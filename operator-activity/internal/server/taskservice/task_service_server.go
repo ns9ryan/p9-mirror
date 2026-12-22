@@ -53,3 +53,21 @@ func (s *TaskServiceServer) GetTaskConfig(ctx context.Context, in *taskpb.GetTas
 	l := taskservicelogic.NewGetTaskConfigLogic(ctx, s.svcCtx)
 	return l.GetTaskConfig(in)
 }
+
+// group: task_global_config 获取任务全局配置
+func (s *TaskServiceServer) TaskGlobalConfigList(ctx context.Context, in *taskpb.ListTaskGlobalConfigReq) (*taskpb.ListTaskGlobalConfigResp, error) {
+	l := taskservicelogic.NewTaskGlobalConfigListLogic(ctx, s.svcCtx)
+	return l.TaskGlobalConfigList(in)
+}
+
+// group: task_global_config 更新任务全局配置
+func (s *TaskServiceServer) UpdateTaskGlobalConfig(ctx context.Context, in *taskpb.UpdateTaskGlobalConfigReq) (*taskpb.UpdateTaskGlobalConfigResp, error) {
+	l := taskservicelogic.NewUpdateTaskGlobalConfigLogic(ctx, s.svcCtx)
+	return l.UpdateTaskGlobalConfig(in)
+}
+
+// group: task_claim_stats 获取任务领取统计（已领取人数、已领取金额）
+func (s *TaskServiceServer) GetTaskClaimStats(ctx context.Context, in *taskpb.GetTaskClaimStatsReq) (*taskpb.GetTaskClaimStatsResp, error) {
+	l := taskservicelogic.NewGetTaskClaimStatsLogic(ctx, s.svcCtx)
+	return l.GetTaskClaimStats(in)
+}

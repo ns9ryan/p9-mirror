@@ -9,18 +9,15 @@ import (
 
 type Config struct {
 	zrpc.RpcServerConf
-	// 服务名称
-	Name string
 	// 数据库配置
 	DatabaseConf database.DatabaseConf
-	KqBrokers    []string
+	KafkaConfig  KafkaConfig
 	RedisConf    RedisConf
 	// 游戏服务 RPC 配置
-	OperatorGameRpc zrpc.RpcClientConf
-	OperatorBaseRpc zrpc.RpcClientConf
-
-	// 是否开启定时器
-	EnableTaskTimer bool
+	OperatorBaseRpc   zrpc.RpcClientConf
+	OperatorWalletRpc zrpc.RpcClientConf
+	// CRM RPC 配置
+	CrmRpc zrpc.RpcClientConf
 }
 
 func (c Config) IsDebug() bool {
@@ -31,4 +28,12 @@ type RedisConf struct {
 	Address  string
 	Password string
 	DB       int
+}
+
+type KafkaConfig struct {
+	ACLPrefix string   // Kafka ACL前缀
+	Brokers   []string // Kafka brokers列表
+	Username  string   // Kafka username
+	Password  string   // Kafka password
+	CaFile    string   // Kafka CA证书文件路径
 }

@@ -62,9 +62,9 @@ func (_c *ActivityOrderCreate) SetOrderNo(v string) *ActivityOrderCreate {
 	return _c
 }
 
-// SetMemberID sets the "member_id" field.
-func (_c *ActivityOrderCreate) SetMemberID(v int64) *ActivityOrderCreate {
-	_c.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_c *ActivityOrderCreate) SetMemberCode(v string) *ActivityOrderCreate {
+	_c.mutation.SetMemberCode(v)
 	return _c
 }
 
@@ -186,6 +186,20 @@ func (_c *ActivityOrderCreate) SetNillableAuditStatus(v *int) *ActivityOrderCrea
 	return _c
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (_c *ActivityOrderCreate) SetPayoutStatus(v int) *ActivityOrderCreate {
+	_c.mutation.SetPayoutStatus(v)
+	return _c
+}
+
+// SetNillablePayoutStatus sets the "payout_status" field if the given value is not nil.
+func (_c *ActivityOrderCreate) SetNillablePayoutStatus(v *int) *ActivityOrderCreate {
+	if v != nil {
+		_c.SetPayoutStatus(*v)
+	}
+	return _c
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (_c *ActivityOrderCreate) SetApprovedAt(v time.Time) *ActivityOrderCreate {
 	_c.mutation.SetApprovedAt(v)
@@ -280,6 +294,20 @@ func (_c *ActivityOrderCreate) SetClaimExpireAt(v time.Time) *ActivityOrderCreat
 func (_c *ActivityOrderCreate) SetNillableClaimExpireAt(v *time.Time) *ActivityOrderCreate {
 	if v != nil {
 		_c.SetClaimExpireAt(*v)
+	}
+	return _c
+}
+
+// SetClaimType sets the "claim_type" field.
+func (_c *ActivityOrderCreate) SetClaimType(v int) *ActivityOrderCreate {
+	_c.mutation.SetClaimType(v)
+	return _c
+}
+
+// SetNillableClaimType sets the "claim_type" field if the given value is not nil.
+func (_c *ActivityOrderCreate) SetNillableClaimType(v *int) *ActivityOrderCreate {
+	if v != nil {
+		_c.SetClaimType(*v)
 	}
 	return _c
 }
@@ -443,6 +471,10 @@ func (_c *ActivityOrderCreate) defaults() error {
 		v := activityorder.DefaultAuditStatus
 		_c.mutation.SetAuditStatus(v)
 	}
+	if _, ok := _c.mutation.PayoutStatus(); !ok {
+		v := activityorder.DefaultPayoutStatus
+		_c.mutation.SetPayoutStatus(v)
+	}
 	if _, ok := _c.mutation.ApproverUID(); !ok {
 		v := activityorder.DefaultApproverUID
 		_c.mutation.SetApproverUID(v)
@@ -458,6 +490,10 @@ func (_c *ActivityOrderCreate) defaults() error {
 	if _, ok := _c.mutation.PayoutTiming(); !ok {
 		v := activityorder.DefaultPayoutTiming
 		_c.mutation.SetPayoutTiming(v)
+	}
+	if _, ok := _c.mutation.ClaimType(); !ok {
+		v := activityorder.DefaultClaimType
+		_c.mutation.SetClaimType(v)
 	}
 	if _, ok := _c.mutation.Remark(); !ok {
 		v := activityorder.DefaultRemark
@@ -502,8 +538,13 @@ func (_c *ActivityOrderCreate) check() error {
 			return &ValidationError{Name: "order_no", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.order_no": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.MemberID(); !ok {
-		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "ActivityOrder.member_id"`)}
+	if _, ok := _c.mutation.MemberCode(); !ok {
+		return &ValidationError{Name: "member_code", err: errors.New(`ent: missing required field "ActivityOrder.member_code"`)}
+	}
+	if v, ok := _c.mutation.MemberCode(); ok {
+		if err := activityorder.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityOrder.member_code": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.AgentID(); !ok {
 		return &ValidationError{Name: "agent_id", err: errors.New(`ent: missing required field "ActivityOrder.agent_id"`)}
@@ -542,6 +583,9 @@ func (_c *ActivityOrderCreate) check() error {
 	if _, ok := _c.mutation.AuditStatus(); !ok {
 		return &ValidationError{Name: "audit_status", err: errors.New(`ent: missing required field "ActivityOrder.audit_status"`)}
 	}
+	if _, ok := _c.mutation.PayoutStatus(); !ok {
+		return &ValidationError{Name: "payout_status", err: errors.New(`ent: missing required field "ActivityOrder.payout_status"`)}
+	}
 	if _, ok := _c.mutation.ApproverUID(); !ok {
 		return &ValidationError{Name: "approver_uid", err: errors.New(`ent: missing required field "ActivityOrder.approver_uid"`)}
 	}
@@ -558,6 +602,9 @@ func (_c *ActivityOrderCreate) check() error {
 	}
 	if _, ok := _c.mutation.PayoutTiming(); !ok {
 		return &ValidationError{Name: "payout_timing", err: errors.New(`ent: missing required field "ActivityOrder.payout_timing"`)}
+	}
+	if _, ok := _c.mutation.ClaimType(); !ok {
+		return &ValidationError{Name: "claim_type", err: errors.New(`ent: missing required field "ActivityOrder.claim_type"`)}
 	}
 	if _, ok := _c.mutation.Remark(); !ok {
 		return &ValidationError{Name: "remark", err: errors.New(`ent: missing required field "ActivityOrder.remark"`)}
@@ -635,9 +682,9 @@ func (_c *ActivityOrderCreate) createSpec() (*ActivityOrder, *sqlgraph.CreateSpe
 		_spec.SetField(activityorder.FieldOrderNo, field.TypeString, value)
 		_node.OrderNo = value
 	}
-	if value, ok := _c.mutation.MemberID(); ok {
-		_spec.SetField(activityorder.FieldMemberID, field.TypeInt64, value)
-		_node.MemberID = value
+	if value, ok := _c.mutation.MemberCode(); ok {
+		_spec.SetField(activityorder.FieldMemberCode, field.TypeString, value)
+		_node.MemberCode = value
 	}
 	if value, ok := _c.mutation.AgentID(); ok {
 		_spec.SetField(activityorder.FieldAgentID, field.TypeInt64, value)
@@ -675,6 +722,10 @@ func (_c *ActivityOrderCreate) createSpec() (*ActivityOrder, *sqlgraph.CreateSpe
 		_spec.SetField(activityorder.FieldAuditStatus, field.TypeInt, value)
 		_node.AuditStatus = value
 	}
+	if value, ok := _c.mutation.PayoutStatus(); ok {
+		_spec.SetField(activityorder.FieldPayoutStatus, field.TypeInt, value)
+		_node.PayoutStatus = value
+	}
 	if value, ok := _c.mutation.ApprovedAt(); ok {
 		_spec.SetField(activityorder.FieldApprovedAt, field.TypeTime, value)
 		_node.ApprovedAt = &value
@@ -702,6 +753,10 @@ func (_c *ActivityOrderCreate) createSpec() (*ActivityOrder, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.ClaimExpireAt(); ok {
 		_spec.SetField(activityorder.FieldClaimExpireAt, field.TypeTime, value)
 		_node.ClaimExpireAt = &value
+	}
+	if value, ok := _c.mutation.ClaimType(); ok {
+		_spec.SetField(activityorder.FieldClaimType, field.TypeInt, value)
+		_node.ClaimType = value
 	}
 	if value, ok := _c.mutation.Remark(); ok {
 		_spec.SetField(activityorder.FieldRemark, field.TypeString, value)
@@ -799,21 +854,15 @@ func (u *ActivityOrderUpsert) UpdateOrderNo() *ActivityOrderUpsert {
 	return u
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityOrderUpsert) SetMemberID(v int64) *ActivityOrderUpsert {
-	u.Set(activityorder.FieldMemberID, v)
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityOrderUpsert) SetMemberCode(v string) *ActivityOrderUpsert {
+	u.Set(activityorder.FieldMemberCode, v)
 	return u
 }
 
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityOrderUpsert) UpdateMemberID() *ActivityOrderUpsert {
-	u.SetExcluded(activityorder.FieldMemberID)
-	return u
-}
-
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityOrderUpsert) AddMemberID(v int64) *ActivityOrderUpsert {
-	u.Add(activityorder.FieldMemberID, v)
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityOrderUpsert) UpdateMemberCode() *ActivityOrderUpsert {
+	u.SetExcluded(activityorder.FieldMemberCode)
 	return u
 }
 
@@ -979,6 +1028,24 @@ func (u *ActivityOrderUpsert) AddAuditStatus(v int) *ActivityOrderUpsert {
 	return u
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (u *ActivityOrderUpsert) SetPayoutStatus(v int) *ActivityOrderUpsert {
+	u.Set(activityorder.FieldPayoutStatus, v)
+	return u
+}
+
+// UpdatePayoutStatus sets the "payout_status" field to the value that was provided on create.
+func (u *ActivityOrderUpsert) UpdatePayoutStatus() *ActivityOrderUpsert {
+	u.SetExcluded(activityorder.FieldPayoutStatus)
+	return u
+}
+
+// AddPayoutStatus adds v to the "payout_status" field.
+func (u *ActivityOrderUpsert) AddPayoutStatus(v int) *ActivityOrderUpsert {
+	u.Add(activityorder.FieldPayoutStatus, v)
+	return u
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (u *ActivityOrderUpsert) SetApprovedAt(v time.Time) *ActivityOrderUpsert {
 	u.Set(activityorder.FieldApprovedAt, v)
@@ -1102,6 +1169,24 @@ func (u *ActivityOrderUpsert) UpdateClaimExpireAt() *ActivityOrderUpsert {
 // ClearClaimExpireAt clears the value of the "claim_expire_at" field.
 func (u *ActivityOrderUpsert) ClearClaimExpireAt() *ActivityOrderUpsert {
 	u.SetNull(activityorder.FieldClaimExpireAt)
+	return u
+}
+
+// SetClaimType sets the "claim_type" field.
+func (u *ActivityOrderUpsert) SetClaimType(v int) *ActivityOrderUpsert {
+	u.Set(activityorder.FieldClaimType, v)
+	return u
+}
+
+// UpdateClaimType sets the "claim_type" field to the value that was provided on create.
+func (u *ActivityOrderUpsert) UpdateClaimType() *ActivityOrderUpsert {
+	u.SetExcluded(activityorder.FieldClaimType)
+	return u
+}
+
+// AddClaimType adds v to the "claim_type" field.
+func (u *ActivityOrderUpsert) AddClaimType(v int) *ActivityOrderUpsert {
+	u.Add(activityorder.FieldClaimType, v)
 	return u
 }
 
@@ -1271,24 +1356,17 @@ func (u *ActivityOrderUpsertOne) UpdateOrderNo() *ActivityOrderUpsertOne {
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityOrderUpsertOne) SetMemberID(v int64) *ActivityOrderUpsertOne {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityOrderUpsertOne) SetMemberCode(v string) *ActivityOrderUpsertOne {
 	return u.Update(func(s *ActivityOrderUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityOrderUpsertOne) AddMemberID(v int64) *ActivityOrderUpsertOne {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityOrderUpsertOne) UpdateMemberCode() *ActivityOrderUpsertOne {
 	return u.Update(func(s *ActivityOrderUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityOrderUpsertOne) UpdateMemberID() *ActivityOrderUpsertOne {
-	return u.Update(func(s *ActivityOrderUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -1481,6 +1559,27 @@ func (u *ActivityOrderUpsertOne) UpdateAuditStatus() *ActivityOrderUpsertOne {
 	})
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (u *ActivityOrderUpsertOne) SetPayoutStatus(v int) *ActivityOrderUpsertOne {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.SetPayoutStatus(v)
+	})
+}
+
+// AddPayoutStatus adds v to the "payout_status" field.
+func (u *ActivityOrderUpsertOne) AddPayoutStatus(v int) *ActivityOrderUpsertOne {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.AddPayoutStatus(v)
+	})
+}
+
+// UpdatePayoutStatus sets the "payout_status" field to the value that was provided on create.
+func (u *ActivityOrderUpsertOne) UpdatePayoutStatus() *ActivityOrderUpsertOne {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.UpdatePayoutStatus()
+	})
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (u *ActivityOrderUpsertOne) SetApprovedAt(v time.Time) *ActivityOrderUpsertOne {
 	return u.Update(func(s *ActivityOrderUpsert) {
@@ -1625,6 +1724,27 @@ func (u *ActivityOrderUpsertOne) UpdateClaimExpireAt() *ActivityOrderUpsertOne {
 func (u *ActivityOrderUpsertOne) ClearClaimExpireAt() *ActivityOrderUpsertOne {
 	return u.Update(func(s *ActivityOrderUpsert) {
 		s.ClearClaimExpireAt()
+	})
+}
+
+// SetClaimType sets the "claim_type" field.
+func (u *ActivityOrderUpsertOne) SetClaimType(v int) *ActivityOrderUpsertOne {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.SetClaimType(v)
+	})
+}
+
+// AddClaimType adds v to the "claim_type" field.
+func (u *ActivityOrderUpsertOne) AddClaimType(v int) *ActivityOrderUpsertOne {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.AddClaimType(v)
+	})
+}
+
+// UpdateClaimType sets the "claim_type" field to the value that was provided on create.
+func (u *ActivityOrderUpsertOne) UpdateClaimType() *ActivityOrderUpsertOne {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.UpdateClaimType()
 	})
 }
 
@@ -1974,24 +2094,17 @@ func (u *ActivityOrderUpsertBulk) UpdateOrderNo() *ActivityOrderUpsertBulk {
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityOrderUpsertBulk) SetMemberID(v int64) *ActivityOrderUpsertBulk {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityOrderUpsertBulk) SetMemberCode(v string) *ActivityOrderUpsertBulk {
 	return u.Update(func(s *ActivityOrderUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityOrderUpsertBulk) AddMemberID(v int64) *ActivityOrderUpsertBulk {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityOrderUpsertBulk) UpdateMemberCode() *ActivityOrderUpsertBulk {
 	return u.Update(func(s *ActivityOrderUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityOrderUpsertBulk) UpdateMemberID() *ActivityOrderUpsertBulk {
-	return u.Update(func(s *ActivityOrderUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -2184,6 +2297,27 @@ func (u *ActivityOrderUpsertBulk) UpdateAuditStatus() *ActivityOrderUpsertBulk {
 	})
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (u *ActivityOrderUpsertBulk) SetPayoutStatus(v int) *ActivityOrderUpsertBulk {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.SetPayoutStatus(v)
+	})
+}
+
+// AddPayoutStatus adds v to the "payout_status" field.
+func (u *ActivityOrderUpsertBulk) AddPayoutStatus(v int) *ActivityOrderUpsertBulk {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.AddPayoutStatus(v)
+	})
+}
+
+// UpdatePayoutStatus sets the "payout_status" field to the value that was provided on create.
+func (u *ActivityOrderUpsertBulk) UpdatePayoutStatus() *ActivityOrderUpsertBulk {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.UpdatePayoutStatus()
+	})
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (u *ActivityOrderUpsertBulk) SetApprovedAt(v time.Time) *ActivityOrderUpsertBulk {
 	return u.Update(func(s *ActivityOrderUpsert) {
@@ -2328,6 +2462,27 @@ func (u *ActivityOrderUpsertBulk) UpdateClaimExpireAt() *ActivityOrderUpsertBulk
 func (u *ActivityOrderUpsertBulk) ClearClaimExpireAt() *ActivityOrderUpsertBulk {
 	return u.Update(func(s *ActivityOrderUpsert) {
 		s.ClearClaimExpireAt()
+	})
+}
+
+// SetClaimType sets the "claim_type" field.
+func (u *ActivityOrderUpsertBulk) SetClaimType(v int) *ActivityOrderUpsertBulk {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.SetClaimType(v)
+	})
+}
+
+// AddClaimType adds v to the "claim_type" field.
+func (u *ActivityOrderUpsertBulk) AddClaimType(v int) *ActivityOrderUpsertBulk {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.AddClaimType(v)
+	})
+}
+
+// UpdateClaimType sets the "claim_type" field to the value that was provided on create.
+func (u *ActivityOrderUpsertBulk) UpdateClaimType() *ActivityOrderUpsertBulk {
+	return u.Update(func(s *ActivityOrderUpsert) {
+		s.UpdateClaimType()
 	})
 }
 

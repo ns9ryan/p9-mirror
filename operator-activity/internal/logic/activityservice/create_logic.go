@@ -3,9 +3,11 @@ package activityservicelogic
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"time"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/internal/svc"
 	"oa.98ent.com/p9/operator-activity/modules/activity/repository"
@@ -34,7 +36,12 @@ func NewCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateLogi
 }
 
 // Create 新增活动
-func (l *CreateLogic) Create(in *activitypb.CreateActivityReq) (*activitypb.CreateActivityResp, error) {
+func (l *CreateLogic) Create(in *activitypb.CreateActivityReq) (resp *activitypb.CreateActivityResp, err error) {
+	var snapshots audit.Snapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "activity.create", &err, func(result error) audit.Operation {
+		return snapshots.Operation(audit.TargetActivity, result)
+	})()
+
 	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
@@ -71,6 +78,10 @@ func (l *CreateLogic) Create(in *activitypb.CreateActivityReq) (*activitypb.Crea
 	id, err := adminServ.CreateActivity(l.ctx, activityModel, i18nList)
 	if err != nil {
 		switch {
+		case errors.Is(err, admin.ErrDepositRewardTypeConflict):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.DepositRewardTypeConflict))
+		case errors.Is(err, admin.ErrInvalidDepositRewardType):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidDepositRewardType))
 		case ent.IsConstraintError(err):
 			return nil, xerr.RpcErr(xerr.EntConstraintError(i18n.InvalidParam, err))
 		case ent.IsValidationError(err):
@@ -80,6 +91,7 @@ func (l *CreateLogic) Create(in *activitypb.CreateActivityReq) (*activitypb.Crea
 		}
 	}
 
+	snapshots = audit.Snapshots{TargetID: audit.Resource(audit.TargetActivity, id).TargetID, After: map[string]any{"name": admin.AuditActivityName(i18nList), "status": activityModel.Status}}
 	return &activitypb.CreateActivityResp{Id: id}, nil
 }
 
@@ -115,7 +127,35 @@ func validateCreateActivityReq(in *activitypb.CreateActivityReq) error {
 			return xerr.BadRequest(i18n.LuckWheelSettingsRequired)
 		}
 	}
+	if activityType == types.ActivityTypeDeposit {
+		if err := validateDepositRewardType(in.GetSettings()); err != nil {
+			return err
+		}
+	}
+	if activityType == types.ActivityTypeCheckIn {
+		if err := validateCheckInActivity(&checkInActivityInput{
+			ApplyMode:    in.GetApplyMode(),
+			PayoutMode:   in.GetPayoutMode(),
+			PayoutTiming: in.GetPayoutTiming(),
+			CycleMode:    in.GetCycleMode(),
+			Settings:     in.GetSettings(),
+		}); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+func validateDepositRewardType(settings *activitypb.ActivitySettings) error {
+	if settings == nil {
+		return xerr.BadRequest(i18n.InvalidDepositRewardType)
+	}
+	switch types.DepositRewardType(settings.GetDepositRewardType()) {
+	case types.DepositFirst, types.DepositSecond, types.DepositCumulative, types.DepositSingle:
+		return nil
+	default:
+		return xerr.BadRequest(i18n.InvalidDepositRewardType)
+	}
 }
 
 // 验证活动所属
@@ -224,6 +264,54 @@ func toActivitySettings(in *activitypb.ActivitySettings) (types.ActivitySettings
 			BetSchemas:       toRewardSchemas(lw.GetBetSchemas()),
 			DepositSchemas:   toRewardSchemas(lw.GetDepositSchemas()),
 		}
+	}
+	if in.CheckIn != nil {
+		ci := in.GetCheckIn()
+		cfg := &types.CheckInConfig{
+			Mode:          types.CheckInMode(ci.GetMode()),
+			MemberScope:   types.CheckInMemberScope(ci.GetMemberScope()),
+			CycleDays:     int(ci.GetCycleDays()),
+			ForceResetDay: int(ci.GetForceResetDay()),
+			RewardMode:    types.CheckInRewardMode(ci.GetRewardMode()),
+		}
+		for _, d := range ci.GetDaySchemas() {
+			if d == nil {
+				continue
+			}
+			cfg.DaySchemas = append(cfg.DaySchemas, types.CheckInDaySchema{
+				Day:         int(d.GetDay()),
+				Amount:      d.GetAmount(),
+				ExtraAmount: d.GetExtraAmount(),
+				MinDeposit:  d.GetMinDeposit(),
+				MinWagering: d.GetMinWagering(),
+				RewardType:  types.CheckInRewardType(d.GetRewardType()),
+				MinAmount:   d.GetMinAmount(),
+				MaxAmount:   d.GetMaxAmount(),
+			})
+		}
+		for _, g := range ci.GetVipGroups() {
+			if g == nil {
+				continue
+			}
+			group := types.CheckInVipGroup{VipLevels: g.GetVipLevels()}
+			for _, d := range g.GetDaySchemas() {
+				if d == nil {
+					continue
+				}
+				group.DaySchemas = append(group.DaySchemas, types.CheckInDaySchema{
+					Day:         int(d.GetDay()),
+					Amount:      d.GetAmount(),
+					ExtraAmount: d.GetExtraAmount(),
+					MinDeposit:  d.GetMinDeposit(),
+					MinWagering: d.GetMinWagering(),
+					RewardType:  types.CheckInRewardType(d.GetRewardType()),
+					MinAmount:   d.GetMinAmount(),
+					MaxAmount:   d.GetMaxAmount(),
+				})
+			}
+			cfg.VipGroups = append(cfg.VipGroups, group)
+		}
+		out.CheckIn = cfg
 	}
 	return out, nil
 }

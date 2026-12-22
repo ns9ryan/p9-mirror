@@ -24,6 +24,8 @@ type MemberTaskReward struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Operator Code | 分站编码
 	OperatorCode string `json:"operator_code,omitempty"`
+	// 会员全局 ID
+	MemberGlobalID string `json:"member_global_id,omitempty"`
 	// 会员 ID
 	MemberID int64 `json:"member_id,omitempty"`
 	// 任务编码
@@ -38,8 +40,10 @@ type MemberTaskReward struct {
 	PayoutMode string `json:"payout_mode,omitempty"`
 	// 金额（最小货币单位）
 	Amount int64 `json:"amount,omitempty"`
-	// 订单状态：1=待领取|2=待派发|11=任务已拒绝|12=派发被拒绝|99=已派发
+	// 订单状态：1=待领取|2=待派发|11=任务已拒绝|12=派发被拒绝|13=全局任务配置拦截|99=已派发
 	Status int `json:"status,omitempty"`
+	// 拒绝原因
+	RejectReason string `json:"reject_reason,omitempty"`
 	// 订单号
 	OrderNo string `json:"order_no,omitempty"`
 	// 钱包交易 ID
@@ -62,7 +66,7 @@ func (*MemberTaskReward) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case membertaskreward.FieldID, membertaskreward.FieldMemberID, membertaskreward.FieldAmount, membertaskreward.FieldStatus:
 			values[i] = new(sql.NullInt64)
-		case membertaskreward.FieldOperatorCode, membertaskreward.FieldTaskCode, membertaskreward.FieldKafkaID, membertaskreward.FieldCategory, membertaskreward.FieldPeriodKey, membertaskreward.FieldPayoutMode, membertaskreward.FieldOrderNo, membertaskreward.FieldWalletTransactionID, membertaskreward.FieldDeviceID, membertaskreward.FieldWalletID, membertaskreward.FieldClaimIP:
+		case membertaskreward.FieldOperatorCode, membertaskreward.FieldMemberGlobalID, membertaskreward.FieldTaskCode, membertaskreward.FieldKafkaID, membertaskreward.FieldCategory, membertaskreward.FieldPeriodKey, membertaskreward.FieldPayoutMode, membertaskreward.FieldRejectReason, membertaskreward.FieldOrderNo, membertaskreward.FieldWalletTransactionID, membertaskreward.FieldDeviceID, membertaskreward.FieldWalletID, membertaskreward.FieldClaimIP:
 			values[i] = new(sql.NullString)
 		case membertaskreward.FieldCreatedAt, membertaskreward.FieldUpdatedAt, membertaskreward.FieldPayoutAt:
 			values[i] = new(sql.NullTime)
@@ -104,6 +108,12 @@ func (_m *MemberTaskReward) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field operator_code", values[i])
 			} else if value.Valid {
 				_m.OperatorCode = value.String
+			}
+		case membertaskreward.FieldMemberGlobalID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field member_global_id", values[i])
+			} else if value.Valid {
+				_m.MemberGlobalID = value.String
 			}
 		case membertaskreward.FieldMemberID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -152,6 +162,12 @@ func (_m *MemberTaskReward) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = int(value.Int64)
+			}
+		case membertaskreward.FieldRejectReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field reject_reason", values[i])
+			} else if value.Valid {
+				_m.RejectReason = value.String
 			}
 		case membertaskreward.FieldOrderNo:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -235,6 +251,9 @@ func (_m *MemberTaskReward) String() string {
 	builder.WriteString("operator_code=")
 	builder.WriteString(_m.OperatorCode)
 	builder.WriteString(", ")
+	builder.WriteString("member_global_id=")
+	builder.WriteString(_m.MemberGlobalID)
+	builder.WriteString(", ")
 	builder.WriteString("member_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
 	builder.WriteString(", ")
@@ -258,6 +277,9 @@ func (_m *MemberTaskReward) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("reject_reason=")
+	builder.WriteString(_m.RejectReason)
 	builder.WriteString(", ")
 	builder.WriteString("order_no=")
 	builder.WriteString(_m.OrderNo)

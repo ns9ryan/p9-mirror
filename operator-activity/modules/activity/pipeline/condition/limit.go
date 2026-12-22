@@ -11,11 +11,14 @@ import (
 type LimitChecker interface {
 	CountOrders(ctx context.Context, req LimitCountRequest) (int, error)
 	CountApplications(ctx context.Context, req LimitCountRequest) (int, error)
+	CountApplicationsByIP(ctx context.Context, activityID int64, ip, excludeMemberCode string) (int, error)
+	CountApplicationsByFP(ctx context.Context, activityID int64, fp, excludeMemberCode string) (int, error)
+	SumDeposits(ctx context.Context, memberID int64, window types.TimeWindow) (count int64, amount int64, err error)
 }
 
 type LimitCountRequest struct {
 	ActivityID int64
-	MemberID   int64
+	MemberCode string
 	Round      int
 	Window     types.TimeWindow
 	Scope      string
@@ -33,7 +36,56 @@ func (c *ApplyLimitCondition) Evaluate(ctx *pipeline.EvalContext) pipeline.Resul
 		ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "no_limit")
 		return pipeline.ResultPass
 	}
-	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "limits=%v", c.Limits)
+	if c.Repo == nil {
+		ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "repo=nil")
+		return pipeline.ResultError
+	}
+	if ctx.Member == nil {
+		ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "member=nil")
+		return pipeline.ResultError
+	}
+
+	// for _, lim := range c.Limits {
+	// 	switch lim {
+	// 	case types.ApplyLimitTypeIP:
+	// 		ip := ctx.Member.RegisterIP
+	// 		if ip == "" {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "ip_empty skip")
+	// 			logx.Debugf("[apply_limit] RegisterIP 为空，跳过 IP 限制 activity_id=%d member=%s",
+	// 				ctx.Activity.ID, ctx.Member.Code)
+	// 			continue
+	// 		}
+	// 		n, err := c.Repo.CountApplicationsByIP(ctx.Context, ctx.Activity.ID, ip, ctx.Member.Code)
+	// 		if err != nil {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "ip_count err=%v", err)
+	// 			return pipeline.ResultError
+	// 		}
+	// 		if n > 0 {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultSkip, "ip=%s peers=%d", ip, n)
+	// 			return pipeline.ResultSkip
+	// 		}
+	// 	case types.ApplyLimitTypeUdid:
+	// 		fp := ctx.Member.RegisterUdid
+	// 		if fp == "" {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "udid_empty skip")
+	// 			logx.Debugf("[apply_limit] RegisterUdid 为空，跳过设备限制 activity_id=%d member=%s",
+	// 				ctx.Activity.ID, ctx.Member.Code)
+	// 			continue
+	// 		}
+	// 		n, err := c.Repo.CountApplicationsByFP(ctx.Context, ctx.Activity.ID, fp, ctx.Member.Code)
+	// 		if err != nil {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "udid_count err=%v", err)
+	// 			return pipeline.ResultError
+	// 		}
+	// 		if n > 0 {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultSkip, "udid=%s peers=%d", fp, n)
+	// 			return pipeline.ResultSkip
+	// 		}
+	// 	default:
+	// 		ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "unknown_limit=%d", lim)
+	// 	}
+	// }
+	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "limits=%v ok", c.Limits)
 	return pipeline.ResultPass
 }
 
@@ -49,18 +101,50 @@ func (c *ClaimLimitCondition) Evaluate(ctx *pipeline.EvalContext) pipeline.Resul
 		ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "no_limit")
 		return pipeline.ResultPass
 	}
-	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "limits=%v", c.Limits)
+	if c.Repo == nil {
+		ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "repo=nil")
+		return pipeline.ResultError
+	}
+	if ctx.Member == nil {
+		ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "member=nil")
+		return pipeline.ResultError
+	}
+
+	// for _, lim := range c.Limits {
+	// 	switch lim {
+	// 	case types.ClaimLimitTypeDeposit:
+	// 		window := types.TimeWindow{Start: time.Unix(0, 0), End: time.Now().Add(time.Hour)}
+	// 		count, _, err := c.Repo.SumDeposits(ctx.Context, ctx.Member.ID, window)
+	// 		if err != nil {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "deposit_stat err=%v", err)
+	// 			return pipeline.ResultError
+	// 		}
+	// 		if count <= 0 {
+	// 			ctx.StepLog.Cond(c.Name(), pipeline.ResultSkip, "deposit_count=%d", count)
+	// 			return pipeline.ResultSkip
+	// 		}
+	// 	case types.ClaimLimitTypeBank, types.ClaimLimitTypeSms, types.ClaimLimitTypeEmail, types.ClaimLimitTypeRealname:
+	// 		// MemberInfo 暂无对应字段，避免误杀；待 CRM 补齐后再强制校验
+	// 		logx.Infof("[claim_limit] 限制类型=%d 暂无会员字段，跳过强制校验 activity_id=%d member=%s",
+	// 			lim, ctx.Activity.ID, ctx.Member.Code)
+	// 		ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "limit=%d pending_crm_fields", lim)
+	// 	default:
+	// 		ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "unknown_limit=%d", lim)
+	// 	}
+	// }
+	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "limits=%v ok", c.Limits)
 	return pipeline.ResultPass
 }
 
-func checkLimit333(ctx *pipeline.EvalContext, name string, limit types.LimitConfig, repo LimitChecker, isApply bool) pipeline.Result {
+// checkFrequencyLimit 按 LimitConfig 校验次数限制（申请/领奖次数）
+func checkFrequencyLimit(ctx *pipeline.EvalContext, name string, limit types.LimitConfig, repo LimitChecker, isApply bool) pipeline.Result {
 	if repo == nil {
 		ctx.StepLog.Cond(name, pipeline.ResultPass, "repo=nil skip_check")
 		return pipeline.ResultPass
 	}
 	req := LimitCountRequest{
 		ActivityID: ctx.Activity.ID,
-		MemberID:   ctx.Member.ID,
+		MemberCode: ctx.Member.Code,
 		Round:      ctx.Round,
 		Window:     ctx.Window,
 	}

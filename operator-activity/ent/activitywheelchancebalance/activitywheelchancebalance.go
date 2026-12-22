@@ -22,8 +22,8 @@ const (
 	FieldOperatorCode = "operator_code"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
 	FieldActivityID = "activity_id"
-	// FieldMemberID holds the string denoting the member_id field in the database.
-	FieldMemberID = "member_id"
+	// FieldMemberCode holds the string denoting the member_code field in the database.
+	FieldMemberCode = "member_code"
 	// FieldGranted holds the string denoting the granted field in the database.
 	FieldGranted = "granted"
 	// FieldUsed holds the string denoting the used field in the database.
@@ -39,7 +39,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldOperatorCode,
 	FieldActivityID,
-	FieldMemberID,
+	FieldMemberCode,
 	FieldGranted,
 	FieldUsed,
 }
@@ -70,6 +70,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
 	OperatorCodeValidator func(string) error
+	// MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	MemberCodeValidator func(string) error
 	// DefaultGranted holds the default value on creation for the "granted" field.
 	DefaultGranted int
 	// DefaultUsed holds the default value on creation for the "used" field.
@@ -104,9 +106,9 @@ func ByActivityID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityID, opts...).ToFunc()
 }
 
-// ByMemberID orders the results by the member_id field.
-func ByMemberID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMemberID, opts...).ToFunc()
+// ByMemberCode orders the results by the member_code field.
+func ByMemberCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberCode, opts...).ToFunc()
 }
 
 // ByGranted orders the results by the granted field.

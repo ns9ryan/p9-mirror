@@ -69,6 +69,11 @@ func OperatorCode(v string) predicate.MemberTaskReward {
 	return predicate.MemberTaskReward(sql.FieldEQ(FieldOperatorCode, v))
 }
 
+// MemberGlobalID applies equality check predicate on the "member_global_id" field. It's identical to MemberGlobalIDEQ.
+func MemberGlobalID(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldEQ(FieldMemberGlobalID, v))
+}
+
 // MemberID applies equality check predicate on the "member_id" field. It's identical to MemberIDEQ.
 func MemberID(v int64) predicate.MemberTaskReward {
 	return predicate.MemberTaskReward(sql.FieldEQ(FieldMemberID, v))
@@ -107,6 +112,11 @@ func Amount(v int64) predicate.MemberTaskReward {
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
 func Status(v int) predicate.MemberTaskReward {
 	return predicate.MemberTaskReward(sql.FieldEQ(FieldStatus, v))
+}
+
+// RejectReason applies equality check predicate on the "reject_reason" field. It's identical to RejectReasonEQ.
+func RejectReason(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldEQ(FieldRejectReason, v))
 }
 
 // OrderNo applies equality check predicate on the "order_no" field. It's identical to OrderNoEQ.
@@ -282,6 +292,71 @@ func OperatorCodeEqualFold(v string) predicate.MemberTaskReward {
 // OperatorCodeContainsFold applies the ContainsFold predicate on the "operator_code" field.
 func OperatorCodeContainsFold(v string) predicate.MemberTaskReward {
 	return predicate.MemberTaskReward(sql.FieldContainsFold(FieldOperatorCode, v))
+}
+
+// MemberGlobalIDEQ applies the EQ predicate on the "member_global_id" field.
+func MemberGlobalIDEQ(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldEQ(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDNEQ applies the NEQ predicate on the "member_global_id" field.
+func MemberGlobalIDNEQ(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldNEQ(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDIn applies the In predicate on the "member_global_id" field.
+func MemberGlobalIDIn(vs ...string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldIn(FieldMemberGlobalID, vs...))
+}
+
+// MemberGlobalIDNotIn applies the NotIn predicate on the "member_global_id" field.
+func MemberGlobalIDNotIn(vs ...string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldNotIn(FieldMemberGlobalID, vs...))
+}
+
+// MemberGlobalIDGT applies the GT predicate on the "member_global_id" field.
+func MemberGlobalIDGT(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldGT(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDGTE applies the GTE predicate on the "member_global_id" field.
+func MemberGlobalIDGTE(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldGTE(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDLT applies the LT predicate on the "member_global_id" field.
+func MemberGlobalIDLT(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldLT(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDLTE applies the LTE predicate on the "member_global_id" field.
+func MemberGlobalIDLTE(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldLTE(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDContains applies the Contains predicate on the "member_global_id" field.
+func MemberGlobalIDContains(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldContains(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDHasPrefix applies the HasPrefix predicate on the "member_global_id" field.
+func MemberGlobalIDHasPrefix(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldHasPrefix(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDHasSuffix applies the HasSuffix predicate on the "member_global_id" field.
+func MemberGlobalIDHasSuffix(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldHasSuffix(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDEqualFold applies the EqualFold predicate on the "member_global_id" field.
+func MemberGlobalIDEqualFold(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldEqualFold(FieldMemberGlobalID, v))
+}
+
+// MemberGlobalIDContainsFold applies the ContainsFold predicate on the "member_global_id" field.
+func MemberGlobalIDContainsFold(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldContainsFold(FieldMemberGlobalID, v))
 }
 
 // MemberIDEQ applies the EQ predicate on the "member_id" field.
@@ -727,6 +802,81 @@ func StatusLT(v int) predicate.MemberTaskReward {
 // StatusLTE applies the LTE predicate on the "status" field.
 func StatusLTE(v int) predicate.MemberTaskReward {
 	return predicate.MemberTaskReward(sql.FieldLTE(FieldStatus, v))
+}
+
+// RejectReasonEQ applies the EQ predicate on the "reject_reason" field.
+func RejectReasonEQ(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldEQ(FieldRejectReason, v))
+}
+
+// RejectReasonNEQ applies the NEQ predicate on the "reject_reason" field.
+func RejectReasonNEQ(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldNEQ(FieldRejectReason, v))
+}
+
+// RejectReasonIn applies the In predicate on the "reject_reason" field.
+func RejectReasonIn(vs ...string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldIn(FieldRejectReason, vs...))
+}
+
+// RejectReasonNotIn applies the NotIn predicate on the "reject_reason" field.
+func RejectReasonNotIn(vs ...string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldNotIn(FieldRejectReason, vs...))
+}
+
+// RejectReasonGT applies the GT predicate on the "reject_reason" field.
+func RejectReasonGT(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldGT(FieldRejectReason, v))
+}
+
+// RejectReasonGTE applies the GTE predicate on the "reject_reason" field.
+func RejectReasonGTE(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldGTE(FieldRejectReason, v))
+}
+
+// RejectReasonLT applies the LT predicate on the "reject_reason" field.
+func RejectReasonLT(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldLT(FieldRejectReason, v))
+}
+
+// RejectReasonLTE applies the LTE predicate on the "reject_reason" field.
+func RejectReasonLTE(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldLTE(FieldRejectReason, v))
+}
+
+// RejectReasonContains applies the Contains predicate on the "reject_reason" field.
+func RejectReasonContains(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldContains(FieldRejectReason, v))
+}
+
+// RejectReasonHasPrefix applies the HasPrefix predicate on the "reject_reason" field.
+func RejectReasonHasPrefix(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldHasPrefix(FieldRejectReason, v))
+}
+
+// RejectReasonHasSuffix applies the HasSuffix predicate on the "reject_reason" field.
+func RejectReasonHasSuffix(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldHasSuffix(FieldRejectReason, v))
+}
+
+// RejectReasonIsNil applies the IsNil predicate on the "reject_reason" field.
+func RejectReasonIsNil() predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldIsNull(FieldRejectReason))
+}
+
+// RejectReasonNotNil applies the NotNil predicate on the "reject_reason" field.
+func RejectReasonNotNil() predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldNotNull(FieldRejectReason))
+}
+
+// RejectReasonEqualFold applies the EqualFold predicate on the "reject_reason" field.
+func RejectReasonEqualFold(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldEqualFold(FieldRejectReason, v))
+}
+
+// RejectReasonContainsFold applies the ContainsFold predicate on the "reject_reason" field.
+func RejectReasonContainsFold(v string) predicate.MemberTaskReward {
+	return predicate.MemberTaskReward(sql.FieldContainsFold(FieldRejectReason, v))
 }
 
 // OrderNoEQ applies the EQ predicate on the "order_no" field.

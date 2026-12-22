@@ -19,6 +19,11 @@ type MemberTaskReward struct {
 // Fields 定义奖励订单字段
 func (MemberTaskReward) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("member_global_id").
+			MaxLen(64).
+			NotEmpty().
+			Comment("会员全局 ID"),
+
 		field.Int64("member_id").
 			Comment("会员 ID"),
 
@@ -54,7 +59,12 @@ func (MemberTaskReward) Fields() []ent.Field {
 			SchemaType(map[string]string{
 				dialect.Postgres: "smallint",
 			}).
-			Comment("订单状态：1=待领取|2=待派发|11=任务已拒绝|12=派发被拒绝|99=已派发"),
+			Comment("订单状态：1=待领取|2=待派发|11=任务已拒绝|12=派发被拒绝|13=全局任务配置拦截|99=已派发"),
+
+		field.String("reject_reason").
+			MaxLen(256).
+			Optional().
+			Comment("拒绝原因"),
 
 		field.String("order_no").
 			MaxLen(64).
@@ -68,7 +78,7 @@ func (MemberTaskReward) Fields() []ent.Field {
 			Comment("钱包交易 ID"),
 
 		field.String("device_id").
-			MaxLen(128).
+			MaxLen(256).
 			Optional().
 			Comment("领取设备 ID"),
 
@@ -102,6 +112,8 @@ func (MemberTaskReward) Indexes() []ent.Index {
 			StorageKey("idx_reward_status"),
 		index.Fields("order_no").
 			StorageKey("idx_reward_order_no"),
+		index.Fields("operator_code", "task_code", "status").
+			StorageKey("idx_reward_operator_code_task_code_status"),
 	}
 }
 

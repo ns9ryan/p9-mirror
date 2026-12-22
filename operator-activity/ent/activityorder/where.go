@@ -74,9 +74,9 @@ func OrderNo(v string) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldEQ(FieldOrderNo, v))
 }
 
-// MemberID applies equality check predicate on the "member_id" field. It's identical to MemberIDEQ.
-func MemberID(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldEQ(FieldMemberID, v))
+// MemberCode applies equality check predicate on the "member_code" field. It's identical to MemberCodeEQ.
+func MemberCode(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEQ(FieldMemberCode, v))
 }
 
 // AgentID applies equality check predicate on the "agent_id" field. It's identical to AgentIDEQ.
@@ -124,6 +124,11 @@ func AuditStatus(v int) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldEQ(FieldAuditStatus, v))
 }
 
+// PayoutStatus applies equality check predicate on the "payout_status" field. It's identical to PayoutStatusEQ.
+func PayoutStatus(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEQ(FieldPayoutStatus, v))
+}
+
 // ApprovedAt applies equality check predicate on the "approved_at" field. It's identical to ApprovedAtEQ.
 func ApprovedAt(v time.Time) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldEQ(FieldApprovedAt, v))
@@ -157,6 +162,11 @@ func PayoutAt(v time.Time) predicate.ActivityOrder {
 // ClaimExpireAt applies equality check predicate on the "claim_expire_at" field. It's identical to ClaimExpireAtEQ.
 func ClaimExpireAt(v time.Time) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldEQ(FieldClaimExpireAt, v))
+}
+
+// ClaimType applies equality check predicate on the "claim_type" field. It's identical to ClaimTypeEQ.
+func ClaimType(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEQ(FieldClaimType, v))
 }
 
 // Remark applies equality check predicate on the "remark" field. It's identical to RemarkEQ.
@@ -394,44 +404,69 @@ func OrderNoContainsFold(v string) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldContainsFold(FieldOrderNo, v))
 }
 
-// MemberIDEQ applies the EQ predicate on the "member_id" field.
-func MemberIDEQ(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldEQ(FieldMemberID, v))
+// MemberCodeEQ applies the EQ predicate on the "member_code" field.
+func MemberCodeEQ(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEQ(FieldMemberCode, v))
 }
 
-// MemberIDNEQ applies the NEQ predicate on the "member_id" field.
-func MemberIDNEQ(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldNEQ(FieldMemberID, v))
+// MemberCodeNEQ applies the NEQ predicate on the "member_code" field.
+func MemberCodeNEQ(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldNEQ(FieldMemberCode, v))
 }
 
-// MemberIDIn applies the In predicate on the "member_id" field.
-func MemberIDIn(vs ...int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldIn(FieldMemberID, vs...))
+// MemberCodeIn applies the In predicate on the "member_code" field.
+func MemberCodeIn(vs ...string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldIn(FieldMemberCode, vs...))
 }
 
-// MemberIDNotIn applies the NotIn predicate on the "member_id" field.
-func MemberIDNotIn(vs ...int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldNotIn(FieldMemberID, vs...))
+// MemberCodeNotIn applies the NotIn predicate on the "member_code" field.
+func MemberCodeNotIn(vs ...string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldNotIn(FieldMemberCode, vs...))
 }
 
-// MemberIDGT applies the GT predicate on the "member_id" field.
-func MemberIDGT(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldGT(FieldMemberID, v))
+// MemberCodeGT applies the GT predicate on the "member_code" field.
+func MemberCodeGT(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldGT(FieldMemberCode, v))
 }
 
-// MemberIDGTE applies the GTE predicate on the "member_id" field.
-func MemberIDGTE(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldGTE(FieldMemberID, v))
+// MemberCodeGTE applies the GTE predicate on the "member_code" field.
+func MemberCodeGTE(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldGTE(FieldMemberCode, v))
 }
 
-// MemberIDLT applies the LT predicate on the "member_id" field.
-func MemberIDLT(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldLT(FieldMemberID, v))
+// MemberCodeLT applies the LT predicate on the "member_code" field.
+func MemberCodeLT(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldLT(FieldMemberCode, v))
 }
 
-// MemberIDLTE applies the LTE predicate on the "member_id" field.
-func MemberIDLTE(v int64) predicate.ActivityOrder {
-	return predicate.ActivityOrder(sql.FieldLTE(FieldMemberID, v))
+// MemberCodeLTE applies the LTE predicate on the "member_code" field.
+func MemberCodeLTE(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldLTE(FieldMemberCode, v))
+}
+
+// MemberCodeContains applies the Contains predicate on the "member_code" field.
+func MemberCodeContains(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldContains(FieldMemberCode, v))
+}
+
+// MemberCodeHasPrefix applies the HasPrefix predicate on the "member_code" field.
+func MemberCodeHasPrefix(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldHasPrefix(FieldMemberCode, v))
+}
+
+// MemberCodeHasSuffix applies the HasSuffix predicate on the "member_code" field.
+func MemberCodeHasSuffix(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldHasSuffix(FieldMemberCode, v))
+}
+
+// MemberCodeEqualFold applies the EqualFold predicate on the "member_code" field.
+func MemberCodeEqualFold(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEqualFold(FieldMemberCode, v))
+}
+
+// MemberCodeContainsFold applies the ContainsFold predicate on the "member_code" field.
+func MemberCodeContainsFold(v string) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldContainsFold(FieldMemberCode, v))
 }
 
 // AgentIDEQ applies the EQ predicate on the "agent_id" field.
@@ -794,6 +829,46 @@ func AuditStatusLTE(v int) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldLTE(FieldAuditStatus, v))
 }
 
+// PayoutStatusEQ applies the EQ predicate on the "payout_status" field.
+func PayoutStatusEQ(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEQ(FieldPayoutStatus, v))
+}
+
+// PayoutStatusNEQ applies the NEQ predicate on the "payout_status" field.
+func PayoutStatusNEQ(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldNEQ(FieldPayoutStatus, v))
+}
+
+// PayoutStatusIn applies the In predicate on the "payout_status" field.
+func PayoutStatusIn(vs ...int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldIn(FieldPayoutStatus, vs...))
+}
+
+// PayoutStatusNotIn applies the NotIn predicate on the "payout_status" field.
+func PayoutStatusNotIn(vs ...int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldNotIn(FieldPayoutStatus, vs...))
+}
+
+// PayoutStatusGT applies the GT predicate on the "payout_status" field.
+func PayoutStatusGT(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldGT(FieldPayoutStatus, v))
+}
+
+// PayoutStatusGTE applies the GTE predicate on the "payout_status" field.
+func PayoutStatusGTE(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldGTE(FieldPayoutStatus, v))
+}
+
+// PayoutStatusLT applies the LT predicate on the "payout_status" field.
+func PayoutStatusLT(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldLT(FieldPayoutStatus, v))
+}
+
+// PayoutStatusLTE applies the LTE predicate on the "payout_status" field.
+func PayoutStatusLTE(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldLTE(FieldPayoutStatus, v))
+}
+
 // ApprovedAtEQ applies the EQ predicate on the "approved_at" field.
 func ApprovedAtEQ(v time.Time) predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldEQ(FieldApprovedAt, v))
@@ -1102,6 +1177,46 @@ func ClaimExpireAtIsNil() predicate.ActivityOrder {
 // ClaimExpireAtNotNil applies the NotNil predicate on the "claim_expire_at" field.
 func ClaimExpireAtNotNil() predicate.ActivityOrder {
 	return predicate.ActivityOrder(sql.FieldNotNull(FieldClaimExpireAt))
+}
+
+// ClaimTypeEQ applies the EQ predicate on the "claim_type" field.
+func ClaimTypeEQ(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldEQ(FieldClaimType, v))
+}
+
+// ClaimTypeNEQ applies the NEQ predicate on the "claim_type" field.
+func ClaimTypeNEQ(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldNEQ(FieldClaimType, v))
+}
+
+// ClaimTypeIn applies the In predicate on the "claim_type" field.
+func ClaimTypeIn(vs ...int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldIn(FieldClaimType, vs...))
+}
+
+// ClaimTypeNotIn applies the NotIn predicate on the "claim_type" field.
+func ClaimTypeNotIn(vs ...int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldNotIn(FieldClaimType, vs...))
+}
+
+// ClaimTypeGT applies the GT predicate on the "claim_type" field.
+func ClaimTypeGT(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldGT(FieldClaimType, v))
+}
+
+// ClaimTypeGTE applies the GTE predicate on the "claim_type" field.
+func ClaimTypeGTE(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldGTE(FieldClaimType, v))
+}
+
+// ClaimTypeLT applies the LT predicate on the "claim_type" field.
+func ClaimTypeLT(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldLT(FieldClaimType, v))
+}
+
+// ClaimTypeLTE applies the LTE predicate on the "claim_type" field.
+func ClaimTypeLTE(v int) predicate.ActivityOrder {
+	return predicate.ActivityOrder(sql.FieldLTE(FieldClaimType, v))
 }
 
 // RemarkEQ applies the EQ predicate on the "remark" field.

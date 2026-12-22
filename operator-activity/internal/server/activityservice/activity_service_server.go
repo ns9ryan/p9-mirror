@@ -36,6 +36,12 @@ func (s *ActivityServiceServer) Update(ctx context.Context, in *activitypb.Updat
 	return l.Update(in)
 }
 
+// group: activity 修改活动自动审核配置
+func (s *ActivityServiceServer) UpdateAutoAudit(ctx context.Context, in *activitypb.UpdateAutoAuditReq) (*activitypb.UpdateAutoAuditResp, error) {
+	l := activityservicelogic.NewUpdateAutoAuditLogic(ctx, s.svcCtx)
+	return l.UpdateAutoAudit(in)
+}
+
 // group: activity 活动详情
 func (s *ActivityServiceServer) Get(ctx context.Context, in *activitypb.GetActivityReq) (*activitypb.GetActivityResp, error) {
 	l := activityservicelogic.NewGetLogic(ctx, s.svcCtx)
@@ -46,6 +52,12 @@ func (s *ActivityServiceServer) Get(ctx context.Context, in *activitypb.GetActiv
 func (s *ActivityServiceServer) List(ctx context.Context, in *activitypb.ListActivitiesReq) (*activitypb.ListActivitiesResp, error) {
 	l := activityservicelogic.NewListLogic(ctx, s.svcCtx)
 	return l.List(in)
+}
+
+// group: activity 活动统计列表
+func (s *ActivityServiceServer) ListActivityStats(ctx context.Context, in *activitypb.ListActivityStatsReq) (*activitypb.ListActivityStatsResp, error) {
+	l := activityservicelogic.NewListActivityStatsLogic(ctx, s.svcCtx)
+	return l.ListActivityStats(in)
 }
 
 // group: activity 关闭活动
@@ -66,6 +78,12 @@ func (s *ActivityServiceServer) GetEnumParams(ctx context.Context, in *activityp
 	return l.GetEnumParams(in)
 }
 
+// group: activity 会员手动参与活动
+func (s *ActivityServiceServer) ParticipateActivity(ctx context.Context, in *activitypb.ParticipateActivityReq) (*activitypb.ParticipateActivityResp, error) {
+	l := activityservicelogic.NewParticipateActivityLogic(ctx, s.svcCtx)
+	return l.ParticipateActivity(in)
+}
+
 // group: activity_order 活动订单列表
 func (s *ActivityServiceServer) ListOrders(ctx context.Context, in *activitypb.ListActivityOrdersReq) (*activitypb.ListActivityOrdersResp, error) {
 	l := activityservicelogic.NewListOrdersLogic(ctx, s.svcCtx)
@@ -82,4 +100,34 @@ func (s *ActivityServiceServer) ListAuditOrders(ctx context.Context, in *activit
 func (s *ActivityServiceServer) AuditOrder(ctx context.Context, in *activitypb.AuditActivityOrderReq) (*activitypb.AuditActivityOrderResp, error) {
 	l := activityservicelogic.NewAuditOrderLogic(ctx, s.svcCtx)
 	return l.AuditOrder(in)
+}
+
+// group: activity_order 会员领取活动奖励
+func (s *ActivityServiceServer) ClaimOrder(ctx context.Context, in *activitypb.ClaimActivityOrderReq) (*activitypb.ClaimActivityOrderResp, error) {
+	l := activityservicelogic.NewClaimOrderLogic(ctx, s.svcCtx)
+	return l.ClaimOrder(in)
+}
+
+// group: activity_order 活动订单详情
+func (s *ActivityServiceServer) GetOrder(ctx context.Context, in *activitypb.GetActivityOrderReq) (*activitypb.GetActivityOrderResp, error) {
+	l := activityservicelogic.NewGetOrderLogic(ctx, s.svcCtx)
+	return l.GetOrder(in)
+}
+
+// group: checkin 会员签到（记录签到并发布 Kafka 消息，奖励由引擎异步发放）
+func (s *ActivityServiceServer) CheckIn(ctx context.Context, in *activitypb.CheckInReq) (*activitypb.CheckInResp, error) {
+	l := activityservicelogic.NewCheckInLogic(ctx, s.svcCtx)
+	return l.CheckIn(in)
+}
+
+// group: checkin 查询会员签到状态（周期天数、签到日历、奖励金额）
+func (s *ActivityServiceServer) GetCheckInInfo(ctx context.Context, in *activitypb.GetCheckInInfoReq) (*activitypb.CheckInInfo, error) {
+	l := activityservicelogic.NewGetCheckInInfoLogic(ctx, s.svcCtx)
+	return l.GetCheckInInfo(in)
+}
+
+// group: checkin 后台查询签到记录列表
+func (s *ActivityServiceServer) ListCheckInRecords(ctx context.Context, in *activitypb.ListCheckInRecordsReq) (*activitypb.ListCheckInRecordsResp, error) {
+	l := activityservicelogic.NewListCheckInRecordsLogic(ctx, s.svcCtx)
+	return l.ListCheckInRecords(in)
 }

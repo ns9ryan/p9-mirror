@@ -29,7 +29,8 @@ type ScheduleStore interface {
 
 // PayoutPublisher 派发消息发布
 type PayoutPublisher interface {
-	PublishPayout(ctx context.Context, order *types.ActivityOrder) error
+	PublishOrderPending(ctx context.Context, order *types.ActivityOrder) error
+	PublishOrderPayout(ctx context.Context, order *types.ActivityOrder) error
 }
 
 // RealtimeTiming 实时派发
@@ -62,10 +63,11 @@ type AutoPayout struct {
 
 func (p *AutoPayout) Apply(ctx context.Context, order *types.ActivityOrder) {
 	order.PayoutAt = p.Timing.CalcExecuteTime(ctx, order)
-	if order.Status == types.OrderStatusApproved && order.PayoutAt.Before(time.Now()) {
-		// 自动派发：过审后并且实时到账
-		order.Status = types.OrderStatusPendingPayout
-	}
+	// if order.Status == types.OrderStatusApproved && order.PayoutAt.Before(time.Now()) {
+	// 	// 自动派发：过审后并且实时到账
+	// 	order.Status = types.OrderStatusPendingPayout     // 设置订单状态为待派发
+	// 	order.PayoutStatus = types.PayoutStatusProcessing // 设置派发状态为处理中
+	// }
 }
 
 func (p *AutoPayout) Schedule(ctx context.Context, order *types.ActivityOrder) error {
@@ -83,7 +85,7 @@ func (p *AutoPayout) Schedule(ctx context.Context, order *types.ActivityOrder) e
 		if p.Workflows != nil {
 			return p.Workflows.StartOrderLifecycle(ctx, order)
 		}
-		logx.Infof("[payout] order=%d scheduled at %v (no workflow starter)", order.ID, order.PayoutAt)
+		logx.Debugf("[activity][payout] order=%d scheduled at %v (no workflow starter)", order.ID, order.PayoutAt)
 		return nil
 	}
 
@@ -92,9 +94,9 @@ func (p *AutoPayout) Schedule(ctx context.Context, order *types.ActivityOrder) e
 		return p.Workflows.StartOrderLifecycle(ctx, order)
 	}
 	if p.Publisher != nil {
-		return p.Publisher.PublishPayout(ctx, order)
+		return p.Publisher.PublishOrderPending(ctx, order)
 	}
-	logx.Infof("[payout] order=%d auto payout immediate amount=%d", order.ID, order.RewardsTotal)
+	logx.Debugf("[activity][payout] order=%d auto payout immediate amount=%d", order.ID, order.RewardsTotal)
 	return nil
 }
 
@@ -135,6 +137,6 @@ func (p *ManualClaimPayout) Schedule(ctx context.Context, order *types.ActivityO
 	if p.Workflows != nil {
 		return p.Workflows.StartOrderLifecycle(ctx, order)
 	}
-	logx.Infof("[payout] order=%d pending claim expire_action=%d (no workflow starter)", order.ID, p.ExpireAction)
+	logx.Debugf("[activity][payout] order=%d pending claim expire_action=%d (no workflow starter)", order.ID, p.ExpireAction)
 	return nil
 }

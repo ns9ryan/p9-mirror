@@ -16,6 +16,8 @@ type Tx struct {
 	Activity *ActivityClient
 	// ActivityApplication is the client for interacting with the ActivityApplication builders.
 	ActivityApplication *ActivityApplicationClient
+	// ActivityCheckinRecord is the client for interacting with the ActivityCheckinRecord builders.
+	ActivityCheckinRecord *ActivityCheckinRecordClient
 	// ActivityI18n is the client for interacting with the ActivityI18n builders.
 	ActivityI18n *ActivityI18nClient
 	// ActivityOrder is the client for interacting with the ActivityOrder builders.
@@ -34,12 +36,12 @@ type Tx struct {
 	ActivityWheelChanceBalance *ActivityWheelChanceBalanceClient
 	// ActivityWheelChanceGrant is the client for interacting with the ActivityWheelChanceGrant builders.
 	ActivityWheelChanceGrant *ActivityWheelChanceGrantClient
-	// EventInbox is the client for interacting with the EventInbox builders.
-	EventInbox *EventInboxClient
 	// MemberTaskReward is the client for interacting with the MemberTaskReward builders.
 	MemberTaskReward *MemberTaskRewardClient
 	// TaskConfig is the client for interacting with the TaskConfig builders.
 	TaskConfig *TaskConfigClient
+	// TaskGlobalConfig is the client for interacting with the TaskGlobalConfig builders.
+	TaskGlobalConfig *TaskGlobalConfigClient
 
 	// lazily loaded.
 	client     *Client
@@ -173,6 +175,7 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
 	tx.ActivityApplication = NewActivityApplicationClient(tx.config)
+	tx.ActivityCheckinRecord = NewActivityCheckinRecordClient(tx.config)
 	tx.ActivityI18n = NewActivityI18nClient(tx.config)
 	tx.ActivityOrder = NewActivityOrderClient(tx.config)
 	tx.ActivityOrderItem = NewActivityOrderItemClient(tx.config)
@@ -182,9 +185,9 @@ func (tx *Tx) init() {
 	tx.ActivityStatsOrder = NewActivityStatsOrderClient(tx.config)
 	tx.ActivityWheelChanceBalance = NewActivityWheelChanceBalanceClient(tx.config)
 	tx.ActivityWheelChanceGrant = NewActivityWheelChanceGrantClient(tx.config)
-	tx.EventInbox = NewEventInboxClient(tx.config)
 	tx.MemberTaskReward = NewMemberTaskRewardClient(tx.config)
 	tx.TaskConfig = NewTaskConfigClient(tx.config)
+	tx.TaskGlobalConfig = NewTaskGlobalConfigClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

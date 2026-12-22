@@ -12,7 +12,10 @@ type CreateOrderReq struct {
 	OrderNo      string             `json:"order_no"`
 	OperatorCode string             `json:"operator_code"`
 	ActivityID   int64              `json:"activity_id"`
+	GlobalID     string             `json:"global_id"`
 	MemberID     int64              `json:"member_id"`
+	MemberCode   string             `json:"member_code"`
+	AgentID      int64              `json:"agent_id"`
 	RewardsTotal int64              `json:"rewards_total"`
 	ClaimExp     time.Time          `json:"claim_exp"`
 	ApplyAt      time.Time          `json:"apply_at"`

@@ -12,6 +12,7 @@ import (
 	"oa.98ent.com/p9/operator-activity/pkg/i18n"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	taskdefaultconfig "oa.98ent.com/p9/operator-activity/task/config"
 )
 
 type TaskConfigListLogic struct {
@@ -35,12 +36,7 @@ func (l *TaskConfigListLogic) TaskConfigList(in *taskpb.ListTaskConfigReq) (*tas
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
-
-	// 验证操作员代码一致
-	if in.OperatorCode != claims.OperatorCode {
-		l.Infof("starting task config list for operator: %s, operator code in claims: %v", in.OperatorCode, claims.OperatorCode)
-		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
-	}
+	operatorCode := claims.OperatorCode
 
 	// 设置分页参数
 	page := in.GetPage()
@@ -57,7 +53,7 @@ func (l *TaskConfigListLogic) TaskConfigList(in *taskpb.ListTaskConfigReq) (*tas
 
 	// 构建查询条件
 	query := l.svcCtx.DB.TaskConfig.Query().
-		Where(taskconfig.OperatorCode(in.OperatorCode))
+		Where(taskconfig.OperatorCode(operatorCode))
 
 	// 添加分类过滤
 	if in.Category != nil && *in.Category != "" {
@@ -86,6 +82,32 @@ func (l *TaskConfigListLogic) TaskConfigList(in *taskpb.ListTaskConfigReq) (*tas
 		l.Errorf("failed to query task config: %v", err)
 		return nil, xerr.RpcErr(err)
 	}
+	if len(configs) == 0 {
+		l.Infof("no task config found for operator: %s", operatorCode)
+		// 初始化
+		operatorInfoResp, err := l.svcCtx.OperatorBaseRpc.GetOperatorInfo(ctxdata.WithClaims(l.ctx, claims), nil)
+		if err != nil {
+			l.Errorf("failed to get operator info: %v", err)
+			return nil, xerr.RpcErr(err)
+		}
+		timezone := operatorInfoResp.TimezoneCode
+		err = taskdefaultconfig.InitializeDefaultConfigs(l.ctx, l.svcCtx.DB, operatorCode, timezone)
+		if err != nil {
+			l.Errorf("failed to initialize default task configs: %v", err)
+		} else {
+			l.Infof("default task configs initialized")
+			// 重新查询任务配置列表
+			configs, err = query.
+				Order(ent.Asc(taskconfig.FieldSort)).
+				Offset(int((page - 1) * pageSize)).
+				Limit(int(pageSize)).
+				All(l.ctx)
+			if err != nil {
+				l.Errorf("failed to query task config: %v", err)
+				return nil, xerr.RpcErr(err)
+			}
+		}
+	}
 
 	// 转换为 proto 消息
 	list := make([]*taskpb.TaskConfig, 0, len(configs))
@@ -105,6 +127,8 @@ func (l *TaskConfigListLogic) TaskConfigList(in *taskpb.ListTaskConfigReq) (*tas
 			RewardAmount:     config.RewardAmount,
 			PayoutMode:       config.PayoutMode,
 			Sort:             config.Sort,
+			UserCode:         config.UserCode,
+			UserName:         config.UserName,
 			CreatedAt:        config.CreatedAt.UnixMilli(),
 			UpdatedAt:        config.UpdatedAt.UnixMilli(),
 		})

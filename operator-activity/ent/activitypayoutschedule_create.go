@@ -68,9 +68,9 @@ func (_c *ActivityPayoutScheduleCreate) SetActivityOrderID(v int64) *ActivityPay
 	return _c
 }
 
-// SetMemberID sets the "member_id" field.
-func (_c *ActivityPayoutScheduleCreate) SetMemberID(v int64) *ActivityPayoutScheduleCreate {
-	_c.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_c *ActivityPayoutScheduleCreate) SetMemberCode(v string) *ActivityPayoutScheduleCreate {
+	_c.mutation.SetMemberCode(v)
 	return _c
 }
 
@@ -198,8 +198,13 @@ func (_c *ActivityPayoutScheduleCreate) check() error {
 	if _, ok := _c.mutation.ActivityOrderID(); !ok {
 		return &ValidationError{Name: "activity_order_id", err: errors.New(`ent: missing required field "ActivityPayoutSchedule.activity_order_id"`)}
 	}
-	if _, ok := _c.mutation.MemberID(); !ok {
-		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "ActivityPayoutSchedule.member_id"`)}
+	if _, ok := _c.mutation.MemberCode(); !ok {
+		return &ValidationError{Name: "member_code", err: errors.New(`ent: missing required field "ActivityPayoutSchedule.member_code"`)}
+	}
+	if v, ok := _c.mutation.MemberCode(); ok {
+		if err := activitypayoutschedule.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityPayoutSchedule.member_code": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.RewardsAmount(); !ok {
 		return &ValidationError{Name: "rewards_amount", err: errors.New(`ent: missing required field "ActivityPayoutSchedule.rewards_amount"`)}
@@ -268,9 +273,9 @@ func (_c *ActivityPayoutScheduleCreate) createSpec() (*ActivityPayoutSchedule, *
 		_spec.SetField(activitypayoutschedule.FieldActivityOrderID, field.TypeInt64, value)
 		_node.ActivityOrderID = value
 	}
-	if value, ok := _c.mutation.MemberID(); ok {
-		_spec.SetField(activitypayoutschedule.FieldMemberID, field.TypeInt64, value)
-		_node.MemberID = value
+	if value, ok := _c.mutation.MemberCode(); ok {
+		_spec.SetField(activitypayoutschedule.FieldMemberCode, field.TypeString, value)
+		_node.MemberCode = value
 	}
 	if value, ok := _c.mutation.RewardsAmount(); ok {
 		_spec.SetField(activitypayoutschedule.FieldRewardsAmount, field.TypeInt64, value)
@@ -384,21 +389,15 @@ func (u *ActivityPayoutScheduleUpsert) AddActivityOrderID(v int64) *ActivityPayo
 	return u
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityPayoutScheduleUpsert) SetMemberID(v int64) *ActivityPayoutScheduleUpsert {
-	u.Set(activitypayoutschedule.FieldMemberID, v)
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityPayoutScheduleUpsert) SetMemberCode(v string) *ActivityPayoutScheduleUpsert {
+	u.Set(activitypayoutschedule.FieldMemberCode, v)
 	return u
 }
 
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityPayoutScheduleUpsert) UpdateMemberID() *ActivityPayoutScheduleUpsert {
-	u.SetExcluded(activitypayoutschedule.FieldMemberID)
-	return u
-}
-
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityPayoutScheduleUpsert) AddMemberID(v int64) *ActivityPayoutScheduleUpsert {
-	u.Add(activitypayoutschedule.FieldMemberID, v)
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityPayoutScheduleUpsert) UpdateMemberCode() *ActivityPayoutScheduleUpsert {
+	u.SetExcluded(activitypayoutschedule.FieldMemberCode)
 	return u
 }
 
@@ -560,24 +559,17 @@ func (u *ActivityPayoutScheduleUpsertOne) UpdateActivityOrderID() *ActivityPayou
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityPayoutScheduleUpsertOne) SetMemberID(v int64) *ActivityPayoutScheduleUpsertOne {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityPayoutScheduleUpsertOne) SetMemberCode(v string) *ActivityPayoutScheduleUpsertOne {
 	return u.Update(func(s *ActivityPayoutScheduleUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityPayoutScheduleUpsertOne) AddMemberID(v int64) *ActivityPayoutScheduleUpsertOne {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityPayoutScheduleUpsertOne) UpdateMemberCode() *ActivityPayoutScheduleUpsertOne {
 	return u.Update(func(s *ActivityPayoutScheduleUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityPayoutScheduleUpsertOne) UpdateMemberID() *ActivityPayoutScheduleUpsertOne {
-	return u.Update(func(s *ActivityPayoutScheduleUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -913,24 +905,17 @@ func (u *ActivityPayoutScheduleUpsertBulk) UpdateActivityOrderID() *ActivityPayo
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityPayoutScheduleUpsertBulk) SetMemberID(v int64) *ActivityPayoutScheduleUpsertBulk {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityPayoutScheduleUpsertBulk) SetMemberCode(v string) *ActivityPayoutScheduleUpsertBulk {
 	return u.Update(func(s *ActivityPayoutScheduleUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityPayoutScheduleUpsertBulk) AddMemberID(v int64) *ActivityPayoutScheduleUpsertBulk {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityPayoutScheduleUpsertBulk) UpdateMemberCode() *ActivityPayoutScheduleUpsertBulk {
 	return u.Update(func(s *ActivityPayoutScheduleUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityPayoutScheduleUpsertBulk) UpdateMemberID() *ActivityPayoutScheduleUpsertBulk {
-	return u.Update(func(s *ActivityPayoutScheduleUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 

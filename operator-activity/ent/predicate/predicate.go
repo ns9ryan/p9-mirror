@@ -12,6 +12,9 @@ type Activity func(*sql.Selector)
 // ActivityApplication is the predicate function for activityapplication builders.
 type ActivityApplication func(*sql.Selector)
 
+// ActivityCheckinRecord is the predicate function for activitycheckinrecord builders.
+type ActivityCheckinRecord func(*sql.Selector)
+
 // ActivityI18n is the predicate function for activityi18n builders.
 type ActivityI18n func(*sql.Selector)
 
@@ -39,11 +42,11 @@ type ActivityWheelChanceBalance func(*sql.Selector)
 // ActivityWheelChanceGrant is the predicate function for activitywheelchancegrant builders.
 type ActivityWheelChanceGrant func(*sql.Selector)
 
-// EventInbox is the predicate function for eventinbox builders.
-type EventInbox func(*sql.Selector)
-
 // MemberTaskReward is the predicate function for membertaskreward builders.
 type MemberTaskReward func(*sql.Selector)
 
 // TaskConfig is the predicate function for taskconfig builders.
 type TaskConfig func(*sql.Selector)
+
+// TaskGlobalConfig is the predicate function for taskglobalconfig builders.
+type TaskGlobalConfig func(*sql.Selector)

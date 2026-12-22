@@ -21,22 +21,38 @@ type (
 		Create(ctx context.Context, in *activitypb.CreateActivityReq, opts ...grpc.CallOption) (*activitypb.CreateActivityResp, error)
 		// group: activity 编辑活动（仅草稿）
 		Update(ctx context.Context, in *activitypb.UpdateActivityReq, opts ...grpc.CallOption) (*activitypb.UpdateActivityResp, error)
+		// group: activity 修改活动自动审核配置
+		UpdateAutoAudit(ctx context.Context, in *activitypb.UpdateAutoAuditReq, opts ...grpc.CallOption) (*activitypb.UpdateAutoAuditResp, error)
 		// group: activity 活动详情
 		Get(ctx context.Context, in *activitypb.GetActivityReq, opts ...grpc.CallOption) (*activitypb.GetActivityResp, error)
 		// group: activity 活动列表
 		List(ctx context.Context, in *activitypb.ListActivitiesReq, opts ...grpc.CallOption) (*activitypb.ListActivitiesResp, error)
+		// group: activity 活动统计列表
+		ListActivityStats(ctx context.Context, in *activitypb.ListActivityStatsReq, opts ...grpc.CallOption) (*activitypb.ListActivityStatsResp, error)
 		// group: activity 关闭活动
 		Close(ctx context.Context, in *activitypb.CloseActivityReq, opts ...grpc.CallOption) (*activitypb.CloseActivityResp, error)
 		// group: activity 发布活动
 		Publish(ctx context.Context, in *activitypb.PublishActivityReq, opts ...grpc.CallOption) (*activitypb.PublishActivityResp, error)
 		// group: activity 活动枚举参数（多语言 label）
 		GetEnumParams(ctx context.Context, in *activitypb.GetActivityEnumParamsReq, opts ...grpc.CallOption) (*activitypb.GetActivityEnumParamsResp, error)
+		// group: activity 会员手动参与活动
+		ParticipateActivity(ctx context.Context, in *activitypb.ParticipateActivityReq, opts ...grpc.CallOption) (*activitypb.ParticipateActivityResp, error)
 		// group: activity_order 活动订单列表
 		ListOrders(ctx context.Context, in *activitypb.ListActivityOrdersReq, opts ...grpc.CallOption) (*activitypb.ListActivityOrdersResp, error)
 		// group: activity_order 活动订单审核列表
 		ListAuditOrders(ctx context.Context, in *activitypb.ListActivityOrderAuditsReq, opts ...grpc.CallOption) (*activitypb.ListActivityOrderAuditsResp, error)
 		// group: activity_order 活动订单审核（通过或拒绝）
 		AuditOrder(ctx context.Context, in *activitypb.AuditActivityOrderReq, opts ...grpc.CallOption) (*activitypb.AuditActivityOrderResp, error)
+		// group: activity_order 会员领取活动奖励
+		ClaimOrder(ctx context.Context, in *activitypb.ClaimActivityOrderReq, opts ...grpc.CallOption) (*activitypb.ClaimActivityOrderResp, error)
+		// group: activity_order 活动订单详情
+		GetOrder(ctx context.Context, in *activitypb.GetActivityOrderReq, opts ...grpc.CallOption) (*activitypb.GetActivityOrderResp, error)
+		// group: checkin 会员签到（记录签到并发布 Kafka 消息，奖励由引擎异步发放）
+		CheckIn(ctx context.Context, in *activitypb.CheckInReq, opts ...grpc.CallOption) (*activitypb.CheckInResp, error)
+		// group: checkin 查询会员签到状态（周期天数、签到日历、奖励金额）
+		GetCheckInInfo(ctx context.Context, in *activitypb.GetCheckInInfoReq, opts ...grpc.CallOption) (*activitypb.CheckInInfo, error)
+		// group: checkin 后台查询签到记录列表
+		ListCheckInRecords(ctx context.Context, in *activitypb.ListCheckInRecordsReq, opts ...grpc.CallOption) (*activitypb.ListCheckInRecordsResp, error)
 	}
 
 	defaultActivityService struct {
@@ -62,6 +78,12 @@ func (m *defaultActivityService) Update(ctx context.Context, in *activitypb.Upda
 	return client.Update(ctx, in, opts...)
 }
 
+// group: activity 修改活动自动审核配置
+func (m *defaultActivityService) UpdateAutoAudit(ctx context.Context, in *activitypb.UpdateAutoAuditReq, opts ...grpc.CallOption) (*activitypb.UpdateAutoAuditResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.UpdateAutoAudit(ctx, in, opts...)
+}
+
 // group: activity 活动详情
 func (m *defaultActivityService) Get(ctx context.Context, in *activitypb.GetActivityReq, opts ...grpc.CallOption) (*activitypb.GetActivityResp, error) {
 	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
@@ -72,6 +94,12 @@ func (m *defaultActivityService) Get(ctx context.Context, in *activitypb.GetActi
 func (m *defaultActivityService) List(ctx context.Context, in *activitypb.ListActivitiesReq, opts ...grpc.CallOption) (*activitypb.ListActivitiesResp, error) {
 	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
 	return client.List(ctx, in, opts...)
+}
+
+// group: activity 活动统计列表
+func (m *defaultActivityService) ListActivityStats(ctx context.Context, in *activitypb.ListActivityStatsReq, opts ...grpc.CallOption) (*activitypb.ListActivityStatsResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.ListActivityStats(ctx, in, opts...)
 }
 
 // group: activity 关闭活动
@@ -92,6 +120,12 @@ func (m *defaultActivityService) GetEnumParams(ctx context.Context, in *activity
 	return client.GetEnumParams(ctx, in, opts...)
 }
 
+// group: activity 会员手动参与活动
+func (m *defaultActivityService) ParticipateActivity(ctx context.Context, in *activitypb.ParticipateActivityReq, opts ...grpc.CallOption) (*activitypb.ParticipateActivityResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.ParticipateActivity(ctx, in, opts...)
+}
+
 // group: activity_order 活动订单列表
 func (m *defaultActivityService) ListOrders(ctx context.Context, in *activitypb.ListActivityOrdersReq, opts ...grpc.CallOption) (*activitypb.ListActivityOrdersResp, error) {
 	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
@@ -108,4 +142,34 @@ func (m *defaultActivityService) ListAuditOrders(ctx context.Context, in *activi
 func (m *defaultActivityService) AuditOrder(ctx context.Context, in *activitypb.AuditActivityOrderReq, opts ...grpc.CallOption) (*activitypb.AuditActivityOrderResp, error) {
 	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
 	return client.AuditOrder(ctx, in, opts...)
+}
+
+// group: activity_order 会员领取活动奖励
+func (m *defaultActivityService) ClaimOrder(ctx context.Context, in *activitypb.ClaimActivityOrderReq, opts ...grpc.CallOption) (*activitypb.ClaimActivityOrderResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.ClaimOrder(ctx, in, opts...)
+}
+
+// group: activity_order 活动订单详情
+func (m *defaultActivityService) GetOrder(ctx context.Context, in *activitypb.GetActivityOrderReq, opts ...grpc.CallOption) (*activitypb.GetActivityOrderResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.GetOrder(ctx, in, opts...)
+}
+
+// group: checkin 会员签到（记录签到并发布 Kafka 消息，奖励由引擎异步发放）
+func (m *defaultActivityService) CheckIn(ctx context.Context, in *activitypb.CheckInReq, opts ...grpc.CallOption) (*activitypb.CheckInResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.CheckIn(ctx, in, opts...)
+}
+
+// group: checkin 查询会员签到状态（周期天数、签到日历、奖励金额）
+func (m *defaultActivityService) GetCheckInInfo(ctx context.Context, in *activitypb.GetCheckInInfoReq, opts ...grpc.CallOption) (*activitypb.CheckInInfo, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.GetCheckInInfo(ctx, in, opts...)
+}
+
+// group: checkin 后台查询签到记录列表
+func (m *defaultActivityService) ListCheckInRecords(ctx context.Context, in *activitypb.ListCheckInRecordsReq, opts ...grpc.CallOption) (*activitypb.ListCheckInRecordsResp, error) {
+	client := operatoractivityrpc.NewActivityServiceClient(m.cli.Conn())
+	return client.ListCheckInRecords(ctx, in, opts...)
 }

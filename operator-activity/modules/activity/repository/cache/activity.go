@@ -20,6 +20,12 @@ func DelOngoingActivitiesCache(operatorCode string, activityType types.ActivityT
 	cache.TwoMinuteCache.Cache.Delete(OngoingActivityCacheKey(operatorCode, activityType))
 }
 
+// PeekOngoingActivitiesCache 判断指定类型进行中活动缓存是否存在。
+func PeekOngoingActivitiesCache(operatorCode string, activityType types.ActivityType) bool {
+	_, ok := cache.TwoMinuteCache.GetCache(OngoingActivityCacheKey(operatorCode, activityType))
+	return ok
+}
+
 // GetOngoingActivitiesCache 获取指定类型活动的缓存，未命中时调用 fn 加载。
 func GetOngoingActivitiesCache(operatorCode string, activityType types.ActivityType, fn func(_ map[string]any) (any, error)) ([]*types.Activity, error) {
 	key := OngoingActivityCacheKey(operatorCode, activityType)

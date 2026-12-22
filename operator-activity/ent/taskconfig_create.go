@@ -200,6 +200,34 @@ func (_c *TaskConfigCreate) SetNillableSort(v *int64) *TaskConfigCreate {
 	return _c
 }
 
+// SetUserCode sets the "user_code" field.
+func (_c *TaskConfigCreate) SetUserCode(v string) *TaskConfigCreate {
+	_c.mutation.SetUserCode(v)
+	return _c
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_c *TaskConfigCreate) SetNillableUserCode(v *string) *TaskConfigCreate {
+	if v != nil {
+		_c.SetUserCode(*v)
+	}
+	return _c
+}
+
+// SetUserName sets the "user_name" field.
+func (_c *TaskConfigCreate) SetUserName(v string) *TaskConfigCreate {
+	_c.mutation.SetUserName(v)
+	return _c
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_c *TaskConfigCreate) SetNillableUserName(v *string) *TaskConfigCreate {
+	if v != nil {
+		_c.SetUserName(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *TaskConfigCreate) SetID(v int64) *TaskConfigCreate {
 	_c.mutation.SetID(v)
@@ -292,6 +320,14 @@ func (_c *TaskConfigCreate) defaults() error {
 	if _, ok := _c.mutation.Sort(); !ok {
 		v := taskconfig.DefaultSort
 		_c.mutation.SetSort(v)
+	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		v := taskconfig.DefaultUserCode
+		_c.mutation.SetUserCode(v)
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		v := taskconfig.DefaultUserName
+		_c.mutation.SetUserName(v)
 	}
 	return nil
 }
@@ -388,6 +424,22 @@ func (_c *TaskConfigCreate) check() error {
 	if _, ok := _c.mutation.Sort(); !ok {
 		return &ValidationError{Name: "sort", err: errors.New(`ent: missing required field "TaskConfig.sort"`)}
 	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		return &ValidationError{Name: "user_code", err: errors.New(`ent: missing required field "TaskConfig.user_code"`)}
+	}
+	if v, ok := _c.mutation.UserCode(); ok {
+		if err := taskconfig.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.user_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		return &ValidationError{Name: "user_name", err: errors.New(`ent: missing required field "TaskConfig.user_name"`)}
+	}
+	if v, ok := _c.mutation.UserName(); ok {
+		if err := taskconfig.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.user_name": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -480,6 +532,14 @@ func (_c *TaskConfigCreate) createSpec() (*TaskConfig, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Sort(); ok {
 		_spec.SetField(taskconfig.FieldSort, field.TypeInt64, value)
 		_node.Sort = value
+	}
+	if value, ok := _c.mutation.UserCode(); ok {
+		_spec.SetField(taskconfig.FieldUserCode, field.TypeString, value)
+		_node.UserCode = value
+	}
+	if value, ok := _c.mutation.UserName(); ok {
+		_spec.SetField(taskconfig.FieldUserName, field.TypeString, value)
+		_node.UserName = value
 	}
 	return _node, _spec
 }
@@ -710,6 +770,30 @@ func (u *TaskConfigUpsert) UpdateSort() *TaskConfigUpsert {
 // AddSort adds v to the "sort" field.
 func (u *TaskConfigUpsert) AddSort(v int64) *TaskConfigUpsert {
 	u.Add(taskconfig.FieldSort, v)
+	return u
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *TaskConfigUpsert) SetUserCode(v string) *TaskConfigUpsert {
+	u.Set(taskconfig.FieldUserCode, v)
+	return u
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *TaskConfigUpsert) UpdateUserCode() *TaskConfigUpsert {
+	u.SetExcluded(taskconfig.FieldUserCode)
+	return u
+}
+
+// SetUserName sets the "user_name" field.
+func (u *TaskConfigUpsert) SetUserName(v string) *TaskConfigUpsert {
+	u.Set(taskconfig.FieldUserName, v)
+	return u
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *TaskConfigUpsert) UpdateUserName() *TaskConfigUpsert {
+	u.SetExcluded(taskconfig.FieldUserName)
 	return u
 }
 
@@ -974,6 +1058,34 @@ func (u *TaskConfigUpsertOne) AddSort(v int64) *TaskConfigUpsertOne {
 func (u *TaskConfigUpsertOne) UpdateSort() *TaskConfigUpsertOne {
 	return u.Update(func(s *TaskConfigUpsert) {
 		s.UpdateSort()
+	})
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *TaskConfigUpsertOne) SetUserCode(v string) *TaskConfigUpsertOne {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.SetUserCode(v)
+	})
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *TaskConfigUpsertOne) UpdateUserCode() *TaskConfigUpsertOne {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.UpdateUserCode()
+	})
+}
+
+// SetUserName sets the "user_name" field.
+func (u *TaskConfigUpsertOne) SetUserName(v string) *TaskConfigUpsertOne {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.SetUserName(v)
+	})
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *TaskConfigUpsertOne) UpdateUserName() *TaskConfigUpsertOne {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.UpdateUserName()
 	})
 }
 
@@ -1404,6 +1516,34 @@ func (u *TaskConfigUpsertBulk) AddSort(v int64) *TaskConfigUpsertBulk {
 func (u *TaskConfigUpsertBulk) UpdateSort() *TaskConfigUpsertBulk {
 	return u.Update(func(s *TaskConfigUpsert) {
 		s.UpdateSort()
+	})
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *TaskConfigUpsertBulk) SetUserCode(v string) *TaskConfigUpsertBulk {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.SetUserCode(v)
+	})
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *TaskConfigUpsertBulk) UpdateUserCode() *TaskConfigUpsertBulk {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.UpdateUserCode()
+	})
+}
+
+// SetUserName sets the "user_name" field.
+func (u *TaskConfigUpsertBulk) SetUserName(v string) *TaskConfigUpsertBulk {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.SetUserName(v)
+	})
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *TaskConfigUpsertBulk) UpdateUserName() *TaskConfigUpsertBulk {
+	return u.Update(func(s *TaskConfigUpsert) {
+		s.UpdateUserName()
 	})
 }
 

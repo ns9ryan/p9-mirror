@@ -32,19 +32,19 @@ func (p *Plugin) ActivityType() types.ActivityType { return types.ActivityTypeWa
 func (p *Plugin) Service() *Service { return p.svc }
 
 func (p *Plugin) Dispatch(ctx context.Context, payload types.Payload) error {
-	evt, err := buildEvent(payload)
+	evt, err := p.buildEvent(payload)
 	if err != nil || evt == nil {
 		return err
 	}
 	if evt.OperatorCode == "" {
-		logx.Errorf("plugin %s: operator code is empty", p.Name())
+		logx.Errorf("[activity][plugin][betting]plugin %s: operator code is empty", p.Name())
 		return nil
 	}
 	ctx = ctxdata.WithOperatorCode(ctx, evt.OperatorCode)
 	return p.Handle(ctx, evt)
 }
 
-func buildEvent(payload types.Payload) (*Event, error) {
+func (p *Plugin) buildEvent(payload types.Payload) (*Event, error) {
 	if payload.Name != topic.GameUserGameOrderSettled {
 		return nil, nil
 	}

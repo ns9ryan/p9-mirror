@@ -68,9 +68,9 @@ func (_c *ActivityStatsOrderCreate) SetActivityID(v int64) *ActivityStatsOrderCr
 	return _c
 }
 
-// SetMemberID sets the "member_id" field.
-func (_c *ActivityStatsOrderCreate) SetMemberID(v int64) *ActivityStatsOrderCreate {
-	_c.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_c *ActivityStatsOrderCreate) SetMemberCode(v string) *ActivityStatsOrderCreate {
+	_c.mutation.SetMemberCode(v)
 	return _c
 }
 
@@ -174,8 +174,13 @@ func (_c *ActivityStatsOrderCreate) check() error {
 	if _, ok := _c.mutation.ActivityID(); !ok {
 		return &ValidationError{Name: "activity_id", err: errors.New(`ent: missing required field "ActivityStatsOrder.activity_id"`)}
 	}
-	if _, ok := _c.mutation.MemberID(); !ok {
-		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "ActivityStatsOrder.member_id"`)}
+	if _, ok := _c.mutation.MemberCode(); !ok {
+		return &ValidationError{Name: "member_code", err: errors.New(`ent: missing required field "ActivityStatsOrder.member_code"`)}
+	}
+	if v, ok := _c.mutation.MemberCode(); ok {
+		if err := activitystatsorder.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityStatsOrder.member_code": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Amount(); !ok {
 		return &ValidationError{Name: "amount", err: errors.New(`ent: missing required field "ActivityStatsOrder.amount"`)}
@@ -238,9 +243,9 @@ func (_c *ActivityStatsOrderCreate) createSpec() (*ActivityStatsOrder, *sqlgraph
 		_spec.SetField(activitystatsorder.FieldActivityID, field.TypeInt64, value)
 		_node.ActivityID = value
 	}
-	if value, ok := _c.mutation.MemberID(); ok {
-		_spec.SetField(activitystatsorder.FieldMemberID, field.TypeInt64, value)
-		_node.MemberID = value
+	if value, ok := _c.mutation.MemberCode(); ok {
+		_spec.SetField(activitystatsorder.FieldMemberCode, field.TypeString, value)
+		_node.MemberCode = value
 	}
 	if value, ok := _c.mutation.Amount(); ok {
 		_spec.SetField(activitystatsorder.FieldAmount, field.TypeInt64, value)
@@ -346,21 +351,15 @@ func (u *ActivityStatsOrderUpsert) AddActivityID(v int64) *ActivityStatsOrderUps
 	return u
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityStatsOrderUpsert) SetMemberID(v int64) *ActivityStatsOrderUpsert {
-	u.Set(activitystatsorder.FieldMemberID, v)
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityStatsOrderUpsert) SetMemberCode(v string) *ActivityStatsOrderUpsert {
+	u.Set(activitystatsorder.FieldMemberCode, v)
 	return u
 }
 
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityStatsOrderUpsert) UpdateMemberID() *ActivityStatsOrderUpsert {
-	u.SetExcluded(activitystatsorder.FieldMemberID)
-	return u
-}
-
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityStatsOrderUpsert) AddMemberID(v int64) *ActivityStatsOrderUpsert {
-	u.Add(activitystatsorder.FieldMemberID, v)
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityStatsOrderUpsert) UpdateMemberCode() *ActivityStatsOrderUpsert {
+	u.SetExcluded(activitystatsorder.FieldMemberCode)
 	return u
 }
 
@@ -492,24 +491,17 @@ func (u *ActivityStatsOrderUpsertOne) UpdateActivityID() *ActivityStatsOrderUpse
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityStatsOrderUpsertOne) SetMemberID(v int64) *ActivityStatsOrderUpsertOne {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityStatsOrderUpsertOne) SetMemberCode(v string) *ActivityStatsOrderUpsertOne {
 	return u.Update(func(s *ActivityStatsOrderUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityStatsOrderUpsertOne) AddMemberID(v int64) *ActivityStatsOrderUpsertOne {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityStatsOrderUpsertOne) UpdateMemberCode() *ActivityStatsOrderUpsertOne {
 	return u.Update(func(s *ActivityStatsOrderUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityStatsOrderUpsertOne) UpdateMemberID() *ActivityStatsOrderUpsertOne {
-	return u.Update(func(s *ActivityStatsOrderUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -810,24 +802,17 @@ func (u *ActivityStatsOrderUpsertBulk) UpdateActivityID() *ActivityStatsOrderUps
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityStatsOrderUpsertBulk) SetMemberID(v int64) *ActivityStatsOrderUpsertBulk {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityStatsOrderUpsertBulk) SetMemberCode(v string) *ActivityStatsOrderUpsertBulk {
 	return u.Update(func(s *ActivityStatsOrderUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityStatsOrderUpsertBulk) AddMemberID(v int64) *ActivityStatsOrderUpsertBulk {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityStatsOrderUpsertBulk) UpdateMemberCode() *ActivityStatsOrderUpsertBulk {
 	return u.Update(func(s *ActivityStatsOrderUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityStatsOrderUpsertBulk) UpdateMemberID() *ActivityStatsOrderUpsertBulk {
-	return u.Update(func(s *ActivityStatsOrderUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 

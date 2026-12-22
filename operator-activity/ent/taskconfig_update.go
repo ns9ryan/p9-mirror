@@ -230,6 +230,34 @@ func (_u *TaskConfigUpdate) AddSort(v int64) *TaskConfigUpdate {
 	return _u
 }
 
+// SetUserCode sets the "user_code" field.
+func (_u *TaskConfigUpdate) SetUserCode(v string) *TaskConfigUpdate {
+	_u.mutation.SetUserCode(v)
+	return _u
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_u *TaskConfigUpdate) SetNillableUserCode(v *string) *TaskConfigUpdate {
+	if v != nil {
+		_u.SetUserCode(*v)
+	}
+	return _u
+}
+
+// SetUserName sets the "user_name" field.
+func (_u *TaskConfigUpdate) SetUserName(v string) *TaskConfigUpdate {
+	_u.mutation.SetUserName(v)
+	return _u
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_u *TaskConfigUpdate) SetNillableUserName(v *string) *TaskConfigUpdate {
+	if v != nil {
+		_u.SetUserName(*v)
+	}
+	return _u
+}
+
 // Mutation returns the TaskConfigMutation object of the builder.
 func (_u *TaskConfigUpdate) Mutation() *TaskConfigMutation {
 	return _u.mutation
@@ -319,6 +347,16 @@ func (_u *TaskConfigUpdate) check() error {
 			return &ValidationError{Name: "payout_mode", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.payout_mode": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.UserCode(); ok {
+		if err := taskconfig.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.user_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.UserName(); ok {
+		if err := taskconfig.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.user_name": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -384,6 +422,12 @@ func (_u *TaskConfigUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.AddedSort(); ok {
 		_spec.AddField(taskconfig.FieldSort, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.UserCode(); ok {
+		_spec.SetField(taskconfig.FieldUserCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UserName(); ok {
+		_spec.SetField(taskconfig.FieldUserName, field.TypeString, value)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -607,6 +651,34 @@ func (_u *TaskConfigUpdateOne) AddSort(v int64) *TaskConfigUpdateOne {
 	return _u
 }
 
+// SetUserCode sets the "user_code" field.
+func (_u *TaskConfigUpdateOne) SetUserCode(v string) *TaskConfigUpdateOne {
+	_u.mutation.SetUserCode(v)
+	return _u
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_u *TaskConfigUpdateOne) SetNillableUserCode(v *string) *TaskConfigUpdateOne {
+	if v != nil {
+		_u.SetUserCode(*v)
+	}
+	return _u
+}
+
+// SetUserName sets the "user_name" field.
+func (_u *TaskConfigUpdateOne) SetUserName(v string) *TaskConfigUpdateOne {
+	_u.mutation.SetUserName(v)
+	return _u
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_u *TaskConfigUpdateOne) SetNillableUserName(v *string) *TaskConfigUpdateOne {
+	if v != nil {
+		_u.SetUserName(*v)
+	}
+	return _u
+}
+
 // Mutation returns the TaskConfigMutation object of the builder.
 func (_u *TaskConfigUpdateOne) Mutation() *TaskConfigMutation {
 	return _u.mutation
@@ -709,6 +781,16 @@ func (_u *TaskConfigUpdateOne) check() error {
 			return &ValidationError{Name: "payout_mode", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.payout_mode": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.UserCode(); ok {
+		if err := taskconfig.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.user_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.UserName(); ok {
+		if err := taskconfig.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "TaskConfig.user_name": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -791,6 +873,12 @@ func (_u *TaskConfigUpdateOne) sqlSave(ctx context.Context) (_node *TaskConfig, 
 	}
 	if value, ok := _u.mutation.AddedSort(); ok {
 		_spec.AddField(taskconfig.FieldSort, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.UserCode(); ok {
+		_spec.SetField(taskconfig.FieldUserCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UserName(); ok {
+		_spec.SetField(taskconfig.FieldUserName, field.TypeString, value)
 	}
 	_node = &TaskConfig{config: _u.config}
 	_spec.Assign = _node.assignValues

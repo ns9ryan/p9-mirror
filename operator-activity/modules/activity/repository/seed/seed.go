@@ -22,7 +22,7 @@ func Run(client *ent.Client) error {
 		return fmt.Errorf("ent client is nil")
 	}
 	ctx := context.Background()
-	repo := repository.New(client)
+	repo := repository.New(client, nil, nil, nil, nil)
 
 	now := time.Now()
 	promos := []repository.ActivityModel{

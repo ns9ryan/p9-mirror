@@ -17,9 +17,10 @@ type WalletClient interface {
 // PayoutRequest 派发请求
 type PayoutRequest struct {
 	// 基本信息
-	OpCode   string
-	MemberID int64
-	AgentID  int64
+	OpCode         string
+	MemberGlobalID string
+	MemberID       int64
+	AgentID        int64
 
 	// 订单信息
 	WalletOrderNo   string // 幂等单号
@@ -129,12 +130,13 @@ type RetryActivityOutput struct {
 }
 
 type PayoutTask struct {
-	OrderNo      string `json:"order_no"`       // 订单号
-	OperatorCode string `json:"operator_code"`  // 分站编码
-	MemberID     int64  `json:"member_id"`      // 会员 ID
-	Amount       int64  `json:"amount"`         // 派发金额
-	TaskCode     string `json:"task_code"`      // 任务编码
-	RetryCount   int    `json:"retry_count"`    // 重试次数
-	MaxRetry     int    `json:"max_retry"`      // 最大重试次数
-	LastErrorMsg string `json:"last_error_msg"` // 上一次错误信息
+	OrderNo        string `json:"order_no"`         // 订单号
+	OperatorCode   string `json:"operator_code"`    // 分站编码
+	MemberGlobalID string `json:"member_global_id"` // 会员全局 ID
+	MemberID       int64  `json:"member_id"`        // 会员 ID
+	Amount         int64  `json:"amount"`           // 派发金额
+	TaskCode       string `json:"task_code"`        // 任务编码
+	RetryCount     int    `json:"retry_count"`      // 重试次数
+	MaxRetry       int    `json:"max_retry"`        // 最大重试次数
+	LastErrorMsg   string `json:"last_error_msg"`   // 上一次错误信息
 }

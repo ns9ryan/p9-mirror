@@ -68,3 +68,60 @@ type BetPayload struct {
 	ClientType   int    `json:"client_type"`
 	Timestamp    int64  `json:"timestamp"`
 }
+
+// OrderCreatedPayload Kafka 活动奖励订单创建消息
+type OrderCreatedPayload struct {
+	OperatorCode string `json:"operator_code"` // 分站编码
+	ActivityID   int64  `json:"activity_id"`   // 活动ID
+	MemberID     int64  `json:"member_id"`     // 会员ID
+	MemberCode   string `json:"member_code"`   // 会员编码
+	GlobalID     string `json:"global_id"`     // 全局ID
+	AgentID      int64  `json:"agent_id"`      // 代理ID
+	OrderID      int64  `json:"order_id"`      // 订单ID
+	OrderNo      string `json:"order_no"`      // 订单号
+	OrderStatus  int    `json:"order_status"`  // 订单状态
+	Amount       int64  `json:"amount"`        // 订单金额
+	Timestamp    int64  `json:"timestamp"`     // 时间戳
+}
+
+// OrderPendingPayload Kafka 活动奖励订单待发放消息
+type OrderPendingPayload struct {
+	OperatorCode string `json:"operator_code"` // 分站编码
+	ActivityID   int64  `json:"activity_id"`   // 活动ID
+	MemberID     int64  `json:"member_id"`     // 会员ID
+	MemberCode   string `json:"member_code"`   // 会员编码
+	GlobalID     string `json:"global_id"`     // 全局ID
+	AgentID      int64  `json:"agent_id"`      // 代理ID
+	OrderID      int64  `json:"order_id"`      // 订单ID
+	OrderNo      string `json:"order_no"`      // 订单号
+	OrderStatus  int    `json:"order_status"`  // 订单状态
+	Amount       int64  `json:"amount"`        // 订单金额
+	Timestamp    int64  `json:"timestamp"`     // 时间戳
+}
+
+// CheckInPayload Kafka 签到事件消息（由签到 RPC 发布，引擎消费后建单派奖）
+// 注意：引擎会加载所有进行中的签到活动并遍历处理，因此不需要指定 ActivityID
+type CheckInPayload struct {
+	OperatorCode string `json:"operator_code"` // 分站编码
+	MemberID     int64  `json:"member_id"`     // 会员 ID
+	CycleRound   int    `json:"cycle_round"`   // 第几个循环周期（从1开始）
+	DayOfCycle   int    `json:"day_of_cycle"`  // 周期内第几天（1-based）
+	CalendarDay  string `json:"calendar_day"`  // 签到日历日期（幂等键）
+	ClientType   int    `json:"client_type"`   // 客户端类型
+	Timestamp    int64  `json:"timestamp"`     // Unix 毫秒
+}
+
+// OrderPayoutPayload Kafka 活动奖励订单派发消息
+type OrderPayoutPayload struct {
+	OperatorCode string `json:"operator_code"` // 分站编码
+	ActivityID   int64  `json:"activity_id"`   // 活动ID
+	MemberID     int64  `json:"member_id"`     // 会员ID
+	MemberCode   string `json:"member_code"`   // 会员编码
+	GlobalID     string `json:"global_id"`     // 全局ID
+	AgentID      int64  `json:"agent_id"`      // 代理ID
+	OrderID      int64  `json:"order_id"`      // 订单ID
+	OrderNo      string `json:"order_no"`      // 订单号
+	OrderStatus  int    `json:"order_status"`  // 订单状态
+	Amount       int64  `json:"amount"`        // 订单金额
+	Timestamp    int64  `json:"timestamp"`     // 时间戳
+}

@@ -129,10 +129,10 @@ func (m *memStore) ExistsWheelChanceGrant(context.Context, string) (bool, error)
 func (m *memStore) GrantWheelChances(context.Context, *repository.WheelChanceGrantModel) error {
 	return nil
 }
-func (m *memStore) GetWheelChanceBalance(context.Context, int64, int64) (int, error) {
+func (m *memStore) GetWheelChanceBalance(context.Context, int64, string) (int, error) {
 	return m.balance, nil
 }
-func (m *memStore) ConsumeWheelChance(context.Context, int64, int64) error {
+func (m *memStore) ConsumeWheelChance(context.Context, int64, string) error {
 	if m.balance < 1 {
 		return context.Canceled
 	}

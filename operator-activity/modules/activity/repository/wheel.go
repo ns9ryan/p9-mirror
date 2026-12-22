@@ -27,7 +27,7 @@ func (r *Repository) GrantWheelChances(ctx context.Context, m *WheelChanceGrantM
 		c := tx.ActivityWheelChanceGrant.Create().
 			SetOperatorCode(m.OperatorCode).
 			SetActivityID(m.ActivityID).
-			SetMemberID(m.MemberID).
+			SetMemberCode(m.MemberCode).
 			SetRound(m.Round).
 			SetSchemaID(m.SchemaID).
 			SetEventType(int(m.EventType)).
@@ -47,14 +47,14 @@ func (r *Repository) GrantWheelChances(ctx context.Context, m *WheelChanceGrantM
 		bal, err := tx.ActivityWheelChanceBalance.Query().
 			Where(
 				activitywheelchancebalance.ActivityID(m.ActivityID),
-				activitywheelchancebalance.MemberID(m.MemberID),
+				activitywheelchancebalance.MemberCodeEQ(m.MemberCode),
 			).
 			Only(ctx)
 		if ent.IsNotFound(err) {
 			_, err = tx.ActivityWheelChanceBalance.Create().
 				SetOperatorCode(m.OperatorCode).
 				SetActivityID(m.ActivityID).
-				SetMemberID(m.MemberID).
+				SetMemberCode(m.MemberCode).
 				SetGranted(m.Chances).
 				SetUsed(0).
 				Save(ctx)
@@ -62,7 +62,7 @@ func (r *Repository) GrantWheelChances(ctx context.Context, m *WheelChanceGrantM
 				return tx.ActivityWheelChanceBalance.Update().
 					Where(
 						activitywheelchancebalance.ActivityID(m.ActivityID),
-						activitywheelchancebalance.MemberID(m.MemberID),
+						activitywheelchancebalance.MemberCodeEQ(m.MemberCode),
 					).
 					AddGranted(m.Chances).
 					Exec(ctx)
@@ -80,11 +80,11 @@ func (r *Repository) GrantWheelChances(ctx context.Context, m *WheelChanceGrantM
 }
 
 // GetWheelChanceBalance 查询剩余抽奖次数
-func (r *Repository) GetWheelChanceBalance(ctx context.Context, activityID, memberID int64) (remaining int, err error) {
+func (r *Repository) GetWheelChanceBalance(ctx context.Context, activityID int64, memberCode string) (remaining int, err error) {
 	bal, err := r.client.ActivityWheelChanceBalance.Query().
 		Where(
 			activitywheelchancebalance.ActivityID(activityID),
-			activitywheelchancebalance.MemberID(memberID),
+			activitywheelchancebalance.MemberCodeEQ(memberCode),
 		).
 		Only(ctx)
 	if ent.IsNotFound(err) {
@@ -101,12 +101,12 @@ func (r *Repository) GetWheelChanceBalance(ctx context.Context, activityID, memb
 }
 
 // ConsumeWheelChance 消耗一次抽奖机会；不足返回错误
-func (r *Repository) ConsumeWheelChance(ctx context.Context, activityID, memberID int64) error {
+func (r *Repository) ConsumeWheelChance(ctx context.Context, activityID int64, memberCode string) error {
 	return database.WithTx(ctx, r.client, func(tx *ent.Tx) error {
 		bal, err := tx.ActivityWheelChanceBalance.Query().
 			Where(
 				activitywheelchancebalance.ActivityID(activityID),
-				activitywheelchancebalance.MemberID(memberID),
+				activitywheelchancebalance.MemberCodeEQ(memberCode),
 			).
 			Only(ctx)
 		if ent.IsNotFound(err) {

@@ -37,7 +37,7 @@ func (p *Plugin) Dispatch(ctx context.Context, payload types.Payload) error {
 		return err
 	}
 	if evt.OperatorCode == "" {
-		logx.Errorf("plugin %s: operator code is empty", p.Name())
+		logx.Errorf("[activity][plugin][deposit]plugin %s: operator code is empty", p.Name())
 		return nil
 	}
 	// 设置分站编码到上下文

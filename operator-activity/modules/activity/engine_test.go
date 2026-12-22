@@ -25,8 +25,8 @@ func TestEngine_ReferralReward(t *testing.T) {
 	if err := seed.Run(client); err != nil {
 		t.Fatal(err)
 	}
-
-	repo := repository.New(client)
+	ctx := svc.NewServiceContext(config.Config{})
+	repo := repository.New(client, ctx.MemberRpc, ctx.DepositRpc, ctx.TurnoverRpc, ctx.Publisher)
 	memberServ := crm.NewCrmServ(svc.NewServiceContext(config.Config{}))
 	engine := promotion.NewEngine(repo, nil)
 	deps := plugin.NewStrategyDeps(repo, nil)

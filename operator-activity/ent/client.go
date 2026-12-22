@@ -17,6 +17,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"oa.98ent.com/p9/operator-activity/ent/activity"
 	"oa.98ent.com/p9/operator-activity/ent/activityapplication"
+	"oa.98ent.com/p9/operator-activity/ent/activitycheckinrecord"
 	"oa.98ent.com/p9/operator-activity/ent/activityi18n"
 	"oa.98ent.com/p9/operator-activity/ent/activityorder"
 	"oa.98ent.com/p9/operator-activity/ent/activityorderitem"
@@ -26,9 +27,9 @@ import (
 	"oa.98ent.com/p9/operator-activity/ent/activitystatsorder"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancebalance"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancegrant"
-	"oa.98ent.com/p9/operator-activity/ent/eventinbox"
 	"oa.98ent.com/p9/operator-activity/ent/membertaskreward"
 	"oa.98ent.com/p9/operator-activity/ent/taskconfig"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 )
 
 // Client is the client that holds all ent builders.
@@ -40,6 +41,8 @@ type Client struct {
 	Activity *ActivityClient
 	// ActivityApplication is the client for interacting with the ActivityApplication builders.
 	ActivityApplication *ActivityApplicationClient
+	// ActivityCheckinRecord is the client for interacting with the ActivityCheckinRecord builders.
+	ActivityCheckinRecord *ActivityCheckinRecordClient
 	// ActivityI18n is the client for interacting with the ActivityI18n builders.
 	ActivityI18n *ActivityI18nClient
 	// ActivityOrder is the client for interacting with the ActivityOrder builders.
@@ -58,12 +61,12 @@ type Client struct {
 	ActivityWheelChanceBalance *ActivityWheelChanceBalanceClient
 	// ActivityWheelChanceGrant is the client for interacting with the ActivityWheelChanceGrant builders.
 	ActivityWheelChanceGrant *ActivityWheelChanceGrantClient
-	// EventInbox is the client for interacting with the EventInbox builders.
-	EventInbox *EventInboxClient
 	// MemberTaskReward is the client for interacting with the MemberTaskReward builders.
 	MemberTaskReward *MemberTaskRewardClient
 	// TaskConfig is the client for interacting with the TaskConfig builders.
 	TaskConfig *TaskConfigClient
+	// TaskGlobalConfig is the client for interacting with the TaskGlobalConfig builders.
+	TaskGlobalConfig *TaskGlobalConfigClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -77,6 +80,7 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Activity = NewActivityClient(c.config)
 	c.ActivityApplication = NewActivityApplicationClient(c.config)
+	c.ActivityCheckinRecord = NewActivityCheckinRecordClient(c.config)
 	c.ActivityI18n = NewActivityI18nClient(c.config)
 	c.ActivityOrder = NewActivityOrderClient(c.config)
 	c.ActivityOrderItem = NewActivityOrderItemClient(c.config)
@@ -86,9 +90,9 @@ func (c *Client) init() {
 	c.ActivityStatsOrder = NewActivityStatsOrderClient(c.config)
 	c.ActivityWheelChanceBalance = NewActivityWheelChanceBalanceClient(c.config)
 	c.ActivityWheelChanceGrant = NewActivityWheelChanceGrantClient(c.config)
-	c.EventInbox = NewEventInboxClient(c.config)
 	c.MemberTaskReward = NewMemberTaskRewardClient(c.config)
 	c.TaskConfig = NewTaskConfigClient(c.config)
+	c.TaskGlobalConfig = NewTaskGlobalConfigClient(c.config)
 }
 
 type (
@@ -183,6 +187,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                     cfg,
 		Activity:                   NewActivityClient(cfg),
 		ActivityApplication:        NewActivityApplicationClient(cfg),
+		ActivityCheckinRecord:      NewActivityCheckinRecordClient(cfg),
 		ActivityI18n:               NewActivityI18nClient(cfg),
 		ActivityOrder:              NewActivityOrderClient(cfg),
 		ActivityOrderItem:          NewActivityOrderItemClient(cfg),
@@ -192,9 +197,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ActivityStatsOrder:         NewActivityStatsOrderClient(cfg),
 		ActivityWheelChanceBalance: NewActivityWheelChanceBalanceClient(cfg),
 		ActivityWheelChanceGrant:   NewActivityWheelChanceGrantClient(cfg),
-		EventInbox:                 NewEventInboxClient(cfg),
 		MemberTaskReward:           NewMemberTaskRewardClient(cfg),
 		TaskConfig:                 NewTaskConfigClient(cfg),
+		TaskGlobalConfig:           NewTaskGlobalConfigClient(cfg),
 	}, nil
 }
 
@@ -216,6 +221,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                     cfg,
 		Activity:                   NewActivityClient(cfg),
 		ActivityApplication:        NewActivityApplicationClient(cfg),
+		ActivityCheckinRecord:      NewActivityCheckinRecordClient(cfg),
 		ActivityI18n:               NewActivityI18nClient(cfg),
 		ActivityOrder:              NewActivityOrderClient(cfg),
 		ActivityOrderItem:          NewActivityOrderItemClient(cfg),
@@ -225,9 +231,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ActivityStatsOrder:         NewActivityStatsOrderClient(cfg),
 		ActivityWheelChanceBalance: NewActivityWheelChanceBalanceClient(cfg),
 		ActivityWheelChanceGrant:   NewActivityWheelChanceGrantClient(cfg),
-		EventInbox:                 NewEventInboxClient(cfg),
 		MemberTaskReward:           NewMemberTaskRewardClient(cfg),
 		TaskConfig:                 NewTaskConfigClient(cfg),
+		TaskGlobalConfig:           NewTaskGlobalConfigClient(cfg),
 	}, nil
 }
 
@@ -257,10 +263,11 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Activity, c.ActivityApplication, c.ActivityI18n, c.ActivityOrder,
-		c.ActivityOrderItem, c.ActivityPayoutSchedule, c.ActivityStats,
-		c.ActivityStatsClaimer, c.ActivityStatsOrder, c.ActivityWheelChanceBalance,
-		c.ActivityWheelChanceGrant, c.EventInbox, c.MemberTaskReward, c.TaskConfig,
+		c.Activity, c.ActivityApplication, c.ActivityCheckinRecord, c.ActivityI18n,
+		c.ActivityOrder, c.ActivityOrderItem, c.ActivityPayoutSchedule,
+		c.ActivityStats, c.ActivityStatsClaimer, c.ActivityStatsOrder,
+		c.ActivityWheelChanceBalance, c.ActivityWheelChanceGrant, c.MemberTaskReward,
+		c.TaskConfig, c.TaskGlobalConfig,
 	} {
 		n.Use(hooks...)
 	}
@@ -270,10 +277,11 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Activity, c.ActivityApplication, c.ActivityI18n, c.ActivityOrder,
-		c.ActivityOrderItem, c.ActivityPayoutSchedule, c.ActivityStats,
-		c.ActivityStatsClaimer, c.ActivityStatsOrder, c.ActivityWheelChanceBalance,
-		c.ActivityWheelChanceGrant, c.EventInbox, c.MemberTaskReward, c.TaskConfig,
+		c.Activity, c.ActivityApplication, c.ActivityCheckinRecord, c.ActivityI18n,
+		c.ActivityOrder, c.ActivityOrderItem, c.ActivityPayoutSchedule,
+		c.ActivityStats, c.ActivityStatsClaimer, c.ActivityStatsOrder,
+		c.ActivityWheelChanceBalance, c.ActivityWheelChanceGrant, c.MemberTaskReward,
+		c.TaskConfig, c.TaskGlobalConfig,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -286,6 +294,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Activity.mutate(ctx, m)
 	case *ActivityApplicationMutation:
 		return c.ActivityApplication.mutate(ctx, m)
+	case *ActivityCheckinRecordMutation:
+		return c.ActivityCheckinRecord.mutate(ctx, m)
 	case *ActivityI18nMutation:
 		return c.ActivityI18n.mutate(ctx, m)
 	case *ActivityOrderMutation:
@@ -304,12 +314,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ActivityWheelChanceBalance.mutate(ctx, m)
 	case *ActivityWheelChanceGrantMutation:
 		return c.ActivityWheelChanceGrant.mutate(ctx, m)
-	case *EventInboxMutation:
-		return c.EventInbox.mutate(ctx, m)
 	case *MemberTaskRewardMutation:
 		return c.MemberTaskReward.mutate(ctx, m)
 	case *TaskConfigMutation:
 		return c.TaskConfig.mutate(ctx, m)
+	case *TaskGlobalConfigMutation:
+		return c.TaskGlobalConfig.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -598,6 +608,141 @@ func (c *ActivityApplicationClient) mutate(ctx context.Context, m *ActivityAppli
 		return (&ActivityApplicationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ActivityApplication mutation op: %q", m.Op())
+	}
+}
+
+// ActivityCheckinRecordClient is a client for the ActivityCheckinRecord schema.
+type ActivityCheckinRecordClient struct {
+	config
+}
+
+// NewActivityCheckinRecordClient returns a client for the ActivityCheckinRecord from the given config.
+func NewActivityCheckinRecordClient(c config) *ActivityCheckinRecordClient {
+	return &ActivityCheckinRecordClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activitycheckinrecord.Hooks(f(g(h())))`.
+func (c *ActivityCheckinRecordClient) Use(hooks ...Hook) {
+	c.hooks.ActivityCheckinRecord = append(c.hooks.ActivityCheckinRecord, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activitycheckinrecord.Intercept(f(g(h())))`.
+func (c *ActivityCheckinRecordClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActivityCheckinRecord = append(c.inters.ActivityCheckinRecord, interceptors...)
+}
+
+// Create returns a builder for creating a ActivityCheckinRecord entity.
+func (c *ActivityCheckinRecordClient) Create() *ActivityCheckinRecordCreate {
+	mutation := newActivityCheckinRecordMutation(c.config, OpCreate)
+	return &ActivityCheckinRecordCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActivityCheckinRecord entities.
+func (c *ActivityCheckinRecordClient) CreateBulk(builders ...*ActivityCheckinRecordCreate) *ActivityCheckinRecordCreateBulk {
+	return &ActivityCheckinRecordCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityCheckinRecordClient) MapCreateBulk(slice any, setFunc func(*ActivityCheckinRecordCreate, int)) *ActivityCheckinRecordCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityCheckinRecordCreateBulk{err: fmt.Errorf("calling to ActivityCheckinRecordClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityCheckinRecordCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityCheckinRecordCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActivityCheckinRecord.
+func (c *ActivityCheckinRecordClient) Update() *ActivityCheckinRecordUpdate {
+	mutation := newActivityCheckinRecordMutation(c.config, OpUpdate)
+	return &ActivityCheckinRecordUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityCheckinRecordClient) UpdateOne(_m *ActivityCheckinRecord) *ActivityCheckinRecordUpdateOne {
+	mutation := newActivityCheckinRecordMutation(c.config, OpUpdateOne, withActivityCheckinRecord(_m))
+	return &ActivityCheckinRecordUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityCheckinRecordClient) UpdateOneID(id int64) *ActivityCheckinRecordUpdateOne {
+	mutation := newActivityCheckinRecordMutation(c.config, OpUpdateOne, withActivityCheckinRecordID(id))
+	return &ActivityCheckinRecordUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActivityCheckinRecord.
+func (c *ActivityCheckinRecordClient) Delete() *ActivityCheckinRecordDelete {
+	mutation := newActivityCheckinRecordMutation(c.config, OpDelete)
+	return &ActivityCheckinRecordDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityCheckinRecordClient) DeleteOne(_m *ActivityCheckinRecord) *ActivityCheckinRecordDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityCheckinRecordClient) DeleteOneID(id int64) *ActivityCheckinRecordDeleteOne {
+	builder := c.Delete().Where(activitycheckinrecord.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityCheckinRecordDeleteOne{builder}
+}
+
+// Query returns a query builder for ActivityCheckinRecord.
+func (c *ActivityCheckinRecordClient) Query() *ActivityCheckinRecordQuery {
+	return &ActivityCheckinRecordQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivityCheckinRecord},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActivityCheckinRecord entity by its id.
+func (c *ActivityCheckinRecordClient) Get(ctx context.Context, id int64) (*ActivityCheckinRecord, error) {
+	return c.Query().Where(activitycheckinrecord.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityCheckinRecordClient) GetX(ctx context.Context, id int64) *ActivityCheckinRecord {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityCheckinRecordClient) Hooks() []Hook {
+	hooks := c.hooks.ActivityCheckinRecord
+	return append(hooks[:len(hooks):len(hooks)], activitycheckinrecord.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityCheckinRecordClient) Interceptors() []Interceptor {
+	inters := c.inters.ActivityCheckinRecord
+	return append(inters[:len(inters):len(inters)], activitycheckinrecord.Interceptors[:]...)
+}
+
+func (c *ActivityCheckinRecordClient) mutate(ctx context.Context, m *ActivityCheckinRecordMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityCheckinRecordCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityCheckinRecordUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityCheckinRecordUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityCheckinRecordDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActivityCheckinRecord mutation op: %q", m.Op())
 	}
 }
 
@@ -1832,141 +1977,6 @@ func (c *ActivityWheelChanceGrantClient) mutate(ctx context.Context, m *Activity
 	}
 }
 
-// EventInboxClient is a client for the EventInbox schema.
-type EventInboxClient struct {
-	config
-}
-
-// NewEventInboxClient returns a client for the EventInbox from the given config.
-func NewEventInboxClient(c config) *EventInboxClient {
-	return &EventInboxClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `eventinbox.Hooks(f(g(h())))`.
-func (c *EventInboxClient) Use(hooks ...Hook) {
-	c.hooks.EventInbox = append(c.hooks.EventInbox, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `eventinbox.Intercept(f(g(h())))`.
-func (c *EventInboxClient) Intercept(interceptors ...Interceptor) {
-	c.inters.EventInbox = append(c.inters.EventInbox, interceptors...)
-}
-
-// Create returns a builder for creating a EventInbox entity.
-func (c *EventInboxClient) Create() *EventInboxCreate {
-	mutation := newEventInboxMutation(c.config, OpCreate)
-	return &EventInboxCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of EventInbox entities.
-func (c *EventInboxClient) CreateBulk(builders ...*EventInboxCreate) *EventInboxCreateBulk {
-	return &EventInboxCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *EventInboxClient) MapCreateBulk(slice any, setFunc func(*EventInboxCreate, int)) *EventInboxCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &EventInboxCreateBulk{err: fmt.Errorf("calling to EventInboxClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*EventInboxCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &EventInboxCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for EventInbox.
-func (c *EventInboxClient) Update() *EventInboxUpdate {
-	mutation := newEventInboxMutation(c.config, OpUpdate)
-	return &EventInboxUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *EventInboxClient) UpdateOne(_m *EventInbox) *EventInboxUpdateOne {
-	mutation := newEventInboxMutation(c.config, OpUpdateOne, withEventInbox(_m))
-	return &EventInboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *EventInboxClient) UpdateOneID(id int64) *EventInboxUpdateOne {
-	mutation := newEventInboxMutation(c.config, OpUpdateOne, withEventInboxID(id))
-	return &EventInboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for EventInbox.
-func (c *EventInboxClient) Delete() *EventInboxDelete {
-	mutation := newEventInboxMutation(c.config, OpDelete)
-	return &EventInboxDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *EventInboxClient) DeleteOne(_m *EventInbox) *EventInboxDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *EventInboxClient) DeleteOneID(id int64) *EventInboxDeleteOne {
-	builder := c.Delete().Where(eventinbox.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &EventInboxDeleteOne{builder}
-}
-
-// Query returns a query builder for EventInbox.
-func (c *EventInboxClient) Query() *EventInboxQuery {
-	return &EventInboxQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeEventInbox},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a EventInbox entity by its id.
-func (c *EventInboxClient) Get(ctx context.Context, id int64) (*EventInbox, error) {
-	return c.Query().Where(eventinbox.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *EventInboxClient) GetX(ctx context.Context, id int64) *EventInbox {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *EventInboxClient) Hooks() []Hook {
-	hooks := c.hooks.EventInbox
-	return append(hooks[:len(hooks):len(hooks)], eventinbox.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *EventInboxClient) Interceptors() []Interceptor {
-	inters := c.inters.EventInbox
-	return append(inters[:len(inters):len(inters)], eventinbox.Interceptors[:]...)
-}
-
-func (c *EventInboxClient) mutate(ctx context.Context, m *EventInboxMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&EventInboxCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&EventInboxUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&EventInboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&EventInboxDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown EventInbox mutation op: %q", m.Op())
-	}
-}
-
 // MemberTaskRewardClient is a client for the MemberTaskReward schema.
 type MemberTaskRewardClient struct {
 	config
@@ -2237,18 +2247,155 @@ func (c *TaskConfigClient) mutate(ctx context.Context, m *TaskConfigMutation) (V
 	}
 }
 
+// TaskGlobalConfigClient is a client for the TaskGlobalConfig schema.
+type TaskGlobalConfigClient struct {
+	config
+}
+
+// NewTaskGlobalConfigClient returns a client for the TaskGlobalConfig from the given config.
+func NewTaskGlobalConfigClient(c config) *TaskGlobalConfigClient {
+	return &TaskGlobalConfigClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `taskglobalconfig.Hooks(f(g(h())))`.
+func (c *TaskGlobalConfigClient) Use(hooks ...Hook) {
+	c.hooks.TaskGlobalConfig = append(c.hooks.TaskGlobalConfig, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `taskglobalconfig.Intercept(f(g(h())))`.
+func (c *TaskGlobalConfigClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TaskGlobalConfig = append(c.inters.TaskGlobalConfig, interceptors...)
+}
+
+// Create returns a builder for creating a TaskGlobalConfig entity.
+func (c *TaskGlobalConfigClient) Create() *TaskGlobalConfigCreate {
+	mutation := newTaskGlobalConfigMutation(c.config, OpCreate)
+	return &TaskGlobalConfigCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TaskGlobalConfig entities.
+func (c *TaskGlobalConfigClient) CreateBulk(builders ...*TaskGlobalConfigCreate) *TaskGlobalConfigCreateBulk {
+	return &TaskGlobalConfigCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TaskGlobalConfigClient) MapCreateBulk(slice any, setFunc func(*TaskGlobalConfigCreate, int)) *TaskGlobalConfigCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TaskGlobalConfigCreateBulk{err: fmt.Errorf("calling to TaskGlobalConfigClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TaskGlobalConfigCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TaskGlobalConfigCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TaskGlobalConfig.
+func (c *TaskGlobalConfigClient) Update() *TaskGlobalConfigUpdate {
+	mutation := newTaskGlobalConfigMutation(c.config, OpUpdate)
+	return &TaskGlobalConfigUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TaskGlobalConfigClient) UpdateOne(_m *TaskGlobalConfig) *TaskGlobalConfigUpdateOne {
+	mutation := newTaskGlobalConfigMutation(c.config, OpUpdateOne, withTaskGlobalConfig(_m))
+	return &TaskGlobalConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TaskGlobalConfigClient) UpdateOneID(id int64) *TaskGlobalConfigUpdateOne {
+	mutation := newTaskGlobalConfigMutation(c.config, OpUpdateOne, withTaskGlobalConfigID(id))
+	return &TaskGlobalConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TaskGlobalConfig.
+func (c *TaskGlobalConfigClient) Delete() *TaskGlobalConfigDelete {
+	mutation := newTaskGlobalConfigMutation(c.config, OpDelete)
+	return &TaskGlobalConfigDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TaskGlobalConfigClient) DeleteOne(_m *TaskGlobalConfig) *TaskGlobalConfigDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TaskGlobalConfigClient) DeleteOneID(id int64) *TaskGlobalConfigDeleteOne {
+	builder := c.Delete().Where(taskglobalconfig.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TaskGlobalConfigDeleteOne{builder}
+}
+
+// Query returns a query builder for TaskGlobalConfig.
+func (c *TaskGlobalConfigClient) Query() *TaskGlobalConfigQuery {
+	return &TaskGlobalConfigQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTaskGlobalConfig},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TaskGlobalConfig entity by its id.
+func (c *TaskGlobalConfigClient) Get(ctx context.Context, id int64) (*TaskGlobalConfig, error) {
+	return c.Query().Where(taskglobalconfig.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TaskGlobalConfigClient) GetX(ctx context.Context, id int64) *TaskGlobalConfig {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *TaskGlobalConfigClient) Hooks() []Hook {
+	hooks := c.hooks.TaskGlobalConfig
+	return append(hooks[:len(hooks):len(hooks)], taskglobalconfig.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *TaskGlobalConfigClient) Interceptors() []Interceptor {
+	inters := c.inters.TaskGlobalConfig
+	return append(inters[:len(inters):len(inters)], taskglobalconfig.Interceptors[:]...)
+}
+
+func (c *TaskGlobalConfigClient) mutate(ctx context.Context, m *TaskGlobalConfigMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TaskGlobalConfigCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TaskGlobalConfigUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TaskGlobalConfigUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TaskGlobalConfigDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TaskGlobalConfig mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Activity, ActivityApplication, ActivityI18n, ActivityOrder, ActivityOrderItem,
-		ActivityPayoutSchedule, ActivityStats, ActivityStatsClaimer,
-		ActivityStatsOrder, ActivityWheelChanceBalance, ActivityWheelChanceGrant,
-		EventInbox, MemberTaskReward, TaskConfig []ent.Hook
+		Activity, ActivityApplication, ActivityCheckinRecord, ActivityI18n,
+		ActivityOrder, ActivityOrderItem, ActivityPayoutSchedule, ActivityStats,
+		ActivityStatsClaimer, ActivityStatsOrder, ActivityWheelChanceBalance,
+		ActivityWheelChanceGrant, MemberTaskReward, TaskConfig,
+		TaskGlobalConfig []ent.Hook
 	}
 	inters struct {
-		Activity, ActivityApplication, ActivityI18n, ActivityOrder, ActivityOrderItem,
-		ActivityPayoutSchedule, ActivityStats, ActivityStatsClaimer,
-		ActivityStatsOrder, ActivityWheelChanceBalance, ActivityWheelChanceGrant,
-		EventInbox, MemberTaskReward, TaskConfig []ent.Interceptor
+		Activity, ActivityApplication, ActivityCheckinRecord, ActivityI18n,
+		ActivityOrder, ActivityOrderItem, ActivityPayoutSchedule, ActivityStats,
+		ActivityStatsClaimer, ActivityStatsOrder, ActivityWheelChanceBalance,
+		ActivityWheelChanceGrant, MemberTaskReward, TaskConfig,
+		TaskGlobalConfig []ent.Interceptor
 	}
 )

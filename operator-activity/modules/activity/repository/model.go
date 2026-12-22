@@ -85,7 +85,7 @@ type WheelChanceBalanceModel struct {
 	ID           int64
 	OperatorCode string
 	ActivityID   int64
-	MemberID     int64
+	MemberCode   string
 	Granted      int
 	Used         int
 	UpdatedAt    time.Time
@@ -97,7 +97,7 @@ type WheelChanceGrantModel struct {
 	ID             int64
 	OperatorCode   string
 	ActivityID     int64
-	MemberID       int64
+	MemberCode     string
 	Round          int
 	SchemaID       int64
 	EventType      types.EventType
@@ -124,7 +124,7 @@ type ActivityStatClaimerModel struct {
 	ID           int64
 	OperatorCode string
 	ActivityID   int64
-	MemberID     int64
+	MemberCode   string
 	CreatedAt    time.Time
 }
 
@@ -134,7 +134,7 @@ type ActivityStatOrderModel struct {
 	OrderID      int64
 	OperatorCode string
 	ActivityID   int64
-	MemberID     int64
+	MemberCode   string
 	Amount       int64
 	CreatedAt    time.Time
 }
@@ -144,7 +144,7 @@ type ActivityOrderModel struct {
 	ID            int64
 	OrderNo       string
 	OperatorCode  string
-	MemberID      int64
+	MemberCode    string
 	AgentID       int64
 	ActivityID    int64
 	ActivityType  types.ActivityType
@@ -159,6 +159,7 @@ type ActivityOrderModel struct {
 	RewardsTotal  int64
 	PayoutMode    int
 	PayoutTiming  int
+	ClaimType     int
 	PayoutAt      *time.Time
 	ClaimExp      *time.Time
 	Remark        string
@@ -173,7 +174,7 @@ type ActivityOrderItemModel struct {
 	ID             int64
 	OrderID        int64
 	OperatorCode   string
-	MemberID       int64
+	MemberCode     string
 	ActivityID     int64
 	ActivityType   types.ActivityType
 	Round          int
@@ -280,7 +281,7 @@ func activityOrderFromEnt(m *ent.ActivityOrder) *ActivityOrderModel {
 		ID:            m.ID,
 		OrderNo:       m.OrderNo,
 		OperatorCode:  m.OperatorCode,
-		MemberID:      m.MemberID,
+		MemberCode:    m.MemberCode,
 		AgentID:       m.AgentID,
 		ActivityID:    m.ActivityID,
 		ActivityType:  types.ActivityType(m.Type),
@@ -295,6 +296,7 @@ func activityOrderFromEnt(m *ent.ActivityOrder) *ActivityOrderModel {
 		RewardsTotal:  m.RewardsTotal,
 		PayoutMode:    m.PayoutMode,
 		PayoutTiming:  m.PayoutTiming,
+		ClaimType:     m.ClaimType,
 		PayoutAt:      m.PayoutAt,
 		ClaimExp:      m.ClaimExpireAt,
 		Remark:        m.Remark,

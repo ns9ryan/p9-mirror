@@ -22,8 +22,8 @@ const (
 	FieldOperatorCode = "operator_code"
 	// FieldActivityOrderID holds the string denoting the activity_order_id field in the database.
 	FieldActivityOrderID = "activity_order_id"
-	// FieldMemberID holds the string denoting the member_id field in the database.
-	FieldMemberID = "member_id"
+	// FieldMemberCode holds the string denoting the member_code field in the database.
+	FieldMemberCode = "member_code"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
 	FieldActivityID = "activity_id"
 	// FieldActivityType holds the string denoting the activity_type field in the database.
@@ -45,7 +45,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldOperatorCode,
 	FieldActivityOrderID,
-	FieldMemberID,
+	FieldMemberCode,
 	FieldActivityID,
 	FieldActivityType,
 	FieldActivityRound,
@@ -79,6 +79,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
 	OperatorCodeValidator func(string) error
+	// MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	MemberCodeValidator func(string) error
 	// DefaultActivityType holds the default value on creation for the "activity_type" field.
 	DefaultActivityType int
 	// DefaultActivityRound holds the default value on creation for the "activity_round" field.
@@ -121,9 +123,9 @@ func ByActivityOrderID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityOrderID, opts...).ToFunc()
 }
 
-// ByMemberID orders the results by the member_id field.
-func ByMemberID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMemberID, opts...).ToFunc()
+// ByMemberCode orders the results by the member_code field.
+func ByMemberCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberCode, opts...).ToFunc()
 }
 
 // ByActivityID orders the results by the activity_id field.

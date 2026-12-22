@@ -20,6 +20,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldOperatorCode holds the string denoting the operator_code field in the database.
 	FieldOperatorCode = "operator_code"
+	// FieldMemberGlobalID holds the string denoting the member_global_id field in the database.
+	FieldMemberGlobalID = "member_global_id"
 	// FieldMemberID holds the string denoting the member_id field in the database.
 	FieldMemberID = "member_id"
 	// FieldTaskCode holds the string denoting the task_code field in the database.
@@ -36,6 +38,8 @@ const (
 	FieldAmount = "amount"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldRejectReason holds the string denoting the reject_reason field in the database.
+	FieldRejectReason = "reject_reason"
 	// FieldOrderNo holds the string denoting the order_no field in the database.
 	FieldOrderNo = "order_no"
 	// FieldWalletTransactionID holds the string denoting the wallet_transaction_id field in the database.
@@ -58,6 +62,7 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldOperatorCode,
+	FieldMemberGlobalID,
 	FieldMemberID,
 	FieldTaskCode,
 	FieldKafkaID,
@@ -66,6 +71,7 @@ var Columns = []string{
 	FieldPayoutMode,
 	FieldAmount,
 	FieldStatus,
+	FieldRejectReason,
 	FieldOrderNo,
 	FieldWalletTransactionID,
 	FieldDeviceID,
@@ -100,6 +106,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
 	OperatorCodeValidator func(string) error
+	// MemberGlobalIDValidator is a validator for the "member_global_id" field. It is called by the builders before save.
+	MemberGlobalIDValidator func(string) error
 	// TaskCodeValidator is a validator for the "task_code" field. It is called by the builders before save.
 	TaskCodeValidator func(string) error
 	// KafkaIDValidator is a validator for the "kafka_id" field. It is called by the builders before save.
@@ -112,6 +120,8 @@ var (
 	PayoutModeValidator func(string) error
 	// AmountValidator is a validator for the "amount" field. It is called by the builders before save.
 	AmountValidator func(int64) error
+	// RejectReasonValidator is a validator for the "reject_reason" field. It is called by the builders before save.
+	RejectReasonValidator func(string) error
 	// OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
 	OrderNoValidator func(string) error
 	// WalletTransactionIDValidator is a validator for the "wallet_transaction_id" field. It is called by the builders before save.
@@ -145,6 +155,11 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByOperatorCode orders the results by the operator_code field.
 func ByOperatorCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOperatorCode, opts...).ToFunc()
+}
+
+// ByMemberGlobalID orders the results by the member_global_id field.
+func ByMemberGlobalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberGlobalID, opts...).ToFunc()
 }
 
 // ByMemberID orders the results by the member_id field.
@@ -185,6 +200,11 @@ func ByAmount(opts ...sql.OrderTermOption) OrderOption {
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+}
+
+// ByRejectReason orders the results by the reject_reason field.
+func ByRejectReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRejectReason, opts...).ToFunc()
 }
 
 // ByOrderNo orders the results by the order_no field.

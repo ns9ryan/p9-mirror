@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"oa.98ent.com/p9/common/audit"
 	"strings"
 
 	"oa.98ent.com/p9/operator-activity/ent"
@@ -34,7 +35,17 @@ func NewUpdateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateLogi
 }
 
 // Update 编辑活动（仅草稿）
-func (l *UpdateLogic) Update(in *activitypb.UpdateActivityReq) (*activitypb.UpdateActivityResp, error) {
+func (l *UpdateLogic) Update(in *activitypb.UpdateActivityReq) (resp *activitypb.UpdateActivityResp, err error) {
+	var snapshots audit.Snapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "activity.update", &err, func(result error) audit.Operation {
+		return snapshots.Operation(audit.TargetActivity, result)
+	})()
+
+	var capture *audit.Snapshots
+	if l.svcCtx.LogCenterRpc != nil {
+		capture = &snapshots
+	}
+
 	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
@@ -70,10 +81,20 @@ func (l *UpdateLogic) Update(in *activitypb.UpdateActivityReq) (*activitypb.Upda
 	}
 
 	adminServ := admin.NewService(l.svcCtx.DB)
-	if err := adminServ.UpdateActivity(l.ctx, activityModel, i18nList); err != nil {
+	if err := adminServ.UpdateActivity(l.ctx, activityModel, i18nList, capture); err != nil {
 		switch {
 		case errors.Is(err, admin.ErrActivityNotDraft):
 			return nil, xerr.RpcErr(xerr.BadRequest(i18n.NotDraft))
+		case errors.Is(err, admin.ErrActivityClosed):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.ActivityClosed))
+		case errors.Is(err, admin.ErrOngoingTypeImmutable):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.OngoingTypeImmutable))
+		case errors.Is(err, admin.ErrImmutableFieldChanged):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.ImmutableFieldChanged))
+		case errors.Is(err, admin.ErrDepositRewardTypeConflict):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.DepositRewardTypeConflict))
+		case errors.Is(err, admin.ErrInvalidDepositRewardType):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidDepositRewardType))
 		case ent.IsNotFound(err):
 			return nil, xerr.RpcErr(xerr.EntNotFound(i18n.NotFound, err))
 		case ent.IsConstraintError(err):
@@ -117,6 +138,22 @@ func validateUpdateActivityReq(in *activitypb.UpdateActivityReq) error {
 	if activityType == types.ActivityTypeLuckyWheel {
 		if in.GetSettings() == nil || in.GetSettings().GetLuckWheel() == nil {
 			return xerr.BadRequest(i18n.LuckWheelSettingsRequired)
+		}
+	}
+	if activityType == types.ActivityTypeDeposit {
+		if err := validateDepositRewardType(in.GetSettings()); err != nil {
+			return err
+		}
+	}
+	if activityType == types.ActivityTypeCheckIn {
+		if err := validateCheckInActivity(&checkInActivityInput{
+			ApplyMode:    in.GetApplyMode(),
+			PayoutMode:   in.GetPayoutMode(),
+			PayoutTiming: in.GetPayoutTiming(),
+			CycleMode:    in.GetCycleMode(),
+			Settings:     in.GetSettings(),
+		}); err != nil {
+			return err
 		}
 	}
 	return nil

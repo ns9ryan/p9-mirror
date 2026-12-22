@@ -5,53 +5,59 @@ import (
 	"sync"
 
 	"oa.98ent.com/p9/operator-activity/ent"
+	"oa.98ent.com/p9/operator-activity/internal/svc"
+	"oa.98ent.com/p9/operator-activity/modules/activity/repository"
 	"oa.98ent.com/p9/operator-activity/modules/worker/order"
 	"oa.98ent.com/p9/operator-activity/modules/worker/schedule"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/proc"
 	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/worker"
 )
 
 type WorkerManager struct {
-	client *ent.Client
+	temporalClient client.Client
+	entClient      *ent.Client
+	publisher      *repository.KafkaPublisher
 }
 
-func NewWorkerManager(client *ent.Client) *WorkerManager {
-	return &WorkerManager{client: client}
+func NewWorkerManager(ctx *svc.ServiceContext) *WorkerManager {
+	tc, err := client.Dial(client.Options{
+		HostPort:  ctx.Config.TemporalInfo.Address,
+		Namespace: ctx.Config.TemporalInfo.Namespace,
+	})
+	if err != nil {
+		logx.Must(err)
+	}
+
+	return &WorkerManager{
+		temporalClient: tc,
+		entClient:      ctx.DB,
+		publisher:      ctx.Publisher,
+	}
 }
 
-func (wm *WorkerManager) Init(address, namespace string) {
-	c := wm.createTemporalClient(address, namespace)
-	defer c.Close()
+// Start 启动工作流worker
+func (wm *WorkerManager) Start() {
+	defer wm.temporalClient.Close()
 
 	registrars := wm.getAllWorkerRegistrars()
-	workers := wm.registerAllWorkers(c, registrars)
+	workers := wm.registerAllWorkers(wm.temporalClient, registrars)
 	wm.startWorkers(workers)
 }
 
 func (wm *WorkerManager) getAllWorkerRegistrars() []WorkerRegistrar {
 	return []WorkerRegistrar{
-		order.NewRegistrar(),
-		schedule.NewRegistrar(),
+		order.NewRegistrar(wm.temporalClient, wm.entClient, wm.publisher),
+		schedule.NewRegistrar(wm.temporalClient, wm.entClient, wm.publisher),
 	}
-}
-
-func (wm *WorkerManager) createTemporalClient(address, namespace string) client.Client {
-	c, err := client.Dial(client.Options{
-		HostPort:  address,
-		Namespace: namespace,
-	})
-	if err != nil {
-		log.Fatalln("Unable to create temporal client", err)
-	}
-	return c
 }
 
 func (wm *WorkerManager) registerAllWorkers(c client.Client, registrars []WorkerRegistrar) []worker.Worker {
 	var workers []worker.Worker
 	for _, registrar := range registrars {
-		w := registrar.Register(c, wm.client)
+		w := registrar.Register()
 		log.Printf("registered worker: %s\n", registrar.Name())
 		workers = append(workers, w)
 	}
@@ -59,7 +65,7 @@ func (wm *WorkerManager) registerAllWorkers(c client.Client, registrars []Worker
 }
 
 func (wm *WorkerManager) startWorkers(workers []worker.Worker) {
-	interruptCh := make(chan interface{})
+	interruptCh := make(chan any)
 	go func() {
 		<-proc.Done()
 		close(interruptCh)
@@ -79,11 +85,7 @@ func (wm *WorkerManager) startWorkers(workers []worker.Worker) {
 	wg.Wait()
 }
 
-func Init(client *ent.Client, address, namespace string) {
-	NewWorkerManager(client).Init(address, namespace)
-}
-
 type WorkerRegistrar interface {
-	Register(c client.Client, entClient *ent.Client) worker.Worker
+	Register() worker.Worker
 	Name() string
 }

@@ -34,14 +34,15 @@ func (r Result) String() string {
 
 // EvalContext 评估上下文，贯穿整条责任链和策略
 type EvalContext struct {
-	Context  context.Context
-	Activity *types.Activity
-	Event    types.ActivityEvent
-	Member   *types.MemberInfo
-	Round    int
-	Window   types.TimeWindow
-	Metric   *types.TriggerMetric
-	StepLog  *StepLogger
+	Context       context.Context
+	Activity      *types.Activity
+	Event         types.ActivityEvent
+	Member        *types.MemberInfo
+	Round         int
+	Window        types.TimeWindow
+	Metric        *types.TriggerMetric
+	StepLog       *StepLogger
+	ExtraEligible bool //额外条件是否达标
 }
 
 // Step 单步执行记录

@@ -2,6 +2,7 @@ package crm
 
 import (
 	"context"
+	"time"
 
 	"oa.98ent.com/p9/operator-activity/modules/activity/types"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb"
@@ -16,9 +17,12 @@ func (s *CrmServ) LoadMember(ctx context.Context, memberID int64) (*types.Member
 	// 会员信息
 	memberInfo := &types.MemberInfo{
 		ID:           memberID,
+		Code:         resp.Code,
+		GlobalID:     resp.GlobalId,
 		OperatorCode: resp.OperatorCode,
 		FixedLevels:  resp.FixedLevels,
 		AutoLevel:    resp.AutoLevel,
+		MemberLevel:  resp.VipLevel,
 		AgentID:      resp.AgentId,
 	}
 	// 获取推荐人ID
@@ -32,6 +36,10 @@ func (s *CrmServ) LoadMember(ctx context.Context, memberID int64) (*types.Member
 	// 注册设备码
 	if resp.RegisterDeviceCode != nil {
 		memberInfo.RegisterUdid = *resp.RegisterDeviceCode
+	}
+	// 注册时间
+	if resp.RegisteredAt > 0 {
+		memberInfo.RegisteredAt = time.UnixMilli(resp.RegisteredAt)
 	}
 
 	return memberInfo, nil

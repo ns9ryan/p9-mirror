@@ -7,6 +7,7 @@ import (
 
 	"oa.98ent.com/p9/operator-activity/ent/activity"
 	"oa.98ent.com/p9/operator-activity/ent/activityapplication"
+	"oa.98ent.com/p9/operator-activity/ent/activitycheckinrecord"
 	"oa.98ent.com/p9/operator-activity/ent/activityi18n"
 	"oa.98ent.com/p9/operator-activity/ent/activityorder"
 	"oa.98ent.com/p9/operator-activity/ent/activityorderitem"
@@ -16,10 +17,10 @@ import (
 	"oa.98ent.com/p9/operator-activity/ent/activitystatsorder"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancebalance"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancegrant"
-	"oa.98ent.com/p9/operator-activity/ent/eventinbox"
 	"oa.98ent.com/p9/operator-activity/ent/membertaskreward"
 	"oa.98ent.com/p9/operator-activity/ent/schema"
 	"oa.98ent.com/p9/operator-activity/ent/taskconfig"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -224,6 +225,24 @@ func init() {
 			return nil
 		}
 	}()
+	// activityapplicationDescMemberCode is the schema descriptor for member_code field.
+	activityapplicationDescMemberCode := activityapplicationFields[1].Descriptor()
+	// activityapplication.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activityapplication.MemberCodeValidator = func() func(string) error {
+		validators := activityapplicationDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// activityapplicationDescApplyMode is the schema descriptor for apply_mode field.
 	activityapplicationDescApplyMode := activityapplicationFields[2].Descriptor()
 	// activityapplication.DefaultApplyMode holds the default value on creation for the apply_mode field.
@@ -234,6 +253,129 @@ func init() {
 	activityapplication.DefaultApplyFp = activityapplicationDescApplyFp.Default.(string)
 	// activityapplication.ApplyFpValidator is a validator for the "apply_fp" field. It is called by the builders before save.
 	activityapplication.ApplyFpValidator = activityapplicationDescApplyFp.Validators[0].(func(string) error)
+	activitycheckinrecordMixin := schema.ActivityCheckinRecord{}.Mixin()
+	activitycheckinrecordMixinHooks2 := activitycheckinrecordMixin[2].Hooks()
+	activitycheckinrecord.Hooks[0] = activitycheckinrecordMixinHooks2[0]
+	activitycheckinrecordMixinInters2 := activitycheckinrecordMixin[2].Interceptors()
+	activitycheckinrecordInters := schema.ActivityCheckinRecord{}.Interceptors()
+	activitycheckinrecord.Interceptors[0] = activitycheckinrecordMixinInters2[0]
+	activitycheckinrecord.Interceptors[1] = activitycheckinrecordInters[0]
+	activitycheckinrecordMixinFields1 := activitycheckinrecordMixin[1].Fields()
+	_ = activitycheckinrecordMixinFields1
+	activitycheckinrecordMixinFields2 := activitycheckinrecordMixin[2].Fields()
+	_ = activitycheckinrecordMixinFields2
+	activitycheckinrecordFields := schema.ActivityCheckinRecord{}.Fields()
+	_ = activitycheckinrecordFields
+	// activitycheckinrecordDescCreatedAt is the schema descriptor for created_at field.
+	activitycheckinrecordDescCreatedAt := activitycheckinrecordMixinFields1[0].Descriptor()
+	// activitycheckinrecord.DefaultCreatedAt holds the default value on creation for the created_at field.
+	activitycheckinrecord.DefaultCreatedAt = activitycheckinrecordDescCreatedAt.Default.(func() time.Time)
+	// activitycheckinrecordDescUpdatedAt is the schema descriptor for updated_at field.
+	activitycheckinrecordDescUpdatedAt := activitycheckinrecordMixinFields1[1].Descriptor()
+	// activitycheckinrecord.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	activitycheckinrecord.DefaultUpdatedAt = activitycheckinrecordDescUpdatedAt.Default.(func() time.Time)
+	// activitycheckinrecord.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	activitycheckinrecord.UpdateDefaultUpdatedAt = activitycheckinrecordDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// activitycheckinrecordDescOperatorCode is the schema descriptor for operator_code field.
+	activitycheckinrecordDescOperatorCode := activitycheckinrecordMixinFields2[0].Descriptor()
+	// activitycheckinrecord.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	activitycheckinrecord.OperatorCodeValidator = func() func(string) error {
+		validators := activitycheckinrecordDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activitycheckinrecordDescMemberCode is the schema descriptor for member_code field.
+	activitycheckinrecordDescMemberCode := activitycheckinrecordFields[1].Descriptor()
+	// activitycheckinrecord.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activitycheckinrecord.MemberCodeValidator = func() func(string) error {
+		validators := activitycheckinrecordDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activitycheckinrecordDescMemberID is the schema descriptor for member_id field.
+	activitycheckinrecordDescMemberID := activitycheckinrecordFields[2].Descriptor()
+	// activitycheckinrecord.DefaultMemberID holds the default value on creation for the member_id field.
+	activitycheckinrecord.DefaultMemberID = activitycheckinrecordDescMemberID.Default.(int64)
+	// activitycheckinrecordDescAgentID is the schema descriptor for agent_id field.
+	activitycheckinrecordDescAgentID := activitycheckinrecordFields[3].Descriptor()
+	// activitycheckinrecord.DefaultAgentID holds the default value on creation for the agent_id field.
+	activitycheckinrecord.DefaultAgentID = activitycheckinrecordDescAgentID.Default.(int64)
+	// activitycheckinrecordDescCalendarDay is the schema descriptor for calendar_day field.
+	activitycheckinrecordDescCalendarDay := activitycheckinrecordFields[4].Descriptor()
+	// activitycheckinrecord.CalendarDayValidator is a validator for the "calendar_day" field. It is called by the builders before save.
+	activitycheckinrecord.CalendarDayValidator = func() func(string) error {
+		validators := activitycheckinrecordDescCalendarDay.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(calendar_day string) error {
+			for _, fn := range fns {
+				if err := fn(calendar_day); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activitycheckinrecordDescCycleRound is the schema descriptor for cycle_round field.
+	activitycheckinrecordDescCycleRound := activitycheckinrecordFields[5].Descriptor()
+	// activitycheckinrecord.DefaultCycleRound holds the default value on creation for the cycle_round field.
+	activitycheckinrecord.DefaultCycleRound = activitycheckinrecordDescCycleRound.Default.(int)
+	// activitycheckinrecord.CycleRoundValidator is a validator for the "cycle_round" field. It is called by the builders before save.
+	activitycheckinrecord.CycleRoundValidator = activitycheckinrecordDescCycleRound.Validators[0].(func(int) error)
+	// activitycheckinrecordDescDayOfCycle is the schema descriptor for day_of_cycle field.
+	activitycheckinrecordDescDayOfCycle := activitycheckinrecordFields[6].Descriptor()
+	// activitycheckinrecord.DefaultDayOfCycle holds the default value on creation for the day_of_cycle field.
+	activitycheckinrecord.DefaultDayOfCycle = activitycheckinrecordDescDayOfCycle.Default.(int)
+	// activitycheckinrecord.DayOfCycleValidator is a validator for the "day_of_cycle" field. It is called by the builders before save.
+	activitycheckinrecord.DayOfCycleValidator = activitycheckinrecordDescDayOfCycle.Validators[0].(func(int) error)
+	// activitycheckinrecordDescConsecutiveStreak is the schema descriptor for consecutive_streak field.
+	activitycheckinrecordDescConsecutiveStreak := activitycheckinrecordFields[7].Descriptor()
+	// activitycheckinrecord.DefaultConsecutiveStreak holds the default value on creation for the consecutive_streak field.
+	activitycheckinrecord.DefaultConsecutiveStreak = activitycheckinrecordDescConsecutiveStreak.Default.(int)
+	// activitycheckinrecord.ConsecutiveStreakValidator is a validator for the "consecutive_streak" field. It is called by the builders before save.
+	activitycheckinrecord.ConsecutiveStreakValidator = activitycheckinrecordDescConsecutiveStreak.Validators[0].(func(int) error)
+	// activitycheckinrecordDescCumulativeCount is the schema descriptor for cumulative_count field.
+	activitycheckinrecordDescCumulativeCount := activitycheckinrecordFields[8].Descriptor()
+	// activitycheckinrecord.DefaultCumulativeCount holds the default value on creation for the cumulative_count field.
+	activitycheckinrecord.DefaultCumulativeCount = activitycheckinrecordDescCumulativeCount.Default.(int)
+	// activitycheckinrecord.CumulativeCountValidator is a validator for the "cumulative_count" field. It is called by the builders before save.
+	activitycheckinrecord.CumulativeCountValidator = activitycheckinrecordDescCumulativeCount.Validators[0].(func(int) error)
+	// activitycheckinrecordDescSignedAt is the schema descriptor for signed_at field.
+	activitycheckinrecordDescSignedAt := activitycheckinrecordFields[9].Descriptor()
+	// activitycheckinrecord.DefaultSignedAt holds the default value on creation for the signed_at field.
+	activitycheckinrecord.DefaultSignedAt = activitycheckinrecordDescSignedAt.Default.(func() time.Time)
+	// activitycheckinrecordDescOrderNo is the schema descriptor for order_no field.
+	activitycheckinrecordDescOrderNo := activitycheckinrecordFields[10].Descriptor()
+	// activitycheckinrecord.DefaultOrderNo holds the default value on creation for the order_no field.
+	activitycheckinrecord.DefaultOrderNo = activitycheckinrecordDescOrderNo.Default.(string)
+	// activitycheckinrecord.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
+	activitycheckinrecord.OrderNoValidator = activitycheckinrecordDescOrderNo.Validators[0].(func(string) error)
+	// activitycheckinrecordDescStatus is the schema descriptor for status field.
+	activitycheckinrecordDescStatus := activitycheckinrecordFields[11].Descriptor()
+	// activitycheckinrecord.DefaultStatus holds the default value on creation for the status field.
+	activitycheckinrecord.DefaultStatus = activitycheckinrecordDescStatus.Default.(int16)
 	activityi18nMixin := schema.ActivityI18n{}.Mixin()
 	activityi18nMixinHooks2 := activityi18nMixin[2].Hooks()
 	activityi18n.Hooks[0] = activityi18nMixinHooks2[0]
@@ -366,6 +508,24 @@ func init() {
 			return nil
 		}
 	}()
+	// activityorderDescMemberCode is the schema descriptor for member_code field.
+	activityorderDescMemberCode := activityorderFields[1].Descriptor()
+	// activityorder.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activityorder.MemberCodeValidator = func() func(string) error {
+		validators := activityorderDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// activityorderDescAgentID is the schema descriptor for agent_id field.
 	activityorderDescAgentID := activityorderFields[2].Descriptor()
 	// activityorder.DefaultAgentID holds the default value on creation for the agent_id field.
@@ -402,44 +562,52 @@ func init() {
 	activityorderDescAuditStatus := activityorderFields[10].Descriptor()
 	// activityorder.DefaultAuditStatus holds the default value on creation for the audit_status field.
 	activityorder.DefaultAuditStatus = activityorderDescAuditStatus.Default.(int)
+	// activityorderDescPayoutStatus is the schema descriptor for payout_status field.
+	activityorderDescPayoutStatus := activityorderFields[11].Descriptor()
+	// activityorder.DefaultPayoutStatus holds the default value on creation for the payout_status field.
+	activityorder.DefaultPayoutStatus = activityorderDescPayoutStatus.Default.(int)
 	// activityorderDescApproverUID is the schema descriptor for approver_uid field.
-	activityorderDescApproverUID := activityorderFields[12].Descriptor()
+	activityorderDescApproverUID := activityorderFields[13].Descriptor()
 	// activityorder.DefaultApproverUID holds the default value on creation for the approver_uid field.
 	activityorder.DefaultApproverUID = activityorderDescApproverUID.Default.(int64)
 	// activityorderDescRewardsTotal is the schema descriptor for rewards_total field.
-	activityorderDescRewardsTotal := activityorderFields[13].Descriptor()
+	activityorderDescRewardsTotal := activityorderFields[14].Descriptor()
 	// activityorder.DefaultRewardsTotal holds the default value on creation for the rewards_total field.
 	activityorder.DefaultRewardsTotal = activityorderDescRewardsTotal.Default.(int64)
 	// activityorder.RewardsTotalValidator is a validator for the "rewards_total" field. It is called by the builders before save.
 	activityorder.RewardsTotalValidator = activityorderDescRewardsTotal.Validators[0].(func(int64) error)
 	// activityorderDescPayoutMode is the schema descriptor for payout_mode field.
-	activityorderDescPayoutMode := activityorderFields[14].Descriptor()
+	activityorderDescPayoutMode := activityorderFields[15].Descriptor()
 	// activityorder.DefaultPayoutMode holds the default value on creation for the payout_mode field.
 	activityorder.DefaultPayoutMode = activityorderDescPayoutMode.Default.(int)
 	// activityorderDescPayoutTiming is the schema descriptor for payout_timing field.
-	activityorderDescPayoutTiming := activityorderFields[15].Descriptor()
+	activityorderDescPayoutTiming := activityorderFields[16].Descriptor()
 	// activityorder.DefaultPayoutTiming holds the default value on creation for the payout_timing field.
 	activityorder.DefaultPayoutTiming = activityorderDescPayoutTiming.Default.(int)
+	// activityorderDescClaimType is the schema descriptor for claim_type field.
+	activityorderDescClaimType := activityorderFields[19].Descriptor()
+	// activityorder.DefaultClaimType holds the default value on creation for the claim_type field.
+	activityorder.DefaultClaimType = activityorderDescClaimType.Default.(int)
 	// activityorderDescRemark is the schema descriptor for remark field.
-	activityorderDescRemark := activityorderFields[18].Descriptor()
+	activityorderDescRemark := activityorderFields[20].Descriptor()
 	// activityorder.DefaultRemark holds the default value on creation for the remark field.
 	activityorder.DefaultRemark = activityorderDescRemark.Default.(string)
 	// activityorder.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
 	activityorder.RemarkValidator = activityorderDescRemark.Validators[0].(func(string) error)
 	// activityorderDescVersion is the schema descriptor for version field.
-	activityorderDescVersion := activityorderFields[19].Descriptor()
+	activityorderDescVersion := activityorderFields[21].Descriptor()
 	// activityorder.DefaultVersion holds the default value on creation for the version field.
 	activityorder.DefaultVersion = activityorderDescVersion.Default.(int)
 	// activityorder.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	activityorder.VersionValidator = activityorderDescVersion.Validators[0].(func(int) error)
 	// activityorderDescSubOrderCount is the schema descriptor for sub_order_count field.
-	activityorderDescSubOrderCount := activityorderFields[20].Descriptor()
+	activityorderDescSubOrderCount := activityorderFields[22].Descriptor()
 	// activityorder.DefaultSubOrderCount holds the default value on creation for the sub_order_count field.
 	activityorder.DefaultSubOrderCount = activityorderDescSubOrderCount.Default.(int)
 	// activityorder.SubOrderCountValidator is a validator for the "sub_order_count" field. It is called by the builders before save.
 	activityorder.SubOrderCountValidator = activityorderDescSubOrderCount.Validators[0].(func(int) error)
 	// activityorderDescChannelSource is the schema descriptor for channel_source field.
-	activityorderDescChannelSource := activityorderFields[22].Descriptor()
+	activityorderDescChannelSource := activityorderFields[24].Descriptor()
 	// activityorder.DefaultChannelSource holds the default value on creation for the channel_source field.
 	activityorder.DefaultChannelSource = activityorderDescChannelSource.Default.(int)
 	activityorderitemMixin := schema.ActivityOrderItem{}.Mixin()
@@ -477,6 +645,24 @@ func init() {
 		return func(operator_code string) error {
 			for _, fn := range fns {
 				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activityorderitemDescMemberCode is the schema descriptor for member_code field.
+	activityorderitemDescMemberCode := activityorderitemFields[1].Descriptor()
+	// activityorderitem.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activityorderitem.MemberCodeValidator = func() func(string) error {
+		validators := activityorderitemDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
 					return err
 				}
 			}
@@ -552,6 +738,24 @@ func init() {
 		return func(operator_code string) error {
 			for _, fn := range fns {
 				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activitypayoutscheduleDescMemberCode is the schema descriptor for member_code field.
+	activitypayoutscheduleDescMemberCode := activitypayoutscheduleFields[2].Descriptor()
+	// activitypayoutschedule.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activitypayoutschedule.MemberCodeValidator = func() func(string) error {
+		validators := activitypayoutscheduleDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
 					return err
 				}
 			}
@@ -698,6 +902,24 @@ func init() {
 			return nil
 		}
 	}()
+	// activitystatsclaimerDescMemberCode is the schema descriptor for member_code field.
+	activitystatsclaimerDescMemberCode := activitystatsclaimerFields[1].Descriptor()
+	// activitystatsclaimer.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activitystatsclaimer.MemberCodeValidator = func() func(string) error {
+		validators := activitystatsclaimerDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	activitystatsorderMixin := schema.ActivityStatsOrder{}.Mixin()
 	activitystatsorderMixinHooks2 := activitystatsorderMixin[2].Hooks()
 	activitystatsorder.Hooks[0] = activitystatsorderMixinHooks2[0]
@@ -733,6 +955,24 @@ func init() {
 		return func(operator_code string) error {
 			for _, fn := range fns {
 				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activitystatsorderDescMemberCode is the schema descriptor for member_code field.
+	activitystatsorderDescMemberCode := activitystatsorderFields[2].Descriptor()
+	// activitystatsorder.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activitystatsorder.MemberCodeValidator = func() func(string) error {
+		validators := activitystatsorderDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
 					return err
 				}
 			}
@@ -780,6 +1020,24 @@ func init() {
 		return func(operator_code string) error {
 			for _, fn := range fns {
 				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activitywheelchancebalanceDescMemberCode is the schema descriptor for member_code field.
+	activitywheelchancebalanceDescMemberCode := activitywheelchancebalanceFields[1].Descriptor()
+	// activitywheelchancebalance.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activitywheelchancebalance.MemberCodeValidator = func() func(string) error {
+		validators := activitywheelchancebalanceDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
 					return err
 				}
 			}
@@ -835,6 +1093,24 @@ func init() {
 			return nil
 		}
 	}()
+	// activitywheelchancegrantDescMemberCode is the schema descriptor for member_code field.
+	activitywheelchancegrantDescMemberCode := activitywheelchancegrantFields[1].Descriptor()
+	// activitywheelchancegrant.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activitywheelchancegrant.MemberCodeValidator = func() func(string) error {
+		validators := activitywheelchancegrantDescMemberCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_code string) error {
+			for _, fn := range fns {
+				if err := fn(member_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// activitywheelchancegrantDescRound is the schema descriptor for round field.
 	activitywheelchancegrantDescRound := activitywheelchancegrantFields[2].Descriptor()
 	// activitywheelchancegrant.DefaultRound holds the default value on creation for the round field.
@@ -861,99 +1137,6 @@ func init() {
 	activitywheelchancegrant.DefaultIdempotencyKey = activitywheelchancegrantDescIdempotencyKey.Default.(string)
 	// activitywheelchancegrant.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
 	activitywheelchancegrant.IdempotencyKeyValidator = activitywheelchancegrantDescIdempotencyKey.Validators[0].(func(string) error)
-	eventinboxMixin := schema.EventInbox{}.Mixin()
-	eventinboxMixinHooks1 := eventinboxMixin[1].Hooks()
-	eventinbox.Hooks[0] = eventinboxMixinHooks1[0]
-	eventinboxMixinInters1 := eventinboxMixin[1].Interceptors()
-	eventinbox.Interceptors[0] = eventinboxMixinInters1[0]
-	eventinboxMixinFields1 := eventinboxMixin[1].Fields()
-	_ = eventinboxMixinFields1
-	eventinboxFields := schema.EventInbox{}.Fields()
-	_ = eventinboxFields
-	// eventinboxDescOperatorCode is the schema descriptor for operator_code field.
-	eventinboxDescOperatorCode := eventinboxMixinFields1[0].Descriptor()
-	// eventinbox.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
-	eventinbox.OperatorCodeValidator = func() func(string) error {
-		validators := eventinboxDescOperatorCode.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(operator_code string) error {
-			for _, fn := range fns {
-				if err := fn(operator_code); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// eventinboxDescKafkaID is the schema descriptor for kafka_id field.
-	eventinboxDescKafkaID := eventinboxFields[0].Descriptor()
-	// eventinbox.KafkaIDValidator is a validator for the "kafka_id" field. It is called by the builders before save.
-	eventinbox.KafkaIDValidator = func() func(string) error {
-		validators := eventinboxDescKafkaID.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(kafka_id string) error {
-			for _, fn := range fns {
-				if err := fn(kafka_id); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// eventinboxDescMsgValue is the schema descriptor for msg_value field.
-	eventinboxDescMsgValue := eventinboxFields[1].Descriptor()
-	// eventinbox.DefaultMsgValue holds the default value on creation for the msg_value field.
-	eventinbox.DefaultMsgValue = eventinboxDescMsgValue.Default.(string)
-	// eventinboxDescGroup is the schema descriptor for group field.
-	eventinboxDescGroup := eventinboxFields[2].Descriptor()
-	// eventinbox.GroupValidator is a validator for the "group" field. It is called by the builders before save.
-	eventinbox.GroupValidator = func() func(string) error {
-		validators := eventinboxDescGroup.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(group string) error {
-			for _, fn := range fns {
-				if err := fn(group); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// eventinboxDescTopic is the schema descriptor for topic field.
-	eventinboxDescTopic := eventinboxFields[3].Descriptor()
-	// eventinbox.TopicValidator is a validator for the "topic" field. It is called by the builders before save.
-	eventinbox.TopicValidator = func() func(string) error {
-		validators := eventinboxDescTopic.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(topic string) error {
-			for _, fn := range fns {
-				if err := fn(topic); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
-	// eventinboxDescOffset is the schema descriptor for offset field.
-	eventinboxDescOffset := eventinboxFields[4].Descriptor()
-	// eventinbox.DefaultOffset holds the default value on creation for the offset field.
-	eventinbox.DefaultOffset = eventinboxDescOffset.Default.(int64)
-	// eventinboxDescPartition is the schema descriptor for partition field.
-	eventinboxDescPartition := eventinboxFields[5].Descriptor()
-	// eventinbox.DefaultPartition holds the default value on creation for the partition field.
-	eventinbox.DefaultPartition = eventinboxDescPartition.Default.(int64)
 	membertaskrewardMixin := schema.MemberTaskReward{}.Mixin()
 	membertaskrewardMixinHooks2 := membertaskrewardMixin[2].Hooks()
 	membertaskreward.Hooks[0] = membertaskrewardMixinHooks2[0]
@@ -993,8 +1176,26 @@ func init() {
 			return nil
 		}
 	}()
+	// membertaskrewardDescMemberGlobalID is the schema descriptor for member_global_id field.
+	membertaskrewardDescMemberGlobalID := membertaskrewardFields[0].Descriptor()
+	// membertaskreward.MemberGlobalIDValidator is a validator for the "member_global_id" field. It is called by the builders before save.
+	membertaskreward.MemberGlobalIDValidator = func() func(string) error {
+		validators := membertaskrewardDescMemberGlobalID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(member_global_id string) error {
+			for _, fn := range fns {
+				if err := fn(member_global_id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// membertaskrewardDescTaskCode is the schema descriptor for task_code field.
-	membertaskrewardDescTaskCode := membertaskrewardFields[1].Descriptor()
+	membertaskrewardDescTaskCode := membertaskrewardFields[2].Descriptor()
 	// membertaskreward.TaskCodeValidator is a validator for the "task_code" field. It is called by the builders before save.
 	membertaskreward.TaskCodeValidator = func() func(string) error {
 		validators := membertaskrewardDescTaskCode.Validators
@@ -1012,11 +1213,11 @@ func init() {
 		}
 	}()
 	// membertaskrewardDescKafkaID is the schema descriptor for kafka_id field.
-	membertaskrewardDescKafkaID := membertaskrewardFields[2].Descriptor()
+	membertaskrewardDescKafkaID := membertaskrewardFields[3].Descriptor()
 	// membertaskreward.KafkaIDValidator is a validator for the "kafka_id" field. It is called by the builders before save.
 	membertaskreward.KafkaIDValidator = membertaskrewardDescKafkaID.Validators[0].(func(string) error)
 	// membertaskrewardDescCategory is the schema descriptor for category field.
-	membertaskrewardDescCategory := membertaskrewardFields[3].Descriptor()
+	membertaskrewardDescCategory := membertaskrewardFields[4].Descriptor()
 	// membertaskreward.CategoryValidator is a validator for the "category" field. It is called by the builders before save.
 	membertaskreward.CategoryValidator = func() func(string) error {
 		validators := membertaskrewardDescCategory.Validators
@@ -1034,7 +1235,7 @@ func init() {
 		}
 	}()
 	// membertaskrewardDescPeriodKey is the schema descriptor for period_key field.
-	membertaskrewardDescPeriodKey := membertaskrewardFields[4].Descriptor()
+	membertaskrewardDescPeriodKey := membertaskrewardFields[5].Descriptor()
 	// membertaskreward.PeriodKeyValidator is a validator for the "period_key" field. It is called by the builders before save.
 	membertaskreward.PeriodKeyValidator = func() func(string) error {
 		validators := membertaskrewardDescPeriodKey.Validators
@@ -1052,7 +1253,7 @@ func init() {
 		}
 	}()
 	// membertaskrewardDescPayoutMode is the schema descriptor for payout_mode field.
-	membertaskrewardDescPayoutMode := membertaskrewardFields[5].Descriptor()
+	membertaskrewardDescPayoutMode := membertaskrewardFields[6].Descriptor()
 	// membertaskreward.PayoutModeValidator is a validator for the "payout_mode" field. It is called by the builders before save.
 	membertaskreward.PayoutModeValidator = func() func(string) error {
 		validators := membertaskrewardDescPayoutMode.Validators
@@ -1070,11 +1271,15 @@ func init() {
 		}
 	}()
 	// membertaskrewardDescAmount is the schema descriptor for amount field.
-	membertaskrewardDescAmount := membertaskrewardFields[6].Descriptor()
+	membertaskrewardDescAmount := membertaskrewardFields[7].Descriptor()
 	// membertaskreward.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
 	membertaskreward.AmountValidator = membertaskrewardDescAmount.Validators[0].(func(int64) error)
+	// membertaskrewardDescRejectReason is the schema descriptor for reject_reason field.
+	membertaskrewardDescRejectReason := membertaskrewardFields[9].Descriptor()
+	// membertaskreward.RejectReasonValidator is a validator for the "reject_reason" field. It is called by the builders before save.
+	membertaskreward.RejectReasonValidator = membertaskrewardDescRejectReason.Validators[0].(func(string) error)
 	// membertaskrewardDescOrderNo is the schema descriptor for order_no field.
-	membertaskrewardDescOrderNo := membertaskrewardFields[8].Descriptor()
+	membertaskrewardDescOrderNo := membertaskrewardFields[10].Descriptor()
 	// membertaskreward.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
 	membertaskreward.OrderNoValidator = func() func(string) error {
 		validators := membertaskrewardDescOrderNo.Validators
@@ -1092,19 +1297,19 @@ func init() {
 		}
 	}()
 	// membertaskrewardDescWalletTransactionID is the schema descriptor for wallet_transaction_id field.
-	membertaskrewardDescWalletTransactionID := membertaskrewardFields[9].Descriptor()
+	membertaskrewardDescWalletTransactionID := membertaskrewardFields[11].Descriptor()
 	// membertaskreward.WalletTransactionIDValidator is a validator for the "wallet_transaction_id" field. It is called by the builders before save.
 	membertaskreward.WalletTransactionIDValidator = membertaskrewardDescWalletTransactionID.Validators[0].(func(string) error)
 	// membertaskrewardDescDeviceID is the schema descriptor for device_id field.
-	membertaskrewardDescDeviceID := membertaskrewardFields[10].Descriptor()
+	membertaskrewardDescDeviceID := membertaskrewardFields[12].Descriptor()
 	// membertaskreward.DeviceIDValidator is a validator for the "device_id" field. It is called by the builders before save.
 	membertaskreward.DeviceIDValidator = membertaskrewardDescDeviceID.Validators[0].(func(string) error)
 	// membertaskrewardDescWalletID is the schema descriptor for wallet_id field.
-	membertaskrewardDescWalletID := membertaskrewardFields[11].Descriptor()
+	membertaskrewardDescWalletID := membertaskrewardFields[13].Descriptor()
 	// membertaskreward.WalletIDValidator is a validator for the "wallet_id" field. It is called by the builders before save.
 	membertaskreward.WalletIDValidator = membertaskrewardDescWalletID.Validators[0].(func(string) error)
 	// membertaskrewardDescClaimIP is the schema descriptor for claim_ip field.
-	membertaskrewardDescClaimIP := membertaskrewardFields[12].Descriptor()
+	membertaskrewardDescClaimIP := membertaskrewardFields[14].Descriptor()
 	// membertaskreward.ClaimIPValidator is a validator for the "claim_ip" field. It is called by the builders before save.
 	membertaskreward.ClaimIPValidator = membertaskrewardDescClaimIP.Validators[0].(func(string) error)
 	taskconfigMixin := schema.TaskConfig{}.Mixin()
@@ -1246,6 +1451,93 @@ func init() {
 	taskconfigDescSort := taskconfigFields[11].Descriptor()
 	// taskconfig.DefaultSort holds the default value on creation for the sort field.
 	taskconfig.DefaultSort = taskconfigDescSort.Default.(int64)
+	// taskconfigDescUserCode is the schema descriptor for user_code field.
+	taskconfigDescUserCode := taskconfigFields[12].Descriptor()
+	// taskconfig.DefaultUserCode holds the default value on creation for the user_code field.
+	taskconfig.DefaultUserCode = taskconfigDescUserCode.Default.(string)
+	// taskconfig.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	taskconfig.UserCodeValidator = taskconfigDescUserCode.Validators[0].(func(string) error)
+	// taskconfigDescUserName is the schema descriptor for user_name field.
+	taskconfigDescUserName := taskconfigFields[13].Descriptor()
+	// taskconfig.DefaultUserName holds the default value on creation for the user_name field.
+	taskconfig.DefaultUserName = taskconfigDescUserName.Default.(string)
+	// taskconfig.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	taskconfig.UserNameValidator = taskconfigDescUserName.Validators[0].(func(string) error)
+	taskglobalconfigMixin := schema.TaskGlobalConfig{}.Mixin()
+	taskglobalconfigMixinHooks2 := taskglobalconfigMixin[2].Hooks()
+	taskglobalconfig.Hooks[0] = taskglobalconfigMixinHooks2[0]
+	taskglobalconfigMixinInters2 := taskglobalconfigMixin[2].Interceptors()
+	taskglobalconfig.Interceptors[0] = taskglobalconfigMixinInters2[0]
+	taskglobalconfigMixinFields1 := taskglobalconfigMixin[1].Fields()
+	_ = taskglobalconfigMixinFields1
+	taskglobalconfigMixinFields2 := taskglobalconfigMixin[2].Fields()
+	_ = taskglobalconfigMixinFields2
+	taskglobalconfigFields := schema.TaskGlobalConfig{}.Fields()
+	_ = taskglobalconfigFields
+	// taskglobalconfigDescCreatedAt is the schema descriptor for created_at field.
+	taskglobalconfigDescCreatedAt := taskglobalconfigMixinFields1[0].Descriptor()
+	// taskglobalconfig.DefaultCreatedAt holds the default value on creation for the created_at field.
+	taskglobalconfig.DefaultCreatedAt = taskglobalconfigDescCreatedAt.Default.(func() time.Time)
+	// taskglobalconfigDescUpdatedAt is the schema descriptor for updated_at field.
+	taskglobalconfigDescUpdatedAt := taskglobalconfigMixinFields1[1].Descriptor()
+	// taskglobalconfig.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	taskglobalconfig.DefaultUpdatedAt = taskglobalconfigDescUpdatedAt.Default.(func() time.Time)
+	// taskglobalconfig.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	taskglobalconfig.UpdateDefaultUpdatedAt = taskglobalconfigDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// taskglobalconfigDescOperatorCode is the schema descriptor for operator_code field.
+	taskglobalconfigDescOperatorCode := taskglobalconfigMixinFields2[0].Descriptor()
+	// taskglobalconfig.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	taskglobalconfig.OperatorCodeValidator = func() func(string) error {
+		validators := taskglobalconfigDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// taskglobalconfigDescAutoLevelIds is the schema descriptor for auto_level_ids field.
+	taskglobalconfigDescAutoLevelIds := taskglobalconfigFields[0].Descriptor()
+	// taskglobalconfig.DefaultAutoLevelIds holds the default value on creation for the auto_level_ids field.
+	taskglobalconfig.DefaultAutoLevelIds = taskglobalconfigDescAutoLevelIds.Default.([]int64)
+	// taskglobalconfigDescFixedLevelIds is the schema descriptor for fixed_level_ids field.
+	taskglobalconfigDescFixedLevelIds := taskglobalconfigFields[1].Descriptor()
+	// taskglobalconfig.DefaultFixedLevelIds holds the default value on creation for the fixed_level_ids field.
+	taskglobalconfig.DefaultFixedLevelIds = taskglobalconfigDescFixedLevelIds.Default.([]int64)
+	// taskglobalconfigDescTurnoverMultiple is the schema descriptor for turnover_multiple field.
+	taskglobalconfigDescTurnoverMultiple := taskglobalconfigFields[2].Descriptor()
+	// taskglobalconfig.DefaultTurnoverMultiple holds the default value on creation for the turnover_multiple field.
+	taskglobalconfig.DefaultTurnoverMultiple = taskglobalconfigDescTurnoverMultiple.Default.(int)
+	// taskglobalconfigDescClientTypes is the schema descriptor for client_types field.
+	taskglobalconfigDescClientTypes := taskglobalconfigFields[3].Descriptor()
+	// taskglobalconfig.DefaultClientTypes holds the default value on creation for the client_types field.
+	taskglobalconfig.DefaultClientTypes = taskglobalconfigDescClientTypes.Default.([]int64)
+	// taskglobalconfigDescLimitDevice is the schema descriptor for limit_device field.
+	taskglobalconfigDescLimitDevice := taskglobalconfigFields[4].Descriptor()
+	// taskglobalconfig.DefaultLimitDevice holds the default value on creation for the limit_device field.
+	taskglobalconfig.DefaultLimitDevice = taskglobalconfigDescLimitDevice.Default.(bool)
+	// taskglobalconfigDescStatus is the schema descriptor for status field.
+	taskglobalconfigDescStatus := taskglobalconfigFields[6].Descriptor()
+	// taskglobalconfig.DefaultStatus holds the default value on creation for the status field.
+	taskglobalconfig.DefaultStatus = taskglobalconfigDescStatus.Default.(bool)
+	// taskglobalconfigDescTimezone is the schema descriptor for timezone field.
+	taskglobalconfigDescTimezone := taskglobalconfigFields[7].Descriptor()
+	// taskglobalconfig.DefaultTimezone holds the default value on creation for the timezone field.
+	taskglobalconfig.DefaultTimezone = taskglobalconfigDescTimezone.Default.(string)
+	// taskglobalconfig.TimezoneValidator is a validator for the "timezone" field. It is called by the builders before save.
+	taskglobalconfig.TimezoneValidator = taskglobalconfigDescTimezone.Validators[0].(func(string) error)
+	// taskglobalconfigDescCurrencyCode is the schema descriptor for currency_code field.
+	taskglobalconfigDescCurrencyCode := taskglobalconfigFields[8].Descriptor()
+	// taskglobalconfig.DefaultCurrencyCode holds the default value on creation for the currency_code field.
+	taskglobalconfig.DefaultCurrencyCode = taskglobalconfigDescCurrencyCode.Default.(string)
+	// taskglobalconfig.CurrencyCodeValidator is a validator for the "currency_code" field. It is called by the builders before save.
+	taskglobalconfig.CurrencyCodeValidator = taskglobalconfigDescCurrencyCode.Validators[0].(func(string) error)
 }
 
 const (

@@ -2,12 +2,14 @@ package utils
 
 import (
 	"crypto/rand"
+	"encoding/json"
 	"fmt"
 	"math/big"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+	"oa.98ent.com/p9/common/xkafka/payload"
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/task/constants"
 	"oa.98ent.com/p9/operator-activity/task/types"
@@ -34,6 +36,33 @@ func CalculatePeriodKey(config *ent.TaskConfig, occurredAt time.Time) string {
 	}
 }
 
+func CalculateCategoryCacheDuration(category string) time.Duration {
+	switch category {
+	case constants.TaskCategoryDaily:
+		return 24 * time.Hour
+	case constants.TaskCategoryWeekly:
+		return 7 * 24 * time.Hour
+	default:
+		return 0
+	}
+}
+
+// 设备类型转换
+func DeviceTypeToString(deviceType int64) string {
+	switch deviceType {
+	case 1:
+		return payload.DeviceTypePC
+	case 2:
+		return payload.DeviceTypeMobile
+	case 3:
+		return payload.DeviceTypeAndroid
+	case 4:
+		return payload.DeviceTypeiOS
+	default:
+		return "UNKNOWN"
+	}
+}
+
 func RandomStr() string {
 	const digits = "0123456789"
 
@@ -53,6 +82,10 @@ func FieldKey(event *types.Event, periodKey string) string {
 	return fmt.Sprintf("%s:%s:%d:%s", event.OperatorCode, event.EventType, event.MemberID, periodKey)
 }
 
+func FieldKeyByUdid(event *types.Event, periodKey string) string {
+	return fmt.Sprintf("%s:%s:%s:%s", event.OperatorCode, event.EventType, event.Udid, periodKey)
+}
+
 // ========== 批次处理相关工具函数 ==========
 
 // GenerateBatchID 生成批次 ID
@@ -63,7 +96,7 @@ func FieldKey(event *types.Event, periodKey string) string {
 func GenerateBatchID() *types.BatchID {
 	return &types.BatchID{
 		TimeWindow: time.Now().Format(constants.BatchTimeWindowFormat),
-		Sequence:   0,  // 不使用序号
+		Sequence:   0, // 不使用序号
 	}
 }
 
@@ -81,7 +114,7 @@ func ParseBatchIDFromString(s string) (*types.BatchID, error) {
 
 	return &types.BatchID{
 		TimeWindow: s,
-		Sequence:   0,  // 不使用序号
+		Sequence:   0, // 不使用序号
 	}, nil
 }
 
@@ -134,4 +167,9 @@ func ExtractBatchIDFromKey(key string) string {
 	}
 	// 取最后一部分 timeWindow
 	return parts[len(parts)-1]
+}
+
+func JSON(data interface{}) string {
+	bytes, _ := json.Marshal(data)
+	return string(bytes)
 }

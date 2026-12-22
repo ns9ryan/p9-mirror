@@ -7,6 +7,8 @@ import (
 
 	"oa.98ent.com/p9/operator-activity/modules/activity/pipeline"
 	"oa.98ent.com/p9/operator-activity/modules/activity/types"
+
+	"github.com/zeromicro/go-zero/core/logx"
 )
 
 // DepositCalculator 充值指标
@@ -20,30 +22,43 @@ type DepositCalculator struct {
 func (c *DepositCalculator) CalcMetric(ctx context.Context, activity *types.Activity, evt types.ActivityEvent) (*types.TriggerMetric, error) {
 	switch activity.Settings.DepositRewardType {
 	case types.DepositFirst:
-		return &types.TriggerMetric{
+		metric := &types.TriggerMetric{
 			DepositCount:      evt.GetDepositCount(),
 			DepositAmount:     evt.GetAmount(),
 			CumulativeDeposit: evt.GetAmount(),
-		}, nil
+		}
+		logx.Debugf("[activity][metric][deposit] 充值指标 reward_type=%d count=%d amount=%d cumulative=%d",
+			activity.Settings.DepositRewardType, metric.DepositCount, metric.DepositAmount, metric.CumulativeDeposit)
+		return metric, nil
 	case types.DepositSecond:
-		return &types.TriggerMetric{
+		metric := &types.TriggerMetric{
 			DepositCount:      evt.GetDepositCount(),
 			DepositAmount:     evt.GetAmount(),
 			CumulativeDeposit: evt.GetAmount(),
-		}, nil
+		}
+		logx.Debugf("[activity][metric][deposit] 充值指标 reward_type=%d count=%d amount=%d cumulative=%d",
+			activity.Settings.DepositRewardType, metric.DepositCount, metric.DepositAmount, metric.CumulativeDeposit)
+		return metric, nil
 	}
 
-	_, window, _ := c.Cycle.CurrentRound(activity, evt.GetEventTime())
+	_, window, ok := c.Cycle.CurrentRound(activity, evt.GetEventTime())
+	if !ok {
+		logx.Infof("[activity][metric][deposit] CurrentRound 无效 activity_id=%d member_id=%d", activity.ID, evt.GetMemberID())
+		return nil, fmt.Errorf("deposit metric: current round out of range activity=%d", activity.ID)
+	}
 
 	count, cumulative, err := c.windowStats(ctx, activity, evt, window)
 	if err != nil {
 		return nil, err
 	}
-	return &types.TriggerMetric{
+	metric := &types.TriggerMetric{
 		DepositCount:      count,
 		DepositAmount:     evt.GetAmount(),
 		CumulativeDeposit: cumulative,
-	}, nil
+	}
+	logx.Debugf("[activity][metric][deposit] 充值指标 reward_type=%d count=%d amount=%d cumulative=%d",
+		activity.Settings.DepositRewardType, metric.DepositCount, metric.DepositAmount, metric.CumulativeDeposit)
+	return metric, nil
 }
 
 func (c *DepositCalculator) windowStats(
@@ -53,15 +68,11 @@ func (c *DepositCalculator) windowStats(
 	window types.TimeWindow,
 ) (count int, cumulative int64, err error) {
 	load := func(ctx context.Context) (int, int64, error) {
-		n, err := c.Store.CountApprovedDeposits(ctx, evt.GetMemberID(), window)
+		count, sum, err := c.Store.SumDeposits(ctx, evt.GetMemberID(), window)
 		if err != nil {
 			return 0, 0, err
 		}
-		sum, err := c.Store.SumDeposits(ctx, evt.GetMemberID(), window)
-		if err != nil {
-			return 0, 0, err
-		}
-		return n, sum, nil
+		return int(count), sum, nil
 	}
 
 	if c.Counter == nil {

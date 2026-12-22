@@ -22,8 +22,8 @@ const (
 	FieldOperatorCode = "operator_code"
 	// FieldOrderNo holds the string denoting the order_no field in the database.
 	FieldOrderNo = "order_no"
-	// FieldMemberID holds the string denoting the member_id field in the database.
-	FieldMemberID = "member_id"
+	// FieldMemberCode holds the string denoting the member_code field in the database.
+	FieldMemberCode = "member_code"
 	// FieldAgentID holds the string denoting the agent_id field in the database.
 	FieldAgentID = "agent_id"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
@@ -42,6 +42,8 @@ const (
 	FieldStatus = "status"
 	// FieldAuditStatus holds the string denoting the audit_status field in the database.
 	FieldAuditStatus = "audit_status"
+	// FieldPayoutStatus holds the string denoting the payout_status field in the database.
+	FieldPayoutStatus = "payout_status"
 	// FieldApprovedAt holds the string denoting the approved_at field in the database.
 	FieldApprovedAt = "approved_at"
 	// FieldApproverUID holds the string denoting the approver_uid field in the database.
@@ -56,6 +58,8 @@ const (
 	FieldPayoutAt = "payout_at"
 	// FieldClaimExpireAt holds the string denoting the claim_expire_at field in the database.
 	FieldClaimExpireAt = "claim_expire_at"
+	// FieldClaimType holds the string denoting the claim_type field in the database.
+	FieldClaimType = "claim_type"
 	// FieldRemark holds the string denoting the remark field in the database.
 	FieldRemark = "remark"
 	// FieldVersion holds the string denoting the version field in the database.
@@ -77,7 +81,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldOperatorCode,
 	FieldOrderNo,
-	FieldMemberID,
+	FieldMemberCode,
 	FieldAgentID,
 	FieldActivityID,
 	FieldType,
@@ -87,6 +91,7 @@ var Columns = []string{
 	FieldRelAmount,
 	FieldStatus,
 	FieldAuditStatus,
+	FieldPayoutStatus,
 	FieldApprovedAt,
 	FieldApproverUID,
 	FieldRewardsTotal,
@@ -94,6 +99,7 @@ var Columns = []string{
 	FieldPayoutTiming,
 	FieldPayoutAt,
 	FieldClaimExpireAt,
+	FieldClaimType,
 	FieldRemark,
 	FieldVersion,
 	FieldSubOrderCount,
@@ -129,6 +135,8 @@ var (
 	OperatorCodeValidator func(string) error
 	// OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
 	OrderNoValidator func(string) error
+	// MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	MemberCodeValidator func(string) error
 	// DefaultAgentID holds the default value on creation for the "agent_id" field.
 	DefaultAgentID int64
 	// DefaultType holds the default value on creation for the "type" field.
@@ -149,6 +157,8 @@ var (
 	DefaultStatus int
 	// DefaultAuditStatus holds the default value on creation for the "audit_status" field.
 	DefaultAuditStatus int
+	// DefaultPayoutStatus holds the default value on creation for the "payout_status" field.
+	DefaultPayoutStatus int
 	// DefaultApproverUID holds the default value on creation for the "approver_uid" field.
 	DefaultApproverUID int64
 	// DefaultRewardsTotal holds the default value on creation for the "rewards_total" field.
@@ -159,6 +169,8 @@ var (
 	DefaultPayoutMode int
 	// DefaultPayoutTiming holds the default value on creation for the "payout_timing" field.
 	DefaultPayoutTiming int
+	// DefaultClaimType holds the default value on creation for the "claim_type" field.
+	DefaultClaimType int
 	// DefaultRemark holds the default value on creation for the "remark" field.
 	DefaultRemark string
 	// RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
@@ -203,9 +215,9 @@ func ByOrderNo(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrderNo, opts...).ToFunc()
 }
 
-// ByMemberID orders the results by the member_id field.
-func ByMemberID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMemberID, opts...).ToFunc()
+// ByMemberCode orders the results by the member_code field.
+func ByMemberCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberCode, opts...).ToFunc()
 }
 
 // ByAgentID orders the results by the agent_id field.
@@ -253,6 +265,11 @@ func ByAuditStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAuditStatus, opts...).ToFunc()
 }
 
+// ByPayoutStatus orders the results by the payout_status field.
+func ByPayoutStatus(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPayoutStatus, opts...).ToFunc()
+}
+
 // ByApprovedAt orders the results by the approved_at field.
 func ByApprovedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldApprovedAt, opts...).ToFunc()
@@ -286,6 +303,11 @@ func ByPayoutAt(opts ...sql.OrderTermOption) OrderOption {
 // ByClaimExpireAt orders the results by the claim_expire_at field.
 func ByClaimExpireAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClaimExpireAt, opts...).ToFunc()
+}
+
+// ByClaimType orders the results by the claim_type field.
+func ByClaimType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldClaimType, opts...).ToFunc()
 }
 
 // ByRemark orders the results by the remark field.

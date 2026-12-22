@@ -17,18 +17,19 @@ import (
 
 // Event 测试事件结构（独立定义，不依赖项目）
 type Event struct {
-	EventType    string    `json:"event_type"`
-	OperatorCode string    `json:"operator_code"`
-	MemberID     int64     `json:"member_id"`
-	OccurredAt   time.Time `json:"occurred_at"`
-	PublishedAt  time.Time `json:"published_at"`
-	TraceID      string    `json:"trace_id"`
+	MemberGlobalID string    `json:"member_global_id"`
+	EventType      string    `json:"event_type"`
+	OperatorCode   string    `json:"operator_code"`
+	MemberID       int64     `json:"member_id"`
+	OccurredAt     time.Time `json:"occurred_at"`
+	PublishedAt    time.Time `json:"published_at"`
+	TraceID        string    `json:"trace_id"`
 }
 
 var (
 	kafkaAddr    = flag.String("kafka", "localhost:9094", "Kafka broker address")
 	operatorCode = flag.String("op", "OP_61AAD9", "Operator code for testing")
-	memberID     = flag.Int64("member", 100001, "Test member ID")
+	memberID     = flag.Int64("member", 100030, "Test member ID")
 	eventCount   = flag.Int("count", 3, "Number of events to send per topic")
 	intervalMs   = flag.Int("interval", 5000, "Interval in milliseconds between sending events")
 	topic        = flag.String("topic", "", "Specific topic to send (empty = all topics)")
@@ -36,6 +37,50 @@ var (
 
 // defaultTopics 默认测试主题
 var defaultTopics = constants.TopicToEventType
+
+// ensureTopicExists 检查 topic 是否存在，不存在则创建
+func ensureTopicExists(ctx context.Context, brokers []string, topicName string) error {
+	dialer := &kafka.Dialer{
+		Timeout:   10 * time.Second,
+		DualStack: true,
+	}
+
+	// 尝试连接到 broker
+	conn, err := dialer.DialContext(ctx, "tcp", brokers[0])
+	if err != nil {
+		logx.Errorf("❌ 连接到 broker 失败: %v", err)
+		return err
+	}
+	defer conn.Close()
+
+	// 获取 controller 连接
+	controller, err := dialer.DialContext(ctx, "tcp", brokers[0])
+	if err != nil {
+		logx.Errorf("❌ 连接到 controller 失败: %v", err)
+		return err
+	}
+	defer controller.Close()
+
+	// 尝试创建 topic
+	logx.Infof("🔨 正在创建 topic: %s", topicName)
+	topicConfigs := []kafka.TopicConfig{
+		{
+			Topic:             topicName,
+			NumPartitions:     3,
+			ReplicationFactor: 1,
+		},
+	}
+
+	err = controller.CreateTopics(topicConfigs...)
+	if err != nil {
+		logx.Errorf("❌ 创建 topic 失败: %v", err)
+		return err
+	}
+
+	logx.Infof("✅ Topic %s 创建成功", topicName)
+	// time.Sleep(2 * time.Second) // 等待 topic 完全初始化
+	return nil
+}
 
 func main() {
 	flag.Parse()
@@ -45,15 +90,25 @@ func main() {
 
 	ctx := context.Background()
 
+	logx.Infof("✅ 已连接到 Kafka: %s", *kafkaAddr)
+	fmt.Printf("✅ 已连接到 Kafka broker\n\n")
+	OccurredAt := time.Now().Add(-2 * 24 * time.Hour)
+
 	// 确定要发送的主题
 	topicsToSend := defaultTopics
 	if *topic != "" {
 		topicsToSend = map[string]string{*topic: *topic}
 	}
 
-	logx.Infof("✅ 已连接到 Kafka: %s", *kafkaAddr)
-	fmt.Printf("✅ 已连接到 Kafka broker\n\n")
-	OccurredAt := time.Now().Add(-2 * 24 * time.Hour)
+	// // 预先创建所有需要的 topic
+	// logx.Infof("🔍 检查并创建必要的 topic...")
+	// for kafkaTopic := range topicsToSend {
+	// 	if err := ensureTopicExists(ctx, []string{*kafkaAddr}, kafkaTopic); err != nil {
+	// 		logx.Errorf("⚠️ 创建 topic %s 失败，继续尝试: %v", kafkaTopic, err)
+	// 	}
+	// }
+	// fmt.Printf("\n")
+
 	// 发送测试数据
 	totalSent := 0
 	for kafkaTopic, eventType := range topicsToSend {
@@ -71,12 +126,13 @@ func main() {
 
 			for i := 1; i <= *eventCount; i++ {
 				event := Event{
-					EventType:    eventType,
-					OperatorCode: *operatorCode,
-					MemberID:     *memberID + int64(i),
-					OccurredAt:   OccurredAt,
-					PublishedAt:  time.Now(),
-					TraceID:      uuid.New().String(),
+					MemberGlobalID: uuid.New().String(),
+					EventType:      eventType,
+					OperatorCode:   *operatorCode,
+					MemberID:       *memberID + int64(i),
+					OccurredAt:     OccurredAt,
+					PublishedAt:    time.Now(),
+					TraceID:        uuid.New().String(),
 				}
 
 				// 序列化事件
@@ -108,15 +164,37 @@ func main() {
 
 				// 达到批大小或最后一条时，批量发送
 				if len(batchMessages) >= batchSize || i == *eventCount {
-					err := writer.WriteMessages(ctx, batchMessages...)
-					if err != nil {
-						logx.Errorf("❌ 批量发送到 Kafka 失败 (topic=%s): %v", kafkaTopic, err)
-						fmt.Printf("❌ 批量发送失败: topic=%s, error=%v\n", kafkaTopic, err)
-					} else {
-						logx.Infof("✅ 批量发送成功: topic=%s, 批次大小=%d, 总数=%d/%d",
-							kafkaTopic, len(batchMessages), i, *eventCount)
-						fmt.Printf("✅ 批量发送成功 [%d/%d]: topic=%s, 批次大小=%d\n", i, *eventCount, kafkaTopic, len(batchMessages))
-						totalSent += len(batchMessages)
+					// 重试次数
+					maxRetries := 2
+					var sendErr error
+
+					for attempt := 0; attempt <= maxRetries; attempt++ {
+						sendErr = writer.WriteMessages(ctx, batchMessages...)
+						if sendErr == nil {
+							logx.Infof("✅ 批量发送成功: topic=%s, 批次大小=%d, 总数=%d/%d",
+								kafkaTopic, len(batchMessages), i, *eventCount)
+							fmt.Printf("✅ 批量发送成功 [%d/%d]: topic=%s, 批次大小=%d\n", i, *eventCount, kafkaTopic, len(batchMessages))
+							totalSent += len(batchMessages)
+							break
+						}
+
+						// 第一次失败尝试创建 topic
+						if attempt == 0 {
+							logx.Errorf("⚠️ 批量发送失败: topic=%s, 尝试创建 topic 后重试", kafkaTopic)
+							if err := ensureTopicExists(ctx, []string{*kafkaAddr}, kafkaTopic); err != nil {
+								logx.Errorf("❌ 创建 topic 失败: %v", err)
+								break
+							}
+							time.Sleep(2 * time.Second) // 等待 topic 完全初始化
+							continue
+						}
+
+						// 最后一次仍然失败
+						if attempt == maxRetries {
+							logx.Errorf("❌ 批量发送到 Kafka 失败 (topic=%s): %v", kafkaTopic, sendErr)
+							fmt.Printf("❌ 批量发送失败: topic=%s, error=%v\n", kafkaTopic, sendErr)
+							break
+						}
 					}
 
 					// 清空批处理队列

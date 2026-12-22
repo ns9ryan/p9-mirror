@@ -13,8 +13,8 @@ type Calculator interface {
 
 // MetricStore 指标查询存储
 type MetricStore interface {
-	CountApprovedDeposits(ctx context.Context, memberID int64, since types.TimeWindow) (int, error)
-	SumDeposits(ctx context.Context, memberID int64, window types.TimeWindow) (int64, error)
+	// 统计审核通过充值次数、累计金额, 返回次数、累计金额、错误
+	SumDeposits(ctx context.Context, memberID int64, window types.TimeWindow) (int64, int64, error)
 	SumBets(ctx context.Context, memberID int64, window types.TimeWindow) (int64, error)
 	CountBets(ctx context.Context, memberID int64, window types.TimeWindow) (int64, error)
 	CountValidReferrals(ctx context.Context, evt types.ActivityEvent, activity *types.Activity, window types.TimeWindow) (int, int, int, error)

@@ -36,23 +36,18 @@ func (l *GetTaskConfigLogic) GetTaskConfig(in *taskpb.GetTaskConfigReq) (*taskpb
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
-
-	// 验证操作员代码一致
-	if in.OperatorCode != claims.OperatorCode {
-		l.Infof("starting task config get for operator: %s, operator code in claims: %v", in.OperatorCode, claims.OperatorCode)
-		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
-	}
+	operatorCode := claims.OperatorCode
 
 	// 查询任务配置
 	config, err := l.svcCtx.DB.TaskConfig.Query().
 		Where(
-			taskconfig.OperatorCode(in.OperatorCode),
+			taskconfig.OperatorCode(operatorCode),
 			taskconfig.TaskCode(in.TaskCode),
 		).
 		Only(l.ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
-			l.Infof("task config not found: operator_code=%s, task_code=%s", in.OperatorCode, in.TaskCode)
+			l.Infof("task config not found: operator_code=%s, task_code=%s", operatorCode, in.TaskCode)
 			return nil, xerr.RpcErr(xerr.NotFound(i18n.NotFound))
 		}
 		l.Errorf("failed to query task config: %v", err)

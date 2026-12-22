@@ -55,24 +55,17 @@ func (_u *ActivityOrderItemUpdate) AddActivityOrderID(v int64) *ActivityOrderIte
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityOrderItemUpdate) SetMemberID(v int64) *ActivityOrderItemUpdate {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityOrderItemUpdate) SetMemberCode(v string) *ActivityOrderItemUpdate {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityOrderItemUpdate) SetNillableMemberID(v *int64) *ActivityOrderItemUpdate {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityOrderItemUpdate) SetNillableMemberCode(v *string) *ActivityOrderItemUpdate {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityOrderItemUpdate) AddMemberID(v int64) *ActivityOrderItemUpdate {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -223,6 +216,11 @@ func (_u *ActivityOrderItemUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityOrderItemUpdate) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activityorderitem.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityOrderItem.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ActivityRound(); ok {
 		if err := activityorderitem.ActivityRoundValidator(v); err != nil {
 			return &ValidationError{Name: "activity_round", err: fmt.Errorf(`ent: validator failed for field "ActivityOrderItem.activity_round": %w`, err)}
@@ -262,11 +260,8 @@ func (_u *ActivityOrderItemUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.AddedActivityOrderID(); ok {
 		_spec.AddField(activityorderitem.FieldActivityOrderID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activityorderitem.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activityorderitem.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activityorderitem.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ActivityID(); ok {
 		_spec.SetField(activityorderitem.FieldActivityID, field.TypeInt64, value)
@@ -342,24 +337,17 @@ func (_u *ActivityOrderItemUpdateOne) AddActivityOrderID(v int64) *ActivityOrder
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityOrderItemUpdateOne) SetMemberID(v int64) *ActivityOrderItemUpdateOne {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityOrderItemUpdateOne) SetMemberCode(v string) *ActivityOrderItemUpdateOne {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityOrderItemUpdateOne) SetNillableMemberID(v *int64) *ActivityOrderItemUpdateOne {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityOrderItemUpdateOne) SetNillableMemberCode(v *string) *ActivityOrderItemUpdateOne {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityOrderItemUpdateOne) AddMemberID(v int64) *ActivityOrderItemUpdateOne {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -523,6 +511,11 @@ func (_u *ActivityOrderItemUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityOrderItemUpdateOne) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activityorderitem.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityOrderItem.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ActivityRound(); ok {
 		if err := activityorderitem.ActivityRoundValidator(v); err != nil {
 			return &ValidationError{Name: "activity_round", err: fmt.Errorf(`ent: validator failed for field "ActivityOrderItem.activity_round": %w`, err)}
@@ -579,11 +572,8 @@ func (_u *ActivityOrderItemUpdateOne) sqlSave(ctx context.Context) (_node *Activ
 	if value, ok := _u.mutation.AddedActivityOrderID(); ok {
 		_spec.AddField(activityorderitem.FieldActivityOrderID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activityorderitem.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activityorderitem.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activityorderitem.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ActivityID(); ok {
 		_spec.SetField(activityorderitem.FieldActivityID, field.TypeInt64, value)

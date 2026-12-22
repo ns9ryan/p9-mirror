@@ -50,6 +50,7 @@ func (l *GetEnumParamsLogic) GetEnumParams(in *activitypb.GetActivityEnumParamsR
 		ApplyLimitType:    toActivityEnumItems(params.ApplyLimitType),
 		ClaimLimitType:    toActivityEnumItems(params.ClaimLimitType),
 		Section:           toActivityEnumItems(params.Section),
+		ClaimType:         toActivityEnumItems(params.ClaimType),
 	}, nil
 }
 

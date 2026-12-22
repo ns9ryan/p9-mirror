@@ -20,22 +20,38 @@ service ActivityService {
   rpc Create(activity.CreateActivityReq) returns (activity.CreateActivityResp);
   // group: activity 编辑活动（仅草稿）
   rpc Update(activity.UpdateActivityReq) returns (activity.UpdateActivityResp);
+  // group: activity 修改活动自动审核配置
+  rpc UpdateAutoAudit(activity.UpdateAutoAuditReq) returns (activity.UpdateAutoAuditResp);
   // group: activity 活动详情
   rpc Get(activity.GetActivityReq) returns (activity.GetActivityResp);
   // group: activity 活动列表
   rpc List(activity.ListActivitiesReq) returns (activity.ListActivitiesResp);
+  // group: activity 活动统计列表
+  rpc ListActivityStats(activity.ListActivityStatsReq) returns (activity.ListActivityStatsResp);
   // group: activity 关闭活动
   rpc Close(activity.CloseActivityReq) returns (activity.CloseActivityResp);
   // group: activity 发布活动
   rpc Publish(activity.PublishActivityReq) returns (activity.PublishActivityResp);
   // group: activity 活动枚举参数（多语言 label）
   rpc GetEnumParams(activity.GetActivityEnumParamsReq) returns (activity.GetActivityEnumParamsResp);
+  // group: activity 会员手动参与活动
+  rpc ParticipateActivity(activity.ParticipateActivityReq) returns (activity.ParticipateActivityResp);
   // group: activity_order 活动订单列表
   rpc ListOrders(activity.ListActivityOrdersReq) returns (activity.ListActivityOrdersResp);
   // group: activity_order 活动订单审核列表
   rpc ListAuditOrders(activity.ListActivityOrderAuditsReq) returns (activity.ListActivityOrderAuditsResp);
   // group: activity_order 活动订单审核（通过或拒绝）
   rpc AuditOrder(activity.AuditActivityOrderReq) returns (activity.AuditActivityOrderResp);
+  // group: activity_order 会员领取活动奖励
+  rpc ClaimOrder(activity.ClaimActivityOrderReq) returns (activity.ClaimActivityOrderResp);
+  // group: activity_order 活动订单详情
+  rpc GetOrder(activity.GetActivityOrderReq) returns (activity.GetActivityOrderResp);
+  // group: checkin 会员签到（记录签到并发布 Kafka 消息，奖励由引擎异步发放）
+  rpc CheckIn(activity.CheckInReq) returns (activity.CheckInResp);
+  // group: checkin 查询会员签到状态（周期天数、签到日历、奖励金额）
+  rpc GetCheckInInfo(activity.GetCheckInInfoReq) returns (activity.CheckInInfo);
+  // group: checkin 后台查询签到记录列表
+  rpc ListCheckInRecords(activity.ListCheckInRecordsReq) returns (activity.ListCheckInRecordsResp);
 }
 
 // 任务配置服务
@@ -50,4 +66,10 @@ service TaskService {
   rpc MemberTaskRewardUpdateStatus(task.UpdateMemberTaskRewardStatusReq) returns (task.UpdateMemberTaskRewardStatusResp);
   // group: task_config 获取单个任务配置
   rpc GetTaskConfig(task.GetTaskConfigReq) returns (task.GetTaskConfigResp);
+  // group: task_global_config 获取任务全局配置
+  rpc TaskGlobalConfigList(task.ListTaskGlobalConfigReq) returns (task.ListTaskGlobalConfigResp);
+  // group: task_global_config 更新任务全局配置
+  rpc UpdateTaskGlobalConfig(task.UpdateTaskGlobalConfigReq) returns (task.UpdateTaskGlobalConfigResp);
+  // group: task_claim_stats 获取任务领取统计（已领取人数、已领取金额）
+  rpc GetTaskClaimStats(task.GetTaskClaimStatsReq) returns (task.GetTaskClaimStatsResp);
 }

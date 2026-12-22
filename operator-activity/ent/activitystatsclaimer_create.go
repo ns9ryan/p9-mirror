@@ -62,9 +62,9 @@ func (_c *ActivityStatsClaimerCreate) SetActivityID(v int64) *ActivityStatsClaim
 	return _c
 }
 
-// SetMemberID sets the "member_id" field.
-func (_c *ActivityStatsClaimerCreate) SetMemberID(v int64) *ActivityStatsClaimerCreate {
-	_c.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_c *ActivityStatsClaimerCreate) SetMemberCode(v string) *ActivityStatsClaimerCreate {
+	_c.mutation.SetMemberCode(v)
 	return _c
 }
 
@@ -147,8 +147,13 @@ func (_c *ActivityStatsClaimerCreate) check() error {
 	if _, ok := _c.mutation.ActivityID(); !ok {
 		return &ValidationError{Name: "activity_id", err: errors.New(`ent: missing required field "ActivityStatsClaimer.activity_id"`)}
 	}
-	if _, ok := _c.mutation.MemberID(); !ok {
-		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "ActivityStatsClaimer.member_id"`)}
+	if _, ok := _c.mutation.MemberCode(); !ok {
+		return &ValidationError{Name: "member_code", err: errors.New(`ent: missing required field "ActivityStatsClaimer.member_code"`)}
+	}
+	if v, ok := _c.mutation.MemberCode(); ok {
+		if err := activitystatsclaimer.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityStatsClaimer.member_code": %w`, err)}
+		}
 	}
 	return nil
 }
@@ -199,9 +204,9 @@ func (_c *ActivityStatsClaimerCreate) createSpec() (*ActivityStatsClaimer, *sqlg
 		_spec.SetField(activitystatsclaimer.FieldActivityID, field.TypeInt64, value)
 		_node.ActivityID = value
 	}
-	if value, ok := _c.mutation.MemberID(); ok {
-		_spec.SetField(activitystatsclaimer.FieldMemberID, field.TypeInt64, value)
-		_node.MemberID = value
+	if value, ok := _c.mutation.MemberCode(); ok {
+		_spec.SetField(activitystatsclaimer.FieldMemberCode, field.TypeString, value)
+		_node.MemberCode = value
 	}
 	return _node, _spec
 }
@@ -285,21 +290,15 @@ func (u *ActivityStatsClaimerUpsert) AddActivityID(v int64) *ActivityStatsClaime
 	return u
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityStatsClaimerUpsert) SetMemberID(v int64) *ActivityStatsClaimerUpsert {
-	u.Set(activitystatsclaimer.FieldMemberID, v)
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityStatsClaimerUpsert) SetMemberCode(v string) *ActivityStatsClaimerUpsert {
+	u.Set(activitystatsclaimer.FieldMemberCode, v)
 	return u
 }
 
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityStatsClaimerUpsert) UpdateMemberID() *ActivityStatsClaimerUpsert {
-	u.SetExcluded(activitystatsclaimer.FieldMemberID)
-	return u
-}
-
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityStatsClaimerUpsert) AddMemberID(v int64) *ActivityStatsClaimerUpsert {
-	u.Add(activitystatsclaimer.FieldMemberID, v)
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityStatsClaimerUpsert) UpdateMemberCode() *ActivityStatsClaimerUpsert {
+	u.SetExcluded(activitystatsclaimer.FieldMemberCode)
 	return u
 }
 
@@ -392,24 +391,17 @@ func (u *ActivityStatsClaimerUpsertOne) UpdateActivityID() *ActivityStatsClaimer
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityStatsClaimerUpsertOne) SetMemberID(v int64) *ActivityStatsClaimerUpsertOne {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityStatsClaimerUpsertOne) SetMemberCode(v string) *ActivityStatsClaimerUpsertOne {
 	return u.Update(func(s *ActivityStatsClaimerUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityStatsClaimerUpsertOne) AddMemberID(v int64) *ActivityStatsClaimerUpsertOne {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityStatsClaimerUpsertOne) UpdateMemberCode() *ActivityStatsClaimerUpsertOne {
 	return u.Update(func(s *ActivityStatsClaimerUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityStatsClaimerUpsertOne) UpdateMemberID() *ActivityStatsClaimerUpsertOne {
-	return u.Update(func(s *ActivityStatsClaimerUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -668,24 +660,17 @@ func (u *ActivityStatsClaimerUpsertBulk) UpdateActivityID() *ActivityStatsClaime
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityStatsClaimerUpsertBulk) SetMemberID(v int64) *ActivityStatsClaimerUpsertBulk {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityStatsClaimerUpsertBulk) SetMemberCode(v string) *ActivityStatsClaimerUpsertBulk {
 	return u.Update(func(s *ActivityStatsClaimerUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityStatsClaimerUpsertBulk) AddMemberID(v int64) *ActivityStatsClaimerUpsertBulk {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityStatsClaimerUpsertBulk) UpdateMemberCode() *ActivityStatsClaimerUpsertBulk {
 	return u.Update(func(s *ActivityStatsClaimerUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityStatsClaimerUpsertBulk) UpdateMemberID() *ActivityStatsClaimerUpsertBulk {
-	return u.Update(func(s *ActivityStatsClaimerUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 

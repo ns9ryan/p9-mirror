@@ -101,29 +101,29 @@ type ApplyModeCondition struct {
 
 // ApplicationChecker 参与记录检查
 type ApplicationChecker interface {
-	HasApplication(ctx context.Context, activityID, memberID int64) (bool, error)
-	DefaultApplication(ctx context.Context, activityID, memberID int64) error
+	HasApplication(ctx context.Context, activityID int64, memberCode string) (bool, error)
+	DefaultApplication(ctx context.Context, activityID int64, memberCode string) error
 }
 
 func (c *ApplyModeCondition) Name() string { return "apply_mode" }
 
 func (c *ApplyModeCondition) Evaluate(ctx *pipeline.EvalContext) pipeline.Result {
-	// if c.Mode != types.ApplyManual {
-	// 	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "mode=%d auto", c.Mode)
-	// 	return pipeline.ResultPass
-	// }
+	if c.Mode != types.ApplyAuto && c.Mode != types.ApplyManual {
+		ctx.StepLog.Cond(c.Name(), pipeline.ResultSkip, "mode=%d invalid", c.Mode)
+		return pipeline.ResultSkip
+	}
 	if c.Repo == nil {
 		ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "mode=%d repo=nil", c.Mode)
 		return pipeline.ResultError
 	}
-	ok, err := c.Repo.HasApplication(ctx.Context, ctx.Activity.ID, ctx.Member.ID)
+	ok, err := c.Repo.HasApplication(ctx.Context, ctx.Activity.ID, ctx.Member.Code)
 	if err != nil {
 		ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "mode=%d has_application err=%v", c.Mode, err)
 		return pipeline.ResultError
 	}
 	if !ok {
 		if c.Mode == types.ApplyAuto {
-			if err := c.Repo.DefaultApplication(ctx.Context, ctx.Activity.ID, ctx.Member.ID); err != nil {
+			if err := c.Repo.DefaultApplication(ctx.Context, ctx.Activity.ID, ctx.Member.Code); err != nil {
 				ctx.StepLog.Cond(c.Name(), pipeline.ResultError, "mode=%d default_application err=%v", c.Mode, err)
 				return pipeline.ResultError
 			}

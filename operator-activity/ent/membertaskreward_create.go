@@ -56,6 +56,12 @@ func (_c *MemberTaskRewardCreate) SetOperatorCode(v string) *MemberTaskRewardCre
 	return _c
 }
 
+// SetMemberGlobalID sets the "member_global_id" field.
+func (_c *MemberTaskRewardCreate) SetMemberGlobalID(v string) *MemberTaskRewardCreate {
+	_c.mutation.SetMemberGlobalID(v)
+	return _c
+}
+
 // SetMemberID sets the "member_id" field.
 func (_c *MemberTaskRewardCreate) SetMemberID(v int64) *MemberTaskRewardCreate {
 	_c.mutation.SetMemberID(v)
@@ -101,6 +107,20 @@ func (_c *MemberTaskRewardCreate) SetAmount(v int64) *MemberTaskRewardCreate {
 // SetStatus sets the "status" field.
 func (_c *MemberTaskRewardCreate) SetStatus(v int) *MemberTaskRewardCreate {
 	_c.mutation.SetStatus(v)
+	return _c
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (_c *MemberTaskRewardCreate) SetRejectReason(v string) *MemberTaskRewardCreate {
+	_c.mutation.SetRejectReason(v)
+	return _c
+}
+
+// SetNillableRejectReason sets the "reject_reason" field if the given value is not nil.
+func (_c *MemberTaskRewardCreate) SetNillableRejectReason(v *string) *MemberTaskRewardCreate {
+	if v != nil {
+		_c.SetRejectReason(*v)
+	}
 	return _c
 }
 
@@ -256,6 +276,14 @@ func (_c *MemberTaskRewardCreate) check() error {
 			return &ValidationError{Name: "operator_code", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.operator_code": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.MemberGlobalID(); !ok {
+		return &ValidationError{Name: "member_global_id", err: errors.New(`ent: missing required field "MemberTaskReward.member_global_id"`)}
+	}
+	if v, ok := _c.mutation.MemberGlobalID(); ok {
+		if err := membertaskreward.MemberGlobalIDValidator(v); err != nil {
+			return &ValidationError{Name: "member_global_id", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.member_global_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.MemberID(); !ok {
 		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "MemberTaskReward.member_id"`)}
 	}
@@ -309,6 +337,11 @@ func (_c *MemberTaskRewardCreate) check() error {
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "MemberTaskReward.status"`)}
+	}
+	if v, ok := _c.mutation.RejectReason(); ok {
+		if err := membertaskreward.RejectReasonValidator(v); err != nil {
+			return &ValidationError{Name: "reject_reason", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.reject_reason": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.OrderNo(); !ok {
 		return &ValidationError{Name: "order_no", err: errors.New(`ent: missing required field "MemberTaskReward.order_no"`)}
@@ -383,6 +416,10 @@ func (_c *MemberTaskRewardCreate) createSpec() (*MemberTaskReward, *sqlgraph.Cre
 		_spec.SetField(membertaskreward.FieldOperatorCode, field.TypeString, value)
 		_node.OperatorCode = value
 	}
+	if value, ok := _c.mutation.MemberGlobalID(); ok {
+		_spec.SetField(membertaskreward.FieldMemberGlobalID, field.TypeString, value)
+		_node.MemberGlobalID = value
+	}
 	if value, ok := _c.mutation.MemberID(); ok {
 		_spec.SetField(membertaskreward.FieldMemberID, field.TypeInt64, value)
 		_node.MemberID = value
@@ -414,6 +451,10 @@ func (_c *MemberTaskRewardCreate) createSpec() (*MemberTaskReward, *sqlgraph.Cre
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(membertaskreward.FieldStatus, field.TypeInt, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.RejectReason(); ok {
+		_spec.SetField(membertaskreward.FieldRejectReason, field.TypeString, value)
+		_node.RejectReason = value
 	}
 	if value, ok := _c.mutation.OrderNo(); ok {
 		_spec.SetField(membertaskreward.FieldOrderNo, field.TypeString, value)
@@ -500,6 +541,18 @@ func (u *MemberTaskRewardUpsert) SetUpdatedAt(v time.Time) *MemberTaskRewardUpse
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *MemberTaskRewardUpsert) UpdateUpdatedAt() *MemberTaskRewardUpsert {
 	u.SetExcluded(membertaskreward.FieldUpdatedAt)
+	return u
+}
+
+// SetMemberGlobalID sets the "member_global_id" field.
+func (u *MemberTaskRewardUpsert) SetMemberGlobalID(v string) *MemberTaskRewardUpsert {
+	u.Set(membertaskreward.FieldMemberGlobalID, v)
+	return u
+}
+
+// UpdateMemberGlobalID sets the "member_global_id" field to the value that was provided on create.
+func (u *MemberTaskRewardUpsert) UpdateMemberGlobalID() *MemberTaskRewardUpsert {
+	u.SetExcluded(membertaskreward.FieldMemberGlobalID)
 	return u
 }
 
@@ -614,6 +667,24 @@ func (u *MemberTaskRewardUpsert) UpdateStatus() *MemberTaskRewardUpsert {
 // AddStatus adds v to the "status" field.
 func (u *MemberTaskRewardUpsert) AddStatus(v int) *MemberTaskRewardUpsert {
 	u.Add(membertaskreward.FieldStatus, v)
+	return u
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (u *MemberTaskRewardUpsert) SetRejectReason(v string) *MemberTaskRewardUpsert {
+	u.Set(membertaskreward.FieldRejectReason, v)
+	return u
+}
+
+// UpdateRejectReason sets the "reject_reason" field to the value that was provided on create.
+func (u *MemberTaskRewardUpsert) UpdateRejectReason() *MemberTaskRewardUpsert {
+	u.SetExcluded(membertaskreward.FieldRejectReason)
+	return u
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (u *MemberTaskRewardUpsert) ClearRejectReason() *MemberTaskRewardUpsert {
+	u.SetNull(membertaskreward.FieldRejectReason)
 	return u
 }
 
@@ -787,6 +858,20 @@ func (u *MemberTaskRewardUpsertOne) UpdateUpdatedAt() *MemberTaskRewardUpsertOne
 	})
 }
 
+// SetMemberGlobalID sets the "member_global_id" field.
+func (u *MemberTaskRewardUpsertOne) SetMemberGlobalID(v string) *MemberTaskRewardUpsertOne {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.SetMemberGlobalID(v)
+	})
+}
+
+// UpdateMemberGlobalID sets the "member_global_id" field to the value that was provided on create.
+func (u *MemberTaskRewardUpsertOne) UpdateMemberGlobalID() *MemberTaskRewardUpsertOne {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.UpdateMemberGlobalID()
+	})
+}
+
 // SetMemberID sets the "member_id" field.
 func (u *MemberTaskRewardUpsertOne) SetMemberID(v int64) *MemberTaskRewardUpsertOne {
 	return u.Update(func(s *MemberTaskRewardUpsert) {
@@ -917,6 +1002,27 @@ func (u *MemberTaskRewardUpsertOne) AddStatus(v int) *MemberTaskRewardUpsertOne 
 func (u *MemberTaskRewardUpsertOne) UpdateStatus() *MemberTaskRewardUpsertOne {
 	return u.Update(func(s *MemberTaskRewardUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (u *MemberTaskRewardUpsertOne) SetRejectReason(v string) *MemberTaskRewardUpsertOne {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.SetRejectReason(v)
+	})
+}
+
+// UpdateRejectReason sets the "reject_reason" field to the value that was provided on create.
+func (u *MemberTaskRewardUpsertOne) UpdateRejectReason() *MemberTaskRewardUpsertOne {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.UpdateRejectReason()
+	})
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (u *MemberTaskRewardUpsertOne) ClearRejectReason() *MemberTaskRewardUpsertOne {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.ClearRejectReason()
 	})
 }
 
@@ -1273,6 +1379,20 @@ func (u *MemberTaskRewardUpsertBulk) UpdateUpdatedAt() *MemberTaskRewardUpsertBu
 	})
 }
 
+// SetMemberGlobalID sets the "member_global_id" field.
+func (u *MemberTaskRewardUpsertBulk) SetMemberGlobalID(v string) *MemberTaskRewardUpsertBulk {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.SetMemberGlobalID(v)
+	})
+}
+
+// UpdateMemberGlobalID sets the "member_global_id" field to the value that was provided on create.
+func (u *MemberTaskRewardUpsertBulk) UpdateMemberGlobalID() *MemberTaskRewardUpsertBulk {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.UpdateMemberGlobalID()
+	})
+}
+
 // SetMemberID sets the "member_id" field.
 func (u *MemberTaskRewardUpsertBulk) SetMemberID(v int64) *MemberTaskRewardUpsertBulk {
 	return u.Update(func(s *MemberTaskRewardUpsert) {
@@ -1403,6 +1523,27 @@ func (u *MemberTaskRewardUpsertBulk) AddStatus(v int) *MemberTaskRewardUpsertBul
 func (u *MemberTaskRewardUpsertBulk) UpdateStatus() *MemberTaskRewardUpsertBulk {
 	return u.Update(func(s *MemberTaskRewardUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (u *MemberTaskRewardUpsertBulk) SetRejectReason(v string) *MemberTaskRewardUpsertBulk {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.SetRejectReason(v)
+	})
+}
+
+// UpdateRejectReason sets the "reject_reason" field to the value that was provided on create.
+func (u *MemberTaskRewardUpsertBulk) UpdateRejectReason() *MemberTaskRewardUpsertBulk {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.UpdateRejectReason()
+	})
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (u *MemberTaskRewardUpsertBulk) ClearRejectReason() *MemberTaskRewardUpsertBulk {
+	return u.Update(func(s *MemberTaskRewardUpsert) {
+		s.ClearRejectReason()
 	})
 }
 

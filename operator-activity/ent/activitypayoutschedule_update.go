@@ -76,24 +76,17 @@ func (_u *ActivityPayoutScheduleUpdate) AddActivityOrderID(v int64) *ActivityPay
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityPayoutScheduleUpdate) SetMemberID(v int64) *ActivityPayoutScheduleUpdate {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityPayoutScheduleUpdate) SetMemberCode(v string) *ActivityPayoutScheduleUpdate {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityPayoutScheduleUpdate) SetNillableMemberID(v *int64) *ActivityPayoutScheduleUpdate {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityPayoutScheduleUpdate) SetNillableMemberCode(v *string) *ActivityPayoutScheduleUpdate {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityPayoutScheduleUpdate) AddMemberID(v int64) *ActivityPayoutScheduleUpdate {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -202,6 +195,11 @@ func (_u *ActivityPayoutScheduleUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityPayoutScheduleUpdate) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activitypayoutschedule.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityPayoutSchedule.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RewardsAmount(); ok {
 		if err := activitypayoutschedule.RewardsAmountValidator(v); err != nil {
 			return &ValidationError{Name: "rewards_amount", err: fmt.Errorf(`ent: validator failed for field "ActivityPayoutSchedule.rewards_amount": %w`, err)}
@@ -237,11 +235,8 @@ func (_u *ActivityPayoutScheduleUpdate) sqlSave(ctx context.Context) (_node int,
 	if value, ok := _u.mutation.AddedActivityOrderID(); ok {
 		_spec.AddField(activitypayoutschedule.FieldActivityOrderID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activitypayoutschedule.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activitypayoutschedule.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activitypayoutschedule.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.RewardsAmount(); ok {
 		_spec.SetField(activitypayoutschedule.FieldRewardsAmount, field.TypeInt64, value)
@@ -326,24 +321,17 @@ func (_u *ActivityPayoutScheduleUpdateOne) AddActivityOrderID(v int64) *Activity
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityPayoutScheduleUpdateOne) SetMemberID(v int64) *ActivityPayoutScheduleUpdateOne {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityPayoutScheduleUpdateOne) SetMemberCode(v string) *ActivityPayoutScheduleUpdateOne {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityPayoutScheduleUpdateOne) SetNillableMemberID(v *int64) *ActivityPayoutScheduleUpdateOne {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityPayoutScheduleUpdateOne) SetNillableMemberCode(v *string) *ActivityPayoutScheduleUpdateOne {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityPayoutScheduleUpdateOne) AddMemberID(v int64) *ActivityPayoutScheduleUpdateOne {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -465,6 +453,11 @@ func (_u *ActivityPayoutScheduleUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityPayoutScheduleUpdateOne) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activitypayoutschedule.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityPayoutSchedule.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RewardsAmount(); ok {
 		if err := activitypayoutschedule.RewardsAmountValidator(v); err != nil {
 			return &ValidationError{Name: "rewards_amount", err: fmt.Errorf(`ent: validator failed for field "ActivityPayoutSchedule.rewards_amount": %w`, err)}
@@ -517,11 +510,8 @@ func (_u *ActivityPayoutScheduleUpdateOne) sqlSave(ctx context.Context) (_node *
 	if value, ok := _u.mutation.AddedActivityOrderID(); ok {
 		_spec.AddField(activitypayoutschedule.FieldActivityOrderID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activitypayoutschedule.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activitypayoutschedule.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activitypayoutschedule.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.RewardsAmount(); ok {
 		_spec.SetField(activitypayoutschedule.FieldRewardsAmount, field.TypeInt64, value)

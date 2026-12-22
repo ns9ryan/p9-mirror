@@ -3,6 +3,7 @@ package admin
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -10,8 +11,10 @@ import (
 
 	"oa.98ent.com/p9/common/paging"
 	"oa.98ent.com/p9/operator-activity/ent"
+	"oa.98ent.com/p9/operator-activity/ent/activity"
 	"oa.98ent.com/p9/operator-activity/ent/activityi18n"
 	"oa.98ent.com/p9/operator-activity/ent/activityorder"
+	"oa.98ent.com/p9/operator-activity/ent/activityorderitem"
 	"oa.98ent.com/p9/operator-activity/modules/activity/types"
 )
 
@@ -30,7 +33,7 @@ type ListActivityOrderParams struct {
 	Lang        string
 	OrderNo     string
 	ActivityID  *int64
-	MemberID    *int64
+	MemberCode  *string
 	Type        *int32
 	Status      *int32
 	AuditStatus *int32
@@ -49,16 +52,38 @@ type ActivityOrderRow struct {
 	ActivityID    int64
 	ActivityName  string
 	Type          int
-	MemberID      int64
+	MemberCode    string
 	RewardsTotal  int64
 	ChannelSource int
 	PayoutMode    int
+	ClaimType     int
 	Status        int
 	ClaimExpireAt *time.Time
 	PayoutAt      *time.Time
 	AppliedAt     *time.Time
 	ApprovedAt    *time.Time
 	ApproverUID   int64
+}
+
+// ActivityOrderDetailRow 活动订单详情行（含活动关联字段）
+type ActivityOrderDetailRow struct {
+	ActivityOrderRow
+	PayoutTiming       int
+	Remark             string
+	CreatedAt          time.Time
+	CycleMode          int
+	WageringMultiplier int
+	WageringBase       int
+}
+
+// ActivityOrderItemRow 活动订单明细行
+type ActivityOrderItemRow struct {
+	ID             int64
+	RewardAmount   int64
+	ActivityType   int
+	ActivityRound  int
+	IdempotencyKey string
+	CreatedAt      time.Time
 }
 
 // ApproveActivityOrderInput 审核通过后要落库的订单字段
@@ -90,8 +115,8 @@ func (s *AdminService) ListActivityOrders(ctx context.Context, params ListActivi
 	if params.ActivityID != nil && *params.ActivityID > 0 {
 		q = q.Where(activityorder.ActivityIDEQ(*params.ActivityID))
 	}
-	if params.MemberID != nil && *params.MemberID > 0 {
-		q = q.Where(activityorder.MemberIDEQ(*params.MemberID))
+	if params.MemberCode != nil && strings.TrimSpace(*params.MemberCode) != "" {
+		q = q.Where(activityorder.MemberCodeEQ(strings.TrimSpace(*params.MemberCode)))
 	}
 	if params.Type != nil && *params.Type > 0 {
 		q = q.Where(activityorder.TypeEQ(int(*params.Type)))
@@ -136,10 +161,11 @@ func (s *AdminService) ListActivityOrders(ctx context.Context, params ListActivi
 			ActivityID:    row.ActivityID,
 			ActivityName:  names[row.ActivityID],
 			Type:          row.Type,
-			MemberID:      row.MemberID,
+			MemberCode:    row.MemberCode,
 			RewardsTotal:  row.RewardsTotal,
 			ChannelSource: row.ChannelSource,
 			PayoutMode:    row.PayoutMode,
+			ClaimType:     row.ClaimType,
 			Status:        row.Status,
 			ClaimExpireAt: row.ClaimExpireAt,
 			PayoutAt:      row.PayoutAt,
@@ -149,6 +175,89 @@ func (s *AdminService) ListActivityOrders(ctx context.Context, params ListActivi
 		})
 	}
 	return list, int64(total), nil
+}
+
+// GetActivityOrderDetail 按订单号查询活动订单详情（含活动名与活动配置字段）
+func (s *AdminService) GetActivityOrderDetail(ctx context.Context, orderNo, lang string) (*ActivityOrderDetailRow, error) {
+	orderNo = strings.TrimSpace(orderNo)
+	if orderNo == "" {
+		return nil, errors.New("order_no required")
+	}
+	row, err := s.db.ActivityOrder.Query().
+		Where(activityorder.OrderNoEQ(orderNo)).
+		Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	names, err := s.activityNames(ctx, []*ent.ActivityOrder{row}, strings.TrimSpace(lang))
+	if err != nil {
+		return nil, err
+	}
+
+	detail := &ActivityOrderDetailRow{
+		ActivityOrderRow: ActivityOrderRow{
+			ID:            row.ID,
+			OrderNo:       row.OrderNo,
+			ActivityID:    row.ActivityID,
+			ActivityName:  names[row.ActivityID],
+			Type:          row.Type,
+			MemberCode:    row.MemberCode,
+			RewardsTotal:  row.RewardsTotal,
+			ChannelSource: row.ChannelSource,
+			PayoutMode:    row.PayoutMode,
+			ClaimType:     row.ClaimType,
+			Status:        row.Status,
+			ClaimExpireAt: row.ClaimExpireAt,
+			PayoutAt:      row.PayoutAt,
+			AppliedAt:     row.AppliedAt,
+			ApprovedAt:    row.ApprovedAt,
+			ApproverUID:   row.ApproverUID,
+		},
+		PayoutTiming: row.PayoutTiming,
+		Remark:       row.Remark,
+		CreatedAt:    row.CreatedAt,
+	}
+
+	act, err := s.db.Activity.Query().
+		Where(activity.IDEQ(row.ActivityID)).
+		Only(ctx)
+	if err != nil {
+		if !ent.IsNotFound(err) {
+			return nil, err
+		}
+	} else {
+		detail.CycleMode = act.CycleMode
+		detail.WageringMultiplier = act.WageringMultiplier
+		detail.WageringBase = act.WageringBase
+	}
+	return detail, nil
+}
+
+// ListActivityOrderItems 按订单主键查询发放明细
+func (s *AdminService) ListActivityOrderItems(ctx context.Context, orderID int64) ([]ActivityOrderItemRow, error) {
+	if orderID <= 0 {
+		return []ActivityOrderItemRow{}, nil
+	}
+	rows, err := s.db.ActivityOrderItem.Query().
+		Where(activityorderitem.ActivityOrderIDEQ(orderID)).
+		Order(activityorderitem.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list := make([]ActivityOrderItemRow, 0, len(rows))
+	for _, row := range rows {
+		list = append(list, ActivityOrderItemRow{
+			ID:             row.ID,
+			RewardAmount:   row.RewardAmount,
+			ActivityType:   row.ActivityType,
+			ActivityRound:  row.ActivityRound,
+			IdempotencyKey: row.IdempotencyKey,
+			CreatedAt:      row.CreatedAt,
+		})
+	}
+	return list, nil
 }
 
 // ApproveActivityOrder 审核通过落库。订单不是待审核时返回 ErrOrderNotPending。
@@ -181,6 +290,29 @@ func (s *AdminService) RejectActivityOrder(ctx context.Context, id int64, remark
 		SetApprovedAt(approvedAt).
 		SetApproverUID(approverUID)
 	return s.savePendingOrder(ctx, id, upd)
+}
+
+// RevertApproveToPendingAudit Schedule 失败时将已通过订单回滚为待审核，便于人工重试审核。
+func (s *AdminService) RevertApproveToPendingAudit(ctx context.Context, id int64, fromStatus types.OrderStatus) error {
+	n, err := s.db.ActivityOrder.Update().
+		Where(
+			activityorder.IDEQ(id),
+			activityorder.StatusEQ(int(fromStatus)),
+		).
+		SetStatus(int(types.OrderStatusPendingAudit)).
+		SetApproverUID(0).
+		ClearApprovedAt().
+		ClearPayoutAt().
+		ClearClaimExpireAt().
+		SetRemark("派发调度失败，已回滚待审核").
+		Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return fmt.Errorf("revert approve: order %d status mismatch, expected=%d", id, fromStatus)
+	}
+	return nil
 }
 
 func (s *AdminService) savePendingOrder(ctx context.Context, id int64, upd *ent.ActivityOrderUpdate) error {

@@ -34,6 +34,20 @@ func (_u *MemberTaskRewardUpdate) SetUpdatedAt(v time.Time) *MemberTaskRewardUpd
 	return _u
 }
 
+// SetMemberGlobalID sets the "member_global_id" field.
+func (_u *MemberTaskRewardUpdate) SetMemberGlobalID(v string) *MemberTaskRewardUpdate {
+	_u.mutation.SetMemberGlobalID(v)
+	return _u
+}
+
+// SetNillableMemberGlobalID sets the "member_global_id" field if the given value is not nil.
+func (_u *MemberTaskRewardUpdate) SetNillableMemberGlobalID(v *string) *MemberTaskRewardUpdate {
+	if v != nil {
+		_u.SetMemberGlobalID(*v)
+	}
+	return _u
+}
+
 // SetMemberID sets the "member_id" field.
 func (_u *MemberTaskRewardUpdate) SetMemberID(v int64) *MemberTaskRewardUpdate {
 	_u.mutation.ResetMemberID()
@@ -164,6 +178,26 @@ func (_u *MemberTaskRewardUpdate) SetNillableStatus(v *int) *MemberTaskRewardUpd
 // AddStatus adds value to the "status" field.
 func (_u *MemberTaskRewardUpdate) AddStatus(v int) *MemberTaskRewardUpdate {
 	_u.mutation.AddStatus(v)
+	return _u
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (_u *MemberTaskRewardUpdate) SetRejectReason(v string) *MemberTaskRewardUpdate {
+	_u.mutation.SetRejectReason(v)
+	return _u
+}
+
+// SetNillableRejectReason sets the "reject_reason" field if the given value is not nil.
+func (_u *MemberTaskRewardUpdate) SetNillableRejectReason(v *string) *MemberTaskRewardUpdate {
+	if v != nil {
+		_u.SetRejectReason(*v)
+	}
+	return _u
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (_u *MemberTaskRewardUpdate) ClearRejectReason() *MemberTaskRewardUpdate {
+	_u.mutation.ClearRejectReason()
 	return _u
 }
 
@@ -330,6 +364,11 @@ func (_u *MemberTaskRewardUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MemberTaskRewardUpdate) check() error {
+	if v, ok := _u.mutation.MemberGlobalID(); ok {
+		if err := membertaskreward.MemberGlobalIDValidator(v); err != nil {
+			return &ValidationError{Name: "member_global_id", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.member_global_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.TaskCode(); ok {
 		if err := membertaskreward.TaskCodeValidator(v); err != nil {
 			return &ValidationError{Name: "task_code", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.task_code": %w`, err)}
@@ -358,6 +397,11 @@ func (_u *MemberTaskRewardUpdate) check() error {
 	if v, ok := _u.mutation.Amount(); ok {
 		if err := membertaskreward.AmountValidator(v); err != nil {
 			return &ValidationError{Name: "amount", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.amount": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.RejectReason(); ok {
+		if err := membertaskreward.RejectReasonValidator(v); err != nil {
+			return &ValidationError{Name: "reject_reason", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.reject_reason": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.OrderNo(); ok {
@@ -403,6 +447,9 @@ func (_u *MemberTaskRewardUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(membertaskreward.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.MemberGlobalID(); ok {
+		_spec.SetField(membertaskreward.FieldMemberGlobalID, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.MemberID(); ok {
 		_spec.SetField(membertaskreward.FieldMemberID, field.TypeInt64, value)
 	}
@@ -435,6 +482,12 @@ func (_u *MemberTaskRewardUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(membertaskreward.FieldStatus, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.RejectReason(); ok {
+		_spec.SetField(membertaskreward.FieldRejectReason, field.TypeString, value)
+	}
+	if _u.mutation.RejectReasonCleared() {
+		_spec.ClearField(membertaskreward.FieldRejectReason, field.TypeString)
 	}
 	if value, ok := _u.mutation.OrderNo(); ok {
 		_spec.SetField(membertaskreward.FieldOrderNo, field.TypeString, value)
@@ -492,6 +545,20 @@ type MemberTaskRewardUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *MemberTaskRewardUpdateOne) SetUpdatedAt(v time.Time) *MemberTaskRewardUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetMemberGlobalID sets the "member_global_id" field.
+func (_u *MemberTaskRewardUpdateOne) SetMemberGlobalID(v string) *MemberTaskRewardUpdateOne {
+	_u.mutation.SetMemberGlobalID(v)
+	return _u
+}
+
+// SetNillableMemberGlobalID sets the "member_global_id" field if the given value is not nil.
+func (_u *MemberTaskRewardUpdateOne) SetNillableMemberGlobalID(v *string) *MemberTaskRewardUpdateOne {
+	if v != nil {
+		_u.SetMemberGlobalID(*v)
+	}
 	return _u
 }
 
@@ -625,6 +692,26 @@ func (_u *MemberTaskRewardUpdateOne) SetNillableStatus(v *int) *MemberTaskReward
 // AddStatus adds value to the "status" field.
 func (_u *MemberTaskRewardUpdateOne) AddStatus(v int) *MemberTaskRewardUpdateOne {
 	_u.mutation.AddStatus(v)
+	return _u
+}
+
+// SetRejectReason sets the "reject_reason" field.
+func (_u *MemberTaskRewardUpdateOne) SetRejectReason(v string) *MemberTaskRewardUpdateOne {
+	_u.mutation.SetRejectReason(v)
+	return _u
+}
+
+// SetNillableRejectReason sets the "reject_reason" field if the given value is not nil.
+func (_u *MemberTaskRewardUpdateOne) SetNillableRejectReason(v *string) *MemberTaskRewardUpdateOne {
+	if v != nil {
+		_u.SetRejectReason(*v)
+	}
+	return _u
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (_u *MemberTaskRewardUpdateOne) ClearRejectReason() *MemberTaskRewardUpdateOne {
+	_u.mutation.ClearRejectReason()
 	return _u
 }
 
@@ -804,6 +891,11 @@ func (_u *MemberTaskRewardUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MemberTaskRewardUpdateOne) check() error {
+	if v, ok := _u.mutation.MemberGlobalID(); ok {
+		if err := membertaskreward.MemberGlobalIDValidator(v); err != nil {
+			return &ValidationError{Name: "member_global_id", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.member_global_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.TaskCode(); ok {
 		if err := membertaskreward.TaskCodeValidator(v); err != nil {
 			return &ValidationError{Name: "task_code", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.task_code": %w`, err)}
@@ -832,6 +924,11 @@ func (_u *MemberTaskRewardUpdateOne) check() error {
 	if v, ok := _u.mutation.Amount(); ok {
 		if err := membertaskreward.AmountValidator(v); err != nil {
 			return &ValidationError{Name: "amount", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.amount": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.RejectReason(); ok {
+		if err := membertaskreward.RejectReasonValidator(v); err != nil {
+			return &ValidationError{Name: "reject_reason", err: fmt.Errorf(`ent: validator failed for field "MemberTaskReward.reject_reason": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.OrderNo(); ok {
@@ -894,6 +991,9 @@ func (_u *MemberTaskRewardUpdateOne) sqlSave(ctx context.Context) (_node *Member
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(membertaskreward.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.MemberGlobalID(); ok {
+		_spec.SetField(membertaskreward.FieldMemberGlobalID, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.MemberID(); ok {
 		_spec.SetField(membertaskreward.FieldMemberID, field.TypeInt64, value)
 	}
@@ -926,6 +1026,12 @@ func (_u *MemberTaskRewardUpdateOne) sqlSave(ctx context.Context) (_node *Member
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(membertaskreward.FieldStatus, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.RejectReason(); ok {
+		_spec.SetField(membertaskreward.FieldRejectReason, field.TypeString, value)
+	}
+	if _u.mutation.RejectReasonCleared() {
+		_spec.ClearField(membertaskreward.FieldRejectReason, field.TypeString)
 	}
 	if value, ok := _u.mutation.OrderNo(); ok {
 		_spec.SetField(membertaskreward.FieldOrderNo, field.TypeString, value)

@@ -25,6 +25,7 @@ type EnumParams struct {
 	ApplyLimitType    []EnumItem
 	ClaimLimitType    []EnumItem
 	Section           []EnumItem
+	ClaimType         []EnumItem
 }
 
 // GetEnumParams 返回活动表单枚举参数；Label 为 i18n trans_key，由调用方词典翻译。
@@ -118,6 +119,11 @@ func GetEnumParams() EnumParams {
 			int32(SectionLobby),
 			int32(SectionElectronic),
 			int32(SectionSports),
+		),
+		ClaimType: buildEnumItems("claimType",
+			int32(ClaimTypeManual),
+			int32(ClaimTypeAuto),
+			int32(ClaimTypeAdmin),
 		),
 	}
 }

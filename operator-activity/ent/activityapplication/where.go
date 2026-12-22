@@ -74,9 +74,9 @@ func ActivityID(v int64) predicate.ActivityApplication {
 	return predicate.ActivityApplication(sql.FieldEQ(FieldActivityID, v))
 }
 
-// MemberID applies equality check predicate on the "member_id" field. It's identical to MemberIDEQ.
-func MemberID(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldEQ(FieldMemberID, v))
+// MemberCode applies equality check predicate on the "member_code" field. It's identical to MemberCodeEQ.
+func MemberCode(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldEQ(FieldMemberCode, v))
 }
 
 // ApplyMode applies equality check predicate on the "apply_mode" field. It's identical to ApplyModeEQ.
@@ -284,44 +284,69 @@ func ActivityIDLTE(v int64) predicate.ActivityApplication {
 	return predicate.ActivityApplication(sql.FieldLTE(FieldActivityID, v))
 }
 
-// MemberIDEQ applies the EQ predicate on the "member_id" field.
-func MemberIDEQ(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldEQ(FieldMemberID, v))
+// MemberCodeEQ applies the EQ predicate on the "member_code" field.
+func MemberCodeEQ(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldEQ(FieldMemberCode, v))
 }
 
-// MemberIDNEQ applies the NEQ predicate on the "member_id" field.
-func MemberIDNEQ(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldNEQ(FieldMemberID, v))
+// MemberCodeNEQ applies the NEQ predicate on the "member_code" field.
+func MemberCodeNEQ(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldNEQ(FieldMemberCode, v))
 }
 
-// MemberIDIn applies the In predicate on the "member_id" field.
-func MemberIDIn(vs ...int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldIn(FieldMemberID, vs...))
+// MemberCodeIn applies the In predicate on the "member_code" field.
+func MemberCodeIn(vs ...string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldIn(FieldMemberCode, vs...))
 }
 
-// MemberIDNotIn applies the NotIn predicate on the "member_id" field.
-func MemberIDNotIn(vs ...int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldNotIn(FieldMemberID, vs...))
+// MemberCodeNotIn applies the NotIn predicate on the "member_code" field.
+func MemberCodeNotIn(vs ...string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldNotIn(FieldMemberCode, vs...))
 }
 
-// MemberIDGT applies the GT predicate on the "member_id" field.
-func MemberIDGT(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldGT(FieldMemberID, v))
+// MemberCodeGT applies the GT predicate on the "member_code" field.
+func MemberCodeGT(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldGT(FieldMemberCode, v))
 }
 
-// MemberIDGTE applies the GTE predicate on the "member_id" field.
-func MemberIDGTE(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldGTE(FieldMemberID, v))
+// MemberCodeGTE applies the GTE predicate on the "member_code" field.
+func MemberCodeGTE(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldGTE(FieldMemberCode, v))
 }
 
-// MemberIDLT applies the LT predicate on the "member_id" field.
-func MemberIDLT(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldLT(FieldMemberID, v))
+// MemberCodeLT applies the LT predicate on the "member_code" field.
+func MemberCodeLT(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldLT(FieldMemberCode, v))
 }
 
-// MemberIDLTE applies the LTE predicate on the "member_id" field.
-func MemberIDLTE(v int64) predicate.ActivityApplication {
-	return predicate.ActivityApplication(sql.FieldLTE(FieldMemberID, v))
+// MemberCodeLTE applies the LTE predicate on the "member_code" field.
+func MemberCodeLTE(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldLTE(FieldMemberCode, v))
+}
+
+// MemberCodeContains applies the Contains predicate on the "member_code" field.
+func MemberCodeContains(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldContains(FieldMemberCode, v))
+}
+
+// MemberCodeHasPrefix applies the HasPrefix predicate on the "member_code" field.
+func MemberCodeHasPrefix(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldHasPrefix(FieldMemberCode, v))
+}
+
+// MemberCodeHasSuffix applies the HasSuffix predicate on the "member_code" field.
+func MemberCodeHasSuffix(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldHasSuffix(FieldMemberCode, v))
+}
+
+// MemberCodeEqualFold applies the EqualFold predicate on the "member_code" field.
+func MemberCodeEqualFold(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldEqualFold(FieldMemberCode, v))
+}
+
+// MemberCodeContainsFold applies the ContainsFold predicate on the "member_code" field.
+func MemberCodeContainsFold(v string) predicate.ActivityApplication {
+	return predicate.ActivityApplication(sql.FieldContainsFold(FieldMemberCode, v))
 }
 
 // ApplyModeEQ applies the EQ predicate on the "apply_mode" field.

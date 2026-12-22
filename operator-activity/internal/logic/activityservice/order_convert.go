@@ -16,7 +16,7 @@ func toActivityOrderListItem(row admin.ActivityOrderRow) *activitypb.ActivityOrd
 		ActivityId:       row.ActivityID,
 		ActivityName:     row.ActivityName,
 		Type:             int32(row.Type),
-		MemberId:         row.MemberID,
+		MemberCode:       row.MemberCode,
 		RewardsTotal:     row.RewardsTotal,
 		ChannelSource:    int32(row.ChannelSource),
 		PayoutMode:       int32(row.PayoutMode),
@@ -26,6 +26,7 @@ func toActivityOrderListItem(row admin.ActivityOrderRow) *activitypb.ActivityOrd
 		AppliedAtSec:     unixSecPtr(row.AppliedAt),
 		ApprovedAtSec:    unixSecPtr(row.ApprovedAt),
 		ApproverUid:      row.ApproverUID,
+		ClaimType:        int32(row.ClaimType),
 	}
 }
 
@@ -36,7 +37,7 @@ func toActivityOrderAuditListItem(row admin.ActivityOrderRow) *activitypb.Activi
 		ActivityId:    row.ActivityID,
 		ActivityName:  row.ActivityName,
 		Type:          int32(row.Type),
-		MemberId:      row.MemberID,
+		MemberCode:    row.MemberCode,
 		RewardsTotal:  row.RewardsTotal,
 		ChannelSource: int32(row.ChannelSource),
 		PayoutMode:    int32(row.PayoutMode),

@@ -10,6 +10,7 @@ import (
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/ent/activity"
 	"oa.98ent.com/p9/operator-activity/ent/activityapplication"
+	"oa.98ent.com/p9/operator-activity/ent/activitycheckinrecord"
 	"oa.98ent.com/p9/operator-activity/ent/activityi18n"
 	"oa.98ent.com/p9/operator-activity/ent/activityorder"
 	"oa.98ent.com/p9/operator-activity/ent/activityorderitem"
@@ -19,10 +20,10 @@ import (
 	"oa.98ent.com/p9/operator-activity/ent/activitystatsorder"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancebalance"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancegrant"
-	"oa.98ent.com/p9/operator-activity/ent/eventinbox"
 	"oa.98ent.com/p9/operator-activity/ent/membertaskreward"
 	"oa.98ent.com/p9/operator-activity/ent/predicate"
 	"oa.98ent.com/p9/operator-activity/ent/taskconfig"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 )
 
 // The Query interface represents an operation that queries a graph.
@@ -133,6 +134,33 @@ func (f TraverseActivityApplication) Traverse(ctx context.Context, q ent.Query) 
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.ActivityApplicationQuery", q)
+}
+
+// The ActivityCheckinRecordFunc type is an adapter to allow the use of ordinary function as a Querier.
+type ActivityCheckinRecordFunc func(context.Context, *ent.ActivityCheckinRecordQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f ActivityCheckinRecordFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.ActivityCheckinRecordQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.ActivityCheckinRecordQuery", q)
+}
+
+// The TraverseActivityCheckinRecord type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseActivityCheckinRecord func(context.Context, *ent.ActivityCheckinRecordQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseActivityCheckinRecord) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseActivityCheckinRecord) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ActivityCheckinRecordQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.ActivityCheckinRecordQuery", q)
 }
 
 // The ActivityI18nFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -378,33 +406,6 @@ func (f TraverseActivityWheelChanceGrant) Traverse(ctx context.Context, q ent.Qu
 	return fmt.Errorf("unexpected query type %T. expect *ent.ActivityWheelChanceGrantQuery", q)
 }
 
-// The EventInboxFunc type is an adapter to allow the use of ordinary function as a Querier.
-type EventInboxFunc func(context.Context, *ent.EventInboxQuery) (ent.Value, error)
-
-// Query calls f(ctx, q).
-func (f EventInboxFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
-	if q, ok := q.(*ent.EventInboxQuery); ok {
-		return f(ctx, q)
-	}
-	return nil, fmt.Errorf("unexpected query type %T. expect *ent.EventInboxQuery", q)
-}
-
-// The TraverseEventInbox type is an adapter to allow the use of ordinary function as Traverser.
-type TraverseEventInbox func(context.Context, *ent.EventInboxQuery) error
-
-// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
-func (f TraverseEventInbox) Intercept(next ent.Querier) ent.Querier {
-	return next
-}
-
-// Traverse calls f(ctx, q).
-func (f TraverseEventInbox) Traverse(ctx context.Context, q ent.Query) error {
-	if q, ok := q.(*ent.EventInboxQuery); ok {
-		return f(ctx, q)
-	}
-	return fmt.Errorf("unexpected query type %T. expect *ent.EventInboxQuery", q)
-}
-
 // The MemberTaskRewardFunc type is an adapter to allow the use of ordinary function as a Querier.
 type MemberTaskRewardFunc func(context.Context, *ent.MemberTaskRewardQuery) (ent.Value, error)
 
@@ -459,6 +460,33 @@ func (f TraverseTaskConfig) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.TaskConfigQuery", q)
 }
 
+// The TaskGlobalConfigFunc type is an adapter to allow the use of ordinary function as a Querier.
+type TaskGlobalConfigFunc func(context.Context, *ent.TaskGlobalConfigQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f TaskGlobalConfigFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.TaskGlobalConfigQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.TaskGlobalConfigQuery", q)
+}
+
+// The TraverseTaskGlobalConfig type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseTaskGlobalConfig func(context.Context, *ent.TaskGlobalConfigQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseTaskGlobalConfig) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseTaskGlobalConfig) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.TaskGlobalConfigQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.TaskGlobalConfigQuery", q)
+}
+
 // NewQuery returns the generic Query interface for the given typed query.
 func NewQuery(q ent.Query) (Query, error) {
 	switch q := q.(type) {
@@ -466,6 +494,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.ActivityQuery, predicate.Activity, activity.OrderOption]{typ: ent.TypeActivity, tq: q}, nil
 	case *ent.ActivityApplicationQuery:
 		return &query[*ent.ActivityApplicationQuery, predicate.ActivityApplication, activityapplication.OrderOption]{typ: ent.TypeActivityApplication, tq: q}, nil
+	case *ent.ActivityCheckinRecordQuery:
+		return &query[*ent.ActivityCheckinRecordQuery, predicate.ActivityCheckinRecord, activitycheckinrecord.OrderOption]{typ: ent.TypeActivityCheckinRecord, tq: q}, nil
 	case *ent.ActivityI18nQuery:
 		return &query[*ent.ActivityI18nQuery, predicate.ActivityI18n, activityi18n.OrderOption]{typ: ent.TypeActivityI18n, tq: q}, nil
 	case *ent.ActivityOrderQuery:
@@ -484,12 +514,12 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.ActivityWheelChanceBalanceQuery, predicate.ActivityWheelChanceBalance, activitywheelchancebalance.OrderOption]{typ: ent.TypeActivityWheelChanceBalance, tq: q}, nil
 	case *ent.ActivityWheelChanceGrantQuery:
 		return &query[*ent.ActivityWheelChanceGrantQuery, predicate.ActivityWheelChanceGrant, activitywheelchancegrant.OrderOption]{typ: ent.TypeActivityWheelChanceGrant, tq: q}, nil
-	case *ent.EventInboxQuery:
-		return &query[*ent.EventInboxQuery, predicate.EventInbox, eventinbox.OrderOption]{typ: ent.TypeEventInbox, tq: q}, nil
 	case *ent.MemberTaskRewardQuery:
 		return &query[*ent.MemberTaskRewardQuery, predicate.MemberTaskReward, membertaskreward.OrderOption]{typ: ent.TypeMemberTaskReward, tq: q}, nil
 	case *ent.TaskConfigQuery:
 		return &query[*ent.TaskConfigQuery, predicate.TaskConfig, taskconfig.OrderOption]{typ: ent.TypeTaskConfig, tq: q}, nil
+	case *ent.TaskGlobalConfigQuery:
+		return &query[*ent.TaskGlobalConfigQuery, predicate.TaskGlobalConfig, taskglobalconfig.OrderOption]{typ: ent.TypeTaskGlobalConfig, tq: q}, nil
 	default:
 		return nil, fmt.Errorf("unknown query type %T", q)
 	}

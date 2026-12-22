@@ -26,8 +26,8 @@ type ActivityOrder struct {
 	OperatorCode string `json:"operator_code,omitempty"`
 	// 订单编号
 	OrderNo string `json:"order_no,omitempty"`
-	// 领奖/申请会员 ID
-	MemberID int64 `json:"member_id,omitempty"`
+	// 领奖/申请会员编码
+	MemberCode string `json:"member_code,omitempty"`
 	// 会员所属代理 ID，无代理为 0
 	AgentID int64 `json:"agent_id,omitempty"`
 	// 关联活动 ID
@@ -46,6 +46,8 @@ type ActivityOrder struct {
 	Status int `json:"status,omitempty"`
 	// 审核状态: 1人工审核, 2风控拦截
 	AuditStatus int `json:"audit_status,omitempty"`
+	// 奖励派发状态: 0待处理, 1处理中, 2已处理
+	PayoutStatus int `json:"payout_status,omitempty"`
 	// 审批时间，未审批为空
 	ApprovedAt *time.Time `json:"approved_at,omitempty"`
 	// 审批人后台用户 ID，没有审批人为 0
@@ -60,6 +62,8 @@ type ActivityOrder struct {
 	PayoutAt *time.Time `json:"payout_at,omitempty"`
 	// 领取截止时间，过期不可领，未限制为空
 	ClaimExpireAt *time.Time `json:"claim_expire_at,omitempty"`
+	// 实际领取方式: 0未设置, 1用户手动领取, 2系统自动领取, 3管理员手动领取
+	ClaimType int `json:"claim_type,omitempty"`
 	// 订单备注
 	Remark string `json:"remark,omitempty"`
 	// 订单版本号，乐观锁
@@ -78,9 +82,9 @@ func (*ActivityOrder) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activityorder.FieldID, activityorder.FieldMemberID, activityorder.FieldAgentID, activityorder.FieldActivityID, activityorder.FieldType, activityorder.FieldRound, activityorder.FieldEventType, activityorder.FieldRelEventOrderID, activityorder.FieldRelAmount, activityorder.FieldStatus, activityorder.FieldAuditStatus, activityorder.FieldApproverUID, activityorder.FieldRewardsTotal, activityorder.FieldPayoutMode, activityorder.FieldPayoutTiming, activityorder.FieldVersion, activityorder.FieldSubOrderCount, activityorder.FieldChannelSource:
+		case activityorder.FieldID, activityorder.FieldAgentID, activityorder.FieldActivityID, activityorder.FieldType, activityorder.FieldRound, activityorder.FieldEventType, activityorder.FieldRelEventOrderID, activityorder.FieldRelAmount, activityorder.FieldStatus, activityorder.FieldAuditStatus, activityorder.FieldPayoutStatus, activityorder.FieldApproverUID, activityorder.FieldRewardsTotal, activityorder.FieldPayoutMode, activityorder.FieldPayoutTiming, activityorder.FieldClaimType, activityorder.FieldVersion, activityorder.FieldSubOrderCount, activityorder.FieldChannelSource:
 			values[i] = new(sql.NullInt64)
-		case activityorder.FieldOperatorCode, activityorder.FieldOrderNo, activityorder.FieldRemark:
+		case activityorder.FieldOperatorCode, activityorder.FieldOrderNo, activityorder.FieldMemberCode, activityorder.FieldRemark:
 			values[i] = new(sql.NullString)
 		case activityorder.FieldCreatedAt, activityorder.FieldUpdatedAt, activityorder.FieldApprovedAt, activityorder.FieldPayoutAt, activityorder.FieldClaimExpireAt, activityorder.FieldAppliedAt:
 			values[i] = new(sql.NullTime)
@@ -129,11 +133,11 @@ func (_m *ActivityOrder) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OrderNo = value.String
 			}
-		case activityorder.FieldMemberID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field member_id", values[i])
+		case activityorder.FieldMemberCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field member_code", values[i])
 			} else if value.Valid {
-				_m.MemberID = value.Int64
+				_m.MemberCode = value.String
 			}
 		case activityorder.FieldAgentID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -189,6 +193,12 @@ func (_m *ActivityOrder) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AuditStatus = int(value.Int64)
 			}
+		case activityorder.FieldPayoutStatus:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field payout_status", values[i])
+			} else if value.Valid {
+				_m.PayoutStatus = int(value.Int64)
+			}
 		case activityorder.FieldApprovedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field approved_at", values[i])
@@ -233,6 +243,12 @@ func (_m *ActivityOrder) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ClaimExpireAt = new(time.Time)
 				*_m.ClaimExpireAt = value.Time
+			}
+		case activityorder.FieldClaimType:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field claim_type", values[i])
+			} else if value.Valid {
+				_m.ClaimType = int(value.Int64)
 			}
 		case activityorder.FieldRemark:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -313,8 +329,8 @@ func (_m *ActivityOrder) String() string {
 	builder.WriteString("order_no=")
 	builder.WriteString(_m.OrderNo)
 	builder.WriteString(", ")
-	builder.WriteString("member_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
+	builder.WriteString("member_code=")
+	builder.WriteString(_m.MemberCode)
 	builder.WriteString(", ")
 	builder.WriteString("agent_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AgentID))
@@ -343,6 +359,9 @@ func (_m *ActivityOrder) String() string {
 	builder.WriteString("audit_status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AuditStatus))
 	builder.WriteString(", ")
+	builder.WriteString("payout_status=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PayoutStatus))
+	builder.WriteString(", ")
 	if v := _m.ApprovedAt; v != nil {
 		builder.WriteString("approved_at=")
 		builder.WriteString(v.Format(time.ANSIC))
@@ -369,6 +388,9 @@ func (_m *ActivityOrder) String() string {
 		builder.WriteString("claim_expire_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("claim_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ClaimType))
 	builder.WriteString(", ")
 	builder.WriteString("remark=")
 	builder.WriteString(_m.Remark)

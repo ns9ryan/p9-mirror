@@ -77,5 +77,43 @@ func GetPluginKqConf(groupPrefix string) map[string][]kq.KqConf {
 			Processors:  8,
 			ForceCommit: false,
 		}},
+		// 签到活动：签到事件建基础奖励单，充值/投注事件判定补发额外奖励
+		plugin.NameCheckIn: {{
+			ServiceConf: service.ServiceConf{Name: "activity-checkin-event", Mode: service.DevMode},
+			Topic:       topic.OperatorActivityCheckIn,
+			Group:       fmt.Sprintf("%s.checkin", groupPrefix),
+			Offset:      "last",
+			Consumers:   8,
+			Processors:  8,
+			ForceCommit: false,
+		}, {
+			ServiceConf: service.ServiceConf{Name: "activity-checkin-deposit", Mode: service.DevMode},
+			Topic:       topic.GameUserDepositOrderApproved,
+			Group:       fmt.Sprintf("%s.checkin", groupPrefix),
+			Offset:      "last",
+			Consumers:   8,
+			Processors:  8,
+			ForceCommit: false,
+		}, {
+			ServiceConf: service.ServiceConf{Name: "activity-checkin-settled", Mode: service.DevMode},
+			Topic:       topic.GameUserGameOrderSettled,
+			Group:       fmt.Sprintf("%s.checkin", groupPrefix),
+			Offset:      "last",
+			Consumers:   8,
+			Processors:  8,
+			ForceCommit: false,
+		}},
+	}
+}
+
+func GetOrderPendingKqConf(groupPrefix string) kq.KqConf {
+	return kq.KqConf{
+		ServiceConf: service.ServiceConf{Name: "activity-order-pending", Mode: service.DevMode},
+		Topic:       topic.OperatorActivityOrderPending,
+		Group:       fmt.Sprintf("%s.payout", groupPrefix),
+		Offset:      "last",
+		Consumers:   8,
+		Processors:  8,
+		ForceCommit: false,
 	}
 }

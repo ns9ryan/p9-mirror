@@ -32,12 +32,8 @@ func (c *WheelCalculator) calcDeposit(ctx context.Context, activity *types.Activ
 	if c.Counter != nil && evt.GetOrderID() > 0 {
 		key := depositWindowKey(activity.ID, evt.GetMemberID(), window)
 		count, cum, err := c.Counter.IncrOrLoad(ctx, key, evt.GetOrderID(), evt.GetAmount(), windowTTL(window), func(ctx context.Context) (int, int64, error) {
-			n, err := c.Store.CountApprovedDeposits(ctx, evt.GetMemberID(), window)
-			if err != nil {
-				return 0, 0, err
-			}
-			sum, err := c.Store.SumDeposits(ctx, evt.GetMemberID(), window)
-			return n, sum, err
+			count, sum, err := c.Store.SumDeposits(ctx, evt.GetMemberID(), window)
+			return int(count), sum, err
 		})
 		if err != nil {
 			return nil, err
@@ -46,15 +42,12 @@ func (c *WheelCalculator) calcDeposit(ctx context.Context, activity *types.Activ
 		m.CumulativeDeposit = cum
 		return m, nil
 	}
-	n, err := c.Store.CountApprovedDeposits(ctx, evt.GetMemberID(), window)
+	// 统计审核通过充值次数、累计金额
+	count, sum, err := c.Store.SumDeposits(ctx, evt.GetMemberID(), window)
 	if err != nil {
 		return nil, err
 	}
-	sum, err := c.Store.SumDeposits(ctx, evt.GetMemberID(), window)
-	if err != nil {
-		return nil, err
-	}
-	m.DepositCount = n
+	m.DepositCount = int(count)
 	m.CumulativeDeposit = sum
 	return m, nil
 }

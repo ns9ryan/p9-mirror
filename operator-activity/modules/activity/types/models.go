@@ -27,9 +27,9 @@ type Activity struct {
 	PayoutTiming      PayoutTiming     // 派发奖励时间
 	ClaimExpireSec    int64            // 手动领取过期秒数，0 表示不过期
 	Settings          ActivitySettings // 活动配置
-	Version           int
-	UpdatedAt         time.Time
-	CreatedAt         time.Time
+	Version           int              // 版本号
+	UpdatedAt         time.Time        // 更新时间
+	CreatedAt         time.Time        // 创建时间
 }
 
 // IsEnd 活动是否结束（IsPermanent 为 false 且 eventTime不在openAt和CloseAt之间）
@@ -59,15 +59,19 @@ type OpBaseInfo struct {
 
 // MemberInfo 会员信息
 type MemberInfo struct {
-	ID           int64   // 会员ID
+	ID           int64   // 会员ID，供 CRM 查询
+	Code         string  // 会员编码，写入活动表
+	GlobalID     string  // 会员全局唯一ID
 	OperatorCode string  // 分站编码
 	FixedLevels  []int64 // 固定等级
-	AutoLevel    int64   // 自动等级
+	AutoLevel    int64   // 自动层级（auto_level_id）
+	MemberLevel  int64   // VIP 等级编号（member.vip_level_id → member_vip_level.level），VIP 分组匹配用
 	// ClientType   int     // 客户端类型
-	InviterID    int64  // 推荐人ID
-	AgentID      int64  // 代理ID
-	RegisterIP   string // 注册IP
-	RegisterUdid string // 注册设备码
+	InviterID    int64     // 推荐人ID
+	AgentID      int64     // 代理ID
+	RegisterIP   string    // 注册IP
+	RegisterUdid string    // 注册设备码
+	RegisteredAt time.Time // RegisteredAt 会员注册时间（新注册会员校验用；CRM 基础信息暂未返回，零值时跳过校验）
 }
 
 // ActivityEvent 各插件事件对流水线暴露的公共数据。插件没有的字段返回零值。
@@ -110,7 +114,9 @@ type ActivityOrder struct {
 	ID            int64
 	OrderNo       string
 	OperatorCode  string
+	GlobalID      string
 	MemberID      int64
+	MemberCode    string
 	AgentID       int64
 	ActivityID    int64
 	ActivityType  ActivityType
@@ -119,12 +125,14 @@ type ActivityOrder struct {
 	RelOrderID    int64
 	RelAmount     int64
 	Status        OrderStatus
+	PayoutStatus  PayoutStatus
 	AuditStatus   AuditStatus
 	ApprovedAt    time.Time
 	ApproverUID   int64
 	RewardsTotal  int64
 	PayoutMode    PayoutMode
 	PayoutTiming  PayoutTiming
+	ClaimType     ClaimType
 	ClientType    ClientType
 	PayoutAt      time.Time
 	ClaimExp      time.Time
@@ -140,7 +148,7 @@ type ActivityOrder struct {
 type ActivityOrderItem struct {
 	ID             int64
 	OperatorCode   string
-	MemberID       int64
+	MemberCode     string
 	OrderID        int64
 	ActivityID     int64
 	ActivityType   ActivityType

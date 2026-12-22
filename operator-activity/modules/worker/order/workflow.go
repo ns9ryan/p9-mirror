@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/operator-activity/constants"
 	"oa.98ent.com/p9/operator-activity/modules/activity/types"
 
@@ -73,8 +74,8 @@ func StartActivityOrderWorkflow(ctx workflow.Context, order CreateOrderReq) (*Cr
 			return nil, err
 		}
 		order.PayoutAt = workflow.Now(ctx)
-		order.Remark = "自动派发到账"
-		orderStatus = types.OrderStatusPaidOut
+		order.Remark = "自动派发奖励"
+		orderStatus = types.OrderStatusPendingPayout
 		order.Status = orderStatus
 		if err := workflow.ExecuteActivity(ctx, activities.DisburseOrder, order).Get(ctx, nil); err != nil {
 			logger.Error("自动派发失败", "error", err)
@@ -104,33 +105,40 @@ func StartActivityOrderWorkflow(ctx workflow.Context, order CreateOrderReq) (*Cr
 				return nil, err
 			}
 		}
-
+		// 等待会员领取奖励信号
 		userClaimSignalChan := workflow.GetSignalChannel(ctx, constants.WorkflowUserClaimSignal)
 		timerCtx, cancelOrderTimer := workflow.WithCancel(ctx)
 		timerFuture := workflow.NewTimer(timerCtx, claimTimeout)
 		selector := workflow.NewSelector(ctx)
 
 		var claimed bool
+		var claimType types.ClaimType
 		selector.AddReceive(userClaimSignalChan, func(channel workflow.ReceiveChannel, more bool) {
-			var orderNo string
-			channel.Receive(ctx, &orderNo)
-			cancelOrderTimer()
+			var req UserClaimSignalReq
+			channel.Receive(ctx, &req)
 			claimed = true
-			logger.Info("收到用户领取信号", "order_no", orderNo)
+			claimType = req.ClaimType
+			if req.OrderNo != order.OrderNo {
+				logx.Errorf("[activity][worker][order]收到用户领取信号: 订单号=%s, 领取方式=%s, 订单号不匹配", req.OrderNo, req.ClaimType.String())
+				return
+			}
+			// 取消领取超时定时器
+			cancelOrderTimer()
+			logx.Debugf("[activity][worker][order]收到用户领取信号: 订单号=%s, 领取方式=%s", req.OrderNo, req.ClaimType.String())
 		})
 		selector.AddFuture(timerFuture, func(f workflow.Future) {
 			_ = f.Get(ctx, nil)
-			logger.Info("活动订单用户超时未领取", "order_no", order.OrderNo, "timeout_duration", claimTimeout)
+			logx.Debugf("[activity][worker][order]活动订单用户超时未领取: 订单号=%s, 超时时间=%v", order.OrderNo, claimTimeout)
 		})
 		selector.Select(ctx)
 
 		if claimed {
 			order.PayoutAt = workflow.Now(ctx)
 			order.Remark = "用户手动领取"
-			orderStatus = types.OrderStatusPaidOut
+			orderStatus = types.OrderStatusPendingPayout
 			order.Status = orderStatus
-			if err := workflow.ExecuteActivity(ctx, activities.ClaimOrder, order).Get(ctx, nil); err != nil {
-				logger.Error("用户领取失败", "error", err)
+			if err := workflow.ExecuteActivity(ctx, activities.ClaimOrder, order, claimType).Get(ctx, nil); err != nil {
+				logx.Errorf("[activity][worker][order]用户领取失败: 订单号=%s, 领取方式=%d, 错误=%v", order.OrderNo, claimType, err)
 				return nil, err
 			}
 			break
@@ -143,16 +151,16 @@ func StartActivityOrderWorkflow(ctx workflow.Context, order CreateOrderReq) (*Cr
 			order.CancelledAt = ToPtr(workflow.Now(ctx))
 			orderStatus = types.OrderStatusExpired
 			if err := workflow.ExecuteActivity(ctx, activities.TimeoutCancelOrder, order, claimTimeout).Get(ctx, nil); err != nil {
-				logger.Error("超时作废失败", "error", err)
+				logger.Error("[activity][worker][order]超时作废失败", "error", err)
 				return nil, err
 			}
 		case types.PayoutManualExpireAuto:
-			order.Status = types.OrderStatusPaidOut
+			orderStatus = types.OrderStatusPendingPayout
+			order.Status = orderStatus
 			order.Remark = "活动订单用户超时自动领取"
 			order.PayoutAt = workflow.Now(ctx)
-			orderStatus = types.OrderStatusPaidOut
 			if err := workflow.ExecuteActivity(ctx, activities.TimeoutAutoClaimOrder, order, claimTimeout).Get(ctx, nil); err != nil {
-				logger.Error("超时自动领取失败", "error", err)
+				logger.Error("[activity][worker][order]超时自动领取失败", "error", err)
 				return nil, err
 			}
 		}

@@ -19,7 +19,7 @@ type ActivityWheelChanceGrant struct{ ent.Schema }
 func (ActivityWheelChanceGrant) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("activity_id").Comment("活动ID"),
-		field.Int64("member_id").Comment("会员ID"),
+		field.String("member_code").NotEmpty().MaxLen(12).Comment("会员编码"),
 		field.Int("round").Default(0).Comment("周期轮次"),
 		field.Int64("schema_id").Default(0).Comment("SchemaID"),
 		field.Int("event_type").Default(0).Comment("事件类型"),

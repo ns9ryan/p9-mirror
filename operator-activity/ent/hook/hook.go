@@ -33,6 +33,18 @@ func (f ActivityApplicationFunc) Mutate(ctx context.Context, m ent.Mutation) (en
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityApplicationMutation", m)
 }
 
+// The ActivityCheckinRecordFunc type is an adapter to allow the use of ordinary
+// function as ActivityCheckinRecord mutator.
+type ActivityCheckinRecordFunc func(context.Context, *ent.ActivityCheckinRecordMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityCheckinRecordFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityCheckinRecordMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityCheckinRecordMutation", m)
+}
+
 // The ActivityI18nFunc type is an adapter to allow the use of ordinary
 // function as ActivityI18n mutator.
 type ActivityI18nFunc func(context.Context, *ent.ActivityI18nMutation) (ent.Value, error)
@@ -141,18 +153,6 @@ func (f ActivityWheelChanceGrantFunc) Mutate(ctx context.Context, m ent.Mutation
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityWheelChanceGrantMutation", m)
 }
 
-// The EventInboxFunc type is an adapter to allow the use of ordinary
-// function as EventInbox mutator.
-type EventInboxFunc func(context.Context, *ent.EventInboxMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f EventInboxFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.EventInboxMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EventInboxMutation", m)
-}
-
 // The MemberTaskRewardFunc type is an adapter to allow the use of ordinary
 // function as MemberTaskReward mutator.
 type MemberTaskRewardFunc func(context.Context, *ent.MemberTaskRewardMutation) (ent.Value, error)
@@ -175,6 +175,18 @@ func (f TaskConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TaskConfigMutation", m)
+}
+
+// The TaskGlobalConfigFunc type is an adapter to allow the use of ordinary
+// function as TaskGlobalConfig mutator.
+type TaskGlobalConfigFunc func(context.Context, *ent.TaskGlobalConfigMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TaskGlobalConfigFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TaskGlobalConfigMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TaskGlobalConfigMutation", m)
 }
 
 // Condition is a hook condition function.

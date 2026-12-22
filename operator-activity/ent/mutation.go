@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"oa.98ent.com/p9/operator-activity/ent/activity"
 	"oa.98ent.com/p9/operator-activity/ent/activityapplication"
+	"oa.98ent.com/p9/operator-activity/ent/activitycheckinrecord"
 	"oa.98ent.com/p9/operator-activity/ent/activityi18n"
 	"oa.98ent.com/p9/operator-activity/ent/activityorder"
 	"oa.98ent.com/p9/operator-activity/ent/activityorderitem"
@@ -22,10 +23,10 @@ import (
 	"oa.98ent.com/p9/operator-activity/ent/activitystatsorder"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancebalance"
 	"oa.98ent.com/p9/operator-activity/ent/activitywheelchancegrant"
-	"oa.98ent.com/p9/operator-activity/ent/eventinbox"
 	"oa.98ent.com/p9/operator-activity/ent/membertaskreward"
 	"oa.98ent.com/p9/operator-activity/ent/predicate"
 	"oa.98ent.com/p9/operator-activity/ent/taskconfig"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 )
 
 const (
@@ -39,6 +40,7 @@ const (
 	// Node types.
 	TypeActivity                   = "Activity"
 	TypeActivityApplication        = "ActivityApplication"
+	TypeActivityCheckinRecord      = "ActivityCheckinRecord"
 	TypeActivityI18n               = "ActivityI18n"
 	TypeActivityOrder              = "ActivityOrder"
 	TypeActivityOrderItem          = "ActivityOrderItem"
@@ -48,9 +50,9 @@ const (
 	TypeActivityStatsOrder         = "ActivityStatsOrder"
 	TypeActivityWheelChanceBalance = "ActivityWheelChanceBalance"
 	TypeActivityWheelChanceGrant   = "ActivityWheelChanceGrant"
-	TypeEventInbox                 = "EventInbox"
 	TypeMemberTaskReward           = "MemberTaskReward"
 	TypeTaskConfig                 = "TaskConfig"
+	TypeTaskGlobalConfig           = "TaskGlobalConfig"
 )
 
 // ActivityMutation represents an operation that mutates the Activity nodes in the graph.
@@ -2887,8 +2889,7 @@ type ActivityApplicationMutation struct {
 	operator_code  *string
 	activity_id    *int64
 	addactivity_id *int64
-	member_id      *int64
-	addmember_id   *int64
+	member_code    *string
 	apply_mode     *int
 	addapply_mode  *int
 	apply_at       *time.Time
@@ -3168,60 +3169,40 @@ func (m *ActivityApplicationMutation) ResetActivityID() {
 	m.addactivity_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityApplicationMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityApplicationMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityApplicationMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityApplicationMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityApplication entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityApplication entity.
 // If the ActivityApplication object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityApplicationMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityApplicationMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityApplicationMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityApplicationMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityApplicationMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityApplicationMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetApplyMode sets the "apply_mode" field.
@@ -3461,8 +3442,8 @@ func (m *ActivityApplicationMutation) Fields() []string {
 	if m.activity_id != nil {
 		fields = append(fields, activityapplication.FieldActivityID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activityapplication.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activityapplication.FieldMemberCode)
 	}
 	if m.apply_mode != nil {
 		fields = append(fields, activityapplication.FieldApplyMode)
@@ -3492,8 +3473,8 @@ func (m *ActivityApplicationMutation) Field(name string) (ent.Value, bool) {
 		return m.OperatorCode()
 	case activityapplication.FieldActivityID:
 		return m.ActivityID()
-	case activityapplication.FieldMemberID:
-		return m.MemberID()
+	case activityapplication.FieldMemberCode:
+		return m.MemberCode()
 	case activityapplication.FieldApplyMode:
 		return m.ApplyMode()
 	case activityapplication.FieldApplyAt:
@@ -3519,8 +3500,8 @@ func (m *ActivityApplicationMutation) OldField(ctx context.Context, name string)
 		return m.OldOperatorCode(ctx)
 	case activityapplication.FieldActivityID:
 		return m.OldActivityID(ctx)
-	case activityapplication.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activityapplication.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activityapplication.FieldApplyMode:
 		return m.OldApplyMode(ctx)
 	case activityapplication.FieldApplyAt:
@@ -3566,12 +3547,12 @@ func (m *ActivityApplicationMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetActivityID(v)
 		return nil
-	case activityapplication.FieldMemberID:
-		v, ok := value.(int64)
+	case activityapplication.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activityapplication.FieldApplyMode:
 		v, ok := value.(int)
@@ -3612,9 +3593,6 @@ func (m *ActivityApplicationMutation) AddedFields() []string {
 	if m.addactivity_id != nil {
 		fields = append(fields, activityapplication.FieldActivityID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activityapplication.FieldMemberID)
-	}
 	if m.addapply_mode != nil {
 		fields = append(fields, activityapplication.FieldApplyMode)
 	}
@@ -3628,8 +3606,6 @@ func (m *ActivityApplicationMutation) AddedField(name string) (ent.Value, bool) 
 	switch name {
 	case activityapplication.FieldActivityID:
 		return m.AddedActivityID()
-	case activityapplication.FieldMemberID:
-		return m.AddedMemberID()
 	case activityapplication.FieldApplyMode:
 		return m.AddedApplyMode()
 	}
@@ -3647,13 +3623,6 @@ func (m *ActivityApplicationMutation) AddField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityID(v)
-		return nil
-	case activityapplication.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	case activityapplication.FieldApplyMode:
 		v, ok := value.(int)
@@ -3716,8 +3685,8 @@ func (m *ActivityApplicationMutation) ResetField(name string) error {
 	case activityapplication.FieldActivityID:
 		m.ResetActivityID()
 		return nil
-	case activityapplication.FieldMemberID:
-		m.ResetMemberID()
+	case activityapplication.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activityapplication.FieldApplyMode:
 		m.ResetApplyMode()
@@ -3781,6 +3750,1361 @@ func (m *ActivityApplicationMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ActivityApplicationMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown ActivityApplication edge %s", name)
+}
+
+// ActivityCheckinRecordMutation represents an operation that mutates the ActivityCheckinRecord nodes in the graph.
+type ActivityCheckinRecordMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *int64
+	created_at            *time.Time
+	updated_at            *time.Time
+	operator_code         *string
+	activity_id           *int64
+	addactivity_id        *int64
+	member_code           *string
+	member_id             *int64
+	addmember_id          *int64
+	agent_id              *int64
+	addagent_id           *int64
+	calendar_day          *string
+	cycle_round           *int
+	addcycle_round        *int
+	day_of_cycle          *int
+	addday_of_cycle       *int
+	consecutive_streak    *int
+	addconsecutive_streak *int
+	cumulative_count      *int
+	addcumulative_count   *int
+	signed_at             *time.Time
+	order_no              *string
+	status                *int16
+	addstatus             *int16
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*ActivityCheckinRecord, error)
+	predicates            []predicate.ActivityCheckinRecord
+}
+
+var _ ent.Mutation = (*ActivityCheckinRecordMutation)(nil)
+
+// activitycheckinrecordOption allows management of the mutation configuration using functional options.
+type activitycheckinrecordOption func(*ActivityCheckinRecordMutation)
+
+// newActivityCheckinRecordMutation creates new mutation for the ActivityCheckinRecord entity.
+func newActivityCheckinRecordMutation(c config, op Op, opts ...activitycheckinrecordOption) *ActivityCheckinRecordMutation {
+	m := &ActivityCheckinRecordMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivityCheckinRecord,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityCheckinRecordID sets the ID field of the mutation.
+func withActivityCheckinRecordID(id int64) activitycheckinrecordOption {
+	return func(m *ActivityCheckinRecordMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActivityCheckinRecord
+		)
+		m.oldValue = func(ctx context.Context) (*ActivityCheckinRecord, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActivityCheckinRecord.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivityCheckinRecord sets the old ActivityCheckinRecord of the mutation.
+func withActivityCheckinRecord(node *ActivityCheckinRecord) activitycheckinrecordOption {
+	return func(m *ActivityCheckinRecordMutation) {
+		m.oldValue = func(context.Context) (*ActivityCheckinRecord, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityCheckinRecordMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityCheckinRecordMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ActivityCheckinRecord entities.
+func (m *ActivityCheckinRecordMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityCheckinRecordMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityCheckinRecordMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActivityCheckinRecord.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ActivityCheckinRecordMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ActivityCheckinRecordMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ActivityCheckinRecordMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ActivityCheckinRecordMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ActivityCheckinRecordMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ActivityCheckinRecordMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *ActivityCheckinRecordMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *ActivityCheckinRecordMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *ActivityCheckinRecordMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetActivityID sets the "activity_id" field.
+func (m *ActivityCheckinRecordMutation) SetActivityID(i int64) {
+	m.activity_id = &i
+	m.addactivity_id = nil
+}
+
+// ActivityID returns the value of the "activity_id" field in the mutation.
+func (m *ActivityCheckinRecordMutation) ActivityID() (r int64, exists bool) {
+	v := m.activity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityID returns the old "activity_id" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldActivityID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityID: %w", err)
+	}
+	return oldValue.ActivityID, nil
+}
+
+// AddActivityID adds i to the "activity_id" field.
+func (m *ActivityCheckinRecordMutation) AddActivityID(i int64) {
+	if m.addactivity_id != nil {
+		*m.addactivity_id += i
+	} else {
+		m.addactivity_id = &i
+	}
+}
+
+// AddedActivityID returns the value that was added to the "activity_id" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedActivityID() (r int64, exists bool) {
+	v := m.addactivity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActivityID resets all changes to the "activity_id" field.
+func (m *ActivityCheckinRecordMutation) ResetActivityID() {
+	m.activity_id = nil
+	m.addactivity_id = nil
+}
+
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityCheckinRecordMutation) SetMemberCode(s string) {
+	m.member_code = &s
+}
+
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityCheckinRecordMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemberCode returns the old "member_code" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldMemberCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
+	}
+	return oldValue.MemberCode, nil
+}
+
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityCheckinRecordMutation) ResetMemberCode() {
+	m.member_code = nil
+}
+
+// SetMemberID sets the "member_id" field.
+func (m *ActivityCheckinRecordMutation) SetMemberID(i int64) {
+	m.member_id = &i
+	m.addmember_id = nil
+}
+
+// MemberID returns the value of the "member_id" field in the mutation.
+func (m *ActivityCheckinRecordMutation) MemberID() (r int64, exists bool) {
+	v := m.member_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemberID returns the old "member_id" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemberID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+	}
+	return oldValue.MemberID, nil
+}
+
+// AddMemberID adds i to the "member_id" field.
+func (m *ActivityCheckinRecordMutation) AddMemberID(i int64) {
+	if m.addmember_id != nil {
+		*m.addmember_id += i
+	} else {
+		m.addmember_id = &i
+	}
+}
+
+// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedMemberID() (r int64, exists bool) {
+	v := m.addmember_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMemberID resets all changes to the "member_id" field.
+func (m *ActivityCheckinRecordMutation) ResetMemberID() {
+	m.member_id = nil
+	m.addmember_id = nil
+}
+
+// SetAgentID sets the "agent_id" field.
+func (m *ActivityCheckinRecordMutation) SetAgentID(i int64) {
+	m.agent_id = &i
+	m.addagent_id = nil
+}
+
+// AgentID returns the value of the "agent_id" field in the mutation.
+func (m *ActivityCheckinRecordMutation) AgentID() (r int64, exists bool) {
+	v := m.agent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgentID returns the old "agent_id" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldAgentID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgentID: %w", err)
+	}
+	return oldValue.AgentID, nil
+}
+
+// AddAgentID adds i to the "agent_id" field.
+func (m *ActivityCheckinRecordMutation) AddAgentID(i int64) {
+	if m.addagent_id != nil {
+		*m.addagent_id += i
+	} else {
+		m.addagent_id = &i
+	}
+}
+
+// AddedAgentID returns the value that was added to the "agent_id" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedAgentID() (r int64, exists bool) {
+	v := m.addagent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAgentID resets all changes to the "agent_id" field.
+func (m *ActivityCheckinRecordMutation) ResetAgentID() {
+	m.agent_id = nil
+	m.addagent_id = nil
+}
+
+// SetCalendarDay sets the "calendar_day" field.
+func (m *ActivityCheckinRecordMutation) SetCalendarDay(s string) {
+	m.calendar_day = &s
+}
+
+// CalendarDay returns the value of the "calendar_day" field in the mutation.
+func (m *ActivityCheckinRecordMutation) CalendarDay() (r string, exists bool) {
+	v := m.calendar_day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCalendarDay returns the old "calendar_day" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldCalendarDay(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCalendarDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCalendarDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCalendarDay: %w", err)
+	}
+	return oldValue.CalendarDay, nil
+}
+
+// ResetCalendarDay resets all changes to the "calendar_day" field.
+func (m *ActivityCheckinRecordMutation) ResetCalendarDay() {
+	m.calendar_day = nil
+}
+
+// SetCycleRound sets the "cycle_round" field.
+func (m *ActivityCheckinRecordMutation) SetCycleRound(i int) {
+	m.cycle_round = &i
+	m.addcycle_round = nil
+}
+
+// CycleRound returns the value of the "cycle_round" field in the mutation.
+func (m *ActivityCheckinRecordMutation) CycleRound() (r int, exists bool) {
+	v := m.cycle_round
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCycleRound returns the old "cycle_round" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldCycleRound(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCycleRound is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCycleRound requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCycleRound: %w", err)
+	}
+	return oldValue.CycleRound, nil
+}
+
+// AddCycleRound adds i to the "cycle_round" field.
+func (m *ActivityCheckinRecordMutation) AddCycleRound(i int) {
+	if m.addcycle_round != nil {
+		*m.addcycle_round += i
+	} else {
+		m.addcycle_round = &i
+	}
+}
+
+// AddedCycleRound returns the value that was added to the "cycle_round" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedCycleRound() (r int, exists bool) {
+	v := m.addcycle_round
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCycleRound resets all changes to the "cycle_round" field.
+func (m *ActivityCheckinRecordMutation) ResetCycleRound() {
+	m.cycle_round = nil
+	m.addcycle_round = nil
+}
+
+// SetDayOfCycle sets the "day_of_cycle" field.
+func (m *ActivityCheckinRecordMutation) SetDayOfCycle(i int) {
+	m.day_of_cycle = &i
+	m.addday_of_cycle = nil
+}
+
+// DayOfCycle returns the value of the "day_of_cycle" field in the mutation.
+func (m *ActivityCheckinRecordMutation) DayOfCycle() (r int, exists bool) {
+	v := m.day_of_cycle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDayOfCycle returns the old "day_of_cycle" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldDayOfCycle(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDayOfCycle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDayOfCycle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDayOfCycle: %w", err)
+	}
+	return oldValue.DayOfCycle, nil
+}
+
+// AddDayOfCycle adds i to the "day_of_cycle" field.
+func (m *ActivityCheckinRecordMutation) AddDayOfCycle(i int) {
+	if m.addday_of_cycle != nil {
+		*m.addday_of_cycle += i
+	} else {
+		m.addday_of_cycle = &i
+	}
+}
+
+// AddedDayOfCycle returns the value that was added to the "day_of_cycle" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedDayOfCycle() (r int, exists bool) {
+	v := m.addday_of_cycle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDayOfCycle resets all changes to the "day_of_cycle" field.
+func (m *ActivityCheckinRecordMutation) ResetDayOfCycle() {
+	m.day_of_cycle = nil
+	m.addday_of_cycle = nil
+}
+
+// SetConsecutiveStreak sets the "consecutive_streak" field.
+func (m *ActivityCheckinRecordMutation) SetConsecutiveStreak(i int) {
+	m.consecutive_streak = &i
+	m.addconsecutive_streak = nil
+}
+
+// ConsecutiveStreak returns the value of the "consecutive_streak" field in the mutation.
+func (m *ActivityCheckinRecordMutation) ConsecutiveStreak() (r int, exists bool) {
+	v := m.consecutive_streak
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConsecutiveStreak returns the old "consecutive_streak" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldConsecutiveStreak(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConsecutiveStreak is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConsecutiveStreak requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsecutiveStreak: %w", err)
+	}
+	return oldValue.ConsecutiveStreak, nil
+}
+
+// AddConsecutiveStreak adds i to the "consecutive_streak" field.
+func (m *ActivityCheckinRecordMutation) AddConsecutiveStreak(i int) {
+	if m.addconsecutive_streak != nil {
+		*m.addconsecutive_streak += i
+	} else {
+		m.addconsecutive_streak = &i
+	}
+}
+
+// AddedConsecutiveStreak returns the value that was added to the "consecutive_streak" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedConsecutiveStreak() (r int, exists bool) {
+	v := m.addconsecutive_streak
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConsecutiveStreak resets all changes to the "consecutive_streak" field.
+func (m *ActivityCheckinRecordMutation) ResetConsecutiveStreak() {
+	m.consecutive_streak = nil
+	m.addconsecutive_streak = nil
+}
+
+// SetCumulativeCount sets the "cumulative_count" field.
+func (m *ActivityCheckinRecordMutation) SetCumulativeCount(i int) {
+	m.cumulative_count = &i
+	m.addcumulative_count = nil
+}
+
+// CumulativeCount returns the value of the "cumulative_count" field in the mutation.
+func (m *ActivityCheckinRecordMutation) CumulativeCount() (r int, exists bool) {
+	v := m.cumulative_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCumulativeCount returns the old "cumulative_count" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldCumulativeCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCumulativeCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCumulativeCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCumulativeCount: %w", err)
+	}
+	return oldValue.CumulativeCount, nil
+}
+
+// AddCumulativeCount adds i to the "cumulative_count" field.
+func (m *ActivityCheckinRecordMutation) AddCumulativeCount(i int) {
+	if m.addcumulative_count != nil {
+		*m.addcumulative_count += i
+	} else {
+		m.addcumulative_count = &i
+	}
+}
+
+// AddedCumulativeCount returns the value that was added to the "cumulative_count" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedCumulativeCount() (r int, exists bool) {
+	v := m.addcumulative_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCumulativeCount resets all changes to the "cumulative_count" field.
+func (m *ActivityCheckinRecordMutation) ResetCumulativeCount() {
+	m.cumulative_count = nil
+	m.addcumulative_count = nil
+}
+
+// SetSignedAt sets the "signed_at" field.
+func (m *ActivityCheckinRecordMutation) SetSignedAt(t time.Time) {
+	m.signed_at = &t
+}
+
+// SignedAt returns the value of the "signed_at" field in the mutation.
+func (m *ActivityCheckinRecordMutation) SignedAt() (r time.Time, exists bool) {
+	v := m.signed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSignedAt returns the old "signed_at" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldSignedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSignedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSignedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSignedAt: %w", err)
+	}
+	return oldValue.SignedAt, nil
+}
+
+// ResetSignedAt resets all changes to the "signed_at" field.
+func (m *ActivityCheckinRecordMutation) ResetSignedAt() {
+	m.signed_at = nil
+}
+
+// SetOrderNo sets the "order_no" field.
+func (m *ActivityCheckinRecordMutation) SetOrderNo(s string) {
+	m.order_no = &s
+}
+
+// OrderNo returns the value of the "order_no" field in the mutation.
+func (m *ActivityCheckinRecordMutation) OrderNo() (r string, exists bool) {
+	v := m.order_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderNo returns the old "order_no" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldOrderNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
+	}
+	return oldValue.OrderNo, nil
+}
+
+// ResetOrderNo resets all changes to the "order_no" field.
+func (m *ActivityCheckinRecordMutation) ResetOrderNo() {
+	m.order_no = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *ActivityCheckinRecordMutation) SetStatus(i int16) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *ActivityCheckinRecordMutation) Status() (r int16, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the ActivityCheckinRecord entity.
+// If the ActivityCheckinRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityCheckinRecordMutation) OldStatus(ctx context.Context) (v int16, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *ActivityCheckinRecordMutation) AddStatus(i int16) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedStatus() (r int16, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *ActivityCheckinRecordMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// Where appends a list predicates to the ActivityCheckinRecordMutation builder.
+func (m *ActivityCheckinRecordMutation) Where(ps ...predicate.ActivityCheckinRecord) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityCheckinRecordMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityCheckinRecordMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActivityCheckinRecord, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityCheckinRecordMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityCheckinRecordMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActivityCheckinRecord).
+func (m *ActivityCheckinRecordMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityCheckinRecordMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.created_at != nil {
+		fields = append(fields, activitycheckinrecord.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, activitycheckinrecord.FieldUpdatedAt)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, activitycheckinrecord.FieldOperatorCode)
+	}
+	if m.activity_id != nil {
+		fields = append(fields, activitycheckinrecord.FieldActivityID)
+	}
+	if m.member_code != nil {
+		fields = append(fields, activitycheckinrecord.FieldMemberCode)
+	}
+	if m.member_id != nil {
+		fields = append(fields, activitycheckinrecord.FieldMemberID)
+	}
+	if m.agent_id != nil {
+		fields = append(fields, activitycheckinrecord.FieldAgentID)
+	}
+	if m.calendar_day != nil {
+		fields = append(fields, activitycheckinrecord.FieldCalendarDay)
+	}
+	if m.cycle_round != nil {
+		fields = append(fields, activitycheckinrecord.FieldCycleRound)
+	}
+	if m.day_of_cycle != nil {
+		fields = append(fields, activitycheckinrecord.FieldDayOfCycle)
+	}
+	if m.consecutive_streak != nil {
+		fields = append(fields, activitycheckinrecord.FieldConsecutiveStreak)
+	}
+	if m.cumulative_count != nil {
+		fields = append(fields, activitycheckinrecord.FieldCumulativeCount)
+	}
+	if m.signed_at != nil {
+		fields = append(fields, activitycheckinrecord.FieldSignedAt)
+	}
+	if m.order_no != nil {
+		fields = append(fields, activitycheckinrecord.FieldOrderNo)
+	}
+	if m.status != nil {
+		fields = append(fields, activitycheckinrecord.FieldStatus)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityCheckinRecordMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activitycheckinrecord.FieldCreatedAt:
+		return m.CreatedAt()
+	case activitycheckinrecord.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case activitycheckinrecord.FieldOperatorCode:
+		return m.OperatorCode()
+	case activitycheckinrecord.FieldActivityID:
+		return m.ActivityID()
+	case activitycheckinrecord.FieldMemberCode:
+		return m.MemberCode()
+	case activitycheckinrecord.FieldMemberID:
+		return m.MemberID()
+	case activitycheckinrecord.FieldAgentID:
+		return m.AgentID()
+	case activitycheckinrecord.FieldCalendarDay:
+		return m.CalendarDay()
+	case activitycheckinrecord.FieldCycleRound:
+		return m.CycleRound()
+	case activitycheckinrecord.FieldDayOfCycle:
+		return m.DayOfCycle()
+	case activitycheckinrecord.FieldConsecutiveStreak:
+		return m.ConsecutiveStreak()
+	case activitycheckinrecord.FieldCumulativeCount:
+		return m.CumulativeCount()
+	case activitycheckinrecord.FieldSignedAt:
+		return m.SignedAt()
+	case activitycheckinrecord.FieldOrderNo:
+		return m.OrderNo()
+	case activitycheckinrecord.FieldStatus:
+		return m.Status()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityCheckinRecordMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activitycheckinrecord.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case activitycheckinrecord.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case activitycheckinrecord.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case activitycheckinrecord.FieldActivityID:
+		return m.OldActivityID(ctx)
+	case activitycheckinrecord.FieldMemberCode:
+		return m.OldMemberCode(ctx)
+	case activitycheckinrecord.FieldMemberID:
+		return m.OldMemberID(ctx)
+	case activitycheckinrecord.FieldAgentID:
+		return m.OldAgentID(ctx)
+	case activitycheckinrecord.FieldCalendarDay:
+		return m.OldCalendarDay(ctx)
+	case activitycheckinrecord.FieldCycleRound:
+		return m.OldCycleRound(ctx)
+	case activitycheckinrecord.FieldDayOfCycle:
+		return m.OldDayOfCycle(ctx)
+	case activitycheckinrecord.FieldConsecutiveStreak:
+		return m.OldConsecutiveStreak(ctx)
+	case activitycheckinrecord.FieldCumulativeCount:
+		return m.OldCumulativeCount(ctx)
+	case activitycheckinrecord.FieldSignedAt:
+		return m.OldSignedAt(ctx)
+	case activitycheckinrecord.FieldOrderNo:
+		return m.OldOrderNo(ctx)
+	case activitycheckinrecord.FieldStatus:
+		return m.OldStatus(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActivityCheckinRecord field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityCheckinRecordMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activitycheckinrecord.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case activitycheckinrecord.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case activitycheckinrecord.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case activitycheckinrecord.FieldActivityID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityID(v)
+		return nil
+	case activitycheckinrecord.FieldMemberCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemberCode(v)
+		return nil
+	case activitycheckinrecord.FieldMemberID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemberID(v)
+		return nil
+	case activitycheckinrecord.FieldAgentID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgentID(v)
+		return nil
+	case activitycheckinrecord.FieldCalendarDay:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCalendarDay(v)
+		return nil
+	case activitycheckinrecord.FieldCycleRound:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCycleRound(v)
+		return nil
+	case activitycheckinrecord.FieldDayOfCycle:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDayOfCycle(v)
+		return nil
+	case activitycheckinrecord.FieldConsecutiveStreak:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsecutiveStreak(v)
+		return nil
+	case activitycheckinrecord.FieldCumulativeCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCumulativeCount(v)
+		return nil
+	case activitycheckinrecord.FieldSignedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSignedAt(v)
+		return nil
+	case activitycheckinrecord.FieldOrderNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderNo(v)
+		return nil
+	case activitycheckinrecord.FieldStatus:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityCheckinRecord field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityCheckinRecordMutation) AddedFields() []string {
+	var fields []string
+	if m.addactivity_id != nil {
+		fields = append(fields, activitycheckinrecord.FieldActivityID)
+	}
+	if m.addmember_id != nil {
+		fields = append(fields, activitycheckinrecord.FieldMemberID)
+	}
+	if m.addagent_id != nil {
+		fields = append(fields, activitycheckinrecord.FieldAgentID)
+	}
+	if m.addcycle_round != nil {
+		fields = append(fields, activitycheckinrecord.FieldCycleRound)
+	}
+	if m.addday_of_cycle != nil {
+		fields = append(fields, activitycheckinrecord.FieldDayOfCycle)
+	}
+	if m.addconsecutive_streak != nil {
+		fields = append(fields, activitycheckinrecord.FieldConsecutiveStreak)
+	}
+	if m.addcumulative_count != nil {
+		fields = append(fields, activitycheckinrecord.FieldCumulativeCount)
+	}
+	if m.addstatus != nil {
+		fields = append(fields, activitycheckinrecord.FieldStatus)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityCheckinRecordMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case activitycheckinrecord.FieldActivityID:
+		return m.AddedActivityID()
+	case activitycheckinrecord.FieldMemberID:
+		return m.AddedMemberID()
+	case activitycheckinrecord.FieldAgentID:
+		return m.AddedAgentID()
+	case activitycheckinrecord.FieldCycleRound:
+		return m.AddedCycleRound()
+	case activitycheckinrecord.FieldDayOfCycle:
+		return m.AddedDayOfCycle()
+	case activitycheckinrecord.FieldConsecutiveStreak:
+		return m.AddedConsecutiveStreak()
+	case activitycheckinrecord.FieldCumulativeCount:
+		return m.AddedCumulativeCount()
+	case activitycheckinrecord.FieldStatus:
+		return m.AddedStatus()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityCheckinRecordMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case activitycheckinrecord.FieldActivityID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActivityID(v)
+		return nil
+	case activitycheckinrecord.FieldMemberID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMemberID(v)
+		return nil
+	case activitycheckinrecord.FieldAgentID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAgentID(v)
+		return nil
+	case activitycheckinrecord.FieldCycleRound:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCycleRound(v)
+		return nil
+	case activitycheckinrecord.FieldDayOfCycle:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDayOfCycle(v)
+		return nil
+	case activitycheckinrecord.FieldConsecutiveStreak:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsecutiveStreak(v)
+		return nil
+	case activitycheckinrecord.FieldCumulativeCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCumulativeCount(v)
+		return nil
+	case activitycheckinrecord.FieldStatus:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStatus(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityCheckinRecord numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityCheckinRecordMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityCheckinRecordMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityCheckinRecordMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ActivityCheckinRecord nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityCheckinRecordMutation) ResetField(name string) error {
+	switch name {
+	case activitycheckinrecord.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case activitycheckinrecord.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case activitycheckinrecord.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case activitycheckinrecord.FieldActivityID:
+		m.ResetActivityID()
+		return nil
+	case activitycheckinrecord.FieldMemberCode:
+		m.ResetMemberCode()
+		return nil
+	case activitycheckinrecord.FieldMemberID:
+		m.ResetMemberID()
+		return nil
+	case activitycheckinrecord.FieldAgentID:
+		m.ResetAgentID()
+		return nil
+	case activitycheckinrecord.FieldCalendarDay:
+		m.ResetCalendarDay()
+		return nil
+	case activitycheckinrecord.FieldCycleRound:
+		m.ResetCycleRound()
+		return nil
+	case activitycheckinrecord.FieldDayOfCycle:
+		m.ResetDayOfCycle()
+		return nil
+	case activitycheckinrecord.FieldConsecutiveStreak:
+		m.ResetConsecutiveStreak()
+		return nil
+	case activitycheckinrecord.FieldCumulativeCount:
+		m.ResetCumulativeCount()
+		return nil
+	case activitycheckinrecord.FieldSignedAt:
+		m.ResetSignedAt()
+		return nil
+	case activitycheckinrecord.FieldOrderNo:
+		m.ResetOrderNo()
+		return nil
+	case activitycheckinrecord.FieldStatus:
+		m.ResetStatus()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityCheckinRecord field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityCheckinRecordMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityCheckinRecordMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityCheckinRecordMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityCheckinRecordMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityCheckinRecordMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityCheckinRecordMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ActivityCheckinRecord unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityCheckinRecordMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ActivityCheckinRecord edge %s", name)
 }
 
 // ActivityI18nMutation represents an operation that mutates the ActivityI18n nodes in the graph.
@@ -4614,8 +5938,7 @@ type ActivityOrderMutation struct {
 	updated_at            *time.Time
 	operator_code         *string
 	order_no              *string
-	member_id             *int64
-	addmember_id          *int64
+	member_code           *string
 	agent_id              *int64
 	addagent_id           *int64
 	activity_id           *int64
@@ -4634,6 +5957,8 @@ type ActivityOrderMutation struct {
 	addstatus             *int
 	audit_status          *int
 	addaudit_status       *int
+	payout_status         *int
+	addpayout_status      *int
 	approved_at           *time.Time
 	approver_uid          *int64
 	addapprover_uid       *int64
@@ -4645,6 +5970,8 @@ type ActivityOrderMutation struct {
 	addpayout_timing      *int
 	payout_at             *time.Time
 	claim_expire_at       *time.Time
+	claim_type            *int
+	addclaim_type         *int
 	remark                *string
 	version               *int
 	addversion            *int
@@ -4907,60 +6234,40 @@ func (m *ActivityOrderMutation) ResetOrderNo() {
 	m.order_no = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityOrderMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityOrderMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityOrderMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityOrderMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityOrder entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityOrder entity.
 // If the ActivityOrder object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityOrderMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityOrderMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityOrderMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityOrderMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityOrderMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityOrderMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetAgentID sets the "agent_id" field.
@@ -5467,6 +6774,62 @@ func (m *ActivityOrderMutation) ResetAuditStatus() {
 	m.addaudit_status = nil
 }
 
+// SetPayoutStatus sets the "payout_status" field.
+func (m *ActivityOrderMutation) SetPayoutStatus(i int) {
+	m.payout_status = &i
+	m.addpayout_status = nil
+}
+
+// PayoutStatus returns the value of the "payout_status" field in the mutation.
+func (m *ActivityOrderMutation) PayoutStatus() (r int, exists bool) {
+	v := m.payout_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayoutStatus returns the old "payout_status" field's value of the ActivityOrder entity.
+// If the ActivityOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderMutation) OldPayoutStatus(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayoutStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayoutStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayoutStatus: %w", err)
+	}
+	return oldValue.PayoutStatus, nil
+}
+
+// AddPayoutStatus adds i to the "payout_status" field.
+func (m *ActivityOrderMutation) AddPayoutStatus(i int) {
+	if m.addpayout_status != nil {
+		*m.addpayout_status += i
+	} else {
+		m.addpayout_status = &i
+	}
+}
+
+// AddedPayoutStatus returns the value that was added to the "payout_status" field in this mutation.
+func (m *ActivityOrderMutation) AddedPayoutStatus() (r int, exists bool) {
+	v := m.addpayout_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPayoutStatus resets all changes to the "payout_status" field.
+func (m *ActivityOrderMutation) ResetPayoutStatus() {
+	m.payout_status = nil
+	m.addpayout_status = nil
+}
+
 // SetApprovedAt sets the "approved_at" field.
 func (m *ActivityOrderMutation) SetApprovedAt(t time.Time) {
 	m.approved_at = &t
@@ -5838,6 +7201,62 @@ func (m *ActivityOrderMutation) ResetClaimExpireAt() {
 	delete(m.clearedFields, activityorder.FieldClaimExpireAt)
 }
 
+// SetClaimType sets the "claim_type" field.
+func (m *ActivityOrderMutation) SetClaimType(i int) {
+	m.claim_type = &i
+	m.addclaim_type = nil
+}
+
+// ClaimType returns the value of the "claim_type" field in the mutation.
+func (m *ActivityOrderMutation) ClaimType() (r int, exists bool) {
+	v := m.claim_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimType returns the old "claim_type" field's value of the ActivityOrder entity.
+// If the ActivityOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderMutation) OldClaimType(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimType: %w", err)
+	}
+	return oldValue.ClaimType, nil
+}
+
+// AddClaimType adds i to the "claim_type" field.
+func (m *ActivityOrderMutation) AddClaimType(i int) {
+	if m.addclaim_type != nil {
+		*m.addclaim_type += i
+	} else {
+		m.addclaim_type = &i
+	}
+}
+
+// AddedClaimType returns the value that was added to the "claim_type" field in this mutation.
+func (m *ActivityOrderMutation) AddedClaimType() (r int, exists bool) {
+	v := m.addclaim_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetClaimType resets all changes to the "claim_type" field.
+func (m *ActivityOrderMutation) ResetClaimType() {
+	m.claim_type = nil
+	m.addclaim_type = nil
+}
+
 // SetRemark sets the "remark" field.
 func (m *ActivityOrderMutation) SetRemark(s string) {
 	m.remark = &s
@@ -6125,7 +7544,7 @@ func (m *ActivityOrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityOrderMutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 28)
 	if m.created_at != nil {
 		fields = append(fields, activityorder.FieldCreatedAt)
 	}
@@ -6138,8 +7557,8 @@ func (m *ActivityOrderMutation) Fields() []string {
 	if m.order_no != nil {
 		fields = append(fields, activityorder.FieldOrderNo)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activityorder.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activityorder.FieldMemberCode)
 	}
 	if m.agent_id != nil {
 		fields = append(fields, activityorder.FieldAgentID)
@@ -6168,6 +7587,9 @@ func (m *ActivityOrderMutation) Fields() []string {
 	if m.audit_status != nil {
 		fields = append(fields, activityorder.FieldAuditStatus)
 	}
+	if m.payout_status != nil {
+		fields = append(fields, activityorder.FieldPayoutStatus)
+	}
 	if m.approved_at != nil {
 		fields = append(fields, activityorder.FieldApprovedAt)
 	}
@@ -6188,6 +7610,9 @@ func (m *ActivityOrderMutation) Fields() []string {
 	}
 	if m.claim_expire_at != nil {
 		fields = append(fields, activityorder.FieldClaimExpireAt)
+	}
+	if m.claim_type != nil {
+		fields = append(fields, activityorder.FieldClaimType)
 	}
 	if m.remark != nil {
 		fields = append(fields, activityorder.FieldRemark)
@@ -6220,8 +7645,8 @@ func (m *ActivityOrderMutation) Field(name string) (ent.Value, bool) {
 		return m.OperatorCode()
 	case activityorder.FieldOrderNo:
 		return m.OrderNo()
-	case activityorder.FieldMemberID:
-		return m.MemberID()
+	case activityorder.FieldMemberCode:
+		return m.MemberCode()
 	case activityorder.FieldAgentID:
 		return m.AgentID()
 	case activityorder.FieldActivityID:
@@ -6240,6 +7665,8 @@ func (m *ActivityOrderMutation) Field(name string) (ent.Value, bool) {
 		return m.Status()
 	case activityorder.FieldAuditStatus:
 		return m.AuditStatus()
+	case activityorder.FieldPayoutStatus:
+		return m.PayoutStatus()
 	case activityorder.FieldApprovedAt:
 		return m.ApprovedAt()
 	case activityorder.FieldApproverUID:
@@ -6254,6 +7681,8 @@ func (m *ActivityOrderMutation) Field(name string) (ent.Value, bool) {
 		return m.PayoutAt()
 	case activityorder.FieldClaimExpireAt:
 		return m.ClaimExpireAt()
+	case activityorder.FieldClaimType:
+		return m.ClaimType()
 	case activityorder.FieldRemark:
 		return m.Remark()
 	case activityorder.FieldVersion:
@@ -6281,8 +7710,8 @@ func (m *ActivityOrderMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldOperatorCode(ctx)
 	case activityorder.FieldOrderNo:
 		return m.OldOrderNo(ctx)
-	case activityorder.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activityorder.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activityorder.FieldAgentID:
 		return m.OldAgentID(ctx)
 	case activityorder.FieldActivityID:
@@ -6301,6 +7730,8 @@ func (m *ActivityOrderMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldStatus(ctx)
 	case activityorder.FieldAuditStatus:
 		return m.OldAuditStatus(ctx)
+	case activityorder.FieldPayoutStatus:
+		return m.OldPayoutStatus(ctx)
 	case activityorder.FieldApprovedAt:
 		return m.OldApprovedAt(ctx)
 	case activityorder.FieldApproverUID:
@@ -6315,6 +7746,8 @@ func (m *ActivityOrderMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldPayoutAt(ctx)
 	case activityorder.FieldClaimExpireAt:
 		return m.OldClaimExpireAt(ctx)
+	case activityorder.FieldClaimType:
+		return m.OldClaimType(ctx)
 	case activityorder.FieldRemark:
 		return m.OldRemark(ctx)
 	case activityorder.FieldVersion:
@@ -6362,12 +7795,12 @@ func (m *ActivityOrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOrderNo(v)
 		return nil
-	case activityorder.FieldMemberID:
-		v, ok := value.(int64)
+	case activityorder.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activityorder.FieldAgentID:
 		v, ok := value.(int64)
@@ -6432,6 +7865,13 @@ func (m *ActivityOrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuditStatus(v)
 		return nil
+	case activityorder.FieldPayoutStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayoutStatus(v)
+		return nil
 	case activityorder.FieldApprovedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -6481,6 +7921,13 @@ func (m *ActivityOrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetClaimExpireAt(v)
 		return nil
+	case activityorder.FieldClaimType:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimType(v)
+		return nil
 	case activityorder.FieldRemark:
 		v, ok := value.(string)
 		if !ok {
@@ -6524,9 +7971,6 @@ func (m *ActivityOrderMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *ActivityOrderMutation) AddedFields() []string {
 	var fields []string
-	if m.addmember_id != nil {
-		fields = append(fields, activityorder.FieldMemberID)
-	}
 	if m.addagent_id != nil {
 		fields = append(fields, activityorder.FieldAgentID)
 	}
@@ -6554,6 +7998,9 @@ func (m *ActivityOrderMutation) AddedFields() []string {
 	if m.addaudit_status != nil {
 		fields = append(fields, activityorder.FieldAuditStatus)
 	}
+	if m.addpayout_status != nil {
+		fields = append(fields, activityorder.FieldPayoutStatus)
+	}
 	if m.addapprover_uid != nil {
 		fields = append(fields, activityorder.FieldApproverUID)
 	}
@@ -6565,6 +8012,9 @@ func (m *ActivityOrderMutation) AddedFields() []string {
 	}
 	if m.addpayout_timing != nil {
 		fields = append(fields, activityorder.FieldPayoutTiming)
+	}
+	if m.addclaim_type != nil {
+		fields = append(fields, activityorder.FieldClaimType)
 	}
 	if m.addversion != nil {
 		fields = append(fields, activityorder.FieldVersion)
@@ -6583,8 +8033,6 @@ func (m *ActivityOrderMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *ActivityOrderMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case activityorder.FieldMemberID:
-		return m.AddedMemberID()
 	case activityorder.FieldAgentID:
 		return m.AddedAgentID()
 	case activityorder.FieldActivityID:
@@ -6603,6 +8051,8 @@ func (m *ActivityOrderMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedStatus()
 	case activityorder.FieldAuditStatus:
 		return m.AddedAuditStatus()
+	case activityorder.FieldPayoutStatus:
+		return m.AddedPayoutStatus()
 	case activityorder.FieldApproverUID:
 		return m.AddedApproverUID()
 	case activityorder.FieldRewardsTotal:
@@ -6611,6 +8061,8 @@ func (m *ActivityOrderMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedPayoutMode()
 	case activityorder.FieldPayoutTiming:
 		return m.AddedPayoutTiming()
+	case activityorder.FieldClaimType:
+		return m.AddedClaimType()
 	case activityorder.FieldVersion:
 		return m.AddedVersion()
 	case activityorder.FieldSubOrderCount:
@@ -6626,13 +8078,6 @@ func (m *ActivityOrderMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *ActivityOrderMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case activityorder.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
-		return nil
 	case activityorder.FieldAgentID:
 		v, ok := value.(int64)
 		if !ok {
@@ -6696,6 +8141,13 @@ func (m *ActivityOrderMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddAuditStatus(v)
 		return nil
+	case activityorder.FieldPayoutStatus:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPayoutStatus(v)
+		return nil
 	case activityorder.FieldApproverUID:
 		v, ok := value.(int64)
 		if !ok {
@@ -6723,6 +8175,13 @@ func (m *ActivityOrderMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddPayoutTiming(v)
+		return nil
+	case activityorder.FieldClaimType:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddClaimType(v)
 		return nil
 	case activityorder.FieldVersion:
 		v, ok := value.(int)
@@ -6811,8 +8270,8 @@ func (m *ActivityOrderMutation) ResetField(name string) error {
 	case activityorder.FieldOrderNo:
 		m.ResetOrderNo()
 		return nil
-	case activityorder.FieldMemberID:
-		m.ResetMemberID()
+	case activityorder.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activityorder.FieldAgentID:
 		m.ResetAgentID()
@@ -6841,6 +8300,9 @@ func (m *ActivityOrderMutation) ResetField(name string) error {
 	case activityorder.FieldAuditStatus:
 		m.ResetAuditStatus()
 		return nil
+	case activityorder.FieldPayoutStatus:
+		m.ResetPayoutStatus()
+		return nil
 	case activityorder.FieldApprovedAt:
 		m.ResetApprovedAt()
 		return nil
@@ -6861,6 +8323,9 @@ func (m *ActivityOrderMutation) ResetField(name string) error {
 		return nil
 	case activityorder.FieldClaimExpireAt:
 		m.ResetClaimExpireAt()
+		return nil
+	case activityorder.FieldClaimType:
+		m.ResetClaimType()
 		return nil
 	case activityorder.FieldRemark:
 		m.ResetRemark()
@@ -6940,8 +8405,7 @@ type ActivityOrderItemMutation struct {
 	operator_code        *string
 	activity_order_id    *int64
 	addactivity_order_id *int64
-	member_id            *int64
-	addmember_id         *int64
+	member_code          *string
 	activity_id          *int64
 	addactivity_id       *int64
 	activity_type        *int
@@ -7225,60 +8689,40 @@ func (m *ActivityOrderItemMutation) ResetActivityOrderID() {
 	m.addactivity_order_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityOrderItemMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityOrderItemMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityOrderItemMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityOrderItemMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityOrderItem entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityOrderItem entity.
 // If the ActivityOrderItem object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityOrderItemMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityOrderItemMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityOrderItemMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityOrderItemMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityOrderItemMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityOrderItemMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetActivityID sets the "activity_id" field.
@@ -7588,8 +9032,8 @@ func (m *ActivityOrderItemMutation) Fields() []string {
 	if m.activity_order_id != nil {
 		fields = append(fields, activityorderitem.FieldActivityOrderID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activityorderitem.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activityorderitem.FieldMemberCode)
 	}
 	if m.activity_id != nil {
 		fields = append(fields, activityorderitem.FieldActivityID)
@@ -7622,8 +9066,8 @@ func (m *ActivityOrderItemMutation) Field(name string) (ent.Value, bool) {
 		return m.OperatorCode()
 	case activityorderitem.FieldActivityOrderID:
 		return m.ActivityOrderID()
-	case activityorderitem.FieldMemberID:
-		return m.MemberID()
+	case activityorderitem.FieldMemberCode:
+		return m.MemberCode()
 	case activityorderitem.FieldActivityID:
 		return m.ActivityID()
 	case activityorderitem.FieldActivityType:
@@ -7651,8 +9095,8 @@ func (m *ActivityOrderItemMutation) OldField(ctx context.Context, name string) (
 		return m.OldOperatorCode(ctx)
 	case activityorderitem.FieldActivityOrderID:
 		return m.OldActivityOrderID(ctx)
-	case activityorderitem.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activityorderitem.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activityorderitem.FieldActivityID:
 		return m.OldActivityID(ctx)
 	case activityorderitem.FieldActivityType:
@@ -7700,12 +9144,12 @@ func (m *ActivityOrderItemMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetActivityOrderID(v)
 		return nil
-	case activityorderitem.FieldMemberID:
-		v, ok := value.(int64)
+	case activityorderitem.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activityorderitem.FieldActivityID:
 		v, ok := value.(int64)
@@ -7753,9 +9197,6 @@ func (m *ActivityOrderItemMutation) AddedFields() []string {
 	if m.addactivity_order_id != nil {
 		fields = append(fields, activityorderitem.FieldActivityOrderID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activityorderitem.FieldMemberID)
-	}
 	if m.addactivity_id != nil {
 		fields = append(fields, activityorderitem.FieldActivityID)
 	}
@@ -7778,8 +9219,6 @@ func (m *ActivityOrderItemMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case activityorderitem.FieldActivityOrderID:
 		return m.AddedActivityOrderID()
-	case activityorderitem.FieldMemberID:
-		return m.AddedMemberID()
 	case activityorderitem.FieldActivityID:
 		return m.AddedActivityID()
 	case activityorderitem.FieldActivityType:
@@ -7803,13 +9242,6 @@ func (m *ActivityOrderItemMutation) AddField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityOrderID(v)
-		return nil
-	case activityorderitem.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	case activityorderitem.FieldActivityID:
 		v, ok := value.(int64)
@@ -7878,8 +9310,8 @@ func (m *ActivityOrderItemMutation) ResetField(name string) error {
 	case activityorderitem.FieldActivityOrderID:
 		m.ResetActivityOrderID()
 		return nil
-	case activityorderitem.FieldMemberID:
-		m.ResetMemberID()
+	case activityorderitem.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activityorderitem.FieldActivityID:
 		m.ResetActivityID()
@@ -7961,8 +9393,7 @@ type ActivityPayoutScheduleMutation struct {
 	addactivity_id       *int64
 	activity_order_id    *int64
 	addactivity_order_id *int64
-	member_id            *int64
-	addmember_id         *int64
+	member_code          *string
 	rewards_amount       *int64
 	addrewards_amount    *int64
 	payout_at            *time.Time
@@ -8298,60 +9729,40 @@ func (m *ActivityPayoutScheduleMutation) ResetActivityOrderID() {
 	m.addactivity_order_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityPayoutScheduleMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityPayoutScheduleMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityPayoutScheduleMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityPayoutScheduleMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityPayoutSchedule entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityPayoutSchedule entity.
 // If the ActivityPayoutSchedule object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityPayoutScheduleMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityPayoutScheduleMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityPayoutScheduleMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityPayoutScheduleMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityPayoutScheduleMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityPayoutScheduleMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetRewardsAmount sets the "rewards_amount" field.
@@ -8552,8 +9963,8 @@ func (m *ActivityPayoutScheduleMutation) Fields() []string {
 	if m.activity_order_id != nil {
 		fields = append(fields, activitypayoutschedule.FieldActivityOrderID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activitypayoutschedule.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activitypayoutschedule.FieldMemberCode)
 	}
 	if m.rewards_amount != nil {
 		fields = append(fields, activitypayoutschedule.FieldRewardsAmount)
@@ -8582,8 +9993,8 @@ func (m *ActivityPayoutScheduleMutation) Field(name string) (ent.Value, bool) {
 		return m.ActivityID()
 	case activitypayoutschedule.FieldActivityOrderID:
 		return m.ActivityOrderID()
-	case activitypayoutschedule.FieldMemberID:
-		return m.MemberID()
+	case activitypayoutschedule.FieldMemberCode:
+		return m.MemberCode()
 	case activitypayoutschedule.FieldRewardsAmount:
 		return m.RewardsAmount()
 	case activitypayoutschedule.FieldPayoutAt:
@@ -8609,8 +10020,8 @@ func (m *ActivityPayoutScheduleMutation) OldField(ctx context.Context, name stri
 		return m.OldActivityID(ctx)
 	case activitypayoutschedule.FieldActivityOrderID:
 		return m.OldActivityOrderID(ctx)
-	case activitypayoutschedule.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activitypayoutschedule.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activitypayoutschedule.FieldRewardsAmount:
 		return m.OldRewardsAmount(ctx)
 	case activitypayoutschedule.FieldPayoutAt:
@@ -8661,12 +10072,12 @@ func (m *ActivityPayoutScheduleMutation) SetField(name string, value ent.Value) 
 		}
 		m.SetActivityOrderID(v)
 		return nil
-	case activitypayoutschedule.FieldMemberID:
-		v, ok := value.(int64)
+	case activitypayoutschedule.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activitypayoutschedule.FieldRewardsAmount:
 		v, ok := value.(int64)
@@ -8703,9 +10114,6 @@ func (m *ActivityPayoutScheduleMutation) AddedFields() []string {
 	if m.addactivity_order_id != nil {
 		fields = append(fields, activitypayoutschedule.FieldActivityOrderID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activitypayoutschedule.FieldMemberID)
-	}
 	if m.addrewards_amount != nil {
 		fields = append(fields, activitypayoutschedule.FieldRewardsAmount)
 	}
@@ -8724,8 +10132,6 @@ func (m *ActivityPayoutScheduleMutation) AddedField(name string) (ent.Value, boo
 		return m.AddedActivityID()
 	case activitypayoutschedule.FieldActivityOrderID:
 		return m.AddedActivityOrderID()
-	case activitypayoutschedule.FieldMemberID:
-		return m.AddedMemberID()
 	case activitypayoutschedule.FieldRewardsAmount:
 		return m.AddedRewardsAmount()
 	case activitypayoutschedule.FieldStatus:
@@ -8752,13 +10158,6 @@ func (m *ActivityPayoutScheduleMutation) AddField(name string, value ent.Value) 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityOrderID(v)
-		return nil
-	case activitypayoutschedule.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	case activitypayoutschedule.FieldRewardsAmount:
 		v, ok := value.(int64)
@@ -8816,8 +10215,8 @@ func (m *ActivityPayoutScheduleMutation) ResetField(name string) error {
 	case activitypayoutschedule.FieldActivityOrderID:
 		m.ResetActivityOrderID()
 		return nil
-	case activitypayoutschedule.FieldMemberID:
-		m.ResetMemberID()
+	case activitypayoutschedule.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activitypayoutschedule.FieldRewardsAmount:
 		m.ResetRewardsAmount()
@@ -10117,8 +11516,7 @@ type ActivityStatsClaimerMutation struct {
 	operator_code  *string
 	activity_id    *int64
 	addactivity_id *int64
-	member_id      *int64
-	addmember_id   *int64
+	member_code    *string
 	clearedFields  map[string]struct{}
 	done           bool
 	oldValue       func(context.Context) (*ActivityStatsClaimer, error)
@@ -10393,60 +11791,40 @@ func (m *ActivityStatsClaimerMutation) ResetActivityID() {
 	m.addactivity_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityStatsClaimerMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityStatsClaimerMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityStatsClaimerMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityStatsClaimerMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityStatsClaimer entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityStatsClaimer entity.
 // If the ActivityStatsClaimer object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityStatsClaimerMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityStatsClaimerMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityStatsClaimerMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityStatsClaimerMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityStatsClaimerMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityStatsClaimerMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // Where appends a list predicates to the ActivityStatsClaimerMutation builder.
@@ -10496,8 +11874,8 @@ func (m *ActivityStatsClaimerMutation) Fields() []string {
 	if m.activity_id != nil {
 		fields = append(fields, activitystatsclaimer.FieldActivityID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activitystatsclaimer.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activitystatsclaimer.FieldMemberCode)
 	}
 	return fields
 }
@@ -10515,8 +11893,8 @@ func (m *ActivityStatsClaimerMutation) Field(name string) (ent.Value, bool) {
 		return m.OperatorCode()
 	case activitystatsclaimer.FieldActivityID:
 		return m.ActivityID()
-	case activitystatsclaimer.FieldMemberID:
-		return m.MemberID()
+	case activitystatsclaimer.FieldMemberCode:
+		return m.MemberCode()
 	}
 	return nil, false
 }
@@ -10534,8 +11912,8 @@ func (m *ActivityStatsClaimerMutation) OldField(ctx context.Context, name string
 		return m.OldOperatorCode(ctx)
 	case activitystatsclaimer.FieldActivityID:
 		return m.OldActivityID(ctx)
-	case activitystatsclaimer.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activitystatsclaimer.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	}
 	return nil, fmt.Errorf("unknown ActivityStatsClaimer field %s", name)
 }
@@ -10573,12 +11951,12 @@ func (m *ActivityStatsClaimerMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetActivityID(v)
 		return nil
-	case activitystatsclaimer.FieldMemberID:
-		v, ok := value.(int64)
+	case activitystatsclaimer.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityStatsClaimer field %s", name)
@@ -10591,9 +11969,6 @@ func (m *ActivityStatsClaimerMutation) AddedFields() []string {
 	if m.addactivity_id != nil {
 		fields = append(fields, activitystatsclaimer.FieldActivityID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activitystatsclaimer.FieldMemberID)
-	}
 	return fields
 }
 
@@ -10604,8 +11979,6 @@ func (m *ActivityStatsClaimerMutation) AddedField(name string) (ent.Value, bool)
 	switch name {
 	case activitystatsclaimer.FieldActivityID:
 		return m.AddedActivityID()
-	case activitystatsclaimer.FieldMemberID:
-		return m.AddedMemberID()
 	}
 	return nil, false
 }
@@ -10621,13 +11994,6 @@ func (m *ActivityStatsClaimerMutation) AddField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityID(v)
-		return nil
-	case activitystatsclaimer.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityStatsClaimer numeric field %s", name)
@@ -10668,8 +12034,8 @@ func (m *ActivityStatsClaimerMutation) ResetField(name string) error {
 	case activitystatsclaimer.FieldActivityID:
 		m.ResetActivityID()
 		return nil
-	case activitystatsclaimer.FieldMemberID:
-		m.ResetMemberID()
+	case activitystatsclaimer.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityStatsClaimer field %s", name)
@@ -10736,8 +12102,7 @@ type ActivityStatsOrderMutation struct {
 	addactivity_order_id *int64
 	activity_id          *int64
 	addactivity_id       *int64
-	member_id            *int64
-	addmember_id         *int64
+	member_code          *string
 	amount               *int64
 	addamount            *int64
 	clearedFields        map[string]struct{}
@@ -11070,60 +12435,40 @@ func (m *ActivityStatsOrderMutation) ResetActivityID() {
 	m.addactivity_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityStatsOrderMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityStatsOrderMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityStatsOrderMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityStatsOrderMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityStatsOrder entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityStatsOrder entity.
 // If the ActivityStatsOrder object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityStatsOrderMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityStatsOrderMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityStatsOrderMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityStatsOrderMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityStatsOrderMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityStatsOrderMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetAmount sets the "amount" field.
@@ -11232,8 +12577,8 @@ func (m *ActivityStatsOrderMutation) Fields() []string {
 	if m.activity_id != nil {
 		fields = append(fields, activitystatsorder.FieldActivityID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activitystatsorder.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activitystatsorder.FieldMemberCode)
 	}
 	if m.amount != nil {
 		fields = append(fields, activitystatsorder.FieldAmount)
@@ -11256,8 +12601,8 @@ func (m *ActivityStatsOrderMutation) Field(name string) (ent.Value, bool) {
 		return m.ActivityOrderID()
 	case activitystatsorder.FieldActivityID:
 		return m.ActivityID()
-	case activitystatsorder.FieldMemberID:
-		return m.MemberID()
+	case activitystatsorder.FieldMemberCode:
+		return m.MemberCode()
 	case activitystatsorder.FieldAmount:
 		return m.Amount()
 	}
@@ -11279,8 +12624,8 @@ func (m *ActivityStatsOrderMutation) OldField(ctx context.Context, name string) 
 		return m.OldActivityOrderID(ctx)
 	case activitystatsorder.FieldActivityID:
 		return m.OldActivityID(ctx)
-	case activitystatsorder.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activitystatsorder.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activitystatsorder.FieldAmount:
 		return m.OldAmount(ctx)
 	}
@@ -11327,12 +12672,12 @@ func (m *ActivityStatsOrderMutation) SetField(name string, value ent.Value) erro
 		}
 		m.SetActivityID(v)
 		return nil
-	case activitystatsorder.FieldMemberID:
-		v, ok := value.(int64)
+	case activitystatsorder.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activitystatsorder.FieldAmount:
 		v, ok := value.(int64)
@@ -11355,9 +12700,6 @@ func (m *ActivityStatsOrderMutation) AddedFields() []string {
 	if m.addactivity_id != nil {
 		fields = append(fields, activitystatsorder.FieldActivityID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activitystatsorder.FieldMemberID)
-	}
 	if m.addamount != nil {
 		fields = append(fields, activitystatsorder.FieldAmount)
 	}
@@ -11373,8 +12715,6 @@ func (m *ActivityStatsOrderMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedActivityOrderID()
 	case activitystatsorder.FieldActivityID:
 		return m.AddedActivityID()
-	case activitystatsorder.FieldMemberID:
-		return m.AddedMemberID()
 	case activitystatsorder.FieldAmount:
 		return m.AddedAmount()
 	}
@@ -11399,13 +12739,6 @@ func (m *ActivityStatsOrderMutation) AddField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityID(v)
-		return nil
-	case activitystatsorder.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	case activitystatsorder.FieldAmount:
 		v, ok := value.(int64)
@@ -11456,8 +12789,8 @@ func (m *ActivityStatsOrderMutation) ResetField(name string) error {
 	case activitystatsorder.FieldActivityID:
 		m.ResetActivityID()
 		return nil
-	case activitystatsorder.FieldMemberID:
-		m.ResetMemberID()
+	case activitystatsorder.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activitystatsorder.FieldAmount:
 		m.ResetAmount()
@@ -11525,8 +12858,7 @@ type ActivityWheelChanceBalanceMutation struct {
 	operator_code  *string
 	activity_id    *int64
 	addactivity_id *int64
-	member_id      *int64
-	addmember_id   *int64
+	member_code    *string
 	granted        *int
 	addgranted     *int
 	used           *int
@@ -11805,60 +13137,40 @@ func (m *ActivityWheelChanceBalanceMutation) ResetActivityID() {
 	m.addactivity_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityWheelChanceBalanceMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityWheelChanceBalanceMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityWheelChanceBalanceMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityWheelChanceBalanceMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityWheelChanceBalance entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityWheelChanceBalance entity.
 // If the ActivityWheelChanceBalance object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityWheelChanceBalanceMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityWheelChanceBalanceMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityWheelChanceBalanceMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityWheelChanceBalanceMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityWheelChanceBalanceMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityWheelChanceBalanceMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetGranted sets the "granted" field.
@@ -12020,8 +13332,8 @@ func (m *ActivityWheelChanceBalanceMutation) Fields() []string {
 	if m.activity_id != nil {
 		fields = append(fields, activitywheelchancebalance.FieldActivityID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activitywheelchancebalance.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activitywheelchancebalance.FieldMemberCode)
 	}
 	if m.granted != nil {
 		fields = append(fields, activitywheelchancebalance.FieldGranted)
@@ -12045,8 +13357,8 @@ func (m *ActivityWheelChanceBalanceMutation) Field(name string) (ent.Value, bool
 		return m.OperatorCode()
 	case activitywheelchancebalance.FieldActivityID:
 		return m.ActivityID()
-	case activitywheelchancebalance.FieldMemberID:
-		return m.MemberID()
+	case activitywheelchancebalance.FieldMemberCode:
+		return m.MemberCode()
 	case activitywheelchancebalance.FieldGranted:
 		return m.Granted()
 	case activitywheelchancebalance.FieldUsed:
@@ -12068,8 +13380,8 @@ func (m *ActivityWheelChanceBalanceMutation) OldField(ctx context.Context, name 
 		return m.OldOperatorCode(ctx)
 	case activitywheelchancebalance.FieldActivityID:
 		return m.OldActivityID(ctx)
-	case activitywheelchancebalance.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activitywheelchancebalance.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activitywheelchancebalance.FieldGranted:
 		return m.OldGranted(ctx)
 	case activitywheelchancebalance.FieldUsed:
@@ -12111,12 +13423,12 @@ func (m *ActivityWheelChanceBalanceMutation) SetField(name string, value ent.Val
 		}
 		m.SetActivityID(v)
 		return nil
-	case activitywheelchancebalance.FieldMemberID:
-		v, ok := value.(int64)
+	case activitywheelchancebalance.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activitywheelchancebalance.FieldGranted:
 		v, ok := value.(int)
@@ -12143,9 +13455,6 @@ func (m *ActivityWheelChanceBalanceMutation) AddedFields() []string {
 	if m.addactivity_id != nil {
 		fields = append(fields, activitywheelchancebalance.FieldActivityID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activitywheelchancebalance.FieldMemberID)
-	}
 	if m.addgranted != nil {
 		fields = append(fields, activitywheelchancebalance.FieldGranted)
 	}
@@ -12162,8 +13471,6 @@ func (m *ActivityWheelChanceBalanceMutation) AddedField(name string) (ent.Value,
 	switch name {
 	case activitywheelchancebalance.FieldActivityID:
 		return m.AddedActivityID()
-	case activitywheelchancebalance.FieldMemberID:
-		return m.AddedMemberID()
 	case activitywheelchancebalance.FieldGranted:
 		return m.AddedGranted()
 	case activitywheelchancebalance.FieldUsed:
@@ -12183,13 +13490,6 @@ func (m *ActivityWheelChanceBalanceMutation) AddField(name string, value ent.Val
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityID(v)
-		return nil
-	case activitywheelchancebalance.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	case activitywheelchancebalance.FieldGranted:
 		v, ok := value.(int)
@@ -12244,8 +13544,8 @@ func (m *ActivityWheelChanceBalanceMutation) ResetField(name string) error {
 	case activitywheelchancebalance.FieldActivityID:
 		m.ResetActivityID()
 		return nil
-	case activitywheelchancebalance.FieldMemberID:
-		m.ResetMemberID()
+	case activitywheelchancebalance.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activitywheelchancebalance.FieldGranted:
 		m.ResetGranted()
@@ -12316,8 +13616,7 @@ type ActivityWheelChanceGrantMutation struct {
 	operator_code   *string
 	activity_id     *int64
 	addactivity_id  *int64
-	member_id       *int64
-	addmember_id    *int64
+	member_code     *string
 	round           *int
 	addround        *int
 	schema_id       *int64
@@ -12603,60 +13902,40 @@ func (m *ActivityWheelChanceGrantMutation) ResetActivityID() {
 	m.addactivity_id = nil
 }
 
-// SetMemberID sets the "member_id" field.
-func (m *ActivityWheelChanceGrantMutation) SetMemberID(i int64) {
-	m.member_id = &i
-	m.addmember_id = nil
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityWheelChanceGrantMutation) SetMemberCode(s string) {
+	m.member_code = &s
 }
 
-// MemberID returns the value of the "member_id" field in the mutation.
-func (m *ActivityWheelChanceGrantMutation) MemberID() (r int64, exists bool) {
-	v := m.member_id
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityWheelChanceGrantMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMemberID returns the old "member_id" field's value of the ActivityWheelChanceGrant entity.
+// OldMemberCode returns the old "member_code" field's value of the ActivityWheelChanceGrant entity.
 // If the ActivityWheelChanceGrant object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityWheelChanceGrantMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+func (m *ActivityWheelChanceGrantMutation) OldMemberCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMemberID requires an ID field in the mutation")
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
 	}
-	return oldValue.MemberID, nil
+	return oldValue.MemberCode, nil
 }
 
-// AddMemberID adds i to the "member_id" field.
-func (m *ActivityWheelChanceGrantMutation) AddMemberID(i int64) {
-	if m.addmember_id != nil {
-		*m.addmember_id += i
-	} else {
-		m.addmember_id = &i
-	}
-}
-
-// AddedMemberID returns the value that was added to the "member_id" field in this mutation.
-func (m *ActivityWheelChanceGrantMutation) AddedMemberID() (r int64, exists bool) {
-	v := m.addmember_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMemberID resets all changes to the "member_id" field.
-func (m *ActivityWheelChanceGrantMutation) ResetMemberID() {
-	m.member_id = nil
-	m.addmember_id = nil
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityWheelChanceGrantMutation) ResetMemberCode() {
+	m.member_code = nil
 }
 
 // SetRound sets the "round" field.
@@ -13022,8 +14301,8 @@ func (m *ActivityWheelChanceGrantMutation) Fields() []string {
 	if m.activity_id != nil {
 		fields = append(fields, activitywheelchancegrant.FieldActivityID)
 	}
-	if m.member_id != nil {
-		fields = append(fields, activitywheelchancegrant.FieldMemberID)
+	if m.member_code != nil {
+		fields = append(fields, activitywheelchancegrant.FieldMemberCode)
 	}
 	if m.round != nil {
 		fields = append(fields, activitywheelchancegrant.FieldRound)
@@ -13059,8 +14338,8 @@ func (m *ActivityWheelChanceGrantMutation) Field(name string) (ent.Value, bool) 
 		return m.OperatorCode()
 	case activitywheelchancegrant.FieldActivityID:
 		return m.ActivityID()
-	case activitywheelchancegrant.FieldMemberID:
-		return m.MemberID()
+	case activitywheelchancegrant.FieldMemberCode:
+		return m.MemberCode()
 	case activitywheelchancegrant.FieldRound:
 		return m.Round()
 	case activitywheelchancegrant.FieldSchemaID:
@@ -13090,8 +14369,8 @@ func (m *ActivityWheelChanceGrantMutation) OldField(ctx context.Context, name st
 		return m.OldOperatorCode(ctx)
 	case activitywheelchancegrant.FieldActivityID:
 		return m.OldActivityID(ctx)
-	case activitywheelchancegrant.FieldMemberID:
-		return m.OldMemberID(ctx)
+	case activitywheelchancegrant.FieldMemberCode:
+		return m.OldMemberCode(ctx)
 	case activitywheelchancegrant.FieldRound:
 		return m.OldRound(ctx)
 	case activitywheelchancegrant.FieldSchemaID:
@@ -13141,12 +14420,12 @@ func (m *ActivityWheelChanceGrantMutation) SetField(name string, value ent.Value
 		}
 		m.SetActivityID(v)
 		return nil
-	case activitywheelchancegrant.FieldMemberID:
-		v, ok := value.(int64)
+	case activitywheelchancegrant.FieldMemberCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMemberID(v)
+		m.SetMemberCode(v)
 		return nil
 	case activitywheelchancegrant.FieldRound:
 		v, ok := value.(int)
@@ -13201,9 +14480,6 @@ func (m *ActivityWheelChanceGrantMutation) AddedFields() []string {
 	if m.addactivity_id != nil {
 		fields = append(fields, activitywheelchancegrant.FieldActivityID)
 	}
-	if m.addmember_id != nil {
-		fields = append(fields, activitywheelchancegrant.FieldMemberID)
-	}
 	if m.addround != nil {
 		fields = append(fields, activitywheelchancegrant.FieldRound)
 	}
@@ -13229,8 +14505,6 @@ func (m *ActivityWheelChanceGrantMutation) AddedField(name string) (ent.Value, b
 	switch name {
 	case activitywheelchancegrant.FieldActivityID:
 		return m.AddedActivityID()
-	case activitywheelchancegrant.FieldMemberID:
-		return m.AddedMemberID()
 	case activitywheelchancegrant.FieldRound:
 		return m.AddedRound()
 	case activitywheelchancegrant.FieldSchemaID:
@@ -13256,13 +14530,6 @@ func (m *ActivityWheelChanceGrantMutation) AddField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddActivityID(v)
-		return nil
-	case activitywheelchancegrant.FieldMemberID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMemberID(v)
 		return nil
 	case activitywheelchancegrant.FieldRound:
 		v, ok := value.(int)
@@ -13338,8 +14605,8 @@ func (m *ActivityWheelChanceGrantMutation) ResetField(name string) error {
 	case activitywheelchancegrant.FieldActivityID:
 		m.ResetActivityID()
 		return nil
-	case activitywheelchancegrant.FieldMemberID:
-		m.ResetMemberID()
+	case activitywheelchancegrant.FieldMemberCode:
+		m.ResetMemberCode()
 		return nil
 	case activitywheelchancegrant.FieldRound:
 		m.ResetRound()
@@ -13411,731 +14678,6 @@ func (m *ActivityWheelChanceGrantMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown ActivityWheelChanceGrant edge %s", name)
 }
 
-// EventInboxMutation represents an operation that mutates the EventInbox nodes in the graph.
-type EventInboxMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int64
-	operator_code *string
-	kafka_id      *string
-	msg_value     *string
-	group         *string
-	topic         *string
-	_offset       *int64
-	add_offset    *int64
-	partition     *int64
-	addpartition  *int64
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*EventInbox, error)
-	predicates    []predicate.EventInbox
-}
-
-var _ ent.Mutation = (*EventInboxMutation)(nil)
-
-// eventinboxOption allows management of the mutation configuration using functional options.
-type eventinboxOption func(*EventInboxMutation)
-
-// newEventInboxMutation creates new mutation for the EventInbox entity.
-func newEventInboxMutation(c config, op Op, opts ...eventinboxOption) *EventInboxMutation {
-	m := &EventInboxMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeEventInbox,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withEventInboxID sets the ID field of the mutation.
-func withEventInboxID(id int64) eventinboxOption {
-	return func(m *EventInboxMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *EventInbox
-		)
-		m.oldValue = func(ctx context.Context) (*EventInbox, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().EventInbox.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withEventInbox sets the old EventInbox of the mutation.
-func withEventInbox(node *EventInbox) eventinboxOption {
-	return func(m *EventInboxMutation) {
-		m.oldValue = func(context.Context) (*EventInbox, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m EventInboxMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m EventInboxMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of EventInbox entities.
-func (m *EventInboxMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *EventInboxMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *EventInboxMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().EventInbox.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetOperatorCode sets the "operator_code" field.
-func (m *EventInboxMutation) SetOperatorCode(s string) {
-	m.operator_code = &s
-}
-
-// OperatorCode returns the value of the "operator_code" field in the mutation.
-func (m *EventInboxMutation) OperatorCode() (r string, exists bool) {
-	v := m.operator_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOperatorCode returns the old "operator_code" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
-	}
-	return oldValue.OperatorCode, nil
-}
-
-// ResetOperatorCode resets all changes to the "operator_code" field.
-func (m *EventInboxMutation) ResetOperatorCode() {
-	m.operator_code = nil
-}
-
-// SetKafkaID sets the "kafka_id" field.
-func (m *EventInboxMutation) SetKafkaID(s string) {
-	m.kafka_id = &s
-}
-
-// KafkaID returns the value of the "kafka_id" field in the mutation.
-func (m *EventInboxMutation) KafkaID() (r string, exists bool) {
-	v := m.kafka_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldKafkaID returns the old "kafka_id" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldKafkaID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldKafkaID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldKafkaID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldKafkaID: %w", err)
-	}
-	return oldValue.KafkaID, nil
-}
-
-// ResetKafkaID resets all changes to the "kafka_id" field.
-func (m *EventInboxMutation) ResetKafkaID() {
-	m.kafka_id = nil
-}
-
-// SetMsgValue sets the "msg_value" field.
-func (m *EventInboxMutation) SetMsgValue(s string) {
-	m.msg_value = &s
-}
-
-// MsgValue returns the value of the "msg_value" field in the mutation.
-func (m *EventInboxMutation) MsgValue() (r string, exists bool) {
-	v := m.msg_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMsgValue returns the old "msg_value" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldMsgValue(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMsgValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMsgValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMsgValue: %w", err)
-	}
-	return oldValue.MsgValue, nil
-}
-
-// ResetMsgValue resets all changes to the "msg_value" field.
-func (m *EventInboxMutation) ResetMsgValue() {
-	m.msg_value = nil
-}
-
-// SetGroup sets the "group" field.
-func (m *EventInboxMutation) SetGroup(s string) {
-	m.group = &s
-}
-
-// Group returns the value of the "group" field in the mutation.
-func (m *EventInboxMutation) Group() (r string, exists bool) {
-	v := m.group
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGroup returns the old "group" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldGroup(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGroup is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGroup requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGroup: %w", err)
-	}
-	return oldValue.Group, nil
-}
-
-// ResetGroup resets all changes to the "group" field.
-func (m *EventInboxMutation) ResetGroup() {
-	m.group = nil
-}
-
-// SetTopic sets the "topic" field.
-func (m *EventInboxMutation) SetTopic(s string) {
-	m.topic = &s
-}
-
-// Topic returns the value of the "topic" field in the mutation.
-func (m *EventInboxMutation) Topic() (r string, exists bool) {
-	v := m.topic
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTopic returns the old "topic" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldTopic(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTopic is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTopic requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTopic: %w", err)
-	}
-	return oldValue.Topic, nil
-}
-
-// ResetTopic resets all changes to the "topic" field.
-func (m *EventInboxMutation) ResetTopic() {
-	m.topic = nil
-}
-
-// SetOffset sets the "offset" field.
-func (m *EventInboxMutation) SetOffset(i int64) {
-	m._offset = &i
-	m.add_offset = nil
-}
-
-// Offset returns the value of the "offset" field in the mutation.
-func (m *EventInboxMutation) Offset() (r int64, exists bool) {
-	v := m._offset
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOffset returns the old "offset" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldOffset(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOffset is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOffset requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOffset: %w", err)
-	}
-	return oldValue.Offset, nil
-}
-
-// AddOffset adds i to the "offset" field.
-func (m *EventInboxMutation) AddOffset(i int64) {
-	if m.add_offset != nil {
-		*m.add_offset += i
-	} else {
-		m.add_offset = &i
-	}
-}
-
-// AddedOffset returns the value that was added to the "offset" field in this mutation.
-func (m *EventInboxMutation) AddedOffset() (r int64, exists bool) {
-	v := m.add_offset
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOffset resets all changes to the "offset" field.
-func (m *EventInboxMutation) ResetOffset() {
-	m._offset = nil
-	m.add_offset = nil
-}
-
-// SetPartition sets the "partition" field.
-func (m *EventInboxMutation) SetPartition(i int64) {
-	m.partition = &i
-	m.addpartition = nil
-}
-
-// Partition returns the value of the "partition" field in the mutation.
-func (m *EventInboxMutation) Partition() (r int64, exists bool) {
-	v := m.partition
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPartition returns the old "partition" field's value of the EventInbox entity.
-// If the EventInbox object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventInboxMutation) OldPartition(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPartition is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPartition requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPartition: %w", err)
-	}
-	return oldValue.Partition, nil
-}
-
-// AddPartition adds i to the "partition" field.
-func (m *EventInboxMutation) AddPartition(i int64) {
-	if m.addpartition != nil {
-		*m.addpartition += i
-	} else {
-		m.addpartition = &i
-	}
-}
-
-// AddedPartition returns the value that was added to the "partition" field in this mutation.
-func (m *EventInboxMutation) AddedPartition() (r int64, exists bool) {
-	v := m.addpartition
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetPartition resets all changes to the "partition" field.
-func (m *EventInboxMutation) ResetPartition() {
-	m.partition = nil
-	m.addpartition = nil
-}
-
-// Where appends a list predicates to the EventInboxMutation builder.
-func (m *EventInboxMutation) Where(ps ...predicate.EventInbox) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the EventInboxMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *EventInboxMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.EventInbox, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *EventInboxMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *EventInboxMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (EventInbox).
-func (m *EventInboxMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *EventInboxMutation) Fields() []string {
-	fields := make([]string, 0, 7)
-	if m.operator_code != nil {
-		fields = append(fields, eventinbox.FieldOperatorCode)
-	}
-	if m.kafka_id != nil {
-		fields = append(fields, eventinbox.FieldKafkaID)
-	}
-	if m.msg_value != nil {
-		fields = append(fields, eventinbox.FieldMsgValue)
-	}
-	if m.group != nil {
-		fields = append(fields, eventinbox.FieldGroup)
-	}
-	if m.topic != nil {
-		fields = append(fields, eventinbox.FieldTopic)
-	}
-	if m._offset != nil {
-		fields = append(fields, eventinbox.FieldOffset)
-	}
-	if m.partition != nil {
-		fields = append(fields, eventinbox.FieldPartition)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *EventInboxMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case eventinbox.FieldOperatorCode:
-		return m.OperatorCode()
-	case eventinbox.FieldKafkaID:
-		return m.KafkaID()
-	case eventinbox.FieldMsgValue:
-		return m.MsgValue()
-	case eventinbox.FieldGroup:
-		return m.Group()
-	case eventinbox.FieldTopic:
-		return m.Topic()
-	case eventinbox.FieldOffset:
-		return m.Offset()
-	case eventinbox.FieldPartition:
-		return m.Partition()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *EventInboxMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case eventinbox.FieldOperatorCode:
-		return m.OldOperatorCode(ctx)
-	case eventinbox.FieldKafkaID:
-		return m.OldKafkaID(ctx)
-	case eventinbox.FieldMsgValue:
-		return m.OldMsgValue(ctx)
-	case eventinbox.FieldGroup:
-		return m.OldGroup(ctx)
-	case eventinbox.FieldTopic:
-		return m.OldTopic(ctx)
-	case eventinbox.FieldOffset:
-		return m.OldOffset(ctx)
-	case eventinbox.FieldPartition:
-		return m.OldPartition(ctx)
-	}
-	return nil, fmt.Errorf("unknown EventInbox field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *EventInboxMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case eventinbox.FieldOperatorCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOperatorCode(v)
-		return nil
-	case eventinbox.FieldKafkaID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetKafkaID(v)
-		return nil
-	case eventinbox.FieldMsgValue:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMsgValue(v)
-		return nil
-	case eventinbox.FieldGroup:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGroup(v)
-		return nil
-	case eventinbox.FieldTopic:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTopic(v)
-		return nil
-	case eventinbox.FieldOffset:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOffset(v)
-		return nil
-	case eventinbox.FieldPartition:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPartition(v)
-		return nil
-	}
-	return fmt.Errorf("unknown EventInbox field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *EventInboxMutation) AddedFields() []string {
-	var fields []string
-	if m.add_offset != nil {
-		fields = append(fields, eventinbox.FieldOffset)
-	}
-	if m.addpartition != nil {
-		fields = append(fields, eventinbox.FieldPartition)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *EventInboxMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case eventinbox.FieldOffset:
-		return m.AddedOffset()
-	case eventinbox.FieldPartition:
-		return m.AddedPartition()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *EventInboxMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case eventinbox.FieldOffset:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOffset(v)
-		return nil
-	case eventinbox.FieldPartition:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddPartition(v)
-		return nil
-	}
-	return fmt.Errorf("unknown EventInbox numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *EventInboxMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *EventInboxMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *EventInboxMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown EventInbox nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *EventInboxMutation) ResetField(name string) error {
-	switch name {
-	case eventinbox.FieldOperatorCode:
-		m.ResetOperatorCode()
-		return nil
-	case eventinbox.FieldKafkaID:
-		m.ResetKafkaID()
-		return nil
-	case eventinbox.FieldMsgValue:
-		m.ResetMsgValue()
-		return nil
-	case eventinbox.FieldGroup:
-		m.ResetGroup()
-		return nil
-	case eventinbox.FieldTopic:
-		m.ResetTopic()
-		return nil
-	case eventinbox.FieldOffset:
-		m.ResetOffset()
-		return nil
-	case eventinbox.FieldPartition:
-		m.ResetPartition()
-		return nil
-	}
-	return fmt.Errorf("unknown EventInbox field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *EventInboxMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *EventInboxMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *EventInboxMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *EventInboxMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *EventInboxMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *EventInboxMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *EventInboxMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown EventInbox unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *EventInboxMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown EventInbox edge %s", name)
-}
-
 // MemberTaskRewardMutation represents an operation that mutates the MemberTaskReward nodes in the graph.
 type MemberTaskRewardMutation struct {
 	config
@@ -14145,6 +14687,7 @@ type MemberTaskRewardMutation struct {
 	created_at            *time.Time
 	updated_at            *time.Time
 	operator_code         *string
+	member_global_id      *string
 	member_id             *int64
 	addmember_id          *int64
 	task_code             *string
@@ -14156,6 +14699,7 @@ type MemberTaskRewardMutation struct {
 	addamount             *int64
 	status                *int
 	addstatus             *int
+	reject_reason         *string
 	order_no              *string
 	wallet_transaction_id *string
 	device_id             *string
@@ -14378,6 +14922,42 @@ func (m *MemberTaskRewardMutation) OldOperatorCode(ctx context.Context) (v strin
 // ResetOperatorCode resets all changes to the "operator_code" field.
 func (m *MemberTaskRewardMutation) ResetOperatorCode() {
 	m.operator_code = nil
+}
+
+// SetMemberGlobalID sets the "member_global_id" field.
+func (m *MemberTaskRewardMutation) SetMemberGlobalID(s string) {
+	m.member_global_id = &s
+}
+
+// MemberGlobalID returns the value of the "member_global_id" field in the mutation.
+func (m *MemberTaskRewardMutation) MemberGlobalID() (r string, exists bool) {
+	v := m.member_global_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemberGlobalID returns the old "member_global_id" field's value of the MemberTaskReward entity.
+// If the MemberTaskReward object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberTaskRewardMutation) OldMemberGlobalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemberGlobalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemberGlobalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemberGlobalID: %w", err)
+	}
+	return oldValue.MemberGlobalID, nil
+}
+
+// ResetMemberGlobalID resets all changes to the "member_global_id" field.
+func (m *MemberTaskRewardMutation) ResetMemberGlobalID() {
+	m.member_global_id = nil
 }
 
 // SetMemberID sets the "member_id" field.
@@ -14728,6 +15308,55 @@ func (m *MemberTaskRewardMutation) ResetStatus() {
 	m.addstatus = nil
 }
 
+// SetRejectReason sets the "reject_reason" field.
+func (m *MemberTaskRewardMutation) SetRejectReason(s string) {
+	m.reject_reason = &s
+}
+
+// RejectReason returns the value of the "reject_reason" field in the mutation.
+func (m *MemberTaskRewardMutation) RejectReason() (r string, exists bool) {
+	v := m.reject_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRejectReason returns the old "reject_reason" field's value of the MemberTaskReward entity.
+// If the MemberTaskReward object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberTaskRewardMutation) OldRejectReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRejectReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRejectReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRejectReason: %w", err)
+	}
+	return oldValue.RejectReason, nil
+}
+
+// ClearRejectReason clears the value of the "reject_reason" field.
+func (m *MemberTaskRewardMutation) ClearRejectReason() {
+	m.reject_reason = nil
+	m.clearedFields[membertaskreward.FieldRejectReason] = struct{}{}
+}
+
+// RejectReasonCleared returns if the "reject_reason" field was cleared in this mutation.
+func (m *MemberTaskRewardMutation) RejectReasonCleared() bool {
+	_, ok := m.clearedFields[membertaskreward.FieldRejectReason]
+	return ok
+}
+
+// ResetRejectReason resets all changes to the "reject_reason" field.
+func (m *MemberTaskRewardMutation) ResetRejectReason() {
+	m.reject_reason = nil
+	delete(m.clearedFields, membertaskreward.FieldRejectReason)
+}
+
 // SetOrderNo sets the "order_no" field.
 func (m *MemberTaskRewardMutation) SetOrderNo(s string) {
 	m.order_no = &s
@@ -15043,7 +15672,7 @@ func (m *MemberTaskRewardMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MemberTaskRewardMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, membertaskreward.FieldCreatedAt)
 	}
@@ -15052,6 +15681,9 @@ func (m *MemberTaskRewardMutation) Fields() []string {
 	}
 	if m.operator_code != nil {
 		fields = append(fields, membertaskreward.FieldOperatorCode)
+	}
+	if m.member_global_id != nil {
+		fields = append(fields, membertaskreward.FieldMemberGlobalID)
 	}
 	if m.member_id != nil {
 		fields = append(fields, membertaskreward.FieldMemberID)
@@ -15076,6 +15708,9 @@ func (m *MemberTaskRewardMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, membertaskreward.FieldStatus)
+	}
+	if m.reject_reason != nil {
+		fields = append(fields, membertaskreward.FieldRejectReason)
 	}
 	if m.order_no != nil {
 		fields = append(fields, membertaskreward.FieldOrderNo)
@@ -15109,6 +15744,8 @@ func (m *MemberTaskRewardMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case membertaskreward.FieldOperatorCode:
 		return m.OperatorCode()
+	case membertaskreward.FieldMemberGlobalID:
+		return m.MemberGlobalID()
 	case membertaskreward.FieldMemberID:
 		return m.MemberID()
 	case membertaskreward.FieldTaskCode:
@@ -15125,6 +15762,8 @@ func (m *MemberTaskRewardMutation) Field(name string) (ent.Value, bool) {
 		return m.Amount()
 	case membertaskreward.FieldStatus:
 		return m.Status()
+	case membertaskreward.FieldRejectReason:
+		return m.RejectReason()
 	case membertaskreward.FieldOrderNo:
 		return m.OrderNo()
 	case membertaskreward.FieldWalletTransactionID:
@@ -15152,6 +15791,8 @@ func (m *MemberTaskRewardMutation) OldField(ctx context.Context, name string) (e
 		return m.OldUpdatedAt(ctx)
 	case membertaskreward.FieldOperatorCode:
 		return m.OldOperatorCode(ctx)
+	case membertaskreward.FieldMemberGlobalID:
+		return m.OldMemberGlobalID(ctx)
 	case membertaskreward.FieldMemberID:
 		return m.OldMemberID(ctx)
 	case membertaskreward.FieldTaskCode:
@@ -15168,6 +15809,8 @@ func (m *MemberTaskRewardMutation) OldField(ctx context.Context, name string) (e
 		return m.OldAmount(ctx)
 	case membertaskreward.FieldStatus:
 		return m.OldStatus(ctx)
+	case membertaskreward.FieldRejectReason:
+		return m.OldRejectReason(ctx)
 	case membertaskreward.FieldOrderNo:
 		return m.OldOrderNo(ctx)
 	case membertaskreward.FieldWalletTransactionID:
@@ -15209,6 +15852,13 @@ func (m *MemberTaskRewardMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOperatorCode(v)
+		return nil
+	case membertaskreward.FieldMemberGlobalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemberGlobalID(v)
 		return nil
 	case membertaskreward.FieldMemberID:
 		v, ok := value.(int64)
@@ -15265,6 +15915,13 @@ func (m *MemberTaskRewardMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
+		return nil
+	case membertaskreward.FieldRejectReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRejectReason(v)
 		return nil
 	case membertaskreward.FieldOrderNo:
 		v, ok := value.(string)
@@ -15377,6 +16034,9 @@ func (m *MemberTaskRewardMutation) AddField(name string, value ent.Value) error 
 // mutation.
 func (m *MemberTaskRewardMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(membertaskreward.FieldRejectReason) {
+		fields = append(fields, membertaskreward.FieldRejectReason)
+	}
 	if m.FieldCleared(membertaskreward.FieldWalletTransactionID) {
 		fields = append(fields, membertaskreward.FieldWalletTransactionID)
 	}
@@ -15406,6 +16066,9 @@ func (m *MemberTaskRewardMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MemberTaskRewardMutation) ClearField(name string) error {
 	switch name {
+	case membertaskreward.FieldRejectReason:
+		m.ClearRejectReason()
+		return nil
 	case membertaskreward.FieldWalletTransactionID:
 		m.ClearWalletTransactionID()
 		return nil
@@ -15438,6 +16101,9 @@ func (m *MemberTaskRewardMutation) ResetField(name string) error {
 	case membertaskreward.FieldOperatorCode:
 		m.ResetOperatorCode()
 		return nil
+	case membertaskreward.FieldMemberGlobalID:
+		m.ResetMemberGlobalID()
+		return nil
 	case membertaskreward.FieldMemberID:
 		m.ResetMemberID()
 		return nil
@@ -15461,6 +16127,9 @@ func (m *MemberTaskRewardMutation) ResetField(name string) error {
 		return nil
 	case membertaskreward.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case membertaskreward.FieldRejectReason:
+		m.ResetRejectReason()
 		return nil
 	case membertaskreward.FieldOrderNo:
 		m.ResetOrderNo()
@@ -15557,6 +16226,8 @@ type TaskConfigMutation struct {
 	payout_mode          *string
 	sort                 *int64
 	addsort              *int64
+	user_code            *string
+	user_name            *string
 	clearedFields        map[string]struct{}
 	done                 bool
 	oldValue             func(context.Context) (*TaskConfig, error)
@@ -16287,6 +16958,78 @@ func (m *TaskConfigMutation) ResetSort() {
 	m.addsort = nil
 }
 
+// SetUserCode sets the "user_code" field.
+func (m *TaskConfigMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *TaskConfigMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the TaskConfig entity.
+// If the TaskConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskConfigMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *TaskConfigMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *TaskConfigMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *TaskConfigMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the TaskConfig entity.
+// If the TaskConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskConfigMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *TaskConfigMutation) ResetUserName() {
+	m.user_name = nil
+}
+
 // Where appends a list predicates to the TaskConfigMutation builder.
 func (m *TaskConfigMutation) Where(ps ...predicate.TaskConfig) {
 	m.predicates = append(m.predicates, ps...)
@@ -16321,7 +17064,7 @@ func (m *TaskConfigMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TaskConfigMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, taskconfig.FieldCreatedAt)
 	}
@@ -16367,6 +17110,12 @@ func (m *TaskConfigMutation) Fields() []string {
 	if m.sort != nil {
 		fields = append(fields, taskconfig.FieldSort)
 	}
+	if m.user_code != nil {
+		fields = append(fields, taskconfig.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, taskconfig.FieldUserName)
+	}
 	return fields
 }
 
@@ -16405,6 +17154,10 @@ func (m *TaskConfigMutation) Field(name string) (ent.Value, bool) {
 		return m.PayoutMode()
 	case taskconfig.FieldSort:
 		return m.Sort()
+	case taskconfig.FieldUserCode:
+		return m.UserCode()
+	case taskconfig.FieldUserName:
+		return m.UserName()
 	}
 	return nil, false
 }
@@ -16444,6 +17197,10 @@ func (m *TaskConfigMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldPayoutMode(ctx)
 	case taskconfig.FieldSort:
 		return m.OldSort(ctx)
+	case taskconfig.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case taskconfig.FieldUserName:
+		return m.OldUserName(ctx)
 	}
 	return nil, fmt.Errorf("unknown TaskConfig field %s", name)
 }
@@ -16557,6 +17314,20 @@ func (m *TaskConfigMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSort(v)
+		return nil
+	case taskconfig.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case taskconfig.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
 		return nil
 	}
 	return fmt.Errorf("unknown TaskConfig field %s", name)
@@ -16703,6 +17474,12 @@ func (m *TaskConfigMutation) ResetField(name string) error {
 	case taskconfig.FieldSort:
 		m.ResetSort()
 		return nil
+	case taskconfig.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case taskconfig.FieldUserName:
+		m.ResetUserName()
+		return nil
 	}
 	return fmt.Errorf("unknown TaskConfig field %s", name)
 }
@@ -16753,4 +17530,1036 @@ func (m *TaskConfigMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *TaskConfigMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown TaskConfig edge %s", name)
+}
+
+// TaskGlobalConfigMutation represents an operation that mutates the TaskGlobalConfig nodes in the graph.
+type TaskGlobalConfigMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *int64
+	created_at            *time.Time
+	updated_at            *time.Time
+	operator_code         *string
+	auto_level_ids        *[]int64
+	appendauto_level_ids  []int64
+	fixed_level_ids       *[]int64
+	appendfixed_level_ids []int64
+	turnover_multiple     *int
+	addturnover_multiple  *int
+	client_types          *[]int64
+	appendclient_types    []int64
+	limit_device          *bool
+	effect_time           *time.Time
+	status                *bool
+	timezone              *string
+	currency_code         *string
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*TaskGlobalConfig, error)
+	predicates            []predicate.TaskGlobalConfig
+}
+
+var _ ent.Mutation = (*TaskGlobalConfigMutation)(nil)
+
+// taskglobalconfigOption allows management of the mutation configuration using functional options.
+type taskglobalconfigOption func(*TaskGlobalConfigMutation)
+
+// newTaskGlobalConfigMutation creates new mutation for the TaskGlobalConfig entity.
+func newTaskGlobalConfigMutation(c config, op Op, opts ...taskglobalconfigOption) *TaskGlobalConfigMutation {
+	m := &TaskGlobalConfigMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTaskGlobalConfig,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTaskGlobalConfigID sets the ID field of the mutation.
+func withTaskGlobalConfigID(id int64) taskglobalconfigOption {
+	return func(m *TaskGlobalConfigMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TaskGlobalConfig
+		)
+		m.oldValue = func(ctx context.Context) (*TaskGlobalConfig, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TaskGlobalConfig.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTaskGlobalConfig sets the old TaskGlobalConfig of the mutation.
+func withTaskGlobalConfig(node *TaskGlobalConfig) taskglobalconfigOption {
+	return func(m *TaskGlobalConfigMutation) {
+		m.oldValue = func(context.Context) (*TaskGlobalConfig, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TaskGlobalConfigMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TaskGlobalConfigMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TaskGlobalConfig entities.
+func (m *TaskGlobalConfigMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TaskGlobalConfigMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TaskGlobalConfigMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TaskGlobalConfig.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *TaskGlobalConfigMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *TaskGlobalConfigMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *TaskGlobalConfigMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TaskGlobalConfigMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TaskGlobalConfigMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TaskGlobalConfigMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *TaskGlobalConfigMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *TaskGlobalConfigMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *TaskGlobalConfigMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetAutoLevelIds sets the "auto_level_ids" field.
+func (m *TaskGlobalConfigMutation) SetAutoLevelIds(i []int64) {
+	m.auto_level_ids = &i
+	m.appendauto_level_ids = nil
+}
+
+// AutoLevelIds returns the value of the "auto_level_ids" field in the mutation.
+func (m *TaskGlobalConfigMutation) AutoLevelIds() (r []int64, exists bool) {
+	v := m.auto_level_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoLevelIds returns the old "auto_level_ids" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldAutoLevelIds(ctx context.Context) (v []int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoLevelIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoLevelIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoLevelIds: %w", err)
+	}
+	return oldValue.AutoLevelIds, nil
+}
+
+// AppendAutoLevelIds adds i to the "auto_level_ids" field.
+func (m *TaskGlobalConfigMutation) AppendAutoLevelIds(i []int64) {
+	m.appendauto_level_ids = append(m.appendauto_level_ids, i...)
+}
+
+// AppendedAutoLevelIds returns the list of values that were appended to the "auto_level_ids" field in this mutation.
+func (m *TaskGlobalConfigMutation) AppendedAutoLevelIds() ([]int64, bool) {
+	if len(m.appendauto_level_ids) == 0 {
+		return nil, false
+	}
+	return m.appendauto_level_ids, true
+}
+
+// ResetAutoLevelIds resets all changes to the "auto_level_ids" field.
+func (m *TaskGlobalConfigMutation) ResetAutoLevelIds() {
+	m.auto_level_ids = nil
+	m.appendauto_level_ids = nil
+}
+
+// SetFixedLevelIds sets the "fixed_level_ids" field.
+func (m *TaskGlobalConfigMutation) SetFixedLevelIds(i []int64) {
+	m.fixed_level_ids = &i
+	m.appendfixed_level_ids = nil
+}
+
+// FixedLevelIds returns the value of the "fixed_level_ids" field in the mutation.
+func (m *TaskGlobalConfigMutation) FixedLevelIds() (r []int64, exists bool) {
+	v := m.fixed_level_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFixedLevelIds returns the old "fixed_level_ids" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldFixedLevelIds(ctx context.Context) (v []int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFixedLevelIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFixedLevelIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFixedLevelIds: %w", err)
+	}
+	return oldValue.FixedLevelIds, nil
+}
+
+// AppendFixedLevelIds adds i to the "fixed_level_ids" field.
+func (m *TaskGlobalConfigMutation) AppendFixedLevelIds(i []int64) {
+	m.appendfixed_level_ids = append(m.appendfixed_level_ids, i...)
+}
+
+// AppendedFixedLevelIds returns the list of values that were appended to the "fixed_level_ids" field in this mutation.
+func (m *TaskGlobalConfigMutation) AppendedFixedLevelIds() ([]int64, bool) {
+	if len(m.appendfixed_level_ids) == 0 {
+		return nil, false
+	}
+	return m.appendfixed_level_ids, true
+}
+
+// ResetFixedLevelIds resets all changes to the "fixed_level_ids" field.
+func (m *TaskGlobalConfigMutation) ResetFixedLevelIds() {
+	m.fixed_level_ids = nil
+	m.appendfixed_level_ids = nil
+}
+
+// SetTurnoverMultiple sets the "turnover_multiple" field.
+func (m *TaskGlobalConfigMutation) SetTurnoverMultiple(i int) {
+	m.turnover_multiple = &i
+	m.addturnover_multiple = nil
+}
+
+// TurnoverMultiple returns the value of the "turnover_multiple" field in the mutation.
+func (m *TaskGlobalConfigMutation) TurnoverMultiple() (r int, exists bool) {
+	v := m.turnover_multiple
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTurnoverMultiple returns the old "turnover_multiple" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldTurnoverMultiple(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTurnoverMultiple is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTurnoverMultiple requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTurnoverMultiple: %w", err)
+	}
+	return oldValue.TurnoverMultiple, nil
+}
+
+// AddTurnoverMultiple adds i to the "turnover_multiple" field.
+func (m *TaskGlobalConfigMutation) AddTurnoverMultiple(i int) {
+	if m.addturnover_multiple != nil {
+		*m.addturnover_multiple += i
+	} else {
+		m.addturnover_multiple = &i
+	}
+}
+
+// AddedTurnoverMultiple returns the value that was added to the "turnover_multiple" field in this mutation.
+func (m *TaskGlobalConfigMutation) AddedTurnoverMultiple() (r int, exists bool) {
+	v := m.addturnover_multiple
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTurnoverMultiple resets all changes to the "turnover_multiple" field.
+func (m *TaskGlobalConfigMutation) ResetTurnoverMultiple() {
+	m.turnover_multiple = nil
+	m.addturnover_multiple = nil
+}
+
+// SetClientTypes sets the "client_types" field.
+func (m *TaskGlobalConfigMutation) SetClientTypes(i []int64) {
+	m.client_types = &i
+	m.appendclient_types = nil
+}
+
+// ClientTypes returns the value of the "client_types" field in the mutation.
+func (m *TaskGlobalConfigMutation) ClientTypes() (r []int64, exists bool) {
+	v := m.client_types
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientTypes returns the old "client_types" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldClientTypes(ctx context.Context) (v []int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientTypes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientTypes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientTypes: %w", err)
+	}
+	return oldValue.ClientTypes, nil
+}
+
+// AppendClientTypes adds i to the "client_types" field.
+func (m *TaskGlobalConfigMutation) AppendClientTypes(i []int64) {
+	m.appendclient_types = append(m.appendclient_types, i...)
+}
+
+// AppendedClientTypes returns the list of values that were appended to the "client_types" field in this mutation.
+func (m *TaskGlobalConfigMutation) AppendedClientTypes() ([]int64, bool) {
+	if len(m.appendclient_types) == 0 {
+		return nil, false
+	}
+	return m.appendclient_types, true
+}
+
+// ResetClientTypes resets all changes to the "client_types" field.
+func (m *TaskGlobalConfigMutation) ResetClientTypes() {
+	m.client_types = nil
+	m.appendclient_types = nil
+}
+
+// SetLimitDevice sets the "limit_device" field.
+func (m *TaskGlobalConfigMutation) SetLimitDevice(b bool) {
+	m.limit_device = &b
+}
+
+// LimitDevice returns the value of the "limit_device" field in the mutation.
+func (m *TaskGlobalConfigMutation) LimitDevice() (r bool, exists bool) {
+	v := m.limit_device
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLimitDevice returns the old "limit_device" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldLimitDevice(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLimitDevice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLimitDevice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLimitDevice: %w", err)
+	}
+	return oldValue.LimitDevice, nil
+}
+
+// ResetLimitDevice resets all changes to the "limit_device" field.
+func (m *TaskGlobalConfigMutation) ResetLimitDevice() {
+	m.limit_device = nil
+}
+
+// SetEffectTime sets the "effect_time" field.
+func (m *TaskGlobalConfigMutation) SetEffectTime(t time.Time) {
+	m.effect_time = &t
+}
+
+// EffectTime returns the value of the "effect_time" field in the mutation.
+func (m *TaskGlobalConfigMutation) EffectTime() (r time.Time, exists bool) {
+	v := m.effect_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEffectTime returns the old "effect_time" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldEffectTime(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEffectTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEffectTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEffectTime: %w", err)
+	}
+	return oldValue.EffectTime, nil
+}
+
+// ClearEffectTime clears the value of the "effect_time" field.
+func (m *TaskGlobalConfigMutation) ClearEffectTime() {
+	m.effect_time = nil
+	m.clearedFields[taskglobalconfig.FieldEffectTime] = struct{}{}
+}
+
+// EffectTimeCleared returns if the "effect_time" field was cleared in this mutation.
+func (m *TaskGlobalConfigMutation) EffectTimeCleared() bool {
+	_, ok := m.clearedFields[taskglobalconfig.FieldEffectTime]
+	return ok
+}
+
+// ResetEffectTime resets all changes to the "effect_time" field.
+func (m *TaskGlobalConfigMutation) ResetEffectTime() {
+	m.effect_time = nil
+	delete(m.clearedFields, taskglobalconfig.FieldEffectTime)
+}
+
+// SetStatus sets the "status" field.
+func (m *TaskGlobalConfigMutation) SetStatus(b bool) {
+	m.status = &b
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *TaskGlobalConfigMutation) Status() (r bool, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldStatus(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *TaskGlobalConfigMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetTimezone sets the "timezone" field.
+func (m *TaskGlobalConfigMutation) SetTimezone(s string) {
+	m.timezone = &s
+}
+
+// Timezone returns the value of the "timezone" field in the mutation.
+func (m *TaskGlobalConfigMutation) Timezone() (r string, exists bool) {
+	v := m.timezone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimezone returns the old "timezone" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldTimezone(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimezone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimezone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimezone: %w", err)
+	}
+	return oldValue.Timezone, nil
+}
+
+// ResetTimezone resets all changes to the "timezone" field.
+func (m *TaskGlobalConfigMutation) ResetTimezone() {
+	m.timezone = nil
+}
+
+// SetCurrencyCode sets the "currency_code" field.
+func (m *TaskGlobalConfigMutation) SetCurrencyCode(s string) {
+	m.currency_code = &s
+}
+
+// CurrencyCode returns the value of the "currency_code" field in the mutation.
+func (m *TaskGlobalConfigMutation) CurrencyCode() (r string, exists bool) {
+	v := m.currency_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrencyCode returns the old "currency_code" field's value of the TaskGlobalConfig entity.
+// If the TaskGlobalConfig object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskGlobalConfigMutation) OldCurrencyCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrencyCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrencyCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrencyCode: %w", err)
+	}
+	return oldValue.CurrencyCode, nil
+}
+
+// ResetCurrencyCode resets all changes to the "currency_code" field.
+func (m *TaskGlobalConfigMutation) ResetCurrencyCode() {
+	m.currency_code = nil
+}
+
+// Where appends a list predicates to the TaskGlobalConfigMutation builder.
+func (m *TaskGlobalConfigMutation) Where(ps ...predicate.TaskGlobalConfig) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TaskGlobalConfigMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TaskGlobalConfigMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TaskGlobalConfig, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TaskGlobalConfigMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TaskGlobalConfigMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TaskGlobalConfig).
+func (m *TaskGlobalConfigMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TaskGlobalConfigMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, taskglobalconfig.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, taskglobalconfig.FieldUpdatedAt)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, taskglobalconfig.FieldOperatorCode)
+	}
+	if m.auto_level_ids != nil {
+		fields = append(fields, taskglobalconfig.FieldAutoLevelIds)
+	}
+	if m.fixed_level_ids != nil {
+		fields = append(fields, taskglobalconfig.FieldFixedLevelIds)
+	}
+	if m.turnover_multiple != nil {
+		fields = append(fields, taskglobalconfig.FieldTurnoverMultiple)
+	}
+	if m.client_types != nil {
+		fields = append(fields, taskglobalconfig.FieldClientTypes)
+	}
+	if m.limit_device != nil {
+		fields = append(fields, taskglobalconfig.FieldLimitDevice)
+	}
+	if m.effect_time != nil {
+		fields = append(fields, taskglobalconfig.FieldEffectTime)
+	}
+	if m.status != nil {
+		fields = append(fields, taskglobalconfig.FieldStatus)
+	}
+	if m.timezone != nil {
+		fields = append(fields, taskglobalconfig.FieldTimezone)
+	}
+	if m.currency_code != nil {
+		fields = append(fields, taskglobalconfig.FieldCurrencyCode)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TaskGlobalConfigMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case taskglobalconfig.FieldCreatedAt:
+		return m.CreatedAt()
+	case taskglobalconfig.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case taskglobalconfig.FieldOperatorCode:
+		return m.OperatorCode()
+	case taskglobalconfig.FieldAutoLevelIds:
+		return m.AutoLevelIds()
+	case taskglobalconfig.FieldFixedLevelIds:
+		return m.FixedLevelIds()
+	case taskglobalconfig.FieldTurnoverMultiple:
+		return m.TurnoverMultiple()
+	case taskglobalconfig.FieldClientTypes:
+		return m.ClientTypes()
+	case taskglobalconfig.FieldLimitDevice:
+		return m.LimitDevice()
+	case taskglobalconfig.FieldEffectTime:
+		return m.EffectTime()
+	case taskglobalconfig.FieldStatus:
+		return m.Status()
+	case taskglobalconfig.FieldTimezone:
+		return m.Timezone()
+	case taskglobalconfig.FieldCurrencyCode:
+		return m.CurrencyCode()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TaskGlobalConfigMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case taskglobalconfig.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case taskglobalconfig.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case taskglobalconfig.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case taskglobalconfig.FieldAutoLevelIds:
+		return m.OldAutoLevelIds(ctx)
+	case taskglobalconfig.FieldFixedLevelIds:
+		return m.OldFixedLevelIds(ctx)
+	case taskglobalconfig.FieldTurnoverMultiple:
+		return m.OldTurnoverMultiple(ctx)
+	case taskglobalconfig.FieldClientTypes:
+		return m.OldClientTypes(ctx)
+	case taskglobalconfig.FieldLimitDevice:
+		return m.OldLimitDevice(ctx)
+	case taskglobalconfig.FieldEffectTime:
+		return m.OldEffectTime(ctx)
+	case taskglobalconfig.FieldStatus:
+		return m.OldStatus(ctx)
+	case taskglobalconfig.FieldTimezone:
+		return m.OldTimezone(ctx)
+	case taskglobalconfig.FieldCurrencyCode:
+		return m.OldCurrencyCode(ctx)
+	}
+	return nil, fmt.Errorf("unknown TaskGlobalConfig field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TaskGlobalConfigMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case taskglobalconfig.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case taskglobalconfig.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case taskglobalconfig.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case taskglobalconfig.FieldAutoLevelIds:
+		v, ok := value.([]int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoLevelIds(v)
+		return nil
+	case taskglobalconfig.FieldFixedLevelIds:
+		v, ok := value.([]int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFixedLevelIds(v)
+		return nil
+	case taskglobalconfig.FieldTurnoverMultiple:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTurnoverMultiple(v)
+		return nil
+	case taskglobalconfig.FieldClientTypes:
+		v, ok := value.([]int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientTypes(v)
+		return nil
+	case taskglobalconfig.FieldLimitDevice:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLimitDevice(v)
+		return nil
+	case taskglobalconfig.FieldEffectTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEffectTime(v)
+		return nil
+	case taskglobalconfig.FieldStatus:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case taskglobalconfig.FieldTimezone:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimezone(v)
+		return nil
+	case taskglobalconfig.FieldCurrencyCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrencyCode(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TaskGlobalConfig field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TaskGlobalConfigMutation) AddedFields() []string {
+	var fields []string
+	if m.addturnover_multiple != nil {
+		fields = append(fields, taskglobalconfig.FieldTurnoverMultiple)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TaskGlobalConfigMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case taskglobalconfig.FieldTurnoverMultiple:
+		return m.AddedTurnoverMultiple()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TaskGlobalConfigMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case taskglobalconfig.FieldTurnoverMultiple:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTurnoverMultiple(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TaskGlobalConfig numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TaskGlobalConfigMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(taskglobalconfig.FieldEffectTime) {
+		fields = append(fields, taskglobalconfig.FieldEffectTime)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TaskGlobalConfigMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TaskGlobalConfigMutation) ClearField(name string) error {
+	switch name {
+	case taskglobalconfig.FieldEffectTime:
+		m.ClearEffectTime()
+		return nil
+	}
+	return fmt.Errorf("unknown TaskGlobalConfig nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TaskGlobalConfigMutation) ResetField(name string) error {
+	switch name {
+	case taskglobalconfig.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case taskglobalconfig.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case taskglobalconfig.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case taskglobalconfig.FieldAutoLevelIds:
+		m.ResetAutoLevelIds()
+		return nil
+	case taskglobalconfig.FieldFixedLevelIds:
+		m.ResetFixedLevelIds()
+		return nil
+	case taskglobalconfig.FieldTurnoverMultiple:
+		m.ResetTurnoverMultiple()
+		return nil
+	case taskglobalconfig.FieldClientTypes:
+		m.ResetClientTypes()
+		return nil
+	case taskglobalconfig.FieldLimitDevice:
+		m.ResetLimitDevice()
+		return nil
+	case taskglobalconfig.FieldEffectTime:
+		m.ResetEffectTime()
+		return nil
+	case taskglobalconfig.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case taskglobalconfig.FieldTimezone:
+		m.ResetTimezone()
+		return nil
+	case taskglobalconfig.FieldCurrencyCode:
+		m.ResetCurrencyCode()
+		return nil
+	}
+	return fmt.Errorf("unknown TaskGlobalConfig field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TaskGlobalConfigMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TaskGlobalConfigMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TaskGlobalConfigMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TaskGlobalConfigMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TaskGlobalConfigMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TaskGlobalConfigMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TaskGlobalConfigMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown TaskGlobalConfig unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TaskGlobalConfigMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown TaskGlobalConfig edge %s", name)
 }

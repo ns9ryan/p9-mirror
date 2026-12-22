@@ -40,6 +40,21 @@ func TestClassify(t *testing.T) {
 	}
 }
 
+func TestIsDuplicate(t *testing.T) {
+	if !perr.IsDuplicate(&ent.ConstraintError{}) {
+		t.Fatal("constraint error should be duplicate")
+	}
+	if !perr.IsDuplicate(errors.New("duplicate key value violates unique constraint")) {
+		t.Fatal("postgres duplicate key should be duplicate")
+	}
+	if perr.IsDuplicate(errors.New("connection reset")) {
+		t.Fatal("unrelated error should not be duplicate")
+	}
+	if perr.IsDuplicate(nil) {
+		t.Fatal("nil should not be duplicate")
+	}
+}
+
 func TestUnwrap(t *testing.T) {
 	inner := errors.New("inner")
 	err := perr.Retryable(inner)

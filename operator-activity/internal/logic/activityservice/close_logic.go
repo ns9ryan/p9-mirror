@@ -2,6 +2,7 @@ package activityservicelogic
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
 
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/internal/svc"
@@ -29,7 +30,17 @@ func NewCloseLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CloseLogic 
 }
 
 // Close 关闭活动
-func (l *CloseLogic) Close(in *activitypb.CloseActivityReq) (*activitypb.CloseActivityResp, error) {
+func (l *CloseLogic) Close(in *activitypb.CloseActivityReq) (resp *activitypb.CloseActivityResp, err error) {
+	var snapshots audit.Snapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "activity.close", &err, func(result error) audit.Operation {
+		return snapshots.Operation(audit.TargetActivity, result)
+	})()
+
+	var capture *audit.Snapshots
+	if l.svcCtx.LogCenterRpc != nil {
+		capture = &snapshots
+	}
+
 	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
@@ -39,7 +50,7 @@ func (l *CloseLogic) Close(in *activitypb.CloseActivityReq) (*activitypb.CloseAc
 	}
 
 	adminServ := admin.NewService(l.svcCtx.DB)
-	if err := adminServ.CloseActivity(l.ctx, in.GetId(), claims.OperatorCode); err != nil {
+	if err := adminServ.CloseActivity(l.ctx, in.GetId(), claims.OperatorCode, capture); err != nil {
 		switch {
 		case ent.IsNotFound(err):
 			return nil, xerr.RpcErr(xerr.EntNotFound(i18n.NotFound, err))

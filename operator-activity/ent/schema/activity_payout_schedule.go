@@ -28,8 +28,10 @@ func (ActivityPayoutSchedule) Fields() []ent.Field {
 		field.Int64("activity_order_id").
 			Comment("所属活动订单 ID"),
 
-		field.Int64("member_id").
-			Comment("会员 ID"),
+		field.String("member_code").
+			NotEmpty().
+			MaxLen(12).
+			Comment("会员编码"),
 
 		field.Int64("rewards_amount").
 			Default(0).

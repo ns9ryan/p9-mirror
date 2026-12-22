@@ -24,8 +24,8 @@ const (
 	FieldActivityID = "activity_id"
 	// FieldActivityOrderID holds the string denoting the activity_order_id field in the database.
 	FieldActivityOrderID = "activity_order_id"
-	// FieldMemberID holds the string denoting the member_id field in the database.
-	FieldMemberID = "member_id"
+	// FieldMemberCode holds the string denoting the member_code field in the database.
+	FieldMemberCode = "member_code"
 	// FieldRewardsAmount holds the string denoting the rewards_amount field in the database.
 	FieldRewardsAmount = "rewards_amount"
 	// FieldPayoutAt holds the string denoting the payout_at field in the database.
@@ -44,7 +44,7 @@ var Columns = []string{
 	FieldOperatorCode,
 	FieldActivityID,
 	FieldActivityOrderID,
-	FieldMemberID,
+	FieldMemberCode,
 	FieldRewardsAmount,
 	FieldPayoutAt,
 	FieldStatus,
@@ -76,6 +76,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
 	OperatorCodeValidator func(string) error
+	// MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	MemberCodeValidator func(string) error
 	// DefaultRewardsAmount holds the default value on creation for the "rewards_amount" field.
 	DefaultRewardsAmount int64
 	// RewardsAmountValidator is a validator for the "rewards_amount" field. It is called by the builders before save.
@@ -117,9 +119,9 @@ func ByActivityOrderID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityOrderID, opts...).ToFunc()
 }
 
-// ByMemberID orders the results by the member_id field.
-func ByMemberID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMemberID, opts...).ToFunc()
+// ByMemberCode orders the results by the member_code field.
+func ByMemberCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberCode, opts...).ToFunc()
 }
 
 // ByRewardsAmount orders the results by the rewards_amount field.

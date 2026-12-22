@@ -3,6 +3,7 @@ package activityservicelogic
 import (
 	"context"
 	"errors"
+	"oa.98ent.com/p9/common/audit"
 
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/internal/svc"
@@ -30,7 +31,17 @@ func NewPublishLogic(ctx context.Context, svcCtx *svc.ServiceContext) *PublishLo
 }
 
 // Publish 发布活动（仅草稿）
-func (l *PublishLogic) Publish(in *activitypb.PublishActivityReq) (*activitypb.PublishActivityResp, error) {
+func (l *PublishLogic) Publish(in *activitypb.PublishActivityReq) (resp *activitypb.PublishActivityResp, err error) {
+	var snapshots audit.Snapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "activity.publish", &err, func(result error) audit.Operation {
+		return snapshots.Operation(audit.TargetActivity, result)
+	})()
+
+	var capture *audit.Snapshots
+	if l.svcCtx.LogCenterRpc != nil {
+		capture = &snapshots
+	}
+
 	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
@@ -40,10 +51,16 @@ func (l *PublishLogic) Publish(in *activitypb.PublishActivityReq) (*activitypb.P
 	}
 
 	adminServ := admin.NewService(l.svcCtx.DB)
-	if err := adminServ.PublishActivity(l.ctx, in.GetId(), claims.OperatorCode, claims.UserID); err != nil {
+	if err := adminServ.PublishActivity(l.ctx, in.GetId(), claims.OperatorCode, claims.UserID, capture); err != nil {
 		switch {
 		case errors.Is(err, admin.ErrActivityNotDraft):
 			return nil, xerr.RpcErr(xerr.BadRequest(i18n.NotDraft))
+		case errors.Is(err, admin.ErrCheckInActivityOngoing):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.CheckInActivityOngoing))
+		case errors.Is(err, admin.ErrDepositRewardTypeConflict):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.DepositRewardTypeConflict))
+		case errors.Is(err, admin.ErrInvalidDepositRewardType):
+			return nil, xerr.RpcErr(xerr.BadRequest(i18n.InvalidDepositRewardType))
 		case ent.IsNotFound(err):
 			return nil, xerr.RpcErr(xerr.EntNotFound(i18n.NotFound, err))
 		case ent.IsConstraintError(err):

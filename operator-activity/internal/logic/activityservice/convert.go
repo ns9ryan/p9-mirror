@@ -86,6 +86,25 @@ func toActivityListItem(row admin.ActivityListRow) *activitypb.ActivityListItem 
 	}
 }
 
+func toActivityStatsListItem(row admin.ActivityStatsListRow) *activitypb.ActivityStatsListItem {
+	return &activitypb.ActivityStatsListItem{
+		Id:                 row.ID,
+		Name:               row.Name,
+		Type:               int32(row.Type),
+		OpenAtSec:          timePtrToSec(row.OpenAt),
+		CloseAtSec:         timePtrToSec(row.CloseAt),
+		Status:             int32(row.Status),
+		ClaimMemberCount:   row.ClaimMemberCount,
+		ClaimedAmount:      row.ClaimedAmount,
+		UnclaimedAmount:    row.UnclaimedAmount,
+		ExpiredAmount:      row.ExpiredAmount,
+		RejectedAmount:     row.RejectedAmount,
+		PendingAuditAmount: row.PendingAuditAmount,
+		RiskBlockedAmount:  row.RiskBlockedAmount,
+		IsPermanent:        row.IsPermanent,
+	}
+}
+
 func toActivityI18nItems(list []admin.ActivityI18nInput) []*activitypb.ActivityI18NItem {
 	if len(list) == 0 {
 		return nil
@@ -135,6 +154,51 @@ func fromActivitySettings(in types.ActivitySettings) *activitypb.ActivitySetting
 			BetSchemas:       fromRewardSchemas(in.LuckWheel.BetSchemas),
 			DepositSchemas:   fromRewardSchemas(in.LuckWheel.DepositSchemas),
 		}
+	}
+	if in.CheckIn != nil {
+		out.CheckIn = &activitypb.CheckInConfig{
+			Mode:          int32(in.CheckIn.Mode),
+			MemberScope:   int32(in.CheckIn.MemberScope),
+			CycleDays:     int32(in.CheckIn.CycleDays),
+			ForceResetDay: int32(in.CheckIn.ForceResetDay),
+			RewardMode:    int32(in.CheckIn.RewardMode),
+			DaySchemas:    fromCheckInDaySchemas(in.CheckIn.DaySchemas),
+			VipGroups:     fromCheckInVipGroups(in.CheckIn.VipGroups),
+		}
+	}
+	return out
+}
+
+func fromCheckInDaySchemas(items []types.CheckInDaySchema) []*activitypb.CheckInDaySchema {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]*activitypb.CheckInDaySchema, 0, len(items))
+	for _, item := range items {
+		out = append(out, &activitypb.CheckInDaySchema{
+			Day:         int32(item.Day),
+			Amount:      item.Amount,
+			ExtraAmount: item.ExtraAmount,
+			MinDeposit:  item.MinDeposit,
+			MinWagering: item.MinWagering,
+			RewardType:  int32(item.RewardType),
+			MinAmount:   item.MinAmount,
+			MaxAmount:   item.MaxAmount,
+		})
+	}
+	return out
+}
+
+func fromCheckInVipGroups(items []types.CheckInVipGroup) []*activitypb.CheckInVipGroup {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]*activitypb.CheckInVipGroup, 0, len(items))
+	for _, item := range items {
+		out = append(out, &activitypb.CheckInVipGroup{
+			VipLevels:  item.VipLevels,
+			DaySchemas: fromCheckInDaySchemas(item.DaySchemas),
+		})
 	}
 	return out
 }

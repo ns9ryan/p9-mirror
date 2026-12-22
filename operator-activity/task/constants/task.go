@@ -48,6 +48,7 @@ const (
 	TaskStatusPendingDispatch  = 2  // 待派发
 	TaskStatusRejected         = 11 // 任务已拒绝
 	TaskStatusDispatchRejected = 12 // 派发被拒绝
+	TaskStatusIntercepted      = 13 // 全局任务拦截
 	TaskStatusDispatched       = 99 // 已派发
 )
 
@@ -149,7 +150,7 @@ const (
 // PeriodKey 相关常量
 const (
 	// PeriodKeyOnce 一次性任务周期键
-	PeriodKeyOnce = "ALL"
+	PeriodKeyOnce = "ONCE"
 	// PeriodKeyUnknown 未知周期键
 	PeriodKeyUnknown = "UNKNOWN"
 	// DateFormatDaily 每日周期日期格式
@@ -199,3 +200,12 @@ var TaskCodeList = []string{
 	TaskCodeFirstWithdrawal,
 	TaskCodeJoinChat,
 }
+
+// ==================== TaskGlobalConfig 相关常量 ====================
+
+const (
+	// TaskGlobalConfigStatusEnabled 全局任务配置启用状态
+	TaskGlobalConfigStatusEnabled = true
+	// TaskGlobalConfigStatusDisabled 全局任务配置禁用状态
+	TaskGlobalConfigStatusDisabled = false
+)

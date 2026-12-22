@@ -40,14 +40,18 @@ type TaskConfig struct {
 	Timezone string `json:"timezone,omitempty"`
 	// 任务状态：1=启用，2=禁用
 	Status int `json:"status,omitempty"`
-	// 完成条件USD金额
+	// 完成条件金额
 	CompletionAmount int `json:"completion_amount,omitempty"`
 	// 奖励金额（最小货币单位）
 	RewardAmount int64 `json:"reward_amount,omitempty"`
 	// 派发方式：MANUAL|AUTO
 	PayoutMode string `json:"payout_mode,omitempty"`
 	// 任务排序
-	Sort         int64 `json:"sort,omitempty"`
+	Sort int64 `json:"sort,omitempty"`
+	// 操作员代码
+	UserCode string `json:"user_code,omitempty"`
+	// 操作员名称
+	UserName     string `json:"user_name,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -58,7 +62,7 @@ func (*TaskConfig) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case taskconfig.FieldID, taskconfig.FieldStatus, taskconfig.FieldCompletionAmount, taskconfig.FieldRewardAmount, taskconfig.FieldSort:
 			values[i] = new(sql.NullInt64)
-		case taskconfig.FieldOperatorCode, taskconfig.FieldTaskCode, taskconfig.FieldCategory, taskconfig.FieldName, taskconfig.FieldNameI18n, taskconfig.FieldDescription, taskconfig.FieldDescriptionI18n, taskconfig.FieldTimezone, taskconfig.FieldPayoutMode:
+		case taskconfig.FieldOperatorCode, taskconfig.FieldTaskCode, taskconfig.FieldCategory, taskconfig.FieldName, taskconfig.FieldNameI18n, taskconfig.FieldDescription, taskconfig.FieldDescriptionI18n, taskconfig.FieldTimezone, taskconfig.FieldPayoutMode, taskconfig.FieldUserCode, taskconfig.FieldUserName:
 			values[i] = new(sql.NullString)
 		case taskconfig.FieldCreatedAt, taskconfig.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -173,6 +177,18 @@ func (_m *TaskConfig) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Sort = value.Int64
 			}
+		case taskconfig.FieldUserCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_code", values[i])
+			} else if value.Valid {
+				_m.UserCode = value.String
+			}
+		case taskconfig.FieldUserName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_name", values[i])
+			} else if value.Valid {
+				_m.UserName = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -253,6 +269,12 @@ func (_m *TaskConfig) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sort=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Sort))
+	builder.WriteString(", ")
+	builder.WriteString("user_code=")
+	builder.WriteString(_m.UserCode)
+	builder.WriteString(", ")
+	builder.WriteString("user_name=")
+	builder.WriteString(_m.UserName)
 	builder.WriteByte(')')
 	return builder.String()
 }

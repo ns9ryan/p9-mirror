@@ -37,7 +37,7 @@ func (b *Builder) Build(ctx *buildContext, items []types.RewardItem) []*types.Ac
 		rewardsTotal += item.Amount
 		orderItems = append(orderItems, &types.ActivityOrderItem{
 			OperatorCode:   ctx.activity.OperatorCode,
-			MemberID:       ctx.member.ID,
+			MemberCode:     ctx.member.Code,
 			ActivityID:     ctx.activity.ID,
 			ActivityType:   ctx.activity.Type,
 			Round:          ctx.round,
@@ -50,7 +50,9 @@ func (b *Builder) Build(ctx *buildContext, items []types.RewardItem) []*types.Ac
 	orders = append(orders, &types.ActivityOrder{
 		OrderNo:       orderNo,
 		OperatorCode:  ctx.activity.OperatorCode,
+		GlobalID:      ctx.member.GlobalID,
 		MemberID:      ctx.member.ID,
+		MemberCode:    ctx.member.Code,
 		AgentID:       ctx.member.AgentID,
 		ActivityID:    ctx.activity.ID,
 		ActivityType:  ctx.activity.Type,

@@ -93,8 +93,8 @@ func (c *BetCondition) Evaluate(ctx *pipeline.EvalContext) pipeline.Result {
 	bet := m.BetAmount
 	gameID := ctx.Event.GetGameID()
 	if bet < c.MinAmount {
-		ctx.StepLog.Cond(c.Name(), pipeline.ResultSkip, "bet=%d min=%d game_id=%d allowed=%v",
-			bet, c.MinAmount, gameID, c.AllowedGameIds)
+		ctx.StepLog.Cond(c.Name(), pipeline.ResultSkip, "bet=%d, cumulative_bet=%d, min=%d game_id=%d allowed=%v",
+			bet, m.CumulativeBet, c.MinAmount, gameID, c.AllowedGameIds)
 		return pipeline.ResultSkip
 	}
 	// 这边指定游戏是指赠送奖励指定游戏洗码
@@ -105,8 +105,8 @@ func (c *BetCondition) Evaluate(ctx *pipeline.EvalContext) pipeline.Result {
 	// 		return pipeline.ResultSkip
 	// 	}
 	// }
-	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "bet=%d min=%d game_id=%d allowed=%v",
-		bet, c.MinAmount, gameID, c.AllowedGameIds)
+	ctx.StepLog.Cond(c.Name(), pipeline.ResultPass, "bet=%d, cumulative_bet=%d, min=%d, game_id=%d, allowed=%v",
+		bet, m.CumulativeBet, c.MinAmount, gameID, c.AllowedGameIds)
 	return pipeline.ResultPass
 }
 

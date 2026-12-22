@@ -20,7 +20,7 @@ type CrmServ struct {
 	opBaseCache map[string]*types.OpBaseInfo
 }
 
-// NewMemberServ 创建会员服务
+// NewCrmServ 创建CRM服务
 func NewCrmServ(ctx *svc.ServiceContext) *CrmServ {
 	return &CrmServ{
 		memberRpc:   ctx.MemberRpc,

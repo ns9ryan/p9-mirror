@@ -28,8 +28,8 @@ type ActivityStatsOrder struct {
 	ActivityOrderID int64 `json:"activity_order_id,omitempty"`
 	// 活动 ID
 	ActivityID int64 `json:"activity_id,omitempty"`
-	// 领取会员 ID
-	MemberID int64 `json:"member_id,omitempty"`
+	// 领取会员编码
+	MemberCode string `json:"member_code,omitempty"`
 	// 本订单计入统计的领取金额（最小货币单位）
 	Amount       int64 `json:"amount,omitempty"`
 	selectValues sql.SelectValues
@@ -40,9 +40,9 @@ func (*ActivityStatsOrder) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activitystatsorder.FieldID, activitystatsorder.FieldActivityOrderID, activitystatsorder.FieldActivityID, activitystatsorder.FieldMemberID, activitystatsorder.FieldAmount:
+		case activitystatsorder.FieldID, activitystatsorder.FieldActivityOrderID, activitystatsorder.FieldActivityID, activitystatsorder.FieldAmount:
 			values[i] = new(sql.NullInt64)
-		case activitystatsorder.FieldOperatorCode:
+		case activitystatsorder.FieldOperatorCode, activitystatsorder.FieldMemberCode:
 			values[i] = new(sql.NullString)
 		case activitystatsorder.FieldCreatedAt, activitystatsorder.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -97,11 +97,11 @@ func (_m *ActivityStatsOrder) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.ActivityID = value.Int64
 			}
-		case activitystatsorder.FieldMemberID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field member_id", values[i])
+		case activitystatsorder.FieldMemberCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field member_code", values[i])
 			} else if value.Valid {
-				_m.MemberID = value.Int64
+				_m.MemberCode = value.String
 			}
 		case activitystatsorder.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -160,8 +160,8 @@ func (_m *ActivityStatsOrder) String() string {
 	builder.WriteString("activity_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ActivityID))
 	builder.WriteString(", ")
-	builder.WriteString("member_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
+	builder.WriteString("member_code=")
+	builder.WriteString(_m.MemberCode)
 	builder.WriteString(", ")
 	builder.WriteString("amount=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Amount))

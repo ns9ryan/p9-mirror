@@ -13,15 +13,18 @@ type Event struct {
 	KafkaID   string `json:"kafka_id"`  // Kafka 消息 ID
 	// 事件基本信息
 	// EventID      string    `json:"event_id"`      // 全局唯一事件ID
-	EventType    string    `json:"event_type"`    // 事件类型：member.registered, payment.deposit_succeeded等
-	OperatorCode string    `json:"operator_code"` // 分站标识，必填
-	MemberID     int64     `json:"member_id"`     // 会员ID，可选
-	OccurredAt   time.Time `json:"occurred_at"`   // 业务事实发生时间
-	PublishedAt  time.Time `json:"published_at"`  // 事件发布时间
-	PeriodKey    string    `json:"period_key"`    // 周期键（日/周/月/一次性）
-	TraceID      string    `json:"trace_id"`      // 链路追踪ID
+	EventType      string    `json:"event_type"`       // 事件类型：member.registered, payment.deposit_succeeded等
+	OperatorCode   string    `json:"operator_code"`    // 分站标识，必填
+	MemberGlobalID string    `json:"member_global_id"` // 会员全局 ID
+	MemberID       int64     `json:"member_id"`        // 会员ID，可选
+	OccurredAt     time.Time `json:"occurred_at"`      // 业务事实发生时间
+	PublishedAt    time.Time `json:"published_at"`     // 事件发布时间
+	PeriodKey      string    `json:"period_key"`       // 周期键（日/周/月/一次性）
+	TraceID        string    `json:"trace_id"`         // 链路追踪ID
 	// Payload      json.RawMessage `json:"payload"`       // 业务数据
 
+	Udid       string `json:"udid"`        // 设备唯一标识
+	DeviceType string `json:"device_type"` // 客户端设备类型，可选
 	TaskCode   string `json:"task_code"`   // 任务编码
 	OrderNo    string `json:"order_no"`    // 订单号
 	Amount     int64  `json:"amount"`      // 金额

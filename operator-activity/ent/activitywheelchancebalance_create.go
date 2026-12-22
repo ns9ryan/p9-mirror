@@ -62,9 +62,9 @@ func (_c *ActivityWheelChanceBalanceCreate) SetActivityID(v int64) *ActivityWhee
 	return _c
 }
 
-// SetMemberID sets the "member_id" field.
-func (_c *ActivityWheelChanceBalanceCreate) SetMemberID(v int64) *ActivityWheelChanceBalanceCreate {
-	_c.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_c *ActivityWheelChanceBalanceCreate) SetMemberCode(v string) *ActivityWheelChanceBalanceCreate {
+	_c.mutation.SetMemberCode(v)
 	return _c
 }
 
@@ -183,8 +183,13 @@ func (_c *ActivityWheelChanceBalanceCreate) check() error {
 	if _, ok := _c.mutation.ActivityID(); !ok {
 		return &ValidationError{Name: "activity_id", err: errors.New(`ent: missing required field "ActivityWheelChanceBalance.activity_id"`)}
 	}
-	if _, ok := _c.mutation.MemberID(); !ok {
-		return &ValidationError{Name: "member_id", err: errors.New(`ent: missing required field "ActivityWheelChanceBalance.member_id"`)}
+	if _, ok := _c.mutation.MemberCode(); !ok {
+		return &ValidationError{Name: "member_code", err: errors.New(`ent: missing required field "ActivityWheelChanceBalance.member_code"`)}
+	}
+	if v, ok := _c.mutation.MemberCode(); ok {
+		if err := activitywheelchancebalance.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityWheelChanceBalance.member_code": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Granted(); !ok {
 		return &ValidationError{Name: "granted", err: errors.New(`ent: missing required field "ActivityWheelChanceBalance.granted"`)}
@@ -241,9 +246,9 @@ func (_c *ActivityWheelChanceBalanceCreate) createSpec() (*ActivityWheelChanceBa
 		_spec.SetField(activitywheelchancebalance.FieldActivityID, field.TypeInt64, value)
 		_node.ActivityID = value
 	}
-	if value, ok := _c.mutation.MemberID(); ok {
-		_spec.SetField(activitywheelchancebalance.FieldMemberID, field.TypeInt64, value)
-		_node.MemberID = value
+	if value, ok := _c.mutation.MemberCode(); ok {
+		_spec.SetField(activitywheelchancebalance.FieldMemberCode, field.TypeString, value)
+		_node.MemberCode = value
 	}
 	if value, ok := _c.mutation.Granted(); ok {
 		_spec.SetField(activitywheelchancebalance.FieldGranted, field.TypeInt, value)
@@ -335,21 +340,15 @@ func (u *ActivityWheelChanceBalanceUpsert) AddActivityID(v int64) *ActivityWheel
 	return u
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityWheelChanceBalanceUpsert) SetMemberID(v int64) *ActivityWheelChanceBalanceUpsert {
-	u.Set(activitywheelchancebalance.FieldMemberID, v)
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityWheelChanceBalanceUpsert) SetMemberCode(v string) *ActivityWheelChanceBalanceUpsert {
+	u.Set(activitywheelchancebalance.FieldMemberCode, v)
 	return u
 }
 
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityWheelChanceBalanceUpsert) UpdateMemberID() *ActivityWheelChanceBalanceUpsert {
-	u.SetExcluded(activitywheelchancebalance.FieldMemberID)
-	return u
-}
-
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityWheelChanceBalanceUpsert) AddMemberID(v int64) *ActivityWheelChanceBalanceUpsert {
-	u.Add(activitywheelchancebalance.FieldMemberID, v)
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityWheelChanceBalanceUpsert) UpdateMemberCode() *ActivityWheelChanceBalanceUpsert {
+	u.SetExcluded(activitywheelchancebalance.FieldMemberCode)
 	return u
 }
 
@@ -478,24 +477,17 @@ func (u *ActivityWheelChanceBalanceUpsertOne) UpdateActivityID() *ActivityWheelC
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityWheelChanceBalanceUpsertOne) SetMemberID(v int64) *ActivityWheelChanceBalanceUpsertOne {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityWheelChanceBalanceUpsertOne) SetMemberCode(v string) *ActivityWheelChanceBalanceUpsertOne {
 	return u.Update(func(s *ActivityWheelChanceBalanceUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityWheelChanceBalanceUpsertOne) AddMemberID(v int64) *ActivityWheelChanceBalanceUpsertOne {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityWheelChanceBalanceUpsertOne) UpdateMemberCode() *ActivityWheelChanceBalanceUpsertOne {
 	return u.Update(func(s *ActivityWheelChanceBalanceUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityWheelChanceBalanceUpsertOne) UpdateMemberID() *ActivityWheelChanceBalanceUpsertOne {
-	return u.Update(func(s *ActivityWheelChanceBalanceUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 
@@ -796,24 +788,17 @@ func (u *ActivityWheelChanceBalanceUpsertBulk) UpdateActivityID() *ActivityWheel
 	})
 }
 
-// SetMemberID sets the "member_id" field.
-func (u *ActivityWheelChanceBalanceUpsertBulk) SetMemberID(v int64) *ActivityWheelChanceBalanceUpsertBulk {
+// SetMemberCode sets the "member_code" field.
+func (u *ActivityWheelChanceBalanceUpsertBulk) SetMemberCode(v string) *ActivityWheelChanceBalanceUpsertBulk {
 	return u.Update(func(s *ActivityWheelChanceBalanceUpsert) {
-		s.SetMemberID(v)
+		s.SetMemberCode(v)
 	})
 }
 
-// AddMemberID adds v to the "member_id" field.
-func (u *ActivityWheelChanceBalanceUpsertBulk) AddMemberID(v int64) *ActivityWheelChanceBalanceUpsertBulk {
+// UpdateMemberCode sets the "member_code" field to the value that was provided on create.
+func (u *ActivityWheelChanceBalanceUpsertBulk) UpdateMemberCode() *ActivityWheelChanceBalanceUpsertBulk {
 	return u.Update(func(s *ActivityWheelChanceBalanceUpsert) {
-		s.AddMemberID(v)
-	})
-}
-
-// UpdateMemberID sets the "member_id" field to the value that was provided on create.
-func (u *ActivityWheelChanceBalanceUpsertBulk) UpdateMemberID() *ActivityWheelChanceBalanceUpsertBulk {
-	return u.Update(func(s *ActivityWheelChanceBalanceUpsert) {
-		s.UpdateMemberID()
+		s.UpdateMemberCode()
 	})
 }
 

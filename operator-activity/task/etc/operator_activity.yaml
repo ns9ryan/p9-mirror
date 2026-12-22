@@ -18,22 +18,10 @@ DatabaseConf:
   Password: root                  # 数据库密码
   SSLMode:  disable               # SSL模式
 
-
-KqBrokers:
-  - 127.0.0.1:9094
-
 RedisConf:
   Address: 127.0.0.1:6379                          # Redis Server地址
   Password: ""                                     # Redis密码
-  DB: 0                                           # Redis数据库编号
-
-# 游戏服务 RPC 配置（用于查询下注会员，生产环境使用 Etcd 服务发现）
-OperatorGameRpc:
-  Etcd:
-    Hosts:
-      - 127.0.0.1:2379                            # Etcd地址
-    Key: operator-game-rpc                        # 游戏服务 RPC 服务注册Key
-  Timeout: 10000                                  # 请求超时（毫秒）
+  DB: 1                                           # Redis数据库编号
 
 OperatorBaseRpc:
   Endpoints:
@@ -41,3 +29,21 @@ OperatorBaseRpc:
   Timeout: 10000            # 请求超时（毫秒）
 
 EnableTaskTimer: false
+
+OperatorWalletRpc:
+  Endpoints:
+    - 192.168.10.220:39005        # Operator Wallet RPC地址
+  Timeout: 10000            # 请求超时（毫秒）
+
+CrmRpc:
+  Endpoints:
+    - 192.168.10.220:39002        # CRM RPC地址
+  Timeout: 10000            # 请求超时（毫秒）
+
+
+KafkaConfig:
+  Brokers:
+    - 127.0.0.1:9094
+  Username: ""
+  Password: ""
+  CaFile: ""

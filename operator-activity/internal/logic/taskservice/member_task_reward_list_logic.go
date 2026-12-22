@@ -36,12 +36,7 @@ func (l *MemberTaskRewardListLogic) MemberTaskRewardList(in *taskpb.ListMemberTa
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
-
-	// 验证操作员代码一致
-	if in.OperatorCode != claims.OperatorCode {
-		l.Infof("starting member task reward list for operator: %s, operator code in claims: %v", in.OperatorCode, claims.OperatorCode)
-		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
-	}
+	operatorCode := claims.OperatorCode
 
 	// 设置分页参数
 	page := in.GetPage()
@@ -58,7 +53,12 @@ func (l *MemberTaskRewardListLogic) MemberTaskRewardList(in *taskpb.ListMemberTa
 
 	// 构建查询条件
 	query := l.svcCtx.DB.MemberTaskReward.Query().
-		Where(membertaskreward.OperatorCode(claims.OperatorCode))
+		Where(membertaskreward.OperatorCode(operatorCode))
+
+	// 添加会员全局 ID 过滤
+	if in.MemberGlobalId != nil && *in.MemberGlobalId != "" {
+		query = query.Where(membertaskreward.MemberGlobalID(*in.MemberGlobalId))
+	}
 
 	// 添加会员 ID 过滤
 	if in.MemberId != nil && *in.MemberId > 0 {
@@ -104,7 +104,7 @@ func (l *MemberTaskRewardListLogic) MemberTaskRewardList(in *taskpb.ListMemberTa
 
 	// 按创建时间降序排序
 	rewards, err := query.
-		Order(ent.Desc(membertaskreward.FieldCreatedAt), ent.Desc(membertaskreward.FieldID)).
+		Order(ent.Desc(membertaskreward.FieldCreatedAt)).
 		Offset(int((page - 1) * pageSize)).
 		Limit(int(pageSize)).
 		All(l.ctx)
@@ -123,6 +123,7 @@ func (l *MemberTaskRewardListLogic) MemberTaskRewardList(in *taskpb.ListMemberTa
 		list = append(list, &taskpb.MemberTaskReward{
 			Id:                  reward.ID,
 			OperatorCode:        reward.OperatorCode,
+			MemberGlobalId:      reward.MemberGlobalID,
 			MemberId:            reward.MemberID,
 			TaskCode:            reward.TaskCode,
 			KafkaId:             reward.KafkaID,
@@ -137,6 +138,7 @@ func (l *MemberTaskRewardListLogic) MemberTaskRewardList(in *taskpb.ListMemberTa
 			WalletId:            reward.WalletID,
 			ClaimIp:             reward.ClaimIP,
 			PayoutAt:            payoutAt,
+			RejectReason:        reward.RejectReason,
 			CreatedAt:           reward.CreatedAt.UnixMilli(),
 			UpdatedAt:           reward.UpdatedAt.UnixMilli(),
 		})

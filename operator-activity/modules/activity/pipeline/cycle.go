@@ -17,7 +17,7 @@ func NewManager() *Manager {
 func (m *Manager) CurrentRound(activity *types.Activity, eventTime time.Time) (round int, window types.TimeWindow, ok bool) {
 	tz := time.Local
 	t := eventTime.In(tz)
-	openAt := timeOrZero(activity.OpenAt).In(tz)
+	releaseAt := timeOrZero(activity.ReleaseAt).In(tz)
 
 	switch activity.CycleMode {
 	case types.CycleUnspecified, types.CycleNone:
@@ -25,19 +25,19 @@ func (m *Manager) CurrentRound(activity *types.Activity, eventTime time.Time) (r
 
 	case types.CycleDaily:
 		start := startOfDay(t)
-		round = daysBetween(openAt, t) + 1
+		round = daysBetween(releaseAt, t) + 1
 		window = types.TimeWindow{Start: start, End: start.Add(24 * time.Hour)}
 		return round, window, m.withinLimit(activity, round)
 
 	case types.CycleWeekly:
 		start := startOfWeek(t)
-		round = weeksBetween(openAt, t) + 1
+		round = weeksBetween(releaseAt, t) + 1
 		window = types.TimeWindow{Start: start, End: start.Add(7 * 24 * time.Hour)}
 		return round, window, m.withinLimit(activity, round)
 
 	case types.CycleMonthly:
 		start := startOfMonth(t)
-		round = monthsBetween(openAt, t) + 1
+		round = monthsBetween(releaseAt, t) + 1
 		end := start.AddDate(0, 1, 0)
 		window = types.TimeWindow{Start: start, End: end}
 		return round, window, m.withinLimit(activity, round)

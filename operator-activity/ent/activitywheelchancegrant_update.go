@@ -55,24 +55,17 @@ func (_u *ActivityWheelChanceGrantUpdate) AddActivityID(v int64) *ActivityWheelC
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityWheelChanceGrantUpdate) SetMemberID(v int64) *ActivityWheelChanceGrantUpdate {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityWheelChanceGrantUpdate) SetMemberCode(v string) *ActivityWheelChanceGrantUpdate {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityWheelChanceGrantUpdate) SetNillableMemberID(v *int64) *ActivityWheelChanceGrantUpdate {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityWheelChanceGrantUpdate) SetNillableMemberCode(v *string) *ActivityWheelChanceGrantUpdate {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityWheelChanceGrantUpdate) AddMemberID(v int64) *ActivityWheelChanceGrantUpdate {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -244,6 +237,11 @@ func (_u *ActivityWheelChanceGrantUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityWheelChanceGrantUpdate) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activitywheelchancegrant.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityWheelChanceGrant.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.IdempotencyKey(); ok {
 		if err := activitywheelchancegrant.IdempotencyKeyValidator(v); err != nil {
 			return &ValidationError{Name: "idempotency_key", err: fmt.Errorf(`ent: validator failed for field "ActivityWheelChanceGrant.idempotency_key": %w`, err)}
@@ -273,11 +271,8 @@ func (_u *ActivityWheelChanceGrantUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.AddedActivityID(); ok {
 		_spec.AddField(activitywheelchancegrant.FieldActivityID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activitywheelchancegrant.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activitywheelchancegrant.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activitywheelchancegrant.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Round(); ok {
 		_spec.SetField(activitywheelchancegrant.FieldRound, field.TypeInt, value)
@@ -359,24 +354,17 @@ func (_u *ActivityWheelChanceGrantUpdateOne) AddActivityID(v int64) *ActivityWhe
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityWheelChanceGrantUpdateOne) SetMemberID(v int64) *ActivityWheelChanceGrantUpdateOne {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityWheelChanceGrantUpdateOne) SetMemberCode(v string) *ActivityWheelChanceGrantUpdateOne {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityWheelChanceGrantUpdateOne) SetNillableMemberID(v *int64) *ActivityWheelChanceGrantUpdateOne {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityWheelChanceGrantUpdateOne) SetNillableMemberCode(v *string) *ActivityWheelChanceGrantUpdateOne {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityWheelChanceGrantUpdateOne) AddMemberID(v int64) *ActivityWheelChanceGrantUpdateOne {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -561,6 +549,11 @@ func (_u *ActivityWheelChanceGrantUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityWheelChanceGrantUpdateOne) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activitywheelchancegrant.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityWheelChanceGrant.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.IdempotencyKey(); ok {
 		if err := activitywheelchancegrant.IdempotencyKeyValidator(v); err != nil {
 			return &ValidationError{Name: "idempotency_key", err: fmt.Errorf(`ent: validator failed for field "ActivityWheelChanceGrant.idempotency_key": %w`, err)}
@@ -607,11 +600,8 @@ func (_u *ActivityWheelChanceGrantUpdateOne) sqlSave(ctx context.Context) (_node
 	if value, ok := _u.mutation.AddedActivityID(); ok {
 		_spec.AddField(activitywheelchancegrant.FieldActivityID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activitywheelchancegrant.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activitywheelchancegrant.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activitywheelchancegrant.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Round(); ok {
 		_spec.SetField(activitywheelchancegrant.FieldRound, field.TypeInt, value)

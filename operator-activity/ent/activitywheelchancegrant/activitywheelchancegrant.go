@@ -22,8 +22,8 @@ const (
 	FieldOperatorCode = "operator_code"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
 	FieldActivityID = "activity_id"
-	// FieldMemberID holds the string denoting the member_id field in the database.
-	FieldMemberID = "member_id"
+	// FieldMemberCode holds the string denoting the member_code field in the database.
+	FieldMemberCode = "member_code"
 	// FieldRound holds the string denoting the round field in the database.
 	FieldRound = "round"
 	// FieldSchemaID holds the string denoting the schema_id field in the database.
@@ -47,7 +47,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldOperatorCode,
 	FieldActivityID,
-	FieldMemberID,
+	FieldMemberCode,
 	FieldRound,
 	FieldSchemaID,
 	FieldEventType,
@@ -82,6 +82,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
 	OperatorCodeValidator func(string) error
+	// MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	MemberCodeValidator func(string) error
 	// DefaultRound holds the default value on creation for the "round" field.
 	DefaultRound int
 	// DefaultSchemaID holds the default value on creation for the "schema_id" field.
@@ -126,9 +128,9 @@ func ByActivityID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityID, opts...).ToFunc()
 }
 
-// ByMemberID orders the results by the member_id field.
-func ByMemberID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMemberID, opts...).ToFunc()
+// ByMemberCode orders the results by the member_code field.
+func ByMemberCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMemberCode, opts...).ToFunc()
 }
 
 // ByRound orders the results by the round field.

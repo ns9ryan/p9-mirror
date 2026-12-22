@@ -27,6 +27,12 @@ type (
 		MemberTaskRewardUpdateStatus(ctx context.Context, in *taskpb.UpdateMemberTaskRewardStatusReq, opts ...grpc.CallOption) (*taskpb.UpdateMemberTaskRewardStatusResp, error)
 		// group: task_config 获取单个任务配置
 		GetTaskConfig(ctx context.Context, in *taskpb.GetTaskConfigReq, opts ...grpc.CallOption) (*taskpb.GetTaskConfigResp, error)
+		// group: task_global_config 获取任务全局配置
+		TaskGlobalConfigList(ctx context.Context, in *taskpb.ListTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.ListTaskGlobalConfigResp, error)
+		// group: task_global_config 更新任务全局配置
+		UpdateTaskGlobalConfig(ctx context.Context, in *taskpb.UpdateTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.UpdateTaskGlobalConfigResp, error)
+		// group: task_claim_stats 获取任务领取统计（已领取人数、已领取金额）
+		GetTaskClaimStats(ctx context.Context, in *taskpb.GetTaskClaimStatsReq, opts ...grpc.CallOption) (*taskpb.GetTaskClaimStatsResp, error)
 	}
 
 	defaultTaskService struct {
@@ -68,4 +74,22 @@ func (m *defaultTaskService) MemberTaskRewardUpdateStatus(ctx context.Context, i
 func (m *defaultTaskService) GetTaskConfig(ctx context.Context, in *taskpb.GetTaskConfigReq, opts ...grpc.CallOption) (*taskpb.GetTaskConfigResp, error) {
 	client := operatoractivityrpc.NewTaskServiceClient(m.cli.Conn())
 	return client.GetTaskConfig(ctx, in, opts...)
+}
+
+// group: task_global_config 获取任务全局配置
+func (m *defaultTaskService) TaskGlobalConfigList(ctx context.Context, in *taskpb.ListTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.ListTaskGlobalConfigResp, error) {
+	client := operatoractivityrpc.NewTaskServiceClient(m.cli.Conn())
+	return client.TaskGlobalConfigList(ctx, in, opts...)
+}
+
+// group: task_global_config 更新任务全局配置
+func (m *defaultTaskService) UpdateTaskGlobalConfig(ctx context.Context, in *taskpb.UpdateTaskGlobalConfigReq, opts ...grpc.CallOption) (*taskpb.UpdateTaskGlobalConfigResp, error) {
+	client := operatoractivityrpc.NewTaskServiceClient(m.cli.Conn())
+	return client.UpdateTaskGlobalConfig(ctx, in, opts...)
+}
+
+// group: task_claim_stats 获取任务领取统计（已领取人数、已领取金额）
+func (m *defaultTaskService) GetTaskClaimStats(ctx context.Context, in *taskpb.GetTaskClaimStatsReq, opts ...grpc.CallOption) (*taskpb.GetTaskClaimStatsResp, error) {
+	client := operatoractivityrpc.NewTaskServiceClient(m.cli.Conn())
+	return client.GetTaskClaimStats(ctx, in, opts...)
 }

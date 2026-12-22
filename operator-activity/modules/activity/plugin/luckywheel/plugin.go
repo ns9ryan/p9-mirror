@@ -35,7 +35,7 @@ func (p *Plugin) Dispatch(ctx context.Context, payload types.Payload) error {
 		return err
 	}
 	if evt.OperatorCode == "" {
-		logx.Errorf("plugin %s: operator code is empty", p.Name())
+		logx.Errorf("[activity][plugin][luckywheel]plugin %s: operator code is empty", p.Name())
 		return nil
 	}
 	ctx = ctxdata.WithOperatorCode(ctx, evt.OperatorCode)

@@ -24,15 +24,17 @@ func (ActivityStatsClaimer) Fields() []ent.Field {
 		field.Int64("activity_id").
 			Comment("活动 ID"),
 
-		field.Int64("member_id").
-			Comment("已领取过该活动的会员 ID"),
+		field.String("member_code").
+			NotEmpty().
+			MaxLen(12).
+			Comment("已领取过该活动的会员编码"),
 	}
 }
 
 // Indexes 定义活动领取人去重表索引
 func (ActivityStatsClaimer) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("activity_id", "member_id").
+		index.Fields("activity_id", "member_code").
 			Unique().
 			StorageKey("uk_activity_stats_claimer_activity_member"),
 	}

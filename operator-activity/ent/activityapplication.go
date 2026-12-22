@@ -26,8 +26,8 @@ type ActivityApplication struct {
 	OperatorCode string `json:"operator_code,omitempty"`
 	// 申请的活动 ID
 	ActivityID int64 `json:"activity_id,omitempty"`
-	// 申请会员 ID
-	MemberID int64 `json:"member_id,omitempty"`
+	// 申请会员编码
+	MemberCode string `json:"member_code,omitempty"`
 	// 申请方式，取值见业务常量
 	ApplyMode int `json:"apply_mode,omitempty"`
 	// 申请时间
@@ -44,9 +44,9 @@ func (*ActivityApplication) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activityapplication.FieldID, activityapplication.FieldActivityID, activityapplication.FieldMemberID, activityapplication.FieldApplyMode:
+		case activityapplication.FieldID, activityapplication.FieldActivityID, activityapplication.FieldApplyMode:
 			values[i] = new(sql.NullInt64)
-		case activityapplication.FieldOperatorCode, activityapplication.FieldApplyIP, activityapplication.FieldApplyFp:
+		case activityapplication.FieldOperatorCode, activityapplication.FieldMemberCode, activityapplication.FieldApplyIP, activityapplication.FieldApplyFp:
 			values[i] = new(sql.NullString)
 		case activityapplication.FieldCreatedAt, activityapplication.FieldUpdatedAt, activityapplication.FieldApplyAt:
 			values[i] = new(sql.NullTime)
@@ -95,11 +95,11 @@ func (_m *ActivityApplication) assignValues(columns []string, values []any) erro
 			} else if value.Valid {
 				_m.ActivityID = value.Int64
 			}
-		case activityapplication.FieldMemberID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field member_id", values[i])
+		case activityapplication.FieldMemberCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field member_code", values[i])
 			} else if value.Valid {
-				_m.MemberID = value.Int64
+				_m.MemberCode = value.String
 			}
 		case activityapplication.FieldApplyMode:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -175,8 +175,8 @@ func (_m *ActivityApplication) String() string {
 	builder.WriteString("activity_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ActivityID))
 	builder.WriteString(", ")
-	builder.WriteString("member_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
+	builder.WriteString("member_code=")
+	builder.WriteString(_m.MemberCode)
 	builder.WriteString(", ")
 	builder.WriteString("apply_mode=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ApplyMode))

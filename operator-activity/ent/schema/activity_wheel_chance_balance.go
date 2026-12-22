@@ -19,7 +19,7 @@ type ActivityWheelChanceBalance struct{ ent.Schema }
 func (ActivityWheelChanceBalance) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("activity_id").Comment("活动ID"),
-		field.Int64("member_id").Comment("会员ID"),
+		field.String("member_code").NotEmpty().MaxLen(12).Comment("会员编码"),
 		field.Int("granted").Default(0).Comment("发放数量"),
 		field.Int("used").Default(0).Comment("使用数量"),
 	}
@@ -27,7 +27,7 @@ func (ActivityWheelChanceBalance) Fields() []ent.Field {
 
 func (ActivityWheelChanceBalance) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("activity_id", "member_id").Unique().StorageKey("uk_wheel_chance_balance"),
+		index.Fields("activity_id", "member_code").Unique().StorageKey("uk_wheel_chance_balance"),
 	}
 }
 

@@ -96,10 +96,18 @@ func Classify(err error) error {
 	if ent.IsNotFound(err) {
 		return Permanent(err)
 	}
-	if ent.IsConstraintError(err) || isDuplicateKey(err) {
+	if IsDuplicate(err) {
 		return Permanent(err)
 	}
 	return Retryable(err)
+}
+
+// IsDuplicate 是否唯一约束/重复键冲突（幂等竞态常见）
+func IsDuplicate(err error) bool {
+	if err == nil {
+		return false
+	}
+	return ent.IsConstraintError(err) || isDuplicateKey(err)
 }
 
 func isDuplicateKey(err error) bool {

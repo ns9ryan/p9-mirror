@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/ent/enttest"
 	"oa.98ent.com/p9/operator-activity/modules/activity/repository"
@@ -21,18 +22,18 @@ func setupStatDB(t *testing.T) *ent.Client {
 
 func TestIncrPromoClaimed_AmountAndUniqueUsers(t *testing.T) {
 	client := setupStatDB(t)
-	ctx := context.Background()
+	ctx := ctxdata.WithOperatorCode(context.Background(), "demo")
 
-	if err := repository.IncrPromoClaimed(ctx, client, "demo", 10, 1001, 9001, 5000); err != nil {
+	if err := repository.IncrPromoClaimed(ctx, client, 10, "1001", 9001, 5000); err != nil {
 		t.Fatal(err)
 	}
-	if err := repository.IncrPromoClaimed(ctx, client, "demo", 10, 1001, 9002, 3000); err != nil {
+	if err := repository.IncrPromoClaimed(ctx, client, 10, "1001", 9002, 3000); err != nil {
 		t.Fatal(err)
 	}
-	if err := repository.IncrPromoClaimed(ctx, client, "demo", 10, 1002, 9003, 2000); err != nil {
+	if err := repository.IncrPromoClaimed(ctx, client, 10, "1002", 9003, 2000); err != nil {
 		t.Fatal(err)
 	}
-	if err := repository.IncrPromoClaimed(ctx, client, "demo", 10, 1002, 9003, 2000); err != nil {
+	if err := repository.IncrPromoClaimed(ctx, client, 10, "1002", 9003, 2000); err != nil {
 		t.Fatal(err)
 	}
 

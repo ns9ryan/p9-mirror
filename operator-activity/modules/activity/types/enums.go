@@ -5,7 +5,7 @@ type ActivityType int
 
 const (
 	ActivityTypeDeposit        ActivityType = 1  // 充值
-	ActivityTypeWagering       ActivityType = 2  // 洗码
+	ActivityTypeWagering       ActivityType = 2  // 洗码(投注)
 	ActivityTypeReferralMember ActivityType = 3  // 推荐会员
 	ActivityTypeLuckyWheel     ActivityType = 4  // 幸运转盘
 	ActivityTypeAssist         ActivityType = 5  // 助力
@@ -43,7 +43,7 @@ const (
 type ApplyLimitType int
 
 const (
-	ApplyLimitTypeUdid ApplyLimitType = 1 // 同设备号不限参与次数
+	ApplyLimitTypeUdid ApplyLimitType = 1 // 同设备号限参与一次
 	ApplyLimitTypeIP   ApplyLimitType = 2 // 同设备IP限参与一次
 )
 
@@ -106,6 +106,29 @@ const (
 	PayoutAuto             PayoutMode = 3 // 自动派发
 )
 
+// ClaimType 实际领取方式（到账时写入，与 payout_mode 配置策略区分）
+type ClaimType int
+
+const (
+	ClaimTypeNone   ClaimType = 0 // 未设置/未领取
+	ClaimTypeManual ClaimType = 1 // 用户手动领取
+	ClaimTypeAuto   ClaimType = 2 // 系统自动领取（超时自动领或自动派发）
+	ClaimTypeAdmin  ClaimType = 3 // 管理员手动领取
+)
+
+func (c ClaimType) String() string {
+	switch c {
+	case ClaimTypeManual:
+		return "用户手动领取"
+	case ClaimTypeAuto:
+		return "超时系统自动领取"
+	case ClaimTypeAdmin:
+		return "管理员手动领取"
+	}
+
+	return "未知"
+}
+
 // PayoutTiming 派发奖励时间
 type PayoutTiming int
 
@@ -147,6 +170,15 @@ const (
 	AuditStatusRisk   AuditStatus = 2 // 风控拦截
 )
 
+// PayoutStatus 奖励派发状态
+type PayoutStatus int
+
+const (
+	PayoutStatusPending    PayoutStatus = 0 // 待处理
+	PayoutStatusProcessing PayoutStatus = 1 // 处理中
+	PayoutStatusProcessed  PayoutStatus = 2 // 已处理
+)
+
 // EventType 事件类型。具体取值由各活动插件定义。
 type EventType int
 
@@ -185,3 +217,30 @@ func (m WheelTriggerMode) Has(flag WheelTriggerMode) bool {
 	}
 	return m&flag != 0
 }
+
+// CheckInMode 签到模式
+type CheckInMode int
+
+const (
+	CheckInConsecutive CheckInMode = 1 // 连续签到（中断即重置周期）
+	CheckInCumulative  CheckInMode = 2 // 累计签到（同周期内可间断累计）
+)
+
+// CheckInRewardMode 签到奖励方式
+type CheckInRewardMode int
+
+const (
+	CheckInRewardTiered   CheckInRewardMode = 1 // 阶梯奖励（按天数阶梯）
+	CheckInRewardVipGroup CheckInRewardMode = 2 // VIP 等级分组奖励
+)
+
+// EventTypeCheckIn 签到活动事件类型（写入 activity_order.event_type）
+const EventTypeCheckIn = EventType(14)
+
+// CheckInRewardType 签到单天奖励类型
+type CheckInRewardType int
+
+const (
+	CheckInRewardTypeFixed  CheckInRewardType = 1 // 固定金额
+	CheckInRewardTypeRandom CheckInRewardType = 2 // 随机金额（在 [MinAmount, MaxAmount] 闭区间均匀随机）
+)

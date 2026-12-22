@@ -11,68 +11,68 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"oa.98ent.com/p9/operator-activity/ent/eventinbox"
 	"oa.98ent.com/p9/operator-activity/ent/predicate"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 )
 
-// EventInboxQuery is the builder for querying EventInbox entities.
-type EventInboxQuery struct {
+// TaskGlobalConfigQuery is the builder for querying TaskGlobalConfig entities.
+type TaskGlobalConfigQuery struct {
 	config
 	ctx        *QueryContext
-	order      []eventinbox.OrderOption
+	order      []taskglobalconfig.OrderOption
 	inters     []Interceptor
-	predicates []predicate.EventInbox
+	predicates []predicate.TaskGlobalConfig
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the EventInboxQuery builder.
-func (_q *EventInboxQuery) Where(ps ...predicate.EventInbox) *EventInboxQuery {
+// Where adds a new predicate for the TaskGlobalConfigQuery builder.
+func (_q *TaskGlobalConfigQuery) Where(ps ...predicate.TaskGlobalConfig) *TaskGlobalConfigQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *EventInboxQuery) Limit(limit int) *EventInboxQuery {
+func (_q *TaskGlobalConfigQuery) Limit(limit int) *TaskGlobalConfigQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *EventInboxQuery) Offset(offset int) *EventInboxQuery {
+func (_q *TaskGlobalConfigQuery) Offset(offset int) *TaskGlobalConfigQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *EventInboxQuery) Unique(unique bool) *EventInboxQuery {
+func (_q *TaskGlobalConfigQuery) Unique(unique bool) *TaskGlobalConfigQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *EventInboxQuery) Order(o ...eventinbox.OrderOption) *EventInboxQuery {
+func (_q *TaskGlobalConfigQuery) Order(o ...taskglobalconfig.OrderOption) *TaskGlobalConfigQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
-// First returns the first EventInbox entity from the query.
-// Returns a *NotFoundError when no EventInbox was found.
-func (_q *EventInboxQuery) First(ctx context.Context) (*EventInbox, error) {
+// First returns the first TaskGlobalConfig entity from the query.
+// Returns a *NotFoundError when no TaskGlobalConfig was found.
+func (_q *TaskGlobalConfigQuery) First(ctx context.Context) (*TaskGlobalConfig, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{eventinbox.Label}
+		return nil, &NotFoundError{taskglobalconfig.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *EventInboxQuery) FirstX(ctx context.Context) *EventInbox {
+func (_q *TaskGlobalConfigQuery) FirstX(ctx context.Context) *TaskGlobalConfig {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -80,22 +80,22 @@ func (_q *EventInboxQuery) FirstX(ctx context.Context) *EventInbox {
 	return node
 }
 
-// FirstID returns the first EventInbox ID from the query.
-// Returns a *NotFoundError when no EventInbox ID was found.
-func (_q *EventInboxQuery) FirstID(ctx context.Context) (id int64, err error) {
+// FirstID returns the first TaskGlobalConfig ID from the query.
+// Returns a *NotFoundError when no TaskGlobalConfig ID was found.
+func (_q *TaskGlobalConfigQuery) FirstID(ctx context.Context) (id int64, err error) {
 	var ids []int64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{eventinbox.Label}
+		err = &NotFoundError{taskglobalconfig.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *EventInboxQuery) FirstIDX(ctx context.Context) int64 {
+func (_q *TaskGlobalConfigQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -103,10 +103,10 @@ func (_q *EventInboxQuery) FirstIDX(ctx context.Context) int64 {
 	return id
 }
 
-// Only returns a single EventInbox entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one EventInbox entity is found.
-// Returns a *NotFoundError when no EventInbox entities are found.
-func (_q *EventInboxQuery) Only(ctx context.Context) (*EventInbox, error) {
+// Only returns a single TaskGlobalConfig entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one TaskGlobalConfig entity is found.
+// Returns a *NotFoundError when no TaskGlobalConfig entities are found.
+func (_q *TaskGlobalConfigQuery) Only(ctx context.Context) (*TaskGlobalConfig, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -115,14 +115,14 @@ func (_q *EventInboxQuery) Only(ctx context.Context) (*EventInbox, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{eventinbox.Label}
+		return nil, &NotFoundError{taskglobalconfig.Label}
 	default:
-		return nil, &NotSingularError{eventinbox.Label}
+		return nil, &NotSingularError{taskglobalconfig.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *EventInboxQuery) OnlyX(ctx context.Context) *EventInbox {
+func (_q *TaskGlobalConfigQuery) OnlyX(ctx context.Context) *TaskGlobalConfig {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -130,10 +130,10 @@ func (_q *EventInboxQuery) OnlyX(ctx context.Context) *EventInbox {
 	return node
 }
 
-// OnlyID is like Only, but returns the only EventInbox ID in the query.
-// Returns a *NotSingularError when more than one EventInbox ID is found.
+// OnlyID is like Only, but returns the only TaskGlobalConfig ID in the query.
+// Returns a *NotSingularError when more than one TaskGlobalConfig ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *EventInboxQuery) OnlyID(ctx context.Context) (id int64, err error) {
+func (_q *TaskGlobalConfigQuery) OnlyID(ctx context.Context) (id int64, err error) {
 	var ids []int64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -142,15 +142,15 @@ func (_q *EventInboxQuery) OnlyID(ctx context.Context) (id int64, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{eventinbox.Label}
+		err = &NotFoundError{taskglobalconfig.Label}
 	default:
-		err = &NotSingularError{eventinbox.Label}
+		err = &NotSingularError{taskglobalconfig.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *EventInboxQuery) OnlyIDX(ctx context.Context) int64 {
+func (_q *TaskGlobalConfigQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -158,18 +158,18 @@ func (_q *EventInboxQuery) OnlyIDX(ctx context.Context) int64 {
 	return id
 }
 
-// All executes the query and returns a list of EventInboxes.
-func (_q *EventInboxQuery) All(ctx context.Context) ([]*EventInbox, error) {
+// All executes the query and returns a list of TaskGlobalConfigs.
+func (_q *TaskGlobalConfigQuery) All(ctx context.Context) ([]*TaskGlobalConfig, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*EventInbox, *EventInboxQuery]()
-	return withInterceptors[[]*EventInbox](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*TaskGlobalConfig, *TaskGlobalConfigQuery]()
+	return withInterceptors[[]*TaskGlobalConfig](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *EventInboxQuery) AllX(ctx context.Context) []*EventInbox {
+func (_q *TaskGlobalConfigQuery) AllX(ctx context.Context) []*TaskGlobalConfig {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -177,20 +177,20 @@ func (_q *EventInboxQuery) AllX(ctx context.Context) []*EventInbox {
 	return nodes
 }
 
-// IDs executes the query and returns a list of EventInbox IDs.
-func (_q *EventInboxQuery) IDs(ctx context.Context) (ids []int64, err error) {
+// IDs executes the query and returns a list of TaskGlobalConfig IDs.
+func (_q *TaskGlobalConfigQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(eventinbox.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(taskglobalconfig.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *EventInboxQuery) IDsX(ctx context.Context) []int64 {
+func (_q *TaskGlobalConfigQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -199,16 +199,16 @@ func (_q *EventInboxQuery) IDsX(ctx context.Context) []int64 {
 }
 
 // Count returns the count of the given query.
-func (_q *EventInboxQuery) Count(ctx context.Context) (int, error) {
+func (_q *TaskGlobalConfigQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*EventInboxQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*TaskGlobalConfigQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *EventInboxQuery) CountX(ctx context.Context) int {
+func (_q *TaskGlobalConfigQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -217,7 +217,7 @@ func (_q *EventInboxQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *EventInboxQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *TaskGlobalConfigQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -230,7 +230,7 @@ func (_q *EventInboxQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *EventInboxQuery) ExistX(ctx context.Context) bool {
+func (_q *TaskGlobalConfigQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -238,18 +238,18 @@ func (_q *EventInboxQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the EventInboxQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the TaskGlobalConfigQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *EventInboxQuery) Clone() *EventInboxQuery {
+func (_q *TaskGlobalConfigQuery) Clone() *TaskGlobalConfigQuery {
 	if _q == nil {
 		return nil
 	}
-	return &EventInboxQuery{
+	return &TaskGlobalConfigQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]eventinbox.OrderOption{}, _q.order...),
+		order:      append([]taskglobalconfig.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.EventInbox{}, _q.predicates...),
+		predicates: append([]predicate.TaskGlobalConfig{}, _q.predicates...),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -262,19 +262,19 @@ func (_q *EventInboxQuery) Clone() *EventInboxQuery {
 // Example:
 //
 //	var v []struct {
-//		OperatorCode string `json:"operator_code,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.EventInbox.Query().
-//		GroupBy(eventinbox.FieldOperatorCode).
+//	client.TaskGlobalConfig.Query().
+//		GroupBy(taskglobalconfig.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *EventInboxQuery) GroupBy(field string, fields ...string) *EventInboxGroupBy {
+func (_q *TaskGlobalConfigQuery) GroupBy(field string, fields ...string) *TaskGlobalConfigGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &EventInboxGroupBy{build: _q}
+	grbuild := &TaskGlobalConfigGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = eventinbox.Label
+	grbuild.label = taskglobalconfig.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -285,26 +285,26 @@ func (_q *EventInboxQuery) GroupBy(field string, fields ...string) *EventInboxGr
 // Example:
 //
 //	var v []struct {
-//		OperatorCode string `json:"operator_code,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.EventInbox.Query().
-//		Select(eventinbox.FieldOperatorCode).
+//	client.TaskGlobalConfig.Query().
+//		Select(taskglobalconfig.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *EventInboxQuery) Select(fields ...string) *EventInboxSelect {
+func (_q *TaskGlobalConfigQuery) Select(fields ...string) *TaskGlobalConfigSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &EventInboxSelect{EventInboxQuery: _q}
-	sbuild.label = eventinbox.Label
+	sbuild := &TaskGlobalConfigSelect{TaskGlobalConfigQuery: _q}
+	sbuild.label = taskglobalconfig.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a EventInboxSelect configured with the given aggregations.
-func (_q *EventInboxQuery) Aggregate(fns ...AggregateFunc) *EventInboxSelect {
+// Aggregate returns a TaskGlobalConfigSelect configured with the given aggregations.
+func (_q *TaskGlobalConfigQuery) Aggregate(fns ...AggregateFunc) *TaskGlobalConfigSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *EventInboxQuery) prepareQuery(ctx context.Context) error {
+func (_q *TaskGlobalConfigQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -316,7 +316,7 @@ func (_q *EventInboxQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !eventinbox.ValidColumn(f) {
+		if !taskglobalconfig.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -330,16 +330,16 @@ func (_q *EventInboxQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *EventInboxQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*EventInbox, error) {
+func (_q *TaskGlobalConfigQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*TaskGlobalConfig, error) {
 	var (
-		nodes = []*EventInbox{}
+		nodes = []*TaskGlobalConfig{}
 		_spec = _q.querySpec()
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*EventInbox).scanValues(nil, columns)
+		return (*TaskGlobalConfig).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &EventInbox{config: _q.config}
+		node := &TaskGlobalConfig{config: _q.config}
 		nodes = append(nodes, node)
 		return node.assignValues(columns, values)
 	}
@@ -355,7 +355,7 @@ func (_q *EventInboxQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*E
 	return nodes, nil
 }
 
-func (_q *EventInboxQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *TaskGlobalConfigQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	_spec.Node.Columns = _q.ctx.Fields
 	if len(_q.ctx.Fields) > 0 {
@@ -364,8 +364,8 @@ func (_q *EventInboxQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *EventInboxQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(eventinbox.Table, eventinbox.Columns, sqlgraph.NewFieldSpec(eventinbox.FieldID, field.TypeInt64))
+func (_q *TaskGlobalConfigQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(taskglobalconfig.Table, taskglobalconfig.Columns, sqlgraph.NewFieldSpec(taskglobalconfig.FieldID, field.TypeInt64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -374,9 +374,9 @@ func (_q *EventInboxQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, eventinbox.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, taskglobalconfig.FieldID)
 		for i := range fields {
-			if fields[i] != eventinbox.FieldID {
+			if fields[i] != taskglobalconfig.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -404,12 +404,12 @@ func (_q *EventInboxQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *EventInboxQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *TaskGlobalConfigQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(eventinbox.Table)
+	t1 := builder.Table(taskglobalconfig.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = eventinbox.Columns
+		columns = taskglobalconfig.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -436,28 +436,28 @@ func (_q *EventInboxQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	return selector
 }
 
-// EventInboxGroupBy is the group-by builder for EventInbox entities.
-type EventInboxGroupBy struct {
+// TaskGlobalConfigGroupBy is the group-by builder for TaskGlobalConfig entities.
+type TaskGlobalConfigGroupBy struct {
 	selector
-	build *EventInboxQuery
+	build *TaskGlobalConfigQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *EventInboxGroupBy) Aggregate(fns ...AggregateFunc) *EventInboxGroupBy {
+func (_g *TaskGlobalConfigGroupBy) Aggregate(fns ...AggregateFunc) *TaskGlobalConfigGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *EventInboxGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *TaskGlobalConfigGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*EventInboxQuery, *EventInboxGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*TaskGlobalConfigQuery, *TaskGlobalConfigGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *EventInboxGroupBy) sqlScan(ctx context.Context, root *EventInboxQuery, v any) error {
+func (_g *TaskGlobalConfigGroupBy) sqlScan(ctx context.Context, root *TaskGlobalConfigQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -484,28 +484,28 @@ func (_g *EventInboxGroupBy) sqlScan(ctx context.Context, root *EventInboxQuery,
 	return sql.ScanSlice(rows, v)
 }
 
-// EventInboxSelect is the builder for selecting fields of EventInbox entities.
-type EventInboxSelect struct {
-	*EventInboxQuery
+// TaskGlobalConfigSelect is the builder for selecting fields of TaskGlobalConfig entities.
+type TaskGlobalConfigSelect struct {
+	*TaskGlobalConfigQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *EventInboxSelect) Aggregate(fns ...AggregateFunc) *EventInboxSelect {
+func (_s *TaskGlobalConfigSelect) Aggregate(fns ...AggregateFunc) *TaskGlobalConfigSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *EventInboxSelect) Scan(ctx context.Context, v any) error {
+func (_s *TaskGlobalConfigSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*EventInboxQuery, *EventInboxSelect](ctx, _s.EventInboxQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*TaskGlobalConfigQuery, *TaskGlobalConfigSelect](ctx, _s.TaskGlobalConfigQuery, _s, _s.inters, v)
 }
 
-func (_s *EventInboxSelect) sqlScan(ctx context.Context, root *EventInboxQuery, v any) error {
+func (_s *TaskGlobalConfigSelect) sqlScan(ctx context.Context, root *TaskGlobalConfigQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {

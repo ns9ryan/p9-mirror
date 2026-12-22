@@ -26,8 +26,8 @@ type ActivityWheelChanceGrant struct {
 	OperatorCode string `json:"operator_code,omitempty"`
 	// 活动ID
 	ActivityID int64 `json:"activity_id,omitempty"`
-	// 会员ID
-	MemberID int64 `json:"member_id,omitempty"`
+	// 会员编码
+	MemberCode string `json:"member_code,omitempty"`
 	// 周期轮次
 	Round int `json:"round,omitempty"`
 	// SchemaID
@@ -48,9 +48,9 @@ func (*ActivityWheelChanceGrant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activitywheelchancegrant.FieldID, activitywheelchancegrant.FieldActivityID, activitywheelchancegrant.FieldMemberID, activitywheelchancegrant.FieldRound, activitywheelchancegrant.FieldSchemaID, activitywheelchancegrant.FieldEventType, activitywheelchancegrant.FieldOrderID, activitywheelchancegrant.FieldChances:
+		case activitywheelchancegrant.FieldID, activitywheelchancegrant.FieldActivityID, activitywheelchancegrant.FieldRound, activitywheelchancegrant.FieldSchemaID, activitywheelchancegrant.FieldEventType, activitywheelchancegrant.FieldOrderID, activitywheelchancegrant.FieldChances:
 			values[i] = new(sql.NullInt64)
-		case activitywheelchancegrant.FieldOperatorCode, activitywheelchancegrant.FieldIdempotencyKey:
+		case activitywheelchancegrant.FieldOperatorCode, activitywheelchancegrant.FieldMemberCode, activitywheelchancegrant.FieldIdempotencyKey:
 			values[i] = new(sql.NullString)
 		case activitywheelchancegrant.FieldCreatedAt, activitywheelchancegrant.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -99,11 +99,11 @@ func (_m *ActivityWheelChanceGrant) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.ActivityID = value.Int64
 			}
-		case activitywheelchancegrant.FieldMemberID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field member_id", values[i])
+		case activitywheelchancegrant.FieldMemberCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field member_code", values[i])
 			} else if value.Valid {
-				_m.MemberID = value.Int64
+				_m.MemberCode = value.String
 			}
 		case activitywheelchancegrant.FieldRound:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -189,8 +189,8 @@ func (_m *ActivityWheelChanceGrant) String() string {
 	builder.WriteString("activity_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ActivityID))
 	builder.WriteString(", ")
-	builder.WriteString("member_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
+	builder.WriteString("member_code=")
+	builder.WriteString(_m.MemberCode)
 	builder.WriteString(", ")
 	builder.WriteString("round=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Round))

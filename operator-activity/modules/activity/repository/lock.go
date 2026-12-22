@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
+	"github.com/zeromicro/go-zero/core/logx"
 )
 
 const (
@@ -78,13 +79,20 @@ func (l *RedisUserPromoLocker) Lock(ctx context.Context, promoID, userID int64) 
 	}
 
 	for {
+		logx.Debugf("[activity][lock] 尝试加锁 key=%s ttl=%v", key, l.ttl)
 		ok, err := l.rdb.SetNX(ctx, key, token, l.ttl).Result()
 		if err != nil {
 			return nil, perr.Retryable(fmt.Errorf("promo lock: %w", err))
 		}
 		if ok {
+			logx.Debugf("[activity][lock] 加锁成功 key=%s", key)
 			return func() {
-				_ = l.rdb.Eval(context.Background(), unlockScript, []string{key}, token).Err()
+				err := l.rdb.Eval(context.Background(), unlockScript, []string{key}, token).Err()
+				if err != nil {
+					logx.Errorf("[activity][lock] 解锁失败 key=%s err=%v", key, err)
+				} else {
+					logx.Debugf("[activity][lock] 解锁成功 key=%s", key)
+				}
 			}, nil
 		}
 

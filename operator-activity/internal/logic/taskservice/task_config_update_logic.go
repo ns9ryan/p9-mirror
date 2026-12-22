@@ -2,6 +2,7 @@ package taskservicelogic
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
 
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
@@ -28,25 +29,25 @@ func NewTaskConfigUpdateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 // group: task_config 更新任务配置（仅允许修改 timezone、status、completion_amount、reward_amount、payout_mode、sort）
-func (l *TaskConfigUpdateLogic) TaskConfigUpdate(in *taskpb.UpdateTaskConfigReq) (*taskpb.UpdateTaskConfigResp, error) {
-	l.Infof("starting task config update for operator: %s, task id: %d", in.OperatorCode, in.Id)
+func (l *TaskConfigUpdateLogic) TaskConfigUpdate(in *taskpb.UpdateTaskConfigReq) (resp *taskpb.UpdateTaskConfigResp, err error) {
+	var snapshots audit.Snapshots
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "task.config.update", &err, func(result error) audit.Operation {
+		return snapshots.Operation(audit.TargetTaskConfig, result)
+	})()
+
+	l.Infof("starting task config update for task id: %d", in.Id)
 	// 验证操作员权限
 	claims, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
-
-	// 验证操作员代码一致
-	if in.OperatorCode != claims.OperatorCode {
-		l.Infof("starting task config update for operator: %s, operator code in claims: %v", in.OperatorCode, claims.OperatorCode)
-		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
-	}
+	operatorCode := claims.OperatorCode
 
 	// 获取任务配置
 	config, err := l.svcCtx.DB.TaskConfig.Query().
 		Where(
 			taskconfig.ID(in.Id),
-			taskconfig.OperatorCode(in.OperatorCode),
+			taskconfig.OperatorCode(operatorCode),
 		).
 		Only(l.ctx)
 	if err != nil {
@@ -54,13 +55,14 @@ func (l *TaskConfigUpdateLogic) TaskConfigUpdate(in *taskpb.UpdateTaskConfigReq)
 		return nil, xerr.RpcErr(err)
 	}
 
+	snapshots.TargetID = audit.Resource(audit.TargetTaskConfig, config.ID).TargetID
+
 	// 构建更新条件
 	updateBuilder := l.svcCtx.DB.TaskConfig.UpdateOne(config)
 
-	// 仅允许修改 timezone、status、completion_amount、reward_amount、payout_mode、sort
-	if in.Timezone != nil {
-		updateBuilder = updateBuilder.SetTimezone(*in.Timezone)
-	}
+	updateBuilder = updateBuilder.SetUserCode(claims.UserCode)
+	updateBuilder = updateBuilder.SetUserName(claims.Username)
+
 	if in.Status != nil {
 		updateBuilder = updateBuilder.SetStatus(int(*in.Status))
 	}
@@ -83,6 +85,9 @@ func (l *TaskConfigUpdateLogic) TaskConfigUpdate(in *taskpb.UpdateTaskConfigReq)
 		l.Errorf("failed to update task config: %v", err)
 		return nil, xerr.RpcErr(err)
 	}
+
+	snapshots.Before = taskConfigSnapshot(config)
+	snapshots.After = taskConfigSnapshot(updated)
 
 	// 更新数据库成功后，清除 Redis 缓存（本实例立即清缓存）
 	if l.svcCtx.RedisQueue != nil {

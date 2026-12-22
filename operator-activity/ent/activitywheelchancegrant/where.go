@@ -74,9 +74,9 @@ func ActivityID(v int64) predicate.ActivityWheelChanceGrant {
 	return predicate.ActivityWheelChanceGrant(sql.FieldEQ(FieldActivityID, v))
 }
 
-// MemberID applies equality check predicate on the "member_id" field. It's identical to MemberIDEQ.
-func MemberID(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldEQ(FieldMemberID, v))
+// MemberCode applies equality check predicate on the "member_code" field. It's identical to MemberCodeEQ.
+func MemberCode(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldEQ(FieldMemberCode, v))
 }
 
 // Round applies equality check predicate on the "round" field. It's identical to RoundEQ.
@@ -294,44 +294,69 @@ func ActivityIDLTE(v int64) predicate.ActivityWheelChanceGrant {
 	return predicate.ActivityWheelChanceGrant(sql.FieldLTE(FieldActivityID, v))
 }
 
-// MemberIDEQ applies the EQ predicate on the "member_id" field.
-func MemberIDEQ(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldEQ(FieldMemberID, v))
+// MemberCodeEQ applies the EQ predicate on the "member_code" field.
+func MemberCodeEQ(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldEQ(FieldMemberCode, v))
 }
 
-// MemberIDNEQ applies the NEQ predicate on the "member_id" field.
-func MemberIDNEQ(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldNEQ(FieldMemberID, v))
+// MemberCodeNEQ applies the NEQ predicate on the "member_code" field.
+func MemberCodeNEQ(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldNEQ(FieldMemberCode, v))
 }
 
-// MemberIDIn applies the In predicate on the "member_id" field.
-func MemberIDIn(vs ...int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldIn(FieldMemberID, vs...))
+// MemberCodeIn applies the In predicate on the "member_code" field.
+func MemberCodeIn(vs ...string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldIn(FieldMemberCode, vs...))
 }
 
-// MemberIDNotIn applies the NotIn predicate on the "member_id" field.
-func MemberIDNotIn(vs ...int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldNotIn(FieldMemberID, vs...))
+// MemberCodeNotIn applies the NotIn predicate on the "member_code" field.
+func MemberCodeNotIn(vs ...string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldNotIn(FieldMemberCode, vs...))
 }
 
-// MemberIDGT applies the GT predicate on the "member_id" field.
-func MemberIDGT(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldGT(FieldMemberID, v))
+// MemberCodeGT applies the GT predicate on the "member_code" field.
+func MemberCodeGT(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldGT(FieldMemberCode, v))
 }
 
-// MemberIDGTE applies the GTE predicate on the "member_id" field.
-func MemberIDGTE(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldGTE(FieldMemberID, v))
+// MemberCodeGTE applies the GTE predicate on the "member_code" field.
+func MemberCodeGTE(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldGTE(FieldMemberCode, v))
 }
 
-// MemberIDLT applies the LT predicate on the "member_id" field.
-func MemberIDLT(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldLT(FieldMemberID, v))
+// MemberCodeLT applies the LT predicate on the "member_code" field.
+func MemberCodeLT(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldLT(FieldMemberCode, v))
 }
 
-// MemberIDLTE applies the LTE predicate on the "member_id" field.
-func MemberIDLTE(v int64) predicate.ActivityWheelChanceGrant {
-	return predicate.ActivityWheelChanceGrant(sql.FieldLTE(FieldMemberID, v))
+// MemberCodeLTE applies the LTE predicate on the "member_code" field.
+func MemberCodeLTE(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldLTE(FieldMemberCode, v))
+}
+
+// MemberCodeContains applies the Contains predicate on the "member_code" field.
+func MemberCodeContains(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldContains(FieldMemberCode, v))
+}
+
+// MemberCodeHasPrefix applies the HasPrefix predicate on the "member_code" field.
+func MemberCodeHasPrefix(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldHasPrefix(FieldMemberCode, v))
+}
+
+// MemberCodeHasSuffix applies the HasSuffix predicate on the "member_code" field.
+func MemberCodeHasSuffix(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldHasSuffix(FieldMemberCode, v))
+}
+
+// MemberCodeEqualFold applies the EqualFold predicate on the "member_code" field.
+func MemberCodeEqualFold(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldEqualFold(FieldMemberCode, v))
+}
+
+// MemberCodeContainsFold applies the ContainsFold predicate on the "member_code" field.
+func MemberCodeContainsFold(v string) predicate.ActivityWheelChanceGrant {
+	return predicate.ActivityWheelChanceGrant(sql.FieldContainsFold(FieldMemberCode, v))
 }
 
 // RoundEQ applies the EQ predicate on the "round" field.

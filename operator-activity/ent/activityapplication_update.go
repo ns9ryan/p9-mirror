@@ -55,24 +55,17 @@ func (_u *ActivityApplicationUpdate) AddActivityID(v int64) *ActivityApplication
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityApplicationUpdate) SetMemberID(v int64) *ActivityApplicationUpdate {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityApplicationUpdate) SetMemberCode(v string) *ActivityApplicationUpdate {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityApplicationUpdate) SetNillableMemberID(v *int64) *ActivityApplicationUpdate {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityApplicationUpdate) SetNillableMemberCode(v *string) *ActivityApplicationUpdate {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityApplicationUpdate) AddMemberID(v int64) *ActivityApplicationUpdate {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -200,6 +193,11 @@ func (_u *ActivityApplicationUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityApplicationUpdate) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activityapplication.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityApplication.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ApplyFp(); ok {
 		if err := activityapplication.ApplyFpValidator(v); err != nil {
 			return &ValidationError{Name: "apply_fp", err: fmt.Errorf(`ent: validator failed for field "ActivityApplication.apply_fp": %w`, err)}
@@ -229,11 +227,8 @@ func (_u *ActivityApplicationUpdate) sqlSave(ctx context.Context) (_node int, er
 	if value, ok := _u.mutation.AddedActivityID(); ok {
 		_spec.AddField(activityapplication.FieldActivityID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activityapplication.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activityapplication.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activityapplication.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ApplyMode(); ok {
 		_spec.SetField(activityapplication.FieldApplyMode, field.TypeInt, value)
@@ -303,24 +298,17 @@ func (_u *ActivityApplicationUpdateOne) AddActivityID(v int64) *ActivityApplicat
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityApplicationUpdateOne) SetMemberID(v int64) *ActivityApplicationUpdateOne {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityApplicationUpdateOne) SetMemberCode(v string) *ActivityApplicationUpdateOne {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityApplicationUpdateOne) SetNillableMemberID(v *int64) *ActivityApplicationUpdateOne {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityApplicationUpdateOne) SetNillableMemberCode(v *string) *ActivityApplicationUpdateOne {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityApplicationUpdateOne) AddMemberID(v int64) *ActivityApplicationUpdateOne {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -461,6 +449,11 @@ func (_u *ActivityApplicationUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityApplicationUpdateOne) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activityapplication.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityApplication.member_code": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ApplyFp(); ok {
 		if err := activityapplication.ApplyFpValidator(v); err != nil {
 			return &ValidationError{Name: "apply_fp", err: fmt.Errorf(`ent: validator failed for field "ActivityApplication.apply_fp": %w`, err)}
@@ -507,11 +500,8 @@ func (_u *ActivityApplicationUpdateOne) sqlSave(ctx context.Context) (_node *Act
 	if value, ok := _u.mutation.AddedActivityID(); ok {
 		_spec.AddField(activityapplication.FieldActivityID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activityapplication.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activityapplication.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activityapplication.FieldMemberCode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ApplyMode(); ok {
 		_spec.SetField(activityapplication.FieldApplyMode, field.TypeInt, value)

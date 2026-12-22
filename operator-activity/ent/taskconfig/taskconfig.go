@@ -44,6 +44,10 @@ const (
 	FieldPayoutMode = "payout_mode"
 	// FieldSort holds the string denoting the sort field in the database.
 	FieldSort = "sort"
+	// FieldUserCode holds the string denoting the user_code field in the database.
+	FieldUserCode = "user_code"
+	// FieldUserName holds the string denoting the user_name field in the database.
+	FieldUserName = "user_name"
 	// Table holds the table name of the taskconfig in the database.
 	Table = "task_config"
 )
@@ -66,6 +70,8 @@ var Columns = []string{
 	FieldRewardAmount,
 	FieldPayoutMode,
 	FieldSort,
+	FieldUserCode,
+	FieldUserName,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -128,6 +134,14 @@ var (
 	PayoutModeValidator func(string) error
 	// DefaultSort holds the default value on creation for the "sort" field.
 	DefaultSort int64
+	// DefaultUserCode holds the default value on creation for the "user_code" field.
+	DefaultUserCode string
+	// UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	UserCodeValidator func(string) error
+	// DefaultUserName holds the default value on creation for the "user_name" field.
+	DefaultUserName string
+	// UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	UserNameValidator func(string) error
 )
 
 // OrderOption defines the ordering options for the TaskConfig queries.
@@ -211,4 +225,14 @@ func ByPayoutMode(opts ...sql.OrderTermOption) OrderOption {
 // BySort orders the results by the sort field.
 func BySort(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSort, opts...).ToFunc()
+}
+
+// ByUserCode orders the results by the user_code field.
+func ByUserCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserCode, opts...).ToFunc()
+}
+
+// ByUserName orders the results by the user_name field.
+func ByUserName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserName, opts...).ToFunc()
 }

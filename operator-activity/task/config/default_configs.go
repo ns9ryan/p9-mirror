@@ -7,21 +7,10 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 	"oa.98ent.com/p9/operator-activity/ent"
 	"oa.98ent.com/p9/operator-activity/ent/taskconfig"
+	"oa.98ent.com/p9/operator-activity/ent/taskglobalconfig"
 	"oa.98ent.com/p9/operator-activity/task/constants"
 	"oa.98ent.com/p9/operator-base/rpc/client/operatorservice"
 )
-
-// DefaultTaskConfigs 定义默认的任务配置
-type DefaultTaskConfigs struct {
-	opCode string
-}
-
-// NewDefaultTaskConfigs 创建默认配置管理器
-func NewDefaultTaskConfigs(opCode string) *DefaultTaskConfigs {
-	return &DefaultTaskConfigs{
-		opCode: opCode,
-	}
-}
 
 func InitializeAllDefaultConfigs(ctx context.Context, db *ent.Client, operatorBaseClient zrpc.Client) {
 	operatorResp, err := operatorservice.NewOperatorService(operatorBaseClient).GetAllOperatorTimezoneInfo(ctx, nil)
@@ -33,16 +22,22 @@ func InitializeAllDefaultConfigs(ctx context.Context, db *ent.Client, operatorBa
 	for _, operatorTimezoneInfo := range operatorTimezoneList {
 		opcode := operatorTimezoneInfo.Code
 		operatorTimezone := operatorTimezoneInfo.TimezoneCode
-		defaultConfigs := NewDefaultTaskConfigs(opcode)
-		if err := defaultConfigs.InitializeDefaultConfigs(ctx, db, opcode, operatorTimezone); err != nil {
+		currencyCode := operatorTimezoneInfo.CurrencyCode
+		if err := InitializeDefaultConfigs(ctx, db, opcode, operatorTimezone); err != nil {
 			logx.Errorf("初始化默认任务配置失败 (opcode=%s): %v", opcode, err)
+		}
+		// 创建任务全局配置
+		if _, err := InitializeTaskGlobalConfig(ctx, db, opcode, operatorTimezone, currencyCode); err != nil {
+			logx.Errorf("初始化默认任务全局配置失败 (opcode=%s): %v", opcode, err)
+		} else {
+			logx.Infof("初始化默认任务全局配置成功 (opcode=%s)", opcode)
 		}
 	}
 }
 
 // InitializeDefaultConfigs 初始化默认任务配置
 // 如果任务配置表为空，则插入默认配置
-func (d *DefaultTaskConfigs) InitializeDefaultConfigs(ctx context.Context, db *ent.Client, operatorCode string, timezone string) error {
+func InitializeDefaultConfigs(ctx context.Context, db *ent.Client, operatorCode string, timezone string) error {
 	// 检查是否已有任务配置
 	count, err := db.TaskConfig.
 		Query().
@@ -58,7 +53,7 @@ func (d *DefaultTaskConfigs) InitializeDefaultConfigs(ctx context.Context, db *e
 	}
 
 	// 获取默认配置列表
-	configs := d.getDefaultConfigs()
+	configs := getDefaultConfigs()
 
 	// 批量创建配置
 	for _, cfg := range configs {
@@ -82,10 +77,47 @@ func (d *DefaultTaskConfigs) InitializeDefaultConfigs(ctx context.Context, db *e
 		}
 	}
 	logx.Infof("分站 %s 默认任务配置初始化完成", operatorCode)
+
 	return nil
 }
 
-func (d *DefaultTaskConfigs) GetTaskConfigMap(ctx context.Context, db *ent.Client, operatorCode string) (map[string]*ent.TaskConfig, error) {
+// InitializeTaskGlobalConfig 初始化任务全局配置
+// 如果全局配置表为空，则插入默认配置
+func InitializeTaskGlobalConfig(ctx context.Context, db *ent.Client, operatorCode string, timezone string, currencyCode string) (*ent.TaskGlobalConfig, error) {
+	// 检查是否已有全局配置
+	count, err := db.TaskGlobalConfig.
+		Query().
+		Where(taskglobalconfig.OperatorCodeEQ(operatorCode)).
+		Count(ctx)
+	if err != nil {
+		logx.Errorf("获取全局任务配置数量失败: %v", err)
+		return nil, err
+	}
+
+	if count > 0 {
+		// 已有配置，无需初始化
+		return nil, nil
+	}
+
+	insertData, err := db.TaskGlobalConfig.Create().
+		SetOperatorCode(operatorCode).
+		SetAutoLevelIds([]int64{}).
+		SetFixedLevelIds([]int64{}).
+		SetTurnoverMultiple(0).
+		SetClientTypes([]int64{}).
+		SetLimitDevice(false).
+		SetTimezone(timezone).
+		SetCurrencyCode(currencyCode).
+		SetStatus(constants.TaskGlobalConfigStatusEnabled).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return insertData, nil
+}
+
+func GetTaskConfigMap(ctx context.Context, db *ent.Client, operatorCode string) (map[string]*ent.TaskConfig, error) {
 	configs, err := db.TaskConfig.Query().
 		Where(
 			taskconfig.StatusEQ(constants.TaskConfigStatusEnabled),
@@ -115,13 +147,12 @@ type DefaultConfig struct {
 	DescriptionI18n  string
 	CompletionAmount int
 	RewardAmount     int64
-	RewardCurrency   string
 	PayoutMode       string
 	Sort             int64
 }
 
 // getDefaultConfigs 获取所有默认配置
-func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
+func getDefaultConfigs() []DefaultConfig {
 	return []DefaultConfig{
 		// ============ 事实型任务 ============
 		// REGISTER - 注册账号
@@ -133,8 +164,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "完成会员注册即可获得奖励",
 			DescriptionI18n:  "{\"zh-CN\":\"完成会员注册即可获得奖励\",\"en-US\":\"Complete member registration to receive rewards\"}",
 			CompletionAmount: 0,
-			RewardAmount:     5000, // 50元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             100,
 		},
@@ -148,8 +178,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "在个人信息中设置生日",
 			DescriptionI18n:  "{\"zh-CN\":\"在个人信息中设置生日\",\"en-US\":\"Set birthdate in personal information\"}",
 			CompletionAmount: 0,
-			RewardAmount:     1000, // 10元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             90,
 		},
@@ -163,8 +192,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "在个人信息中设置真实姓名",
 			DescriptionI18n:  "{\"zh-CN\":\"在个人信息中设置真实姓名\",\"en-US\":\"Set real name in personal information\"}",
 			CompletionAmount: 0,
-			RewardAmount:     1000, // 10元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             80,
 		},
@@ -178,8 +206,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "设置个人头像和昵称",
 			DescriptionI18n:  "{\"zh-CN\":\"设置个人头像和昵称\",\"en-US\":\"Set personal avatar and nickname\"}",
 			CompletionAmount: 0,
-			RewardAmount:     800, // 8元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             70,
 		},
@@ -193,8 +220,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "绑定有效的手机号码",
 			DescriptionI18n:  "{\"zh-CN\":\"绑定有效的手机号码\",\"en-US\":\"Bind a valid mobile number\"}",
 			CompletionAmount: 0,
-			RewardAmount:     1500, // 15元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             85,
 		},
@@ -208,8 +234,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "绑定银行卡用于提现",
 			DescriptionI18n:  "{\"zh-CN\":\"绑定银行卡用于提现\",\"en-US\":\"Bind bank card for withdrawal\"}",
 			CompletionAmount: 0,
-			RewardAmount:     2000, // 20元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             80,
 		},
@@ -223,8 +248,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "完成ID或CPF身份认证",
 			DescriptionI18n:  "{\"zh-CN\":\"完成ID或CPF身份认证\",\"en-US\":\"Complete ID or CPF identity verification\"}",
 			CompletionAmount: 0,
-			RewardAmount:     2500, // 25元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             90,
 		},
@@ -238,8 +262,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "验证邮箱地址",
 			DescriptionI18n:  "{\"zh-CN\":\"验证邮箱地址\",\"en-US\":\"Verify email address\"}",
 			CompletionAmount: 0,
-			RewardAmount:     800, // 8元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             60,
 		},
@@ -253,8 +276,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "关注我们的社交媒体账号",
 			DescriptionI18n:  "{\"zh-CN\":\"关注我们的社交媒体账号\",\"en-US\":\"Follow our social media account\"}",
 			CompletionAmount: 0,
-			RewardAmount:     500, // 5元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             50,
 		},
@@ -269,8 +291,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "每天充值满足条件即可获得奖励",
 			DescriptionI18n:  "{\"zh-CN\":\"每天充值满足条件即可获得奖励\",\"en-US\":\"Deposit daily to receive rewards\"}",
 			CompletionAmount: 0,
-			RewardAmount:     1000, // 10元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeAuto,
 			Sort:             200,
 		},
@@ -284,8 +305,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "每天有效投注满足条件即可获得奖励",
 			DescriptionI18n:  "{\"zh-CN\":\"每天有效投注满足条件即可获得奖励\",\"en-US\":\"Place daily bets to receive rewards\"}",
 			CompletionAmount: 0,
-			RewardAmount:     500, // 5元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeAuto,
 			Sort:             150,
 		},
@@ -300,8 +320,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "完成首次提现申请",
 			DescriptionI18n:  "{\"zh-CN\":\"完成首次提现申请\",\"en-US\":\"Complete the first withdrawal request\"}",
 			CompletionAmount: 0,
-			RewardAmount:     3000, // 30元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeAuto,
 			Sort:             120,
 		},
@@ -312,11 +331,10 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Category:         constants.TaskCategoryWeekly,
 			Name:             "邀请好友",
 			NameI18n:         "{\"zh-CN\":\"邀请好友\",\"en-US\":\"Invite Friends\"}",
-			Description:      "每周邀请新会员注册,会员充值一定金额后，每邀请1人获得奖励",
-			DescriptionI18n:  "{\"zh-CN\":\"每周邀请新会员注册,会员充值一定金额后，每邀请1人获得奖励\",\"en-US\":\"Invite new members to register each week, receive rewards for each invite after they deposit a certain amount\"}",
-			CompletionAmount: 5000, // 邀请的好友充值 50 USD后才算完成任务
-			RewardAmount:     2000, // 20元/人
-			RewardCurrency:   "USD",
+			Description:      "每周邀请新会员注册,所邀请的会员充值达到任务金额后获得奖励",
+			DescriptionI18n:  "{\"zh-CN\":\"每周邀请新会员注册,所邀请的会员充值达到任务金额后获得奖励\",\"en-US\":\"Invite new members to register each week, after the invited members deposit the task amount, you will receive rewards\"}",
+			CompletionAmount: 50000, // 邀请的好友充值5个单位金额后才算完成任务
+			RewardAmount:     10000, // 1元/人
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             110,
 		},
@@ -330,8 +348,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "成功申请并成为代理",
 			DescriptionI18n:  "{\"zh-CN\":\"成功申请并成为代理\",\"en-US\":\"Successfully apply and become an agent\"}",
 			CompletionAmount: 0,
-			RewardAmount:     10000, // 100元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             130,
 		},
@@ -345,8 +362,7 @@ func (d *DefaultTaskConfigs) getDefaultConfigs() []DefaultConfig {
 			Description:      "每周只要参与一次聊天",
 			DescriptionI18n:  "{\"zh-CN\":\"每周只要参与一次聊天即可获得奖励\",\"en-US\":\"Participate in chat once each week to receive rewards\"}",
 			CompletionAmount: 0,
-			RewardAmount:     5000, // 50元
-			RewardCurrency:   "USD",
+			RewardAmount:     10000, // 1元
 			PayoutMode:       constants.PayoutModeManual,
 			Sort:             95,
 		},

@@ -22,16 +22,16 @@ message TaskConfig {
   int64 reward_amount = 12;
   string payout_mode = 13;
   int64 sort = 14;
-  int64 created_at = 15;
-  int64 updated_at = 16;
+  string user_code = 15;
+  string user_name = 16;
+  int64 created_at = 17;
+  int64 updated_at = 18;
 }
 
 // ==================== List/Query ====================
 
 // 列表任务配置请求
 message ListTaskConfigReq {
-  // 分站代码
-  string operator_code = 1;
   // 任务分类过滤（可选）
   optional string category = 2;
   // 任务状态过滤（可选）
@@ -56,8 +56,6 @@ message ListTaskConfigResp {
 
 // 获取单个任务配置请求
 message GetTaskConfigReq {
-  // 分站代码
-  string operator_code = 1;
   // 任务编码
   string task_code = 2;
 }
@@ -74,8 +72,6 @@ message GetTaskConfigResp {
 message UpdateTaskConfigReq {
   // 任务配置 ID
   int64 id = 1;
-  // 分站代码
-  string operator_code = 2;
   // 任务状态（可选）
   optional int32 status = 4;
   // 时区（可选）
@@ -103,48 +99,50 @@ message UpdateTaskConfigResp {
 message MemberTaskReward {
   int64 id = 1;
   string operator_code = 2;
-  int64 member_id = 3;
-  string task_code = 4;
-  string kafka_id = 5;
-  string category = 6;
-  string period_key = 7;
-  string payout_mode = 8;
-  int64 amount = 9;
-  int32 status = 10;
-  string order_no = 11;
-  string wallet_transaction_id = 12;
-  string device_id = 13;
-  string wallet_id = 14;
-  string claim_ip = 15;
-  int64 payout_at = 16;
-  int64 created_at = 17;
-  int64 updated_at = 18;
+  string member_global_id = 3;
+  int64 member_id = 4;
+  string task_code = 5;
+  string kafka_id = 6;
+  string category = 7;
+  string period_key = 8;
+  string payout_mode = 9;
+  int64 amount = 10;
+  int32 status = 11;
+  string order_no = 12;
+  string wallet_transaction_id = 13;
+  string device_id = 14;
+  string wallet_id = 15;
+  string claim_ip = 16;
+  int64 payout_at = 17;
+  string reject_reason = 18;
+  int64 created_at = 19;
+  int64 updated_at = 20;
 }
 
 // ==================== Query ====================
 
 // 查询会员任务奖励订单请求
 message ListMemberTaskRewardReq {
-  // 分站代码
-  string operator_code = 1;
+  // 会员全局ID（可选）
+  optional string member_global_id = 2;
   // 会员ID（可选）
-  optional int64 member_id = 2;
+  optional int64 member_id = 3;
   // 任务编码（可选）
-  optional string task_code = 3;
+  optional string task_code = 4;
   // 任务分类（可选）
-  optional string category = 4;
+  optional string category = 5;
   // 订单状态（可选）
-  optional int32 status = 5;
+  optional int32 status = 6;
   // 订单号（可选）
-  optional string order_no = 6;
+  optional string order_no = 7;
   // 创建时间范围 - 开始时间，unix 毫秒（可选）
-  optional int64 created_at_start = 7;
+  optional int64 created_at_start = 8;
   // 创建时间范围 - 结束时间，unix 毫秒（可选）
-  optional int64 created_at_end = 8;
+  optional int64 created_at_end = 9;
   // 分页页码（从1开始，默认1）
-  optional int64 page = 9;
+  optional int64 page = 10;
   // 分页大小（默认20，最大100）
-  optional int64 page_size = 10;
+  optional int64 page_size = 11;
 }
 
 // 查询会员任务奖励订单响应
@@ -163,8 +161,6 @@ message ListMemberTaskRewardResp {
 
 // 更新会员任务奖励状态请求（只允许从 1 改为 2）
 message UpdateMemberTaskRewardStatusReq {
-  // 分站代码
-  string operator_code = 1;
   // 奖励订单 ID
   int64 id = 2;
   // 新的状态（只允许改为 2=待派发）
@@ -175,4 +171,87 @@ message UpdateMemberTaskRewardStatusReq {
 message UpdateMemberTaskRewardStatusResp {
   // 更新后的奖励订单
   MemberTaskReward member_task_reward = 1;
+}
+
+// ==================== Models ====================
+
+// 任务全局配置
+message TaskGlobalConfig {
+  int64 id = 1;
+  string operator_code = 2;
+  repeated int64 auto_level_ids = 3;
+  repeated int64 fixed_level_ids = 4;
+  int32 turnover_multiple = 6;
+  repeated int64 client_types = 7;
+  bool limit_device = 8;
+  int64 effect_time = 10;
+  bool status = 11;
+  string timezone = 12;
+  string currency_code = 13;
+  int64 created_at = 14;
+  int64 updated_at = 15;
+  // 是否为已生效配置
+  bool active = 16;
+}
+
+// ==================== Query ====================
+
+// 获取任务全局配置请求
+message ListTaskGlobalConfigReq {
+}
+
+// 获取任务全局配置响应
+message ListTaskGlobalConfigResp {
+  // 任务全局配置列表
+  repeated TaskGlobalConfig list = 1;
+}
+
+// ==================== Update ====================
+
+// 更新任务全局配置请求
+message UpdateTaskGlobalConfigReq {
+  // 会员自动层级过滤条件（可选）
+  optional bytes auto_level_ids = 2;
+  // 会员固定层级过滤条件（可选）
+  optional bytes fixed_level_ids = 3;
+  // 完成任务需要的洗码倍数要求（可选）
+  optional int32 turnover_multiple = 5;
+  // 支持的客户端类型（可选）
+  optional bytes client_types = 6;
+  // 终端限制（可选）
+  optional bool limit_device = 7;
+  // 任务生效时间（可选）
+  optional int64 effect_time = 9;
+  // 任务开关（可选）
+  optional bool status = 10;
+}
+
+// 更新任务全局配置响应
+message UpdateTaskGlobalConfigResp {
+  // 更新后的任务全局配置
+  TaskGlobalConfig task_global_config = 1;
+}
+
+// ==================== Claim Stats ====================
+
+// 获取任务领取统计请求
+message GetTaskClaimStatsReq {
+  // 任务编码
+  repeated string task_code_list = 2;
+}
+
+// 获取任务领取统计响应
+message GetTaskClaimStatsResp {
+  // 任务领取统计列表
+  repeated TaskClaimStats list = 1;
+}
+
+// 任务领取统计
+message TaskClaimStats {
+  // 任务编码
+  string task_code = 1;
+  // 已领取人数
+  int64 claimed_count = 2;
+  // 已领取金额（单位：分）
+  int64 claimed_amount = 3;
 }

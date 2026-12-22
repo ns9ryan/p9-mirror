@@ -26,8 +26,8 @@ type ActivityOrderItem struct {
 	OperatorCode string `json:"operator_code,omitempty"`
 	// 所属活动订单 ID
 	ActivityOrderID int64 `json:"activity_order_id,omitempty"`
-	// 会员 ID
-	MemberID int64 `json:"member_id,omitempty"`
+	// 会员编码
+	MemberCode string `json:"member_code,omitempty"`
 	// 活动 ID
 	ActivityID int64 `json:"activity_id,omitempty"`
 	// 活动类型快照，取值见业务常量
@@ -46,9 +46,9 @@ func (*ActivityOrderItem) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activityorderitem.FieldID, activityorderitem.FieldActivityOrderID, activityorderitem.FieldMemberID, activityorderitem.FieldActivityID, activityorderitem.FieldActivityType, activityorderitem.FieldActivityRound, activityorderitem.FieldRewardAmount:
+		case activityorderitem.FieldID, activityorderitem.FieldActivityOrderID, activityorderitem.FieldActivityID, activityorderitem.FieldActivityType, activityorderitem.FieldActivityRound, activityorderitem.FieldRewardAmount:
 			values[i] = new(sql.NullInt64)
-		case activityorderitem.FieldOperatorCode, activityorderitem.FieldIdempotencyKey:
+		case activityorderitem.FieldOperatorCode, activityorderitem.FieldMemberCode, activityorderitem.FieldIdempotencyKey:
 			values[i] = new(sql.NullString)
 		case activityorderitem.FieldCreatedAt, activityorderitem.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -97,11 +97,11 @@ func (_m *ActivityOrderItem) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.ActivityOrderID = value.Int64
 			}
-		case activityorderitem.FieldMemberID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field member_id", values[i])
+		case activityorderitem.FieldMemberCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field member_code", values[i])
 			} else if value.Valid {
-				_m.MemberID = value.Int64
+				_m.MemberCode = value.String
 			}
 		case activityorderitem.FieldActivityID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -181,8 +181,8 @@ func (_m *ActivityOrderItem) String() string {
 	builder.WriteString("activity_order_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ActivityOrderID))
 	builder.WriteString(", ")
-	builder.WriteString("member_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.MemberID))
+	builder.WriteString("member_code=")
+	builder.WriteString(_m.MemberCode)
 	builder.WriteString(", ")
 	builder.WriteString("activity_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ActivityID))

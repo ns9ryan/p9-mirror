@@ -1,30 +1,38 @@
 package schedule
 
 import (
-	"oa.98ent.com/p9/operator-activity/ent"
-
 	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/worker"
+	"oa.98ent.com/p9/operator-activity/ent"
+	"oa.98ent.com/p9/operator-activity/modules/activity/repository"
 )
 
 // Registrar 定时任务 worker 注册器
-type Registrar struct{}
+type Registrar struct {
+	temporalClient client.Client
+	entClient      *ent.Client
+	publisher      *repository.KafkaPublisher
+}
 
 // NewRegistrar 创建定时任务 worker 注册器
-func NewRegistrar() *Registrar {
-	return &Registrar{}
+func NewRegistrar(tc client.Client, ec *ent.Client, publisher *repository.KafkaPublisher) *Registrar {
+	return &Registrar{
+		temporalClient: tc,
+		entClient:      ec,
+		publisher:      publisher,
+	}
 }
 
 // Register 注册定时任务 worker
-func (r *Registrar) Register(c client.Client, entClient *ent.Client) worker.Worker {
-	w := worker.New(c, ScheduleTaskQueue, worker.Options{})
+func (r *Registrar) Register() worker.Worker {
+	w := worker.New(r.temporalClient, ScheduleTaskQueue, worker.Options{})
 
 	// 注册工作流
 	w.RegisterWorkflow(ScheduledTaskWorkflow)
 
 	// 注册活动
 	a := &ScheduledTaskActivities{
-		client: entClient,
+		client: r.entClient,
 	}
 	w.RegisterActivity(a.ExecuteTask)
 

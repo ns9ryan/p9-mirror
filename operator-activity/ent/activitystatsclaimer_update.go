@@ -55,24 +55,17 @@ func (_u *ActivityStatsClaimerUpdate) AddActivityID(v int64) *ActivityStatsClaim
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityStatsClaimerUpdate) SetMemberID(v int64) *ActivityStatsClaimerUpdate {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityStatsClaimerUpdate) SetMemberCode(v string) *ActivityStatsClaimerUpdate {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityStatsClaimerUpdate) SetNillableMemberID(v *int64) *ActivityStatsClaimerUpdate {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityStatsClaimerUpdate) SetNillableMemberCode(v *string) *ActivityStatsClaimerUpdate {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityStatsClaimerUpdate) AddMemberID(v int64) *ActivityStatsClaimerUpdate {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -123,7 +116,20 @@ func (_u *ActivityStatsClaimerUpdate) defaults() error {
 	return nil
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *ActivityStatsClaimerUpdate) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activitystatsclaimer.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityStatsClaimer.member_code": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *ActivityStatsClaimerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(activitystatsclaimer.Table, activitystatsclaimer.Columns, sqlgraph.NewFieldSpec(activitystatsclaimer.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -141,11 +147,8 @@ func (_u *ActivityStatsClaimerUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.AddedActivityID(); ok {
 		_spec.AddField(activitystatsclaimer.FieldActivityID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activitystatsclaimer.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activitystatsclaimer.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activitystatsclaimer.FieldMemberCode, field.TypeString, value)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -194,24 +197,17 @@ func (_u *ActivityStatsClaimerUpdateOne) AddActivityID(v int64) *ActivityStatsCl
 	return _u
 }
 
-// SetMemberID sets the "member_id" field.
-func (_u *ActivityStatsClaimerUpdateOne) SetMemberID(v int64) *ActivityStatsClaimerUpdateOne {
-	_u.mutation.ResetMemberID()
-	_u.mutation.SetMemberID(v)
+// SetMemberCode sets the "member_code" field.
+func (_u *ActivityStatsClaimerUpdateOne) SetMemberCode(v string) *ActivityStatsClaimerUpdateOne {
+	_u.mutation.SetMemberCode(v)
 	return _u
 }
 
-// SetNillableMemberID sets the "member_id" field if the given value is not nil.
-func (_u *ActivityStatsClaimerUpdateOne) SetNillableMemberID(v *int64) *ActivityStatsClaimerUpdateOne {
+// SetNillableMemberCode sets the "member_code" field if the given value is not nil.
+func (_u *ActivityStatsClaimerUpdateOne) SetNillableMemberCode(v *string) *ActivityStatsClaimerUpdateOne {
 	if v != nil {
-		_u.SetMemberID(*v)
+		_u.SetMemberCode(*v)
 	}
-	return _u
-}
-
-// AddMemberID adds value to the "member_id" field.
-func (_u *ActivityStatsClaimerUpdateOne) AddMemberID(v int64) *ActivityStatsClaimerUpdateOne {
-	_u.mutation.AddMemberID(v)
 	return _u
 }
 
@@ -275,7 +271,20 @@ func (_u *ActivityStatsClaimerUpdateOne) defaults() error {
 	return nil
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *ActivityStatsClaimerUpdateOne) check() error {
+	if v, ok := _u.mutation.MemberCode(); ok {
+		if err := activitystatsclaimer.MemberCodeValidator(v); err != nil {
+			return &ValidationError{Name: "member_code", err: fmt.Errorf(`ent: validator failed for field "ActivityStatsClaimer.member_code": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *ActivityStatsClaimerUpdateOne) sqlSave(ctx context.Context) (_node *ActivityStatsClaimer, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(activitystatsclaimer.Table, activitystatsclaimer.Columns, sqlgraph.NewFieldSpec(activitystatsclaimer.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -310,11 +319,8 @@ func (_u *ActivityStatsClaimerUpdateOne) sqlSave(ctx context.Context) (_node *Ac
 	if value, ok := _u.mutation.AddedActivityID(); ok {
 		_spec.AddField(activitystatsclaimer.FieldActivityID, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MemberID(); ok {
-		_spec.SetField(activitystatsclaimer.FieldMemberID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMemberID(); ok {
-		_spec.AddField(activitystatsclaimer.FieldMemberID, field.TypeInt64, value)
+	if value, ok := _u.mutation.MemberCode(); ok {
+		_spec.SetField(activitystatsclaimer.FieldMemberCode, field.TypeString, value)
 	}
 	_node = &ActivityStatsClaimer{config: _u.config}
 	_spec.Assign = _node.assignValues

@@ -85,7 +85,7 @@ func WrapDispatch(p plugin.Plugin) plugin.DispatchFunc {
 		defer func() {
 			if r := recover(); r != nil {
 				err = perr.Retryable(fmt.Errorf("plugin %s panic: %v\n%s", name, r, debug.Stack()))
-				logx.Error(err)
+				logx.Errorf("[activity][scheduler] WrapDispatch panic: %v\n%s", r, debug.Stack())
 			}
 		}()
 		if p == nil {

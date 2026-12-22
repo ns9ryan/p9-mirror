@@ -11,29 +11,29 @@ import (
 
 	"oa.98ent.com/p9/common/xkafka"
 
-	"github.com/zeromicro/go-queue/kq"
+	"github.com/zeromicro/go-zero/core/logx"
 )
 
-// KafkaPublisher 基于 go-queue/kq 的消息发布
+// KafkaPublisher 基于 xkafka 的消息发布
 type KafkaPublisher struct {
 	pusher *xkafka.Producer
 }
 
-// NewKafkaPublisher 创建发布器；brokers 为空时发布为 no-op（便于单测）
-// 不使用 SyncPush：kafka-go Writer 默认 BatchTimeout=1s，同步单条推送会卡住约 1 秒。
-// 走 kq ChunkExecutor 异步批量，FlushInterval 压低投递延迟。
-func NewKafkaPublisher(brokers []string) *KafkaPublisher {
+// NewKafkaPublisher 创建发布器；brokers 为空时发布为 no-op（便于单测）。
+// username/password 非空时使用 SCRAM-SHA-512；caFile 为空表示 SASL_PLAINTEXT（不启 TLS）。
+func NewKafkaPublisher(brokers []string, username, password, caFile string) *KafkaPublisher {
 	if len(brokers) == 0 {
 		return nil
 	}
-	opts := []kq.PushOption{
-		// kq.WithSyncPush(),
-		kq.WithAllowAutoTopicCreation(),
-		kq.WithFlushInterval(10 * time.Millisecond),
-		// kq.WithChunkSize(100),
-	}
 	return &KafkaPublisher{
-		pusher: xkafka.NewProducer(brokers, opts),
+		pusher: xkafka.NewProducerFromConfig(xkafka.ProducerConfig{
+			Brokers:                brokers,
+			Username:               username,
+			Password:               password,
+			CaFile:                 caFile,
+			AllowAutoTopicCreation: true,
+			BatchTimeout:           10 * time.Millisecond,
+		}),
 	}
 }
 
@@ -43,39 +43,96 @@ func (k *KafkaPublisher) Close() {
 	}
 }
 
-func (k *KafkaPublisher) PublishPayout(ctx context.Context, order *types.ActivityOrder) error {
-	if k.pusher == nil {
-		return nil
-	}
-	// 业务数据JSON字符串
-	dataRaw := `{"order_id":` + itoa(order.ID) + `,"activity_id":` + itoa(order.ActivityID) +
-		`,"member_id":` + itoa(order.MemberID) + `,"amount":` + itoa(order.RewardsTotal) + `}`
-
-	payload, err := xkafka.NewPayload(topic.PartnerPromotionOrderPayout, json.RawMessage(dataRaw))
-	if err != nil {
-		return err
-	}
-	return k.pusher.PushPayload(ctx, topic.PartnerPromotionOrderPayout, payload)
-}
-
+// PublishOrderCreated 发布活动奖励订单创建消息
 func (k *KafkaPublisher) PublishOrderCreated(ctx context.Context, orders []*types.ActivityOrder) error {
 	if k.pusher == nil {
 		return nil
 	}
 	for _, order := range orders {
-		// 业务数据JSON字符串
-		dataRaw := `{"order_id":` + itoa(order.ID) + `,"activity_id":` + itoa(order.ActivityID) +
-			`,"member_id":` + itoa(order.MemberID) + `}`
+		// 业务数据payload
+		ocp := &types.OrderCreatedPayload{
+			OperatorCode: order.OperatorCode,
+			ActivityID:   order.ActivityID,
+			MemberID:     order.MemberID,
+			MemberCode:   order.MemberCode,
+			GlobalID:     order.GlobalID,
+			AgentID:      order.AgentID,
+			OrderNo:      order.OrderNo,
+			OrderID:      order.ID,
+			OrderStatus:  int(order.Status),
+			Amount:       order.RewardsTotal,
+			Timestamp:    order.CreatedAt.Unix(),
+		}
 		// 创建xkafka.Payload
-		payload, err := xkafka.NewPayload(topic.PartnerPromotionOrderCreated, json.RawMessage(dataRaw))
+		payload, err := xkafka.NewPayload(topic.OperatorActivityOrderCreated, ocp)
 		if err != nil {
 			return err
 		}
-		if err := k.pusher.PushPayload(ctx, topic.PartnerPromotionOrderCreated, payload); err != nil {
+		logx.Debugf("[activity][kafka] 发布订单创建消息 order_no=%s member_code=%s amount=%d",
+			order.OrderNo, order.MemberCode, order.RewardsTotal)
+		if err := k.pusher.PushPayload(ctx, topic.OperatorActivityOrderCreated, payload); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// PublishOrderPayout 发布活动奖励订单派发消息
+func (k *KafkaPublisher) PublishOrderPending(ctx context.Context, order *types.ActivityOrder) error {
+	if k.pusher == nil {
+		return nil
+	}
+	// 业务数据payload
+	opp := &types.OrderPendingPayload{
+		OperatorCode: order.OperatorCode,
+		ActivityID:   order.ActivityID,
+		MemberID:     order.MemberID,
+		MemberCode:   order.MemberCode,
+		GlobalID:     order.GlobalID,
+		AgentID:      order.AgentID,
+		OrderNo:      order.OrderNo,
+		OrderID:      order.ID,
+		OrderStatus:  int(order.Status),
+		Amount:       order.RewardsTotal,
+		Timestamp:    order.CreatedAt.Unix(),
+	}
+
+	payload, err := xkafka.NewPayload(topic.OperatorActivityOrderPending, opp)
+	if err != nil {
+		return err
+	}
+	logx.Debugf("[activity][kafka] 发布待派发消息 order_no=%s member_code=%s amount=%d",
+		order.OrderNo, order.MemberCode, order.RewardsTotal)
+	return k.pusher.PushPayload(ctx, topic.OperatorActivityOrderPending, payload)
+}
+
+// PublishOrderPayout 发布活动奖励订单派发消息
+func (k *KafkaPublisher) PublishOrderPayout(ctx context.Context, order *types.ActivityOrder) error {
+	if k.pusher == nil {
+		return nil
+	}
+	// 业务数据payload
+	opp := &types.OrderPayoutPayload{
+		OperatorCode: order.OperatorCode,
+		ActivityID:   order.ActivityID,
+		MemberID:     order.MemberID,
+		MemberCode:   order.MemberCode,
+		GlobalID:     order.GlobalID,
+		AgentID:      order.AgentID,
+		OrderNo:      order.OrderNo,
+		OrderID:      order.ID,
+		OrderStatus:  int(order.Status),
+		Amount:       order.RewardsTotal,
+		Timestamp:    order.CreatedAt.Unix(),
+	}
+
+	payload, err := xkafka.NewPayload(topic.OperatorActivityOrderPayout, opp)
+	if err != nil {
+		return err
+	}
+	logx.Debugf("[activity][kafka] 发布派发消息 order_no=%s member_code=%s amount=%d",
+		order.OrderNo, order.MemberCode, order.RewardsTotal)
+	return k.pusher.PushPayload(ctx, topic.OperatorActivityOrderPayout, payload)
 }
 
 // PublishDepositApproved 发布充值审核通过消息
@@ -132,24 +189,14 @@ func (k *KafkaPublisher) PublishBetSettled(ctx context.Context, data *types.BetP
 	return k.pusher.PushPayload(ctx, topic.GameUserGameOrderSettled, payload)
 }
 
-func itoa(n int64) string {
-	if n == 0 {
-		return "0"
+// PublishCheckInEvent 向消息中间件发布签到事件（由签到 RPC 写记录后调用，引擎消费建单派奖）
+func (k *KafkaPublisher) PublishCheckInEvent(ctx context.Context, data *types.CheckInPayload) error {
+	if k.pusher == nil || data == nil {
+		return nil
 	}
-	neg := n < 0
-	if neg {
-		n = -n
+	payload, err := xkafka.NewPayload(topic.OperatorActivityCheckIn, data)
+	if err != nil {
+		return err
 	}
-	var buf [20]byte
-	i := len(buf)
-	for n > 0 {
-		i--
-		buf[i] = byte('0' + n%10)
-		n /= 10
-	}
-	if neg {
-		i--
-		buf[i] = '-'
-	}
-	return string(buf[i:])
+	return k.pusher.PushPayload(ctx, topic.OperatorActivityCheckIn, payload)
 }
