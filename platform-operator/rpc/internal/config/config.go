@@ -8,6 +8,7 @@ import (
 )
 
 type Config struct {
+	LogCenterRpc        *zrpc.RpcClientConf `json:",optional"` // 本站日志中心；未配置时跳过审计，不影响原业务。
 	MaintenanceDispatch struct {
 		Enabled bool `json:",optional"` // 开启维护下发，复用DispatchWS；默认关闭。
 	} `json:",optional"`
