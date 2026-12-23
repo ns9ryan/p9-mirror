@@ -161,7 +161,7 @@ func TestCheckTopicPartitions(t *testing.T) {
 
 	// 返回其他 Topic 的元数据
 	other := metadata(2)
-	other.Topics[0].Topic = kmsg.StringPtr("other")
+	other.Topics[0].Topic = new("other")
 
 	// 缺少 Topic 访问权限
 	denied := metadata(0)

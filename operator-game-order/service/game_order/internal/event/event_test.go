@@ -31,13 +31,9 @@ func TestCreateOrderEvent(t *testing.T) {
 	checkRoundTrip(t, e)
 
 	// 普通投注, 同时保留游戏局号和钱包操作 ID
-	amount := int64(100)
-	roundNo := "ROUND-001"
-	walletID := uuid.New()
-
-	e.CreateData.BetAmount = &amount
-	e.CreateData.GameRoundNo = &roundNo
-	e.CreateData.GameBetOperationID = &walletID
+	e.CreateData.BetAmount = new(int64(100))
+	e.CreateData.GameRoundNo = new("ROUND-001")
+	e.CreateData.GameBetOperationID = new(uuid.New())
 
 	checkRoundTrip(t, e)
 }
@@ -323,7 +319,7 @@ func TestInvalidOrderEvent(t *testing.T) {
 		{"invalid bet time", testCreate, func(e *OrderEvent) {
 			e.CreateData.BetAt = 0
 		}},
-		{"invalid wallet ID", testCreate, func(e *OrderEvent) {
+		{"invalid game bet operation ID", testCreate, func(e *OrderEvent) {
 			e.CreateData.GameBetOperationID = new(uuid.UUID)
 		}},
 
