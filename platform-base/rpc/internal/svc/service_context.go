@@ -46,9 +46,10 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		rdb = redis.NewClient(&redis.Options{Addr: c.DataRedis.Host, Password: c.DataRedis.Pass, DB: c.DataRedis.DB})
 	}
 	return &ServiceContext{
-		BaseData:  basedata.New(db, rdb, c.ListCacheTTL),
-		Nicknames: nicknamecache.New(db, rdb, c.ListCacheTTL),
-		Config:    c,
-		DB:        db,
+		LogCenterRpc: openAuditReporter(c.LogCenterRpc),
+		BaseData:     basedata.New(db, rdb, c.ListCacheTTL),
+		Nicknames:    nicknamecache.New(db, rdb, c.ListCacheTTL),
+		Config:       c,
+		DB:           db,
 	}
 }

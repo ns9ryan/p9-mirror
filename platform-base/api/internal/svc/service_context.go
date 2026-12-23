@@ -8,6 +8,8 @@ import (
 	"github.com/zeromicro/go-zero/rest"
 	"github.com/zeromicro/go-zero/zrpc"
 	"oa.98ent.com/p9/common/audit"
+	logpb "oa.98ent.com/p9/log-center/rpc/types/logcenter"
+	"oa.98ent.com/p9/log-center/sdk"
 	"oa.98ent.com/p9/platform-base/rpc/client/nicknameservice"
 
 	"oa.98ent.com/p9/common/i18n"
@@ -87,6 +89,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// ============================== Service Context ==============================
 
 	return &ServiceContext{
+		LogCenterRpc: newAuditReporter(c.LogCenterRpc), // 当前服务的操作日志上报客户端。
 		// 服务配置
 		Config:    c,
 		Nicknames: nicknameservice.NewNicknameService(platformBaseClient), // 服务配置
@@ -115,4 +118,26 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ActionLog: coremiddleware.ActionLog(coreadapt.ActionRecorder(coreCli)),       // 操作日志中间件
 		ErrorLog:  coremiddleware.ErrorLog(c.Name, coreadapt.ErrorRecorder(coreCli)), // 错误日志中间件
 	}
+}
+
+// newAuditReporter 复用团队日志SDK；不等待日志服务上线，缺配置或配置错误只停用审计。
+func newAuditReporter(conf *zrpc.RpcClientConf) audit.Reporter {
+	if conf == nil {
+		return nil
+	}
+	clientConf := *conf        // 仅修改日志连接副本，不改变其他RPC的连接方式。
+	clientConf.NonBlock = true // 日志服务离线不阻塞本服务启动；失败上报由audit.Change记录。
+	zrpc.DontLogClientContentForMethod(logpb.LogCenter_ReportEvent_FullMethodName)
+	transport, err := zrpc.NewClient(clientConf)
+	if err != nil {
+		logx.Errorw("日志客户端配置无效，审计未启用；服务继续运行", logx.Field("error", err))
+		return nil
+	}
+	reporter, err := sdk.New(logpb.NewLogCenterClient(transport.Conn()), "platform-base", nil)
+	if err != nil {
+		_ = transport.Conn().Close()
+		logx.Errorw("日志SDK初始化失败，审计未启用；服务继续运行", logx.Field("error", err))
+		return nil
+	}
+	return reporter // 操作人和站点由SDK从当前可信请求上下文读取，不额外查询数据库。
 }

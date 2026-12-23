@@ -9,6 +9,7 @@ import (
 )
 
 type Config struct {
+	LogCenterRpc *zrpc.RpcClientConf `json:",optional"` // 本站日志中心；未配置时跳过审计，不影响原业务。
 	zrpc.RpcServerConf
 	DatabaseConf database.DatabaseConf // 消息业务使用的 PostgreSQL 数据库。
 	DispatchWS   dispatchws.Config     `json:",optional"` // 可选的调度服务 WS 连接。

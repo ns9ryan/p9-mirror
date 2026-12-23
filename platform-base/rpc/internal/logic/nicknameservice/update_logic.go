@@ -6,6 +6,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/rpc/grpcerror"
 	"oa.98ent.com/p9/platform-base/rpc/internal/enterror"
@@ -27,7 +28,12 @@ func NewUpdateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateLogi
 	}
 }
 
-func (l *UpdateLogic) Update(in *nicknamepb.UpdateNicknameRequest) (*nicknamepb.UpdateNicknameResponse, error) {
+func (l *UpdateLogic) Update(in *nicknamepb.UpdateNicknameRequest) (_ *nicknamepb.UpdateNicknameResponse, auditErr error) {
+	operation := audit.Resource("nickname", in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "nickname.update", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
+
 	if err := requirePlatform(l.ctx); err != nil {
 		return nil, err
 	}
@@ -36,9 +42,12 @@ func (l *UpdateLogic) Update(in *nicknamepb.UpdateNicknameRequest) (*nicknamepb.
 	if in.GetId() <= 0 || !validName(name) {
 		return nil, grpcerror.InvalidArgument(i18nkey.ValidationError)
 	}
-	_, err := l.svcCtx.DB.Nickname.UpdateOneID(in.Id).SetName(name).Save(l.ctx)
+	row, err := l.svcCtx.DB.Nickname.UpdateOneID(in.Id).SetName(name).Save(l.ctx)
 	if err != nil {
 		return nil, enterror.Handle(l.Logger, err)
+	}
+	if l.svcCtx.LogCenterRpc != nil {
+		operation.After = map[string]any{"name": row.Name}
 	}
 	l.svcCtx.Nicknames.Invalidate(l.ctx)
 	return &nicknamepb.UpdateNicknameResponse{}, nil

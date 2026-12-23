@@ -19,6 +19,8 @@ type Config struct {
 
 	zrpc.RpcServerConf
 
+	LogCenterRpc *zrpc.RpcClientConf `json:",optional"`
+
 	// 数据库配置
 	DatabaseConf database.DatabaseConf
 

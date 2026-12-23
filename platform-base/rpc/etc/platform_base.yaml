@@ -6,6 +6,11 @@ Mode:     dev               # 运行模式
 # 默认素材公开地址前缀，包含桶路径；存 Key 时需要按实际部署填写。
 ResourceBaseURL: ""
 
+# 操作审计使用总站 Log Center RPC
+# LogCenterRpc:
+#   Endpoints:
+#     - 127.0.0.1:19089
+
 # Etcd服务注册配置
 Etcd:
   Hosts:
@@ -29,3 +34,9 @@ DataRedis:
 
 # 非空列表缓存有效期，支持 24h、72h 等时长。
 ListCacheTTL: 24h
+
+LogCenterRpc: # 本服务向Log Center上报操作审计，不传输登录Token或密码。
+  Endpoints:
+    - 127.0.0.1:19089 # 本机日志RPC入口；容器部署填写本站实际可达的日志地址。
+  NonBlock: true # 不等待日志中心上线，离线不阻塞本服务启动。
+  Timeout: 1000 # 单次RPC毫秒上限；通用审计组件整次上报最多等待1秒。

@@ -2,7 +2,9 @@ package regionservicelogic
 
 import (
 	"context"
+	"strconv"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/rpc/grpcerror"
 	entregion "oa.98ent.com/p9/platform-base/rpc/ent/region"
@@ -28,9 +30,14 @@ func NewReorderLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ReorderLo
 }
 
 // Reorder 调整国家地区排序
-func (l *ReorderLogic) Reorder(in *regionpb.ReorderRegionRequest) (*regionpb.ReorderRegionResponse, error) {
+func (l *ReorderLogic) Reorder(in *regionpb.ReorderRegionRequest) (_ *regionpb.ReorderRegionResponse, auditErr error) {
+	operation := audit.Resource("region", in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "region.reorder", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
+
 	// 校验国家地区ID
-	if in.Id <= 0 || in.TargetId <= 0 || in.Id == in.TargetId {
+	if in.GetId() <= 0 || in.GetTargetId() <= 0 || in.Id == in.TargetId {
 		return nil, grpcerror.InvalidArgument(i18nkey.ValidationError)
 	}
 
@@ -121,6 +128,15 @@ func (l *ReorderLogic) Reorder(in *regionpb.ReorderRegionRequest) (*regionpb.Reo
 		return nil, enterror.Handle(l.Logger, err)
 	}
 	committed = true
+
+	if l.svcCtx.LogCenterRpc != nil {
+		operation.Before = map[string]any{"sortNo": moved.SortNo}
+		operation.After = map[string]any{
+			"code":     moved.Code,
+			"sortNo":   int64(targetIndex + 1),
+			"targetId": strconv.FormatInt(in.TargetId, 10),
+		}
+	}
 
 	l.svcCtx.BaseData.Region.Invalidate(l.ctx)
 

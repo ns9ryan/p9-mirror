@@ -5,6 +5,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/rpc/grpcerror"
 	"oa.98ent.com/p9/platform-base/rpc/internal/enterror"
@@ -26,7 +27,9 @@ func NewDeleteLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteLogi
 	}
 }
 
-func (l *DeleteLogic) Delete(in *nicknamepb.DeleteNicknameRequest) (*nicknamepb.DeleteNicknameResponse, error) {
+func (l *DeleteLogic) Delete(in *nicknamepb.DeleteNicknameRequest) (_ *nicknamepb.DeleteNicknameResponse, auditErr error) {
+	defer audit.ChangeResource(l.ctx, l.svcCtx.LogCenterRpc, "nickname.delete", &auditErr, "nickname", in.GetId())()
+
 	if err := requirePlatform(l.ctx); err != nil {
 		return nil, err
 	}

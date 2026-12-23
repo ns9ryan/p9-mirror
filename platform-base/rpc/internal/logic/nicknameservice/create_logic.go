@@ -6,6 +6,7 @@ import (
 
 	"github.com/zeromicro/go-zero/core/logx"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/rpc/grpcerror"
 	"oa.98ent.com/p9/platform-base/rpc/internal/enterror"
@@ -27,7 +28,12 @@ func NewCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateLogi
 	}
 }
 
-func (l *CreateLogic) Create(in *nicknamepb.CreateNicknameRequest) (*nicknamepb.CreateNicknameResponse, error) {
+func (l *CreateLogic) Create(in *nicknamepb.CreateNicknameRequest) (_ *nicknamepb.CreateNicknameResponse, auditErr error) {
+	var operation audit.Operation
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "nickname.create", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
+
 	if err := requirePlatform(l.ctx); err != nil {
 		return nil, err
 	}
@@ -39,6 +45,10 @@ func (l *CreateLogic) Create(in *nicknamepb.CreateNicknameRequest) (*nicknamepb.
 	row, err := l.svcCtx.DB.Nickname.Create().SetName(name).Save(l.ctx)
 	if err != nil {
 		return nil, enterror.Handle(l.Logger, err)
+	}
+	if l.svcCtx.LogCenterRpc != nil {
+		operation = audit.Resource("nickname", row.ID)
+		operation.After = map[string]any{"name": row.Name}
 	}
 	l.svcCtx.Nicknames.Invalidate(l.ctx)
 	return &nicknamepb.CreateNicknameResponse{Nickname: info(row)}, nil

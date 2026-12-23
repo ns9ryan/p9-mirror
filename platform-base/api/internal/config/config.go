@@ -11,6 +11,7 @@ import (
 )
 
 type Config struct {
+	LogCenterRpc *zrpc.RpcClientConf `json:",optional"` // 本站日志中心；未配置时跳过审计，不影响原业务。
 	rest.RestConf
 
 	// Platform Base RPC配置

@@ -29,3 +29,9 @@ DatabaseConf: # 总站消息数据库；RPC启动时检查连接并迁移通知�
   Username: postgres # 数据库连接账号。
   Password: "REPLACE_WITH_PLATFORM_DATABASE_PASSWORD" # 数据库连接账号的密码。
   SSLMode: disable # 数据库TLS模式，disable表示关闭TLS。
+
+LogCenterRpc: # 本服务向Log Center上报操作审计，不传输登录Token或密码。
+  Endpoints:
+    - 127.0.0.1:19089 # 本机日志RPC入口；容器部署填写本站实际可达的日志地址。
+  NonBlock: true # 不等待日志中心上线，离线不阻塞本服务启动。
+  Timeout: 1000 # 单次RPC毫秒上限；通用审计组件整次上报最多等待1秒。

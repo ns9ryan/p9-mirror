@@ -24,3 +24,9 @@ OssApiBaseURL: ""
 # 国际化配置
 I18n:
   DefaultLanguage: zh-CN    # 默认语言
+
+LogCenterRpc: # 本服务向Log Center上报操作审计，不传输登录Token或密码。
+  Endpoints:
+    - 127.0.0.1:19089 # 本机日志RPC入口；容器部署填写本站实际可达的日志地址。
+  NonBlock: true # 不等待日志中心上线，离线不阻塞本服务启动。
+  Timeout: 1000 # 单次RPC毫秒上限；通用审计组件整次上报最多等待1秒。

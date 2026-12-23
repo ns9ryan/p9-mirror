@@ -1,16 +1,36 @@
 package order
 
 import (
+	"context"
 	"errors"
 	"sync"
 	"testing"
 
 	"ergo.services/ergo/act"
 	"ergo.services/ergo/gen"
+	"github.com/twmb/franz-go/pkg/kgo"
+
+	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/kafka"
 )
 
-// TestRegistryGetOrCreate 验证订单Actor查找及并发创建
-func TestRegistryGetOrCreate(t *testing.T) {
+// ==================== 测试准备 ====================
+
+// unexpectedProducer 用于检查 Actor 创建和只读请求是否误发事件
+type unexpectedProducer struct {
+	t *testing.T // 当前测试
+}
+
+// ProduceSync 标记意外发送并阻止真实投递
+func (p unexpectedProducer) ProduceSync(_ context.Context, _ ...*kgo.Record) kgo.ProduceResults {
+	err := errors.New("unexpected order event publish")
+	p.t.Error(err)
+	return kgo.ProduceResults{{Err: err}}
+}
+
+// newTestRegistry 创建独立的测试节点和共享发布器
+func newTestRegistry(t *testing.T) *Registry {
+	t.Helper()
+
 	node, err := StartNode()
 	if err != nil {
 		t.Fatalf("start actor node: %v", err)
@@ -21,7 +41,48 @@ func TestRegistryGetOrCreate(t *testing.T) {
 		node.Wait()
 	})
 
-	registry := NewRegistry(node)
+	publisher := kafka.NewPublisher(unexpectedProducer{t: t})
+	registry := NewRegistry(node, publisher)
+	if registry.publisher != publisher {
+		t.Fatal("registry did not retain the supplied publisher")
+	}
+
+	return registry
+}
+
+// ==================== Actor 创建与隔离 ====================
+
+// TestRegistrySharedPublisher 验证不同订单共享发布器且状态相互独立
+func TestRegistrySharedPublisher(t *testing.T) {
+	registry := newTestRegistry(t)
+
+	firstKey := Key{
+		OperatorCode: "OP_001",    // 所属厅业务编码
+		OrderNo:      "ORDER_001", // P9内部订单号
+	}
+	secondKey := Key{
+		OperatorCode: "OP_001",    // 所属厅业务编码
+		OrderNo:      "ORDER_002", // P9内部订单号
+	}
+
+	first := registry.newActor(firstKey)
+	second := registry.newActor(secondKey)
+
+	// 所有 Actor 必须使用 Registry 持有的同一个发布器
+	if first.publisher != registry.publisher || second.publisher != registry.publisher {
+		t.Fatal("order actors must share the registry publisher")
+	}
+
+	// 仅修改尚未启动的测试实例
+	first.state.Version = 1
+	if first.state.Key != firstKey || second.state.Key != secondKey || second.state.Version != 0 {
+		t.Fatal("order actors must have independent state")
+	}
+}
+
+// TestRegistryGetOrCreate 验证订单Actor查找及并发创建
+func TestRegistryGetOrCreate(t *testing.T) {
+	registry := newTestRegistry(t)
 
 	key := Key{
 		OperatorCode: "OP_001",    // 所属厅业务编码
@@ -85,7 +146,7 @@ func TestRegistryGetOrCreate(t *testing.T) {
 	}
 
 	// 验证Actor内部订单标识
-	info, err := node.Inspect(pids[0])
+	info, err := registry.node.Inspect(pids[0])
 	if err != nil {
 		t.Fatalf("inspect actor: %v", err)
 	}
@@ -95,19 +156,11 @@ func TestRegistryGetOrCreate(t *testing.T) {
 	}
 }
 
+// ==================== Actor 同步调用 ====================
+
 // TestRegistryCall 验证订单Actor同步调用及错误处理
 func TestRegistryCall(t *testing.T) {
-	node, err := StartNode()
-	if err != nil {
-		t.Fatalf("start actor node: %v", err)
-	}
-
-	t.Cleanup(func() {
-		node.Stop()
-		node.Wait()
-	})
-
-	registry := NewRegistry(node)
+	registry := newTestRegistry(t)
 
 	key := Key{
 		OperatorCode: "OP_001",    // 所属厅业务编码
@@ -141,7 +194,7 @@ func TestRegistryCall(t *testing.T) {
 	}
 
 	// 验证订单标识不匹配的消息
-	_, err = node.Call(pid, callMessage{
+	_, err = registry.node.Call(pid, callMessage{
 		Key: Key{
 			OperatorCode: "OP_002",    // 所属厅业务编码
 			OrderNo:      "ORDER_001", // P9内部订单号
@@ -174,6 +227,7 @@ type serialProbeActor struct {
 	count int // 已处理请求数量
 }
 
+// HandleCall 返回当前请求在 Actor 内的处理序号
 func (a *serialProbeActor) HandleCall(_ gen.PID, _ gen.Ref, _ any) (any, error) {
 	a.count++
 	return a.count, nil
@@ -181,17 +235,7 @@ func (a *serialProbeActor) HandleCall(_ gen.PID, _ gen.Ref, _ any) (any, error) 
 
 // TestRegistryCallSerial 验证同一订单的并发请求串行处理
 func TestRegistryCallSerial(t *testing.T) {
-	node, err := StartNode()
-	if err != nil {
-		t.Fatalf("start actor node: %v", err)
-	}
-
-	t.Cleanup(func() {
-		node.Stop()
-		node.Wait()
-	})
-
-	registry := NewRegistry(node)
+	registry := newTestRegistry(t)
 
 	key := Key{
 		OperatorCode: "OP_001",    // 所属厅业务编码
@@ -199,7 +243,7 @@ func TestRegistryCallSerial(t *testing.T) {
 	}
 
 	// 注册用于测试串行处理的Actor
-	_, err = node.SpawnRegister(
+	_, err := registry.node.SpawnRegister(
 		key.actorName(),
 		func() gen.ProcessBehavior {
 			return &serialProbeActor{}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/rpc/grpcerror"
 	"oa.98ent.com/p9/platform-base/rpc/internal/enterror"
@@ -28,9 +29,14 @@ func NewUpdateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateLogi
 }
 
 // Update 修改国家地区
-func (l *UpdateLogic) Update(in *regionpb.UpdateRegionRequest) (*regionpb.UpdateRegionResponse, error) {
+func (l *UpdateLogic) Update(in *regionpb.UpdateRegionRequest) (_ *regionpb.UpdateRegionResponse, auditErr error) {
+	operation := audit.Resource("region", in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "region.update", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
+
 	// 国家地区ID必须大于0
-	if in.Id <= 0 {
+	if in.GetId() <= 0 {
 		return nil, grpcerror.InvalidArgument(i18nkey.ValidationError)
 	}
 
@@ -57,9 +63,21 @@ func (l *UpdateLogic) Update(in *regionpb.UpdateRegionRequest) (*regionpb.Update
 		update.SetCallingCode(*callingCode) // 国际电话区号
 	}
 
-	if err := update.Exec(l.ctx); err != nil {
+	saved, err := update.Save(l.ctx)
+	if err != nil {
 		// 转换Ent错误为gRPC错误
 		return nil, enterror.Handle(l.Logger, err)
+	}
+
+	if l.svcCtx.LogCenterRpc != nil {
+		after := map[string]any{"code": saved.Code}
+		if in.Status != nil {
+			after["status"] = saved.Status
+		}
+		if callingCode != nil {
+			after["callingCode"] = saved.CallingCode
+		}
+		operation.After = after
 	}
 
 	l.svcCtx.BaseData.Region.Invalidate(l.ctx)

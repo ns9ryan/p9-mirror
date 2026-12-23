@@ -9,18 +9,32 @@ import (
 
 	"ergo.services/ergo/gen"
 	"golang.org/x/sync/singleflight"
+
+	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/kafka"
 )
 
 // Registry 管理当前Node内的订单Actor
 type Registry struct {
-	node    gen.Node           // Actor运行时
-	creates singleflight.Group // 合并同一订单的并发查找与创建
+	node      gen.Node           // Actor运行时
+	publisher *kafka.Publisher   // 共享订单事件发布器
+	creates   singleflight.Group // 合并同一订单的并发查找与创建
 }
 
 // NewRegistry 创建订单Actor管理器
-func NewRegistry(node gen.Node) *Registry {
+func NewRegistry(node gen.Node, publisher *kafka.Publisher) *Registry {
 	return &Registry{
-		node: node,
+		node:      node,      // Actor运行时
+		publisher: publisher, // 共享订单事件发布器
+	}
+}
+
+// newActor 共享发布器并为每个订单创建独立状态
+func (r *Registry) newActor(key Key) *Actor {
+	return &Actor{
+		publisher: r.publisher, // 共享订单事件发布器
+		state: State{
+			Key: key, // 订单唯一标识
+		},
 	}
 }
 
@@ -47,7 +61,7 @@ func (r *Registry) GetOrCreate(key Key) (gen.PID, error) {
 		pid, err = r.node.SpawnRegister(
 			name,
 			func() gen.ProcessBehavior {
-				return newActor(key)
+				return r.newActor(key)
 			},
 			gen.ProcessOptions{},
 		)

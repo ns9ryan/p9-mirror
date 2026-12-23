@@ -139,4 +139,4 @@ replace (
 	oa.98ent.com/p9/platform-game => ../platform-game
 )
 
-replace oa.98ent.com/p9/log-center => oa.98ent.com/p9/log-center v0.0.0-20261221075710-7462e808630c
+replace oa.98ent.com/p9/log-center => ../log-center

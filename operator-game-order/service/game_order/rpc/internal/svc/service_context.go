@@ -79,6 +79,9 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 		return nil, fmt.Errorf("check game order kafka topic: %w", err)
 	}
 
+	// 所有订单 Actor 共用同一个发布器
+	publisher := kafka.NewPublisher(producer)
+
 	// 启动游戏订单Actor运行时
 	orderNode, err := order.StartNode()
 	if err != nil {
@@ -87,12 +90,14 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 		return nil, fmt.Errorf("start game order actor node: %w", err)
 	}
 
+	registry := order.NewRegistry(orderNode, publisher)
+
 	return &ServiceContext{
-		Config:        c,                            // RPC服务配置
-		DB:            db,                           // Ent数据库客户端
-		KafkaProducer: producer,                     // 游戏订单事件生产者
-		OrderNode:     orderNode,                    // 游戏订单Actor运行时
-		OrderRegistry: order.NewRegistry(orderNode), // 订单Actor管理器
+		Config:        c,         // RPC服务配置
+		DB:            db,        // Ent数据库客户端
+		KafkaProducer: producer,  // 游戏订单事件生产者
+		OrderNode:     orderNode, // 游戏订单Actor运行时
+		OrderRegistry: registry,  // 订单Actor管理器
 	}, nil
 }
 

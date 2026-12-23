@@ -5,23 +5,18 @@ import (
 
 	"ergo.services/ergo/act"
 	"ergo.services/ergo/gen"
+
+	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/kafka"
 )
 
 // Actor 独立管理一个游戏订单的运行时状态
 type Actor struct {
 	act.Actor
 
+	publisher *kafka.Publisher // 共享订单事件发布器
+
 	state       State // 订单运行时状态
 	stateLoaded bool  // 是否已加载订单状态
-}
-
-// newActor 创建订单Actor
-func newActor(key Key) gen.ProcessBehavior {
-	return &Actor{
-		state: State{
-			Key: key, // 订单唯一标识
-		},
-	}
 }
 
 // HandleCall 处理订单Actor同步请求
@@ -52,6 +47,7 @@ func (a *Actor) handleRequest(request any) (any, error) {
 	}
 
 	switch message.Payload.(type) {
+	// 查询当前 Actor 的运行时状态
 	case stateInfoRequest:
 		return stateInfoResponse{
 			Key:         a.state.Key,     // 订单唯一标识

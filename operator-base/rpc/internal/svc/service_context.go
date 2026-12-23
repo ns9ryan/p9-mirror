@@ -76,14 +76,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		timezoneRpc = timezoneservice.NewTimezoneService(platformBase)
 	}
 
-	var reporter audit.Reporter
-	if c.LogCenterRpc != nil {
-		zrpc.DontLogClientContentForMethod(logpb.LogCenter_ReportEvent_FullMethodName)
-		client := zrpc.MustNewClient(*c.LogCenterRpc)
-		auditClient, err := sdk.New(logpb.NewLogCenterClient(client.Conn()), "operator-base", nil)
-		logx.Must(err)
-		reporter = auditClient
-	}
+	reporter := newAuditReporter(c.LogCenterRpc) // 日志配置或连接故障不作为启动失败条件。
 
 	// 返回服务上下文
 	return &ServiceContext{
@@ -96,4 +89,26 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		CurrencyRpc:  currencyRpc,
 		TimezoneRpc:  timezoneRpc,
 	}
+}
+
+// newAuditReporter 复用团队日志SDK；不等待日志服务上线，缺配置或配置错误只停用审计。
+func newAuditReporter(conf *zrpc.RpcClientConf) audit.Reporter {
+	if conf == nil {
+		return nil
+	}
+	clientConf := *conf        // 仅修改日志连接副本，不改变其他RPC的连接方式。
+	clientConf.NonBlock = true // 日志服务离线不阻塞本服务启动；失败上报由audit.Change记录。
+	zrpc.DontLogClientContentForMethod(logpb.LogCenter_ReportEvent_FullMethodName)
+	transport, err := zrpc.NewClient(clientConf)
+	if err != nil {
+		logx.Errorw("日志客户端配置无效，审计未启用；服务继续运行", logx.Field("error", err))
+		return nil
+	}
+	reporter, err := sdk.New(logpb.NewLogCenterClient(transport.Conn()), "operator-base", nil)
+	if err != nil {
+		_ = transport.Conn().Close()
+		logx.Errorw("日志SDK初始化失败，审计未启用；服务继续运行", logx.Field("error", err))
+		return nil
+	}
+	return reporter // 操作人和站点由SDK从当前可信请求上下文读取，不额外查询数据库。
 }

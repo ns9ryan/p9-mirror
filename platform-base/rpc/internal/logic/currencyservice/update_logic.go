@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/rpc/grpcerror"
 	"oa.98ent.com/p9/platform-base/rpc/internal/enterror"
@@ -28,9 +29,14 @@ func NewUpdateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateLogi
 }
 
 // Update 修改货币
-func (l *UpdateLogic) Update(in *currencypb.UpdateCurrencyRequest) (*currencypb.UpdateCurrencyResponse, error) {
+func (l *UpdateLogic) Update(in *currencypb.UpdateCurrencyRequest) (_ *currencypb.UpdateCurrencyResponse, auditErr error) {
+	operation := audit.Resource("currency", in.GetId())
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "currency.update", &auditErr, func(error) audit.Operation {
+		return operation
+	})()
+
 	// 货币ID必须大于0
-	if in.Id <= 0 {
+	if in.GetId() <= 0 {
 		return nil, grpcerror.InvalidArgument(i18nkey.ValidationError)
 	}
 
@@ -61,9 +67,21 @@ func (l *UpdateLogic) Update(in *currencypb.UpdateCurrencyRequest) (*currencypb.
 		update.SetSymbol(*symbol) // 货币符号
 	}
 
-	if err := update.Exec(l.ctx); err != nil {
+	saved, err := update.Save(l.ctx)
+	if err != nil {
 		// 转换Ent错误为gRPC错误
 		return nil, enterror.Handle(l.Logger, err)
+	}
+
+	if l.svcCtx.LogCenterRpc != nil {
+		after := map[string]any{"code": saved.Code}
+		if in.Status != nil {
+			after["status"] = saved.Status
+		}
+		if symbol != nil {
+			after["symbol"] = saved.Symbol
+		}
+		operation.After = after
 	}
 
 	l.svcCtx.BaseData.Currency.Invalidate(l.ctx)
