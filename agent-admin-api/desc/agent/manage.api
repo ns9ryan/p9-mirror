@@ -7,13 +7,285 @@ info (
 	version: "v1"
 )
 
+// ==================== 代理列表 ====================
+
+type ListAgentsReq {
+	// 页码，从 1 起，默认 1
+	Page int32 `json:"page,optional" validate:"gte=0"`
+	// 每页条数，默认 20，最大 100
+	PageSize int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	// 注册来源：0不限 1PC 2App 3管理员 4代理
+	RegisterSource int32 `json:"register_source,optional" validate:"oneof=0 1 2 3 4"`
+	// 代理层级，0不限
+	Level int32 `json:"level,optional" validate:"gte=0"`
+	// 账号状态：0不限 1正常 2冻结 3禁用
+	Status int32 `json:"status,optional" validate:"oneof=0 1 2 3"`
+	// 出款限制：0不限 1不限制 2限制本人 3限制全线
+	PayoutRestricted int32 `json:"payout_restricted,optional" validate:"oneof=0 1 2 3"`
+	// 时间类型：0不筛 1注册时间 2最后登录
+	TimeFilterType int32 `json:"time_filter_type,optional" validate:"oneof=0 1 2"`
+	// 时间起始，Unix 秒
+	TimeStart int64 `json:"time_start,optional" validate:"gte=0"`
+	// 时间结束，Unix 秒
+	TimeEnd int64 `json:"time_end,optional" validate:"gte=0"`
+	// 数值类型：0不筛 1直属会员 2直属代理 3所有下级代理 4所有会员 5占成
+	NumberFilterType int32 `json:"number_filter_type,optional" validate:"oneof=0 1 2 3 4 5"`
+	// 数值最小值
+	NumberMin int64 `json:"number_min,optional" validate:"gte=0"`
+	// 数值最大值
+	NumberMax int64 `json:"number_max,optional" validate:"gte=0"`
+	// 代理筛选类型：0不筛 1本人 2上级
+	AgentFilterType int32 `json:"agent_filter_type,optional" validate:"oneof=0 1 2"`
+	// 代理关键字：纯数字按ID，否则账号模糊
+	AgentKeyword string `json:"agent_keyword,optional"`
+}
+
+type AgentListItem {
+	// 代理 ID
+	Id int64 `json:"id"`
+	// 账号
+	Account string `json:"account"`
+	// 层级
+	Level int32 `json:"level"`
+	// 层级别名
+	LevelAlias string `json:"level_alias"`
+	// 直接上级 ID
+	ParentId int64 `json:"parent_id"`
+	// 直接上级账号
+	ParentAccount string `json:"parent_account"`
+	// 顶层代理 ID
+	TopId int64 `json:"top_id"`
+	// 顶层代理账号
+	TopAccount string `json:"top_account"`
+	// 注册来源
+	RegisterSource int32 `json:"register_source"`
+	// 直属会员数
+	DirectMemberCount int64 `json:"direct_member_count"`
+	// 直属代理数
+	DirectAgentCount int64 `json:"direct_agent_count"`
+	// 所有会员数
+	TotalMemberCount int64 `json:"total_member_count"`
+	// 所有代理数
+	TotalAgentCount int64 `json:"total_agent_count"`
+	// 占成比例，百分比
+	ShareRate int32 `json:"share_rate"`
+	// 钱包余额，最小货币单位
+	WalletBalance int64 `json:"wallet_balance"`
+	// 累计佣金，最小货币单位
+	TotalCommission int64 `json:"total_commission"`
+	// 未发放佣金，最小货币单位
+	UnpaidCommission int64 `json:"unpaid_commission"`
+	// 账号状态
+	Status int32 `json:"status"`
+	// 出款限制
+	PayoutRestricted int32 `json:"payout_restricted"`
+	// 备注
+	Remark string `json:"remark"`
+	// 推广链接
+	PromoLink string `json:"promo_link"`
+	// 注册时间，Unix 秒
+	RegisterAt int64 `json:"register_at"`
+	// 最后登录时间，Unix 秒
+	LastLoginAt int64 `json:"last_login_at"`
+}
+
+type ListAgentsResp {
+	List  []AgentListItem `json:"list"`
+	Total int64           `json:"total"`
+}
+
+// ==================== 代理详情 ====================
+
+type GetAgentDetailReq {
+	// 代理 ID
+	Id int64 `form:"id" validate:"required,gt=0"`
+}
+
+type AgentProfile {
+	// 代理 ID
+	AgentId int64 `json:"agent_id"`
+	// 备注
+	Remark string `json:"remark"`
+	// 账号状态：1正常 2冻结 3禁用
+	Status int32 `json:"status"`
+	// 注册来源
+	RegisterSource int32 `json:"register_source"`
+	// 推广码
+	PromoCode string `json:"promo_code"`
+	// 上级账号
+	ParentAccount string `json:"parent_account"`
+	// 注册时间，Unix 秒
+	RegisterAt int64 `json:"register_at"`
+	// 最后登录时间，Unix 秒
+	LastLoginAt int64 `json:"last_login_at"`
+	// 最后登录 IP
+	LastLoginIp string `json:"last_login_ip"`
+	// 最后登录设备码
+	LastLoginUdid string `json:"last_login_udid"`
+	// 当前占成，百分比 0~100
+	ShareRate int32 `json:"share_rate"`
+	// 登录次数
+	LoginCount int64 `json:"login_count"`
+	// 直属会员数（等于代理的直属会员数）
+	InviteMemberCount int64 `json:"invite_member_count"`
+	// 出款限制：1不限制 2限制本人 3限制全线
+	PayoutRestricted int32 `json:"payout_restricted"`
+	// 代理类型：1现金 2信用
+	AgentType int32 `json:"agent_type"`
+	// 头像
+	AvatarUrl string `json:"avatar_url"`
+	// 真实姓名
+	Realname string `json:"realname"`
+	Telegram string `json:"telegram"`
+	Facebook string `json:"facebook"`
+	Whatsapp string `json:"whatsapp"`
+	// 手机号
+	Mobile string `json:"mobile"`
+	// 昵称
+	Nickname string `json:"nickname"`
+	// 证件号
+	IdDocumentNo string `json:"id_document_no"`
+	Zalo        string `json:"zalo"`
+	Twitter     string `json:"twitter"`
+	Line        string `json:"line"`
+	// 邮箱
+	Email string `json:"email"`
+}
+
+// ==================== 代理更新 ====================
+
+type UpdateAgentStatusReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+	// 新状态：1正常 2冻结 3禁用
+	Status int32 `json:"status" validate:"required,oneof=1 2 3"`
+}
+
+type UpdateAgentShareRateReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+	// 新占成比例，百分比 0~100
+	ShareRate int32 `json:"share_rate" validate:"required,gte=0,lte=1000000"`
+}
+
+type UpdateAgentPayoutRestrictedReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+	// 出款限制：1不限制 2限制本人 3限制全线
+	PayoutRestricted int32 `json:"payout_restricted" validate:"required,oneof=1 2 3"`
+}
+
+type UpdateAgentRemarkReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+	// 备注内容，空字符串表示清空
+	Remark string `json:"remark"`
+}
+
+type UpdateAgentProfileReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+	// 字段类型：0全部 1头像 2真实姓名 3Telegram 4Facebook 5WhatsApp 6手机 7昵称 8证件号 9Zalo 10Twitter 11Line 12邮箱
+	FieldType int32 `json:"field_type" validate:"required,oneof=0 1 2 3 4 5 6 7 8 9 10 11 12"`
+	// 头像 URL
+	AvatarUrl string `json:"avatar_url,optional"`
+	// 真实姓名
+	Realname string `json:"realname,optional"`
+	Telegram string `json:"telegram,optional"`
+	Facebook string `json:"facebook,optional"`
+	Whatsapp string `json:"whatsapp,optional"`
+	// 手机号
+	Mobile string `json:"mobile,optional"`
+	// 昵称
+	Nickname string `json:"nickname,optional"`
+	// 证件号
+	IdDocumentNo string `json:"id_document_no,optional"`
+	Zalo         string `json:"zalo,optional"`
+	Twitter      string `json:"twitter,optional"`
+	Line         string `json:"line,optional"`
+	// 邮箱
+	Email string `json:"email,optional"`
+}
+
+type DeleteAgentReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+}
+
+// ==================== 操作日志 ====================
+
+type ListAgentOpLogsReq {
+	// 操作目标 ID
+	OpTargetId int64 `json:"op_target_id"`
+	// 操作目标类型：1代理 2会员
+	OpTargetType int32 `json:"op_target_type" validate:"oneof=0 1 2"`
+	// 页码，从 1 起
+	Page int32 `json:"page,optional" validate:"gte=0"`
+	// 每页条数，默认 20
+	PageSize int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	// 操作时间起始，Unix 秒
+	TimeStart int64 `json:"time_start,optional" validate:"gte=0"`
+	// 操作时间结束，Unix 秒
+	TimeEnd int64 `json:"time_end,optional" validate:"gte=0"`
+	// 结果：0不限 1成功 2失败
+	Result int32 `json:"result,optional" validate:"oneof=0 1 2"`
+}
+
+type AgentOpLogItem {
+	// 日志 ID
+	Id int64 `json:"id"`
+	// 操作目标 ID
+	OpTargetId int64 `json:"op_target_id"`
+	// 操作目标类型：1代理 2会员
+	OpTargetType int32 `json:"op_target_type"`
+	// 操作目标账号
+	OpTargetAccount string `json:"op_target_account"`
+	// 操作人 ID
+	AdminId int64 `json:"admin_id"`
+	// 操作人类型：1管理员 2代理
+	AdminType int32 `json:"admin_type"`
+	// 操作人账号
+	AdminAccount string `json:"admin_account"`
+	// 操作动作 code
+	Action string `json:"action"`
+	// 变更前
+	BeforeValue string `json:"before_value"`
+	// 变更后
+	AfterValue string `json:"after_value"`
+	// 客户端 IP
+	ClientIp string `json:"client_ip"`
+	// 设备 User-Agent
+	LoginDevice string `json:"login_device"`
+	// 设备码
+	Udid string `json:"udid"`
+	// 操作时间，Unix 秒
+	OperatedAt int64 `json:"operated_at"`
+	// 结果：1成功 2失败
+	Result int32 `json:"result"`
+	// 失败原因
+	FailReason string `json:"fail_reason"`
+}
+
+type ListAgentOpLogsResp {
+	List  []AgentOpLogItem `json:"list"`
+	Total int64            `json:"total"`
+}
+
+// ==================== 创建下级代理 ====================
+
 type AddSubAgentReq {
-	Account    string `json:"account"`
-	Password   string `json:"password"`
-	AgentType  int32  `json:"agent_type"`
-	ShareRate  int32  `json:"share_rate"`
-	RegisterIp string `json:"register_ip,optional"`
-	Remark     string `json:"remark,optional"`
+	// 登录账号，4-20位
+	Account          string `json:"account" validate:"required,min=4,max=20"`
+	// 登录密码，8-32位
+	Password         string `json:"password" validate:"required,min=8,max=32"`
+	// 提现密码，6位纯数字，可选
+	WithdrawPassword string `json:"withdraw_password" validate:"omitempty,len=6,numeric"`
+	// 代理类型：1现金 2信用
+	AgentType        int32  `json:"agent_type" validate:"required,oneof=1 2"`
+	// 占成比例，百分比 0~1000000，不能超过本人占成
+	ShareRate        int32  `json:"share_rate" validate:"required,gte=0,lte=1000000"`
+	RegisterIp       string `json:"register_ip,optional"`
+	Remark           string `json:"remark,optional"`
 }
 
 type AddAgentResp {
@@ -26,13 +298,80 @@ type AddAgentResp {
 	ShareRate int32  `json:"share_rate"`
 }
 
+// ==================== 密码重置与账号查重 ====================
+
+type ResetAgentLoginPasswordReq {
+	// 目标代理 ID
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+}
+
+type ResetAgentLoginPasswordResp {
+	// 重置后的新登录密码
+	Password string `json:"password"`
+}
+
+type CheckAgentAccountReq {
+	// 待检查的登录账号
+	Account string `form:"account" validate:"required,min=4,max=20"`
+}
+
+type CheckAgentAccountResp {
+	// true=账号已被占用，false=账号可用
+	Exists bool `json:"exists"`
+}
+
+// ==================== 路由 ====================
+
 @server (
 	group:      agent/manage
 	middleware: Jwt
 )
 service agent_admin_api {
+	@doc "代理列表"
+	@handler listAgents
+	post /agent/list (ListAgentsReq) returns (ListAgentsResp)
+
+	@doc "代理详情"
+	@handler getAgentDetail
+	get /agent/detail (GetAgentDetailReq) returns (AgentProfile)
+
+	@doc "修改代理状态"
+	@handler updateAgentStatus
+	post /agent/update/status (UpdateAgentStatusReq) returns (BaseMsgResp)
+
+	@doc "修改代理占成"
+	@handler updateAgentShareRate
+	post /agent/update/share-rate (UpdateAgentShareRateReq) returns (BaseMsgResp)
+
+	@doc "修改代理出款限制"
+	@handler updateAgentPayoutRestricted
+	post /agent/update/payout-restricted (UpdateAgentPayoutRestrictedReq) returns (BaseMsgResp)
+
+	@doc "修改代理备注"
+	@handler updateAgentRemark
+	post /agent/update/remark (UpdateAgentRemarkReq) returns (BaseMsgResp)
+
+	@doc "修改代理资料"
+	@handler updateAgentProfile
+	post /agent/update/profile (UpdateAgentProfileReq) returns (AgentProfile)
+
+	@doc "软删除代理"
+	@handler deleteAgent
+	post /agent/delete (DeleteAgentReq) returns (BaseMsgResp)
+
+	@doc "操作日志列表"
+	@handler listAgentOpLogs
+	post /agent/op-log/list (ListAgentOpLogsReq) returns (ListAgentOpLogsResp)
+
 	@doc "当前代理添加直属下级"
 	@handler addSubAgent
 	post /agent/create (AddSubAgentReq) returns (AddAgentResp)
-}
 
+	@doc "重置代理登录密码"
+	@handler resetAgentLoginPassword
+	post /agent/update/reset-password (ResetAgentLoginPasswordReq) returns (ResetAgentLoginPasswordResp)
+
+	@doc "检查代理账号是否已存在"
+	@handler checkAgentAccount
+	get /agent/check-account (CheckAgentAccountReq) returns (CheckAgentAccountResp)
+}

@@ -1,0 +1,53 @@
+syntax = "v1"
+
+// LuciferGaming (OneAPI game aggregator) wallet callbacks, JSON, under the /wallet/* paths it shares with Zhifeng and Predix; the vendor
+// is told apart by the request host (X-Forwarded-Host, else Host), e.g. "lucifergaming.vendor.prod" -> lucifergaming. The logic reads the
+// raw body itself (each call has its own fields), so the request type only names the call's uuid. The calls are accepted unsigned, as the
+// legacy gateway accepted them.
+//
+// Answers are always HTTP 200. Success: {"uuid":"..","status":"SC_OK","data":{"username","currency","balance","retransmission"}}
+// (batch_operation with several players: data.results is the list). Failure: {"Uuid":"..","status":"<code>"} with SC_INVALID_REQUEST,
+// SC_USER_NOT_EXISTS, SC_WRONG_CURRENCY, SC_INSUFFICIENT_FUNDS, SC_TRANSACTION_NOT_EXISTS or SC_UNKNOWN_ERROR.
+// bet takes a stake (a bet on a round that already has an open one grows that order); bet_result settles (resultType WIN, LOSE,
+// BET_WIN, BET_LOSE, END); rollback gives a bet back; adjustment moves money with no bet; batch_operation (and batch_operations) runs
+// the bet, win and rollback operations of one round.
+type (
+	LuciferReq {
+		Uuid string `json:"uuid,optional"`
+	}
+)
+
+@server (
+	prefix:     /wallet
+	group:      walletroot
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Balance
+	post /balance (LuciferReq)
+
+	@handler Bet
+	post /bet (LuciferReq)
+
+	@handler BetResult
+	post /bet_result (LuciferReq)
+
+	@handler Rollback
+	post /rollback (LuciferReq)
+
+	@handler Adjustment
+	post /adjustment (LuciferReq)
+
+	@handler BetDebit
+	post /bet_debit (LuciferReq)
+
+	@handler BetCredit
+	post /bet_credit (LuciferReq)
+
+	@handler BatchOperation
+	post /batch_operation (LuciferReq)
+
+	@handler BatchOperations
+	post /batch_operations (LuciferReq)
+}

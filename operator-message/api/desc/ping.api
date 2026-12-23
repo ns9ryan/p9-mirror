@@ -1,0 +1,13 @@
+syntax = "v1"
+
+// API 探活响应，无业务数据。
+type PingResponse {}
+
+@server (
+	group: ping
+)
+service operator_message {
+	// 检查 API 是否可响应，不检查 RPC、数据库或通知保存结果。
+	@handler Ping
+	get /ping returns (PingResponse)
+}

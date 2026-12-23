@@ -1,0 +1,151 @@
+syntax = "v1"
+
+info (
+	title:   "agent audit log api"
+	desc:    "代理审计日志（来自 Log Center）"
+	author:  "p9"
+	version: "v1"
+)
+
+// ==================== 登录日志 ====================
+
+type ListAuditLoginLogsReq {
+	// 页码，从 1 起，默认 1
+	Page int32 `json:"page,optional" validate:"gte=0"`
+	// 每页条数，默认 20，最大 100
+	PageSize int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	// 开始时间，Unix 秒
+	TimeStart int64 `json:"time_start,optional" validate:"gte=0"`
+	// 结束时间，Unix 秒
+	TimeEnd int64 `json:"time_end,optional" validate:"gte=0"`
+	// 结果过滤：SUCCESS / FAILED / UNKNOWN，空为不限
+	Status string `json:"status,optional"`
+	// 操作账号搜索，空则默认当前登录账号
+	ActorAccount string `json:"actor_account,optional"`
+}
+
+type AuditLoginLogItem {
+	// 事件 ID
+	EventId int64 `json:"event_id"`
+	// 操作人 ID
+	ActorId string `json:"actor_id"`
+	// 操作人账号
+	ActorAccount string `json:"actor_account"`
+	// 事件时间，Unix 毫秒
+	EventTimeMs int64 `json:"event_time_ms"`
+	// 结果：SUCCESS / FAILED / UNKNOWN
+	Status string `json:"status"`
+	// 结果显示文本
+	StatusLabel string `json:"status_label"`
+	// 客户端 IP
+	Ip string `json:"ip"`
+	// 设备码
+	Udid string `json:"udid"`
+	// 设备类型
+	DeviceType string `json:"device_type"`
+	// 动作键
+	ActionKey string `json:"action_key"`
+	// 失败原因
+	FailReason string `json:"fail_reason"`
+}
+
+type ListAuditLoginLogsResp {
+	List     []AuditLoginLogItem `json:"list"`
+	Page     int32               `json:"page"`
+	PageSize int32               `json:"page_size"`
+	HasMore  bool                `json:"has_more"`
+}
+
+// ==================== 操作日志 ====================
+
+type ListAuditOpLogsReq {
+	// 页码，从 1 起，默认 1
+	Page int32 `json:"page,optional" validate:"gte=0"`
+	// 每页条数，默认 20，最大 100
+	PageSize int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	// 开始时间，Unix 秒
+	TimeStart int64 `json:"time_start,optional" validate:"gte=0"`
+	// 结束时间，Unix 秒
+	TimeEnd int64 `json:"time_end,optional" validate:"gte=0"`
+	// 结果过滤：SUCCESS / FAILED / UNKNOWN，空为不限
+	Status string `json:"status,optional"`
+	// 动作键过滤，空为不限
+	ActionKey string `json:"action_key,optional"`
+	// 操作账号搜索，空则默认当前登录账号
+	ActorAccount string `json:"actor_account,optional"`
+	// 操作目标 ID 搜索，空为不限
+	TargetId string `json:"target_id,optional"`
+}
+
+type AuditOpLogItem {
+	// 事件 ID
+	EventId int64 `json:"event_id"`
+	// 操作人 ID
+	ActorId string `json:"actor_id"`
+	// 操作人账号
+	ActorAccount string `json:"actor_account"`
+	// 事件时间，Unix 毫秒
+	EventTimeMs int64 `json:"event_time_ms"`
+	// 结果：SUCCESS / FAILED / UNKNOWN
+	Status string `json:"status"`
+	// 结果显示文本
+	StatusLabel string `json:"status_label"`
+	// 客户端 IP
+	Ip string `json:"ip"`
+	// 动作键
+	ActionKey string `json:"action_key"`
+	// 操作目标类型
+	TargetType string `json:"target_type"`
+	// 操作目标 ID
+	TargetId string `json:"target_id"`
+	// 变更前快照（JSON 字符串）
+	BeforeSnapshot string `json:"before_snapshot"`
+	// 变更后快照（JSON 字符串）
+	AfterSnapshot string `json:"after_snapshot"`
+	// 变更描述
+	ChangeDescription string `json:"change_description"`
+	// 失败原因
+	FailReason string `json:"fail_reason"`
+	// 耗时，毫秒
+	DurationMs int64 `json:"duration_ms"`
+}
+
+type ListAuditOpLogsResp {
+	List     []AuditOpLogItem `json:"list"`
+	Page     int32            `json:"page"`
+	PageSize int32            `json:"page_size"`
+	HasMore  bool             `json:"has_more"`
+}
+
+// ==================== 动作键选项 ====================
+
+type AuditActionKeyOption {
+	// 动作键，用于过滤查询
+	Key string `json:"key"`
+	// 显示名称
+	Value string `json:"value"`
+}
+
+type ListAuditOpActionKeysResp {
+	List []AuditActionKeyOption `json:"list"`
+}
+
+// ==================== 路由 ====================
+
+@server (
+	group:      agent/auditlog
+	middleware: Jwt
+)
+service agent_admin_api {
+	@doc "我的登录日志（来自 Log Center）"
+	@handler listMyAuditLoginLogs
+	post /agent/audit/login/list (ListAuditLoginLogsReq) returns (ListAuditLoginLogsResp)
+
+	@doc "我的操作日志（来自 Log Center）"
+	@handler listMyAuditOpLogs
+	post /agent/audit/op/list (ListAuditOpLogsReq) returns (ListAuditOpLogsResp)
+
+	@doc "操作日志动作键选项列表"
+	@handler listAuditOpActionKeys
+	get /agent/audit/op/action-keys returns (ListAuditOpActionKeysResp)
+}

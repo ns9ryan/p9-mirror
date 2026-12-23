@@ -1,0 +1,47 @@
+syntax = "v1"
+
+type (
+ MaintenanceText {
+  LanguageCode string `json:"language_code"` // 语言编码，前端选择当前语言展示。
+  Text string `json:"text"` // 公开维护纯文案，不执行HTML。
+ }
+ MaintenanceStatusRequest {
+  OperatorCode string `form:"operator_code"` // 登录页所属分站编码，必填，不接受Token或用户ID。
+ }
+ MaintenanceStatusResponse {
+  HasPlan bool `json:"has_plan"` // 有预约或正在维护；false时不展示保留的历史时间和文字。
+  Maintaining bool `json:"maintaining"` // 当前是否维护，自动模式到期后为false。
+  NotifyBefore bool `json:"notify_before"` // 有效计划是否开启提前两分钟提醒；无计划false，前端另结合starts_at判断提醒范围。
+  AutoOpen bool `json:"auto_open"` // 有效计划是否到期自动开放；手动或无计划为false。
+  Messages []MaintenanceText `json:"messages"` // 当前维护多语言文案，未填写或旧记录为空数组。
+  StartsAt int64 `json:"starts_at"` // 开始Unix毫秒，无计划0。
+  EndsAt int64 `json:"ends_at"` // 结束Unix毫秒，无计划0。
+  Revision int64 `json:"revision"` // 当前版本，无计划0。
+  LogoutCompleted bool `json:"logout_completed"` // 分站base已确认该版本管理员踢线，不代表浏览器已清Token。
+ }
+ MaintenanceDetailRequest {
+  OperatorCode string `form:"operator_code"` // 当前分站编码，与事件所属站一致。
+  EventID int64 `form:"event_id"` // WS收到的维护事件ID，正整数。
+ }
+ MaintenanceDetailResponse {
+  EventID int64 `json:"event_id"` // 事件ID，不是普通通知ID。
+  Revision int64 `json:"revision"` // 事件版本，结合当前状态排除旧提醒。
+  Kind string `json:"kind"` // 提前、开始、结束或踢线。
+  StartsAt int64 `json:"starts_at"` // 事件保存的开始Unix毫秒。
+  EndsAt int64 `json:"ends_at"` // 事件保存的预计结束或实际开放Unix毫秒。
+  Messages []MaintenanceText `json:"messages"` // 当时的多语言纯文本，不返回会话快照。
+ }
+)
+
+@server(
+ group: maintenance
+ prefix: /maintenance
+)
+service operator_admin_api {
+ @doc "登录页公开查询分站后台维护状态，不写库，不执行计划，不要求登录"
+ @handler MaintenanceStatus
+ get /status (MaintenanceStatusRequest) returns (MaintenanceStatusResponse)
+ @doc "公开按分站编码和维护事件ID查询历史文案，只读，不要求Token"
+ @handler MaintenanceDetail
+ get /detail (MaintenanceDetailRequest) returns (MaintenanceDetailResponse)
+}

@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
-	"oa.98ent.com/p9/platform-game/rpc/ent/game"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamecategory"
+	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
 )
 
 type GameCategoryDAO struct {
@@ -28,15 +30,8 @@ func (d *GameCategoryDAO) GetGameCategoryByID(ctx context.Context, id int64) (*e
 		Only(ctx)
 }
 
-func (d *GameCategoryDAO) GetGameCategoryBySourceId(ctx context.Context, sourceID int64) (*ent.GameCategory, error) {
-	return d.db.GameCategory.Query().
-		Where(gamecategory.SourceIDEQ(sourceID)).
-		Where(gamecategory.DeletedAtIsNil()).
-		Only(ctx)
-}
-
 // GetGameCategoryList 获取游戏分类列表
-func (d *GameCategoryDAO) GetGameCategoryList(ctx context.Context, isDeleted int32, status int32, categoryCode string, offset, limit int64) ([]*ent.GameCategory, int, error) {
+func (d *GameCategoryDAO) GetGameCategoryList(ctx context.Context, isDeleted int32, status int32, categoryCode string, name string, lang string, offset, limit int64) ([]*ent.GameCategory, int, error) {
 	query := d.db.GameCategory.Query()
 
 	// 处理软删除条件
@@ -52,6 +47,20 @@ func (d *GameCategoryDAO) GetGameCategoryList(ctx context.Context, isDeleted int
 
 	if categoryCode != "" {
 		query = query.Where(gamecategory.CategoryCodeContains(categoryCode))
+	}
+	if name != "" {
+		if lang != "" {
+			query = query.Where(func(s *sql.Selector) {
+				s.Where(
+					sql.ExprP(
+						"COALESCE(name_i18n->>?, '') ILIKE ?",
+						[]interface{}{lang, "%" + name + "%"},
+					),
+				)
+			})
+		} else {
+			query = query.Where(gamecategory.NameContains(name))
+		}
 	}
 
 	// 获取总数
@@ -79,6 +88,10 @@ func (d *GameCategoryDAO) GetGameCategoryList(ctx context.Context, isDeleted int
 func (d *GameCategoryDAO) GetAllGameCategories(ctx context.Context) ([]*ent.GameCategory, error) {
 	return d.db.GameCategory.Query().
 		Where(gamecategory.DeletedAtIsNil()).
+		Order(
+			gamecategory.BySortNo(),
+			gamecategory.ByID(),
+		).
 		All(ctx)
 }
 
@@ -119,29 +132,11 @@ func (d *GameCategoryDAO) BatchCreateGameCategory(ctx context.Context, items []*
 	return records, nil
 }
 
-func (d *GameCategoryDAO) GetGameCategoryBySourceCode(ctx context.Context, sourceCategoryCode string) (*ent.GameCategory, error) {
+func (d *GameCategoryDAO) GetGameCategoryByCode(ctx context.Context, categoryCode string) (*ent.GameCategory, error) {
 	return d.db.GameCategory.Query().
-		Where(gamecategory.SourceCategoryCodeEQ(sourceCategoryCode)).
+		Where(gamecategory.CategoryCodeEQ(categoryCode)).
 		Where(gamecategory.DeletedAtIsNil()).
 		Only(ctx)
-}
-
-// GetGamesByCategoryID 获取指定分类下的所有游戏ID
-func (d *GameCategoryDAO) GetGamesByCategoryID(ctx context.Context, categoryID int64) ([]int64, error) {
-	games, err := d.db.Game.Query().
-		Select(game.FieldSourceID).
-		Where(game.CategoryIDEQ(categoryID)).
-		Where(game.DeletedAtIsNil()).
-		All(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("query games failed: %w", err)
-	}
-
-	gameIds := make([]int64, 0, len(games))
-	for _, g := range games {
-		gameIds = append(gameIds, g.SourceID)
-	}
-	return gameIds, nil
 }
 
 func (d *GameCategoryDAO) GetGameCategoryCount(ctx context.Context) (int, error) {
@@ -154,7 +149,7 @@ func (d *GameCategoryDAO) GetGameCategoryCount(ctx context.Context) (int, error)
 
 func (d *GameCategoryDAO) ExistByCode(ctx context.Context, categoryCode string) (bool, error) {
 	exists, err := d.db.GameCategory.Query().
-		Where(gamecategory.SourceCategoryCodeEQ(categoryCode)).
+		Where(gamecategory.CategoryCodeEQ(categoryCode)).
 		Where(gamecategory.DeletedAtIsNil()).
 		Exist(ctx)
 	if err != nil {
@@ -170,7 +165,7 @@ func (d *GameCategoryDAO) GetPublishedGameCategoryList(ctx context.Context, cate
 	}
 
 	query := d.db.GameCategory.Query().
-		Where(gamecategory.SourceCategoryCodeIn(categoryCodes...)).
+		Where(gamecategory.CategoryCodeIn(categoryCodes...)).
 		Where(gamecategory.DeletedAtIsNil()).
 		Where(gamecategory.StatusEQ(1))
 
@@ -191,4 +186,90 @@ func (d *GameCategoryDAO) GetPublishedGameCategoryList(ctx context.Context, cate
 	}
 
 	return categories, total, nil
+}
+
+// GetGameCategoryCodeList 获取游戏分类code列表（用于前端筛选）
+func (d *GameCategoryDAO) GetGameCategoryCodeList(ctx context.Context) ([]string, error) {
+	categories, err := d.db.GameCategory.Query().
+		Where(gamecategory.DeletedAtIsNil()).
+		Order(gamecategory.BySortNo(), gamecategory.ByID()).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("query failed: %w", err)
+	}
+
+	var codes []string
+	for _, category := range categories {
+		codes = append(codes, category.CategoryCode)
+	}
+	return codes, nil
+}
+
+// GetCategoryCodeInfoList 根据分类code列表生成 GameCategoryCodeInfo 列表
+func (d *GameCategoryDAO) GetCategoryCodeInfoList(ctx context.Context, categoryCodes []string) []*platform_game.GameCategoryCodeInfo {
+	categoryCodeInfoList := make([]*platform_game.GameCategoryCodeInfo, 0, len(categoryCodes))
+	query := d.db.GameCategory.Query().
+		Where(gamecategory.CategoryCodeIn(categoryCodes...)).
+		Where(gamecategory.DeletedAtIsNil()).
+		Where(gamecategory.StatusEQ(1))
+	categories, err := query.All(ctx)
+	if err != nil {
+		logx.Errorf("[GetCategoryCodeInfoList] query failed: %v", err)
+		return nil
+	}
+	for _, category := range categories {
+		categoryCodeInfoList = append(categoryCodeInfoList, &platform_game.GameCategoryCodeInfo{
+			CategoryCode: category.CategoryCode,
+			Name:         category.Name,
+			NameI18N:     category.NameI18n,
+		})
+	}
+	return categoryCodeInfoList
+}
+
+// GetCategoryCodeInfo 根据分类编码获取分类信息
+func (d *GameCategoryDAO) GetCategoryCodeInfo(ctx context.Context, categoryCode string) *platform_game.GameCategoryCodeInfo {
+	category, err := d.db.GameCategory.Query().
+		Where(gamecategory.CategoryCode(categoryCode)).
+		Where(gamecategory.DeletedAtIsNil()).
+		Only(ctx)
+	if err != nil {
+		logx.Errorf("[GetCategoryCodeInfo] query failed: %v", err)
+		return nil
+	}
+	return &platform_game.GameCategoryCodeInfo{
+		CategoryCode: category.CategoryCode,
+		Name:         category.Name,
+		NameI18N:     category.NameI18n,
+	}
+}
+
+// GetGameCategoryByMinSortNo 获取sort_no最小的分类
+func (d *GameCategoryDAO) GetGameCategoryByMinSortNo(ctx context.Context) (*ent.GameCategory, error) {
+	return d.db.GameCategory.Query().
+		Where(gamecategory.DeletedAtIsNil()).
+		Order(ent.Asc(gamecategory.FieldSortNo)).
+		First(ctx)
+}
+
+func (d *GameCategoryDAO) GetGameCategoryBySortNoRange(ctx context.Context, minSortNo, maxSortNo int64) ([]*ent.GameCategory, error) {
+	return d.db.GameCategory.Query().
+		Where(
+			gamecategory.SortNoGTE(minSortNo),
+			gamecategory.SortNoLTE(maxSortNo),
+			gamecategory.DeletedAtIsNil(),
+		).
+		Order(gamecategory.BySortNo()).
+		All(ctx)
+}
+
+func (d *GameCategoryDAO) UpdateGameCategorySortNo(ctx context.Context, channelID int64, newSortNo int64) error {
+	_, err := d.db.GameCategory.UpdateOneID(channelID).
+		SetSortNo(newSortNo).
+		SetUpdatedAt(time.Now()).
+		Save(ctx)
+	if err != nil {
+		return fmt.Errorf("update sort no failed: %w", err)
+	}
+	return nil
 }

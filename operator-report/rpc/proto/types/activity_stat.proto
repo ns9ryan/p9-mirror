@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package operator_report;
+
+option go_package = "oa.98ent.com/p9/operator-report/rpc/pb/operator_report";
+
+// GetActivityStatsRequest 批量查询活动统计数据请求
+message GetActivityStatsRequest {
+    string operator_code = 1;         // 必填，分站编码
+    repeated int64 activity_ids = 2;  // 必填，活动 ID 列表（最多 200 个）
+}
+
+// GetActivityStatsResponse 批量查询活动统计数据响应
+message GetActivityStatsResponse {
+    repeated ActivityStatItem list = 1; // 活动统计列表
+}
+
+// ActivityStatItem 单个活动统计项
+message ActivityStatItem {
+    int64 activity_id          = 1; // 活动 ID
+    int64 unclaimed_amount     = 2; // 未领取金额（最小货币单位）
+    int64 pending_audit_amount = 3; // 待审核金额（最小货币单位）
+    int64 rejected_amount      = 4; // 已拒绝金额（最小货币单位）
+    int64 claimed_amount       = 5; // 已领取金额（最小货币单位）
+    int64 claimed_order_count  = 6; // 已领取订单数
+    int64 claim_member_count   = 7; // 领取会员数（去重）
+    int64 expired_amount       = 8; // 已过期金额（最小货币单位）
+    int64 risk_blocked_amount  = 9; // 风控拦截金额（预留）
+}

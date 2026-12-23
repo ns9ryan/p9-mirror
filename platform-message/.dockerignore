@@ -1,0 +1,6 @@
+# 构建上下文仅保留程序及构建定义，配置由服务器挂载。
+*
+!platform_message_api
+!platform_message_rpc
+!Dockerfile-api
+!Dockerfile-rpc

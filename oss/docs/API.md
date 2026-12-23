@@ -6,15 +6,15 @@ JSON 字段：`snake_case`
 
 业务表只存 `**key**`。`url` 只用于当前展示；私有桶会过期，换链用 `GET /url/detail?key=`。  
 总网默认 VIP 图标是公开资源的专用业务，`vip_default_icon_group.icon_url` 保存对象 Key，查询时拼接公开地址。
-只传 `**scene**`（场景枚举），不要传桶名。不传 `scene` 则走服务端 `default_scene`（当前为 `public`）。未在 `upload.scenes` 里列出的值会失败。
+只传`scene`名称，不传桶名；不传时使用`default_scene`。未登记的合法新场景按公开图片处理；已配置且不含`image`的普通文件场景保留原规则。后端规格及目录扩展见[后端扩展说明](../../platform-base/docs/resource-upload-extension.md)。
 
-对象 key 规划：
+普通文件对象Key规划（图片目录单独由OSS规划）：
 
 - 有厅：`{operator_code}/{scene}/{yyyyMMdd}/{32位hex}{.ext}`  
   例：`demo/public/20260909/76d54945f0736f325ab51af53c0dfcb3.jpg`
 - 无厅：`{scene}/{yyyyMMdd}/{32位hex}{.ext}`  
   例：`public/20260909/76d54945f0736f325ab51af53c0dfcb3.jpg`
-- 总网默认 VIP 图标：`vipicon/{等级下限}-{等级上限}/{32位hex}.png`，例如 `vipicon/0-9/76d54945f0736f325ab51af53c0dfcb3.png`。
+- 新VIP图片：总站`vipicon-platform/日期/随机名`，分站`vipicon-operator/分站编码/日期/随机名`；旧等级目录继续兼容。
 
 ---
 
@@ -79,8 +79,7 @@ JSON 字段：`snake_case`
 | 参数      | 位置   | 必填  | 类型     | 说明                            |
 | ------- | ---- | --- | ------ | ----------------------------- |
 | `file`  | form | 是   | file   | 文件本体。字段名必须是 `file`            |
-| `scene` | form | 否   | string | 场景枚举。空则 `default_scene`。禁止传桶名 |
-| `min_level` | form | vipicon 必填 | integer | 固定等级组下限：0、10、20、30、40、50、60、70、80、90 |
+| `scene` | form | 否   | string | 场景名称。空则`default_scene`；禁止传桶名，VIP上传不再需要`min_level` |
 
 
 ### 返回 `data`
@@ -112,13 +111,12 @@ JSON 字段：`snake_case`
 
 ### 总网默认及分站 VIP 图标
 
-使用 `scene=vipicon`，必须同时提交 `min_level`（包括 0）。允许已登录的总网后台或分站运营用户上传，预览令牌不可用；图片必须是完整 PNG，尺寸 115×165 像素，大小不超过 200×1024 字节。该场景仅支持本中转上传接口，不支持预签名直传及完成确认接口。
+使用`scene=vipicon`和`file`，不再需要`min_level`。允许已登录的总站后台或分站运营用户上传，预览令牌不可用。图片支持完整PNG/JPG/JPEG，后缀与格式一致；仓库主YAML默认115×165像素、200 KiB，实际规格由生效配置决定。图片场景须经本中转接口完整校验，不支持预签名直传及完成确认。
 
-有效配置需包含 `upload.scenes.vipicon.visibility: public`，使用现有公开桶。对象按 `vipicon/0-9/`、`vipicon/10-19/` 依次到 `vipicon/90-99/` 存放，不加站点编码、日期，每次上传生成新的随机 PNG 文件名。返回 `scene=vipicon`、`visibility=public`、永久 `url` 和对应 `key`。首次上传对象后才会显示目录，无需预建空文件夹。
+当前`siteImageScenes`已登记`logo`、`vipicon`、`oo`，使用`场景-platform/日期/随机名`和`场景-operator/分站编码/日期/随机名`。其他普通图片使用`public/platform/场景/...`和`public/operator/场景/分站编码/...`，头像及头像框保留专用目录。新增同类顶层目录只需在`common/object/object.go`的名单中增加`"场景名": true`，重新编译部署OSS API；尺寸限制另在YAML的`upload.scenes.<scene>.image`中配置。
 
-分站运营用户的对象目录为 `vipicon/<operator_code>/<等级下限>-<等级上限>/<32位hex>.png`，站点编码只取已认证的 Token，不能通过表单指定。总站默认目录不变，分站不能上传到默认目录。上传会创建新对象，按原有流程尝试登记档案，不修改 CRM 图标配置或删除旧图片。
-分站后台统一代理入口为 `POST /resource/upload`，提交 `file`、`scene=vipicon` 和 `min_level`（0、10…90）；保存和恢复仍使用原 `group_no`。
-目标 OSS API 必须认证与分站后台相同的 Core，角色还需有 OSS 上传 POST 权限；不能用共享总站实例的 Core 校验分站令牌，也不应改共享实例的认证配置。
+分站编码仅取已认证Token，不接受表单指定；图片Key不绑定等级组。上传创建新对象并按原流程尝试登记档案，不修改CRM图标配置或删除旧图。旧VIP等级、日期和站点目录继续兼容，不迁移历史文件。分站后台代理入口仍为`POST /resource/upload`，提交`file`和`scene=vipicon`，保存和恢复仍使用原`group_no`。
+共用OSS时，分站图片上传及保存前的图片校验请求携带 `X-OSS-Auth-Scope: operator`，由 `operator_core_rpc` 验证Token；原 `core_rpc` 继续服务总站。分站角色需有上传POST和图片校验GET权限。分站认证仅开放 `POST /p9/oss/file/upload` 与明确传入 `scene` 的 `GET /p9/oss/url/detail`；GET仍核对图片类型和当前分站归属。两个接口目录沿用原启动登记，登记失败仍按原流程退出，不自动授予角色权限。前端使用后台代理图片入口时，由后台根据已认证身份添加此请求头。
 
 ---
 

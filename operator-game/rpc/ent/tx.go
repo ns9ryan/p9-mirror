@@ -18,16 +18,12 @@ type Tx struct {
 	GameCategory *GameCategoryClient
 	// GameChannel is the client for interacting with the GameChannel builders.
 	GameChannel *GameChannelClient
-	// GameChatLog is the client for interacting with the GameChatLog builders.
-	GameChatLog *GameChatLogClient
-	// GameDeposit is the client for interacting with the GameDeposit builders.
-	GameDeposit *GameDepositClient
-	// GameOrder is the client for interacting with the GameOrder builders.
-	GameOrder *GameOrderClient
+	// GameHomepageLayout is the client for interacting with the GameHomepageLayout builders.
+	GameHomepageLayout *GameHomepageLayoutClient
 	// GameProvider is the client for interacting with the GameProvider builders.
 	GameProvider *GameProviderClient
-	// GameWithdraw is the client for interacting with the GameWithdraw builders.
-	GameWithdraw *GameWithdrawClient
+	// GameTag is the client for interacting with the GameTag builders.
+	GameTag *GameTagClient
 
 	// lazily loaded.
 	client     *Client
@@ -162,11 +158,9 @@ func (tx *Tx) init() {
 	tx.Game = NewGameClient(tx.config)
 	tx.GameCategory = NewGameCategoryClient(tx.config)
 	tx.GameChannel = NewGameChannelClient(tx.config)
-	tx.GameChatLog = NewGameChatLogClient(tx.config)
-	tx.GameDeposit = NewGameDepositClient(tx.config)
-	tx.GameOrder = NewGameOrderClient(tx.config)
+	tx.GameHomepageLayout = NewGameHomepageLayoutClient(tx.config)
 	tx.GameProvider = NewGameProviderClient(tx.config)
-	tx.GameWithdraw = NewGameWithdrawClient(tx.config)
+	tx.GameTag = NewGameTagClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

@@ -250,6 +250,72 @@ type (
 	}
 )
 
+
+// ==================== 通用资源分配 ====================
+// OperatorResourceInfo 分站资源分配信息（通用）
+type (
+	OperatorResourceInfo {
+		Id           int64  `json:"id" comment:"资源分配ID"`
+		OpCode       string `json:"op_code" comment:"分站代码"`
+		ResourceType string `json:"resource_type" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+		Code         string `json:"code" comment:"资源编码"`
+		Name         string `json:"name" comment:"资源名称"`
+		Status       int32  `json:"status" comment:"状态：1启用/2禁用"`
+		CheckStatus  int32  `json:"check_status" comment:"分配状态：1已分配/2未分配"`
+		CreatedAt    int64  `json:"created_at" comment:"创建时间戳"`
+		UpdatedAt    int64  `json:"updated_at" comment:"更新时间戳"`
+	}
+
+	// GetOperatorResourceAllocationListReq 获取分站资源分配列表请求
+	GetOperatorResourceAllocationListReq {
+		OpCode       string `form:"op_code" binding:"required" comment:"分站代码"`
+		ResourceType string `form:"resource_type" binding:"required" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+		Code         string `form:"code,optional" comment:"资源编码（用于筛选）"`
+	}
+
+	// GetOperatorResourceAllocationListResp 获取分站资源分配列表响应
+	GetOperatorResourceAllocationListResp {
+		Items    []OperatorResourceInfo `json:"items" comment:"资源分配列表"`
+	}
+
+	// BatchUpdateOperatorResourceAllocationStatusReq 批量修改分站资源分配状态请求
+	BatchUpdateOperatorResourceAllocationStatusReq {
+		OperatorCode string   `json:"operator_code" binding:"required" comment:"分站代码"`
+		ResourceType string   `json:"resource_type" binding:"required" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+		Codes        []string `json:"codes" binding:"required" comment:"资源编码列表"`
+		Status       int32    `json:"status" binding:"required" comment:"状态：1启用/2禁用"`
+	}
+
+	// BatchUpdateOperatorResourceAllocationStatusResp 批量修改分站资源分配状态响应
+	BatchUpdateOperatorResourceAllocationStatusResp {
+		Total   int64 `json:"total" comment:"总数"`
+		Success int64 `json:"success" comment:"成功数"`
+		Failed  int64 `json:"failed" comment:"失败数"`
+	}
+
+	// SaveOperatorResourceAllocationInfo 保存分站资源分配单项信息
+	SaveOperatorResourceAllocationInfo {
+		Code        string `json:"code" binding:"required" comment:"资源编码"`
+		CheckStatus int32  `json:"check_status" binding:"required" comment:"分配状态：1分配/2不分配"`
+	}
+
+	// SaveOperatorResourceAllocationReq 保存分站资源分配请求
+	SaveOperatorResourceAllocationReq {
+		OpCode       string                              `json:"op_code" binding:"required" comment:"分站代码"`
+		ResourceType string                              `json:"resource_type" binding:"required" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+		Items        []SaveOperatorResourceAllocationInfo `json:"items" binding:"required" comment:"资源列表"`
+	}
+
+	// SaveOperatorResourceAllocationResp 保存分站资源分配响应
+	SaveOperatorResourceAllocationResp {
+		Total   int64 `json:"total" comment:"总数"`
+		Created int64 `json:"created" comment:"新建数"`
+		Deleted int64 `json:"deleted" comment:"删除数"`
+		Exist   int64 `json:"exist" comment:"已存在数"`
+		Failed  int64 `json:"failed" comment:"失败数"`
+	}
+)
+
 // ==================== 游戏分配 ====================
 @server (
 	group:      operator_game_allocation
@@ -266,97 +332,19 @@ service platform_operator {
 	@doc "发布游戏资源分配到指定分站"
 	@handler PublishOperatorGameAllocation
 	post /publish (PublishOperatorGameAllocationRequest) returns (PublishOperatorGameAllocationResponse)
+
+    // 获取分站资源分配列表（通用，支持所有资源类型）
+	@doc "获取分站资源分配列表（通用，支持所有资源类型）"
+	@handler GetOperatorResourceAllocationList
+	get /resource-list (GetOperatorResourceAllocationListReq) returns (GetOperatorResourceAllocationListResp)
+
+	// 批量修改分站资源分配状态（通用，支持所有资源类型）
+	@doc "批量修改分站资源分配状态（通用，支持所有资源类型）"
+	@handler BatchUpdateOperatorResourceAllocationStatus
+	post /batch-update-status (BatchUpdateOperatorResourceAllocationStatusReq) returns (BatchUpdateOperatorResourceAllocationStatusResp)
+
+	// 保存分站资源分配（通用，支持所有资源类型）
+	@doc "保存分站资源分配（通用，支持所有资源类型）"
+	@handler SaveOperatorResourceAllocation
+	post /save (SaveOperatorResourceAllocationReq) returns (SaveOperatorResourceAllocationResp)
 }
-
-// ==================== 游戏分类 ====================
-@server (
-	group:      operator_game_category
-	prefix:     /admin/operator/game-category
-	middleware: Jwt,ActionLog,Authority
-)
-service platform_operator {
-	// 获取分站游戏分类列表
-	@doc "获取分站游戏分类列表"
-	@handler GetOperatorGameCategoryList
-	get /list (GetOperatorGameCategoryListRequest) returns (GetOperatorGameCategoryListResponse)
-
-	// 保存分站游戏分类分配
-	@doc "保存分站游戏分类分配"
-	@handler SaveOperatorGameCategoryAllocation
-	post /save-allocation (SaveOperatorGameCategoryAllocationRequest) returns (SaveOperatorGameCategoryAllocationResponse)
-
-	// 批量修改分站游戏分类状态
-	@doc "批量修改分站游戏分类状态"
-	@handler BatchUpdateOperatorGameCategoryStatus
-	post /batch-update-status (BatchUpdateOperatorGameCategoryStatusRequest) returns (BatchUpdateOperatorGameCategoryStatusResponse)
-}
-
-// ==================== 游戏渠道 ====================
-@server (
-	group:      operator_game_channel
-	prefix:     /admin/operator/game-channel
-	middleware: Jwt,ActionLog,Authority
-)
-service platform_operator {
-	// 获取分站游戏渠道列表
-	@doc "获取分站游戏渠道列表"
-	@handler GetOperatorGameChannelList
-	get /list (GetOperatorGameChannelListRequest) returns (GetOperatorGameChannelListResponse)
-
-	// 保存分站游戏渠道分配
-	@doc "保存分站游戏渠道分配"
-	@handler SaveOperatorGameChannelAllocation
-	post /save-allocation (SaveOperatorGameChannelAllocationRequest) returns (SaveOperatorGameChannelAllocationResponse)
-
-	// 批量修改分站游戏渠道状态
-	@doc "批量修改分站游戏渠道状态"
-	@handler BatchUpdateOperatorGameChannelStatus
-	post /batch-update-status (BatchUpdateOperatorGameChannelStatusRequest) returns (BatchUpdateOperatorGameChannelStatusResponse)
-}
-
-// ==================== 游戏提供商 ====================
-@server (
-	group:      operator_game_provider
-	prefix:     /admin/operator/game-provider
-	middleware: Jwt,ActionLog,Authority
-)
-service platform_operator {
-	// 获取分站游戏提供商列表
-	@doc "获取分站游戏提供商列表"
-	@handler GetOperatorGameProviderList
-	get /list (GetOperatorGameProviderListRequest) returns (GetOperatorGameProviderListResponse)
-
-	// 保存分站游戏提供商分配
-	@doc "保存分站游戏提供商分配"
-	@handler SaveOperatorGameProviderAllocation
-	post /save-allocation (SaveOperatorGameProviderAllocationRequest) returns (SaveOperatorGameProviderAllocationResponse)
-
-	// 批量修改分站游戏提供商状态
-	@doc "批量修改分站游戏提供商状态"
-	@handler BatchUpdateOperatorGameProviderStatus
-	post /batch-update-status (BatchUpdateOperatorGameProviderStatusRequest) returns (BatchUpdateOperatorGameProviderStatusResponse)
-}
-
-// ==================== 游戏 ====================
-@server (
-	group:      operator_game
-	prefix:     /admin/operator/game
-	middleware: Jwt,ActionLog,Authority
-)
-service platform_operator {
-	// 获取分站游戏列表
-	@doc "获取分站游戏列表"
-	@handler GetOperatorGameList
-	get /list (GetOperatorGameListRequest) returns (GetOperatorGameListResponse)
-
-	// 保存分站游戏分配
-	@doc "保存分站游戏分配"
-	@handler SaveOperatorGameAllocation
-	post /save-allocation (SaveOperatorGameAllocationRequest) returns (SaveOperatorGameAllocationResponse)
-
-	// 批量修改分站游戏状态
-	@doc "批量修改分站游戏状态"
-	@handler BatchUpdateOperatorGameStatus
-	post /batch-update-status (BatchUpdateOperatorGameStatusRequest) returns (BatchUpdateOperatorGameStatusResponse)
-}
-

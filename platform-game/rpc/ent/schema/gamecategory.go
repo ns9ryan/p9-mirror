@@ -5,6 +5,8 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
+	"oa.98ent.com/p9/common/entmixin"
 )
 
 // GameCategory holds the schema definition for the GameCategory entity.
@@ -20,23 +22,34 @@ func (GameCategory) Table() string {
 // Fields of the GameCategory.
 func (GameCategory) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Unique(),
-		field.Int64("source_id"),
-		field.String("category_code"),
-		field.String("source_category_code"),
-		field.Int64("source_sort_no").Optional(),
-		field.Int64("sort_no"),
-		field.Int64("source_status"),
-		field.Int64("status").Range(1, 2),
+		field.String("category_code").Comment("分类编码"),
+		field.String("name").Optional().Comment("分类名称"),
+		field.JSON("name_i18n", map[string]string{}).Default(map[string]string{}).Comment("名称多语言"),
+		field.Int64("sort_no").Comment("排序号"),
+		field.Int64("status").Range(1, 2).Comment("状态"),
+		field.JSON("source", map[string]interface{}{}).Default(map[string]interface{}{}).Optional().Comment("源数据"),
 		field.Time("deleted_at").Optional(),
-		field.Time("created_at"),
-		field.Time("updated_at"),
 	}
 }
 
-// Edges of the GameCategory.
-func (GameCategory) Edges() []ent.Edge {
-	return nil
+func (GameCategory) Mixin() []ent.Mixin {
+	return []ent.Mixin{
+		entmixin.IDMixin{},
+		entmixin.TimeMixin{},
+		entmixin.UserFieldsMixin{},
+	}
+}
+
+// Indexes 定义系统游戏分类表索引
+func (GameCategory) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("category_code").
+			Unique().
+			StorageKey("idx_game_category_code_active").
+			Annotations(
+				entsql.IndexWhere("deleted_at IS NULL"),
+			),
+	}
 }
 
 func (GameCategory) Annotations() []schema.Annotation {

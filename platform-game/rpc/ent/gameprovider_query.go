@@ -262,12 +262,12 @@ func (_q *GameProviderQuery) Clone() *GameProviderQuery {
 // Example:
 //
 //	var v []struct {
-//		SourceID int64 `json:"source_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.GameProvider.Query().
-//		GroupBy(gameprovider.FieldSourceID).
+//		GroupBy(gameprovider.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *GameProviderQuery) GroupBy(field string, fields ...string) *GameProviderGroupBy {
@@ -285,11 +285,11 @@ func (_q *GameProviderQuery) GroupBy(field string, fields ...string) *GameProvid
 // Example:
 //
 //	var v []struct {
-//		SourceID int64 `json:"source_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.GameProvider.Query().
-//		Select(gameprovider.FieldSourceID).
+//		Select(gameprovider.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *GameProviderQuery) Select(fields ...string) *GameProviderSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

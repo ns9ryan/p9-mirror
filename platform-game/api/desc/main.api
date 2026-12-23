@@ -13,10 +13,11 @@ import "ping.api"
 import "category.api"
 import "channel.api"
 import "game.api"
-import "currency.api"
 import "provider.api"
 import "checkpoint.api"
 import "sync.api"
+import "homepage_layout.api"
+import "gametag.api"
 
 // 通用响应类型
 type Response {

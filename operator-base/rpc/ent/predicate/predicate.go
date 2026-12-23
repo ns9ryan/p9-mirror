@@ -6,6 +6,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// MaintenanceCommand is the predicate function for maintenancecommand builders.
+type MaintenanceCommand func(*sql.Selector)
+
+// MaintenanceEvent is the predicate function for maintenanceevent builders.
+type MaintenanceEvent func(*sql.Selector)
+
 // Operator is the predicate function for operator builders.
 type Operator func(*sql.Selector)
 
@@ -17,6 +23,9 @@ type OperatorDomain func(*sql.Selector)
 
 // OperatorLanguage is the predicate function for operatorlanguage builders.
 type OperatorLanguage func(*sql.Selector)
+
+// OperatorMaintenance is the predicate function for operatormaintenance builders.
+type OperatorMaintenance func(*sql.Selector)
 
 // OperatorRegion is the predicate function for operatorregion builders.
 type OperatorRegion func(*sql.Selector)

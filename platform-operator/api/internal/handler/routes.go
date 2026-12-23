@@ -5,19 +5,17 @@ package handler
 
 import (
 	"net/http"
+	"time"
 
 	agent_line_allocation "oa.98ent.com/p9/platform-operator/api/internal/handler/agent_line_allocation"
 	basic_resource_allocation "oa.98ent.com/p9/platform-operator/api/internal/handler/basic_resource_allocation"
 	dispatch_callback "oa.98ent.com/p9/platform-operator/api/internal/handler/dispatch_callback"
 	language_allocation "oa.98ent.com/p9/platform-operator/api/internal/handler/language_allocation"
+	maintenance "oa.98ent.com/p9/platform-operator/api/internal/handler/maintenance"
 	operator "oa.98ent.com/p9/platform-operator/api/internal/handler/operator"
 	operator_admin "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_admin"
 	operator_domain "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_domain"
-	operator_game "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_game"
 	operator_game_allocation "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_game_allocation"
-	operator_game_category "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_game_category"
-	operator_game_channel "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_game_channel"
-	operator_game_provider "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_game_provider"
 	operator_node "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_node"
 	operator_profile "oa.98ent.com/p9/platform-operator/api/internal/handler/operator_profile"
 	ping "oa.98ent.com/p9/platform-operator/api/internal/handler/ping"
@@ -97,6 +95,31 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			}...,
 		),
 		rest.WithPrefix("/admin/operator/language-allocation"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 总站按名称或编码查询分站后台维护设置与指令下发状态
+				Method:  http.MethodPost,
+				Path:    "/list",
+				Handler: maintenance.ListMaintenanceHandler(serverCtx),
+			},
+			{
+				// 总站查询分站后台维护操作日志，不将设置保存当成执行成功
+				Method:  http.MethodPost,
+				Path:    "/logs",
+				Handler: maintenance.ListMaintenanceLogsHandler(serverCtx),
+			},
+			{
+				// 总站设置分站后台维护、恢复开放或单独踢管理员，单条及批量共用，不处理会员或H5
+				Method:  http.MethodPost,
+				Path:    "/save",
+				Handler: maintenance.SaveMaintenanceHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/operator-maintenance"),
+		rest.WithTimeout(30000*time.Millisecond),
 	)
 
 	server.AddRoutes(
@@ -226,32 +249,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
 			[]rest.Route{
 				{
-					// 批量修改分站游戏状态
+					// 批量修改分站资源分配状态（通用，支持所有资源类型）
 					Method:  http.MethodPost,
 					Path:    "/batch-update-status",
-					Handler: operator_game.BatchUpdateOperatorGameStatusHandler(serverCtx),
+					Handler: operator_game_allocation.BatchUpdateOperatorResourceAllocationStatusHandler(serverCtx),
 				},
-				{
-					// 获取分站游戏列表
-					Method:  http.MethodGet,
-					Path:    "/list",
-					Handler: operator_game.GetOperatorGameListHandler(serverCtx),
-				},
-				{
-					// 保存分站游戏分配
-					Method:  http.MethodPost,
-					Path:    "/save-allocation",
-					Handler: operator_game.SaveOperatorGameAllocationHandler(serverCtx),
-				},
-			}...,
-		),
-		rest.WithPrefix("/admin/operator/game"),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
-			[]rest.Route{
 				{
 					// 获取游戏资源分配列表
 					Method:  http.MethodGet,
@@ -264,90 +266,21 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Path:    "/publish",
 					Handler: operator_game_allocation.PublishOperatorGameAllocationHandler(serverCtx),
 				},
+				{
+					// 获取分站资源分配列表（通用，支持所有资源类型）
+					Method:  http.MethodGet,
+					Path:    "/resource-list",
+					Handler: operator_game_allocation.GetOperatorResourceAllocationListHandler(serverCtx),
+				},
+				{
+					// 保存分站资源分配（通用，支持所有资源类型）
+					Method:  http.MethodPost,
+					Path:    "/save",
+					Handler: operator_game_allocation.SaveOperatorResourceAllocationHandler(serverCtx),
+				},
 			}...,
 		),
 		rest.WithPrefix("/admin/operator/game-allocation"),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
-			[]rest.Route{
-				{
-					// 批量修改分站游戏分类状态
-					Method:  http.MethodPost,
-					Path:    "/batch-update-status",
-					Handler: operator_game_category.BatchUpdateOperatorGameCategoryStatusHandler(serverCtx),
-				},
-				{
-					// 获取分站游戏分类列表
-					Method:  http.MethodGet,
-					Path:    "/list",
-					Handler: operator_game_category.GetOperatorGameCategoryListHandler(serverCtx),
-				},
-				{
-					// 保存分站游戏分类分配
-					Method:  http.MethodPost,
-					Path:    "/save-allocation",
-					Handler: operator_game_category.SaveOperatorGameCategoryAllocationHandler(serverCtx),
-				},
-			}...,
-		),
-		rest.WithPrefix("/admin/operator/game-category"),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
-			[]rest.Route{
-				{
-					// 批量修改分站游戏渠道状态
-					Method:  http.MethodPost,
-					Path:    "/batch-update-status",
-					Handler: operator_game_channel.BatchUpdateOperatorGameChannelStatusHandler(serverCtx),
-				},
-				{
-					// 获取分站游戏渠道列表
-					Method:  http.MethodGet,
-					Path:    "/list",
-					Handler: operator_game_channel.GetOperatorGameChannelListHandler(serverCtx),
-				},
-				{
-					// 保存分站游戏渠道分配
-					Method:  http.MethodPost,
-					Path:    "/save-allocation",
-					Handler: operator_game_channel.SaveOperatorGameChannelAllocationHandler(serverCtx),
-				},
-			}...,
-		),
-		rest.WithPrefix("/admin/operator/game-channel"),
-	)
-
-	server.AddRoutes(
-		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
-			[]rest.Route{
-				{
-					// 批量修改分站游戏提供商状态
-					Method:  http.MethodPost,
-					Path:    "/batch-update-status",
-					Handler: operator_game_provider.BatchUpdateOperatorGameProviderStatusHandler(serverCtx),
-				},
-				{
-					// 获取分站游戏提供商列表
-					Method:  http.MethodGet,
-					Path:    "/list",
-					Handler: operator_game_provider.GetOperatorGameProviderListHandler(serverCtx),
-				},
-				{
-					// 保存分站游戏提供商分配
-					Method:  http.MethodPost,
-					Path:    "/save-allocation",
-					Handler: operator_game_provider.SaveOperatorGameProviderAllocationHandler(serverCtx),
-				},
-			}...,
-		),
-		rest.WithPrefix("/admin/operator/game-provider"),
 	)
 
 	server.AddRoutes(

@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package platform_game;
+
+option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
+
+// PublishedGameTagInfo 已发布的游戏标签信息
+message PublishedGameTagInfo {
+    int64 id = 1;
+    string name = 2;  // 标签名称
+    map<string, string> name_i18n = 3;  // 标签名称多语言
+    repeated string match_keywords = 4;  // 匹配关键字
+    int32 status = 5;  // 1.正常, 2.暂停
+    int64 sort_no = 6;  // 排序号
+    int64 created_at = 7;
+    int64 updated_at = 8;
+}
+
+// GetPublishedGameTagListRequest 获取已发布游戏标签列表请求
+message GetPublishedGameTagListRequest {
+}
+
+// GetPublishedGameTagListResp 已发布游戏标签列表响应
+message GetPublishedGameTagListResp {
+    repeated PublishedGameTagInfo items = 1;
+}

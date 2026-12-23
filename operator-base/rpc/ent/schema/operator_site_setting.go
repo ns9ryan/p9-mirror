@@ -54,6 +54,10 @@ func (OperatorSiteSetting) Fields() []ent.Field {
 			Range(0, 100).
 			Comment("同一 IP 最多注册会员数，范围 0～100，默认 0 表示不限制"),
 
+		field.Int64("agent_member_limit").
+			Default(0).
+			Comment("代理可管理的会员数上限，默认 0 表示不限制"),
+
 		field.Int64("register_captcha_mode").
 			Default(0).
 			Range(0, 2).

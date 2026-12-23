@@ -1,34 +1,12 @@
+// 本文件负责持久化审计事件原文的解码。
 package ingest
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/json"
-
-	"github.com/segmentio/kafka-go"
 )
 
-type delivery struct {
-	message     kafka.Message
-	fingerprint [32]byte
-	event       row
-	rejection   string
-}
-
-func parseDelivery(message kafka.Message) delivery {
-	d := delivery{message: message, fingerprint: sha256.Sum256(message.Value)}
-	r, keep, err := decode(message)
-	switch {
-	case err != nil:
-		d.rejection = "invalid_envelope"
-	case !keep:
-		d.rejection = "unsupported_event_type"
-	default:
-		d.event = r
-	}
-	return d
-}
-
+// unmarshalJournalEvent 从持久化快照恢复事件，并兼容旧的 JSON null 表示。
 func unmarshalJournalEvent(raw []byte, event *row) error {
 	if err := json.Unmarshal(raw, event); err != nil {
 		return err

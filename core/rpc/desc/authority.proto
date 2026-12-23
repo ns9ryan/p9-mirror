@@ -28,6 +28,20 @@ message RoleIdReq {
   int64 id = 2;
 }
 
+message GetMenuAPIsReq {
+  repeated int64 menu_ids = 1;
+}
+
+message MenuAPIItem {
+  string path = 1;
+  string method = 2;
+  string description = 3;
+}
+
+message GetMenuAPIsResp {
+  repeated MenuAPIItem list = 1;
+}
+
 service Core {
   // authorization management service
   // group: authority
@@ -38,4 +52,6 @@ service Core {
   rpc updateApiAuthority (ApiAuthReq) returns (Empty);
   // group: authority
   rpc getApiAuthority (RoleIdReq) returns (ApiAuthResp);
+  // group: authority
+  rpc getMenuAPIs (GetMenuAPIsReq) returns (GetMenuAPIsResp);
 }

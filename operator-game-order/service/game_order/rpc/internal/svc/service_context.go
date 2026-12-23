@@ -68,15 +68,15 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 		return nil, fmt.Errorf("create game order kafka producer: %w", err)
 	}
 
-	// 检查Kafka连接
+	// 启动 Actor 前核对订单事件 Topic 的分区数
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	err = producer.Ping(ctx)
+	err = kafka.CheckTopicPartitions(ctx, producer, c.KafkaConf)
 	cancel()
 
 	if err != nil {
 		producer.Close()
 		_ = db.Close()
-		return nil, fmt.Errorf("connect game order kafka: %w", err)
+		return nil, fmt.Errorf("check game order kafka topic: %w", err)
 	}
 
 	// 启动游戏订单Actor运行时

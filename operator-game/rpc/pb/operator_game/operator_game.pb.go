@@ -24,112 +24,147 @@ var File_operator_game_proto protoreflect.FileDescriptor
 
 const file_operator_game_proto_rawDesc = "" +
 	"\n" +
-	"\x13operator_game.proto\x12\roperator_game\x1a\rop/game.proto\x1a\x16op/game_category.proto\x1a\x16op/game_provider.proto\x1a\x15op/game_channel.proto\x1a\x17op/published_data.proto\x1a\x13op/game_order.proto\x1a\x15op/game_deposit.proto\x1a\x16op/game_withdraw.proto2\xf4\x01\n" +
+	"\x13operator_game.proto\x12\roperator_game\x1a\rop/game.proto\x1a\x16op/game_category.proto\x1a\x16op/game_provider.proto\x1a\x15op/game_channel.proto\x1a\x11op/game_tag.proto\x1a\x1dop/game_homepage_layout.proto\x1a\x17op/published_data.proto2\xa4\x03\n" +
 	"\vGameService\x12P\n" +
 	"\vGetGameList\x12!.operator_game.GetGameListRequest\x1a\x1e.operator_game.GetGameListResp\x12D\n" +
 	"\aGetGame\x12\x1d.operator_game.GetGameRequest\x1a\x1a.operator_game.GetGameResp\x12M\n" +
 	"\n" +
-	"UpdateGame\x12 .operator_game.UpdateGameRequest\x1a\x1d.operator_game.UpdateGameResp2\xc4\x02\n" +
+	"UpdateGame\x12 .operator_game.UpdateGameRequest\x1a\x1d.operator_game.UpdateGameResp\x12_\n" +
+	"\x10GetFilterOptions\x12&.operator_game.GetFilterOptionsRequest\x1a#.operator_game.GetFilterOptionsResp\x12M\n" +
+	"\n" +
+	"PinTopGame\x12 .operator_game.PinTopGameRequest\x1a\x1d.operator_game.PinTopGameResp2\xab\x03\n" +
 	"\x13GameCategoryService\x12h\n" +
 	"\x13GetGameCategoryList\x12).operator_game.GetGameCategoryListRequest\x1a&.operator_game.GetGameCategoryListResp\x12\\\n" +
 	"\x0fGetGameCategory\x12%.operator_game.GetGameCategoryRequest\x1a\".operator_game.GetGameCategoryResp\x12e\n" +
-	"\x12UpdateGameCategory\x12(.operator_game.UpdateGameCategoryRequest\x1a%.operator_game.UpdateGameCategoryResp2\xc4\x02\n" +
+	"\x12UpdateGameCategory\x12(.operator_game.UpdateGameCategoryRequest\x1a%.operator_game.UpdateGameCategoryResp\x12e\n" +
+	"\x12PinTopGameCategory\x12(.operator_game.PinTopGameCategoryRequest\x1a%.operator_game.PinTopGameCategoryResp2\xab\x03\n" +
 	"\x13GameProviderService\x12h\n" +
 	"\x13GetGameProviderList\x12).operator_game.GetGameProviderListRequest\x1a&.operator_game.GetGameProviderListResp\x12\\\n" +
 	"\x0fGetGameProvider\x12%.operator_game.GetGameProviderRequest\x1a\".operator_game.GetGameProviderResp\x12e\n" +
-	"\x12UpdateGameProvider\x12(.operator_game.UpdateGameProviderRequest\x1a%.operator_game.UpdateGameProviderResp2\xba\x02\n" +
+	"\x12UpdateGameProvider\x12(.operator_game.UpdateGameProviderRequest\x1a%.operator_game.UpdateGameProviderResp\x12e\n" +
+	"\x12PinTopGameProvider\x12(.operator_game.PinTopGameProviderRequest\x1a%.operator_game.PinTopGameProviderResp2\x9e\x03\n" +
 	"\x12GameChannelService\x12Y\n" +
 	"\x0eGetGameChannel\x12$.operator_game.GetGameChannelRequest\x1a!.operator_game.GetGameChannelResp\x12e\n" +
 	"\x12GetGameChannelList\x12(.operator_game.GetGameChannelListRequest\x1a%.operator_game.GetGameChannelListResp\x12b\n" +
-	"\x11UpdateGameChannel\x12'.operator_game.UpdateGameChannelRequest\x1a$.operator_game.UpdateGameChannelResp2\xe3\x01\n" +
+	"\x11UpdateGameChannel\x12'.operator_game.UpdateGameChannelRequest\x1a$.operator_game.UpdateGameChannelResp\x12b\n" +
+	"\x11PinTopGameChannel\x12'.operator_game.PinTopGameChannelRequest\x1a$.operator_game.PinTopGameChannelResp2k\n" +
+	"\x0eGameTagService\x12Y\n" +
+	"\x0eGetGameTagList\x12$.operator_game.GetGameTagListRequest\x1a!.operator_game.GetGameTagListResp2\xe2\x04\n" +
+	"\x19GameHomepageLayoutService\x12z\n" +
+	"\x19GetGameHomepageLayoutList\x12/.operator_game.GetGameHomepageLayoutListRequest\x1a,.operator_game.GetGameHomepageLayoutListResp\x12n\n" +
+	"\x15GetGameHomepageLayout\x12+.operator_game.GetGameHomepageLayoutRequest\x1a(.operator_game.GetGameHomepageLayoutResp\x12\x80\x01\n" +
+	"\x1bGetGameHomepageLayoutByCode\x121.operator_game.GetGameHomepageLayoutByCodeRequest\x1a..operator_game.GetGameHomepageLayoutByCodeResp\x12w\n" +
+	"\x18UpdateGameHomepageLayout\x12..operator_game.UpdateGameHomepageLayoutRequest\x1a+.operator_game.UpdateGameHomepageLayoutResp\x12]\n" +
+	"\x12GetGameCatalogList\x12$.operator_game.GetGameCatalogRequest\x1a!.operator_game.GetGameCatalogResp2\xe3\x01\n" +
 	"\x12PublishDataService\x12b\n" +
 	"\x11SyncPublishedData\x12'.operator_game.SyncPublishedDataRequest\x1a$.operator_game.SyncPublishedDataResp\x12i\n" +
-	"\x12DeleteOperatorData\x12(.operator_game.DeleteOperatorDataRequest\x1a).operator_game.DeleteOperatorDataResponse2\xe2\x01\n" +
-	"\x10GameOrderService\x12`\n" +
-	"\x0fQueryBetMembers\x12%.operator_game.QueryBetMembersRequest\x1a&.operator_game.QueryBetMembersResponse\x12l\n" +
-	"\x13WriteGameOrderBatch\x12).operator_game.WriteGameOrderBatchRequest\x1a*.operator_game.WriteGameOrderBatchResponse2\x88\x01\n" +
-	"\x12GameDepositService\x12r\n" +
-	"\x15WriteGameDepositBatch\x12+.operator_game.WriteGameDepositBatchRequest\x1a,.operator_game.WriteGameDepositBatchResponse2\x8c\x01\n" +
-	"\x13GameWithdrawService\x12u\n" +
-	"\x16WriteGameWithdrawBatch\x12,.operator_game.WriteGameWithdrawBatchRequest\x1a-.operator_game.WriteGameWithdrawBatchResponseB4Z2oa.98ent.com/p9/operator-game/rpc/pb/operator_gameb\x06proto3"
+	"\x12DeleteOperatorData\x12(.operator_game.DeleteOperatorDataRequest\x1a).operator_game.DeleteOperatorDataResponseB4Z2oa.98ent.com/p9/operator-game/rpc/pb/operator_gameb\x06proto3"
 
 var file_operator_game_proto_goTypes = []any{
-	(*GetGameListRequest)(nil),             // 0: operator_game.GetGameListRequest
-	(*GetGameRequest)(nil),                 // 1: operator_game.GetGameRequest
-	(*UpdateGameRequest)(nil),              // 2: operator_game.UpdateGameRequest
-	(*GetGameCategoryListRequest)(nil),     // 3: operator_game.GetGameCategoryListRequest
-	(*GetGameCategoryRequest)(nil),         // 4: operator_game.GetGameCategoryRequest
-	(*UpdateGameCategoryRequest)(nil),      // 5: operator_game.UpdateGameCategoryRequest
-	(*GetGameProviderListRequest)(nil),     // 6: operator_game.GetGameProviderListRequest
-	(*GetGameProviderRequest)(nil),         // 7: operator_game.GetGameProviderRequest
-	(*UpdateGameProviderRequest)(nil),      // 8: operator_game.UpdateGameProviderRequest
-	(*GetGameChannelRequest)(nil),          // 9: operator_game.GetGameChannelRequest
-	(*GetGameChannelListRequest)(nil),      // 10: operator_game.GetGameChannelListRequest
-	(*UpdateGameChannelRequest)(nil),       // 11: operator_game.UpdateGameChannelRequest
-	(*SyncPublishedDataRequest)(nil),       // 12: operator_game.SyncPublishedDataRequest
-	(*DeleteOperatorDataRequest)(nil),      // 13: operator_game.DeleteOperatorDataRequest
-	(*QueryBetMembersRequest)(nil),         // 14: operator_game.QueryBetMembersRequest
-	(*WriteGameOrderBatchRequest)(nil),     // 15: operator_game.WriteGameOrderBatchRequest
-	(*WriteGameDepositBatchRequest)(nil),   // 16: operator_game.WriteGameDepositBatchRequest
-	(*WriteGameWithdrawBatchRequest)(nil),  // 17: operator_game.WriteGameWithdrawBatchRequest
-	(*GetGameListResp)(nil),                // 18: operator_game.GetGameListResp
-	(*GetGameResp)(nil),                    // 19: operator_game.GetGameResp
-	(*UpdateGameResp)(nil),                 // 20: operator_game.UpdateGameResp
-	(*GetGameCategoryListResp)(nil),        // 21: operator_game.GetGameCategoryListResp
-	(*GetGameCategoryResp)(nil),            // 22: operator_game.GetGameCategoryResp
-	(*UpdateGameCategoryResp)(nil),         // 23: operator_game.UpdateGameCategoryResp
-	(*GetGameProviderListResp)(nil),        // 24: operator_game.GetGameProviderListResp
-	(*GetGameProviderResp)(nil),            // 25: operator_game.GetGameProviderResp
-	(*UpdateGameProviderResp)(nil),         // 26: operator_game.UpdateGameProviderResp
-	(*GetGameChannelResp)(nil),             // 27: operator_game.GetGameChannelResp
-	(*GetGameChannelListResp)(nil),         // 28: operator_game.GetGameChannelListResp
-	(*UpdateGameChannelResp)(nil),          // 29: operator_game.UpdateGameChannelResp
-	(*SyncPublishedDataResp)(nil),          // 30: operator_game.SyncPublishedDataResp
-	(*DeleteOperatorDataResponse)(nil),     // 31: operator_game.DeleteOperatorDataResponse
-	(*QueryBetMembersResponse)(nil),        // 32: operator_game.QueryBetMembersResponse
-	(*WriteGameOrderBatchResponse)(nil),    // 33: operator_game.WriteGameOrderBatchResponse
-	(*WriteGameDepositBatchResponse)(nil),  // 34: operator_game.WriteGameDepositBatchResponse
-	(*WriteGameWithdrawBatchResponse)(nil), // 35: operator_game.WriteGameWithdrawBatchResponse
+	(*GetGameListRequest)(nil),                 // 0: operator_game.GetGameListRequest
+	(*GetGameRequest)(nil),                     // 1: operator_game.GetGameRequest
+	(*UpdateGameRequest)(nil),                  // 2: operator_game.UpdateGameRequest
+	(*GetFilterOptionsRequest)(nil),            // 3: operator_game.GetFilterOptionsRequest
+	(*PinTopGameRequest)(nil),                  // 4: operator_game.PinTopGameRequest
+	(*GetGameCategoryListRequest)(nil),         // 5: operator_game.GetGameCategoryListRequest
+	(*GetGameCategoryRequest)(nil),             // 6: operator_game.GetGameCategoryRequest
+	(*UpdateGameCategoryRequest)(nil),          // 7: operator_game.UpdateGameCategoryRequest
+	(*PinTopGameCategoryRequest)(nil),          // 8: operator_game.PinTopGameCategoryRequest
+	(*GetGameProviderListRequest)(nil),         // 9: operator_game.GetGameProviderListRequest
+	(*GetGameProviderRequest)(nil),             // 10: operator_game.GetGameProviderRequest
+	(*UpdateGameProviderRequest)(nil),          // 11: operator_game.UpdateGameProviderRequest
+	(*PinTopGameProviderRequest)(nil),          // 12: operator_game.PinTopGameProviderRequest
+	(*GetGameChannelRequest)(nil),              // 13: operator_game.GetGameChannelRequest
+	(*GetGameChannelListRequest)(nil),          // 14: operator_game.GetGameChannelListRequest
+	(*UpdateGameChannelRequest)(nil),           // 15: operator_game.UpdateGameChannelRequest
+	(*PinTopGameChannelRequest)(nil),           // 16: operator_game.PinTopGameChannelRequest
+	(*GetGameTagListRequest)(nil),              // 17: operator_game.GetGameTagListRequest
+	(*GetGameHomepageLayoutListRequest)(nil),   // 18: operator_game.GetGameHomepageLayoutListRequest
+	(*GetGameHomepageLayoutRequest)(nil),       // 19: operator_game.GetGameHomepageLayoutRequest
+	(*GetGameHomepageLayoutByCodeRequest)(nil), // 20: operator_game.GetGameHomepageLayoutByCodeRequest
+	(*UpdateGameHomepageLayoutRequest)(nil),    // 21: operator_game.UpdateGameHomepageLayoutRequest
+	(*GetGameCatalogRequest)(nil),              // 22: operator_game.GetGameCatalogRequest
+	(*SyncPublishedDataRequest)(nil),           // 23: operator_game.SyncPublishedDataRequest
+	(*DeleteOperatorDataRequest)(nil),          // 24: operator_game.DeleteOperatorDataRequest
+	(*GetGameListResp)(nil),                    // 25: operator_game.GetGameListResp
+	(*GetGameResp)(nil),                        // 26: operator_game.GetGameResp
+	(*UpdateGameResp)(nil),                     // 27: operator_game.UpdateGameResp
+	(*GetFilterOptionsResp)(nil),               // 28: operator_game.GetFilterOptionsResp
+	(*PinTopGameResp)(nil),                     // 29: operator_game.PinTopGameResp
+	(*GetGameCategoryListResp)(nil),            // 30: operator_game.GetGameCategoryListResp
+	(*GetGameCategoryResp)(nil),                // 31: operator_game.GetGameCategoryResp
+	(*UpdateGameCategoryResp)(nil),             // 32: operator_game.UpdateGameCategoryResp
+	(*PinTopGameCategoryResp)(nil),             // 33: operator_game.PinTopGameCategoryResp
+	(*GetGameProviderListResp)(nil),            // 34: operator_game.GetGameProviderListResp
+	(*GetGameProviderResp)(nil),                // 35: operator_game.GetGameProviderResp
+	(*UpdateGameProviderResp)(nil),             // 36: operator_game.UpdateGameProviderResp
+	(*PinTopGameProviderResp)(nil),             // 37: operator_game.PinTopGameProviderResp
+	(*GetGameChannelResp)(nil),                 // 38: operator_game.GetGameChannelResp
+	(*GetGameChannelListResp)(nil),             // 39: operator_game.GetGameChannelListResp
+	(*UpdateGameChannelResp)(nil),              // 40: operator_game.UpdateGameChannelResp
+	(*PinTopGameChannelResp)(nil),              // 41: operator_game.PinTopGameChannelResp
+	(*GetGameTagListResp)(nil),                 // 42: operator_game.GetGameTagListResp
+	(*GetGameHomepageLayoutListResp)(nil),      // 43: operator_game.GetGameHomepageLayoutListResp
+	(*GetGameHomepageLayoutResp)(nil),          // 44: operator_game.GetGameHomepageLayoutResp
+	(*GetGameHomepageLayoutByCodeResp)(nil),    // 45: operator_game.GetGameHomepageLayoutByCodeResp
+	(*UpdateGameHomepageLayoutResp)(nil),       // 46: operator_game.UpdateGameHomepageLayoutResp
+	(*GetGameCatalogResp)(nil),                 // 47: operator_game.GetGameCatalogResp
+	(*SyncPublishedDataResp)(nil),              // 48: operator_game.SyncPublishedDataResp
+	(*DeleteOperatorDataResponse)(nil),         // 49: operator_game.DeleteOperatorDataResponse
 }
 var file_operator_game_proto_depIdxs = []int32{
 	0,  // 0: operator_game.GameService.GetGameList:input_type -> operator_game.GetGameListRequest
 	1,  // 1: operator_game.GameService.GetGame:input_type -> operator_game.GetGameRequest
 	2,  // 2: operator_game.GameService.UpdateGame:input_type -> operator_game.UpdateGameRequest
-	3,  // 3: operator_game.GameCategoryService.GetGameCategoryList:input_type -> operator_game.GetGameCategoryListRequest
-	4,  // 4: operator_game.GameCategoryService.GetGameCategory:input_type -> operator_game.GetGameCategoryRequest
-	5,  // 5: operator_game.GameCategoryService.UpdateGameCategory:input_type -> operator_game.UpdateGameCategoryRequest
-	6,  // 6: operator_game.GameProviderService.GetGameProviderList:input_type -> operator_game.GetGameProviderListRequest
-	7,  // 7: operator_game.GameProviderService.GetGameProvider:input_type -> operator_game.GetGameProviderRequest
-	8,  // 8: operator_game.GameProviderService.UpdateGameProvider:input_type -> operator_game.UpdateGameProviderRequest
-	9,  // 9: operator_game.GameChannelService.GetGameChannel:input_type -> operator_game.GetGameChannelRequest
-	10, // 10: operator_game.GameChannelService.GetGameChannelList:input_type -> operator_game.GetGameChannelListRequest
-	11, // 11: operator_game.GameChannelService.UpdateGameChannel:input_type -> operator_game.UpdateGameChannelRequest
-	12, // 12: operator_game.PublishDataService.SyncPublishedData:input_type -> operator_game.SyncPublishedDataRequest
-	13, // 13: operator_game.PublishDataService.DeleteOperatorData:input_type -> operator_game.DeleteOperatorDataRequest
-	14, // 14: operator_game.GameOrderService.QueryBetMembers:input_type -> operator_game.QueryBetMembersRequest
-	15, // 15: operator_game.GameOrderService.WriteGameOrderBatch:input_type -> operator_game.WriteGameOrderBatchRequest
-	16, // 16: operator_game.GameDepositService.WriteGameDepositBatch:input_type -> operator_game.WriteGameDepositBatchRequest
-	17, // 17: operator_game.GameWithdrawService.WriteGameWithdrawBatch:input_type -> operator_game.WriteGameWithdrawBatchRequest
-	18, // 18: operator_game.GameService.GetGameList:output_type -> operator_game.GetGameListResp
-	19, // 19: operator_game.GameService.GetGame:output_type -> operator_game.GetGameResp
-	20, // 20: operator_game.GameService.UpdateGame:output_type -> operator_game.UpdateGameResp
-	21, // 21: operator_game.GameCategoryService.GetGameCategoryList:output_type -> operator_game.GetGameCategoryListResp
-	22, // 22: operator_game.GameCategoryService.GetGameCategory:output_type -> operator_game.GetGameCategoryResp
-	23, // 23: operator_game.GameCategoryService.UpdateGameCategory:output_type -> operator_game.UpdateGameCategoryResp
-	24, // 24: operator_game.GameProviderService.GetGameProviderList:output_type -> operator_game.GetGameProviderListResp
-	25, // 25: operator_game.GameProviderService.GetGameProvider:output_type -> operator_game.GetGameProviderResp
-	26, // 26: operator_game.GameProviderService.UpdateGameProvider:output_type -> operator_game.UpdateGameProviderResp
-	27, // 27: operator_game.GameChannelService.GetGameChannel:output_type -> operator_game.GetGameChannelResp
-	28, // 28: operator_game.GameChannelService.GetGameChannelList:output_type -> operator_game.GetGameChannelListResp
-	29, // 29: operator_game.GameChannelService.UpdateGameChannel:output_type -> operator_game.UpdateGameChannelResp
-	30, // 30: operator_game.PublishDataService.SyncPublishedData:output_type -> operator_game.SyncPublishedDataResp
-	31, // 31: operator_game.PublishDataService.DeleteOperatorData:output_type -> operator_game.DeleteOperatorDataResponse
-	32, // 32: operator_game.GameOrderService.QueryBetMembers:output_type -> operator_game.QueryBetMembersResponse
-	33, // 33: operator_game.GameOrderService.WriteGameOrderBatch:output_type -> operator_game.WriteGameOrderBatchResponse
-	34, // 34: operator_game.GameDepositService.WriteGameDepositBatch:output_type -> operator_game.WriteGameDepositBatchResponse
-	35, // 35: operator_game.GameWithdrawService.WriteGameWithdrawBatch:output_type -> operator_game.WriteGameWithdrawBatchResponse
-	18, // [18:36] is the sub-list for method output_type
-	0,  // [0:18] is the sub-list for method input_type
+	3,  // 3: operator_game.GameService.GetFilterOptions:input_type -> operator_game.GetFilterOptionsRequest
+	4,  // 4: operator_game.GameService.PinTopGame:input_type -> operator_game.PinTopGameRequest
+	5,  // 5: operator_game.GameCategoryService.GetGameCategoryList:input_type -> operator_game.GetGameCategoryListRequest
+	6,  // 6: operator_game.GameCategoryService.GetGameCategory:input_type -> operator_game.GetGameCategoryRequest
+	7,  // 7: operator_game.GameCategoryService.UpdateGameCategory:input_type -> operator_game.UpdateGameCategoryRequest
+	8,  // 8: operator_game.GameCategoryService.PinTopGameCategory:input_type -> operator_game.PinTopGameCategoryRequest
+	9,  // 9: operator_game.GameProviderService.GetGameProviderList:input_type -> operator_game.GetGameProviderListRequest
+	10, // 10: operator_game.GameProviderService.GetGameProvider:input_type -> operator_game.GetGameProviderRequest
+	11, // 11: operator_game.GameProviderService.UpdateGameProvider:input_type -> operator_game.UpdateGameProviderRequest
+	12, // 12: operator_game.GameProviderService.PinTopGameProvider:input_type -> operator_game.PinTopGameProviderRequest
+	13, // 13: operator_game.GameChannelService.GetGameChannel:input_type -> operator_game.GetGameChannelRequest
+	14, // 14: operator_game.GameChannelService.GetGameChannelList:input_type -> operator_game.GetGameChannelListRequest
+	15, // 15: operator_game.GameChannelService.UpdateGameChannel:input_type -> operator_game.UpdateGameChannelRequest
+	16, // 16: operator_game.GameChannelService.PinTopGameChannel:input_type -> operator_game.PinTopGameChannelRequest
+	17, // 17: operator_game.GameTagService.GetGameTagList:input_type -> operator_game.GetGameTagListRequest
+	18, // 18: operator_game.GameHomepageLayoutService.GetGameHomepageLayoutList:input_type -> operator_game.GetGameHomepageLayoutListRequest
+	19, // 19: operator_game.GameHomepageLayoutService.GetGameHomepageLayout:input_type -> operator_game.GetGameHomepageLayoutRequest
+	20, // 20: operator_game.GameHomepageLayoutService.GetGameHomepageLayoutByCode:input_type -> operator_game.GetGameHomepageLayoutByCodeRequest
+	21, // 21: operator_game.GameHomepageLayoutService.UpdateGameHomepageLayout:input_type -> operator_game.UpdateGameHomepageLayoutRequest
+	22, // 22: operator_game.GameHomepageLayoutService.GetGameCatalogList:input_type -> operator_game.GetGameCatalogRequest
+	23, // 23: operator_game.PublishDataService.SyncPublishedData:input_type -> operator_game.SyncPublishedDataRequest
+	24, // 24: operator_game.PublishDataService.DeleteOperatorData:input_type -> operator_game.DeleteOperatorDataRequest
+	25, // 25: operator_game.GameService.GetGameList:output_type -> operator_game.GetGameListResp
+	26, // 26: operator_game.GameService.GetGame:output_type -> operator_game.GetGameResp
+	27, // 27: operator_game.GameService.UpdateGame:output_type -> operator_game.UpdateGameResp
+	28, // 28: operator_game.GameService.GetFilterOptions:output_type -> operator_game.GetFilterOptionsResp
+	29, // 29: operator_game.GameService.PinTopGame:output_type -> operator_game.PinTopGameResp
+	30, // 30: operator_game.GameCategoryService.GetGameCategoryList:output_type -> operator_game.GetGameCategoryListResp
+	31, // 31: operator_game.GameCategoryService.GetGameCategory:output_type -> operator_game.GetGameCategoryResp
+	32, // 32: operator_game.GameCategoryService.UpdateGameCategory:output_type -> operator_game.UpdateGameCategoryResp
+	33, // 33: operator_game.GameCategoryService.PinTopGameCategory:output_type -> operator_game.PinTopGameCategoryResp
+	34, // 34: operator_game.GameProviderService.GetGameProviderList:output_type -> operator_game.GetGameProviderListResp
+	35, // 35: operator_game.GameProviderService.GetGameProvider:output_type -> operator_game.GetGameProviderResp
+	36, // 36: operator_game.GameProviderService.UpdateGameProvider:output_type -> operator_game.UpdateGameProviderResp
+	37, // 37: operator_game.GameProviderService.PinTopGameProvider:output_type -> operator_game.PinTopGameProviderResp
+	38, // 38: operator_game.GameChannelService.GetGameChannel:output_type -> operator_game.GetGameChannelResp
+	39, // 39: operator_game.GameChannelService.GetGameChannelList:output_type -> operator_game.GetGameChannelListResp
+	40, // 40: operator_game.GameChannelService.UpdateGameChannel:output_type -> operator_game.UpdateGameChannelResp
+	41, // 41: operator_game.GameChannelService.PinTopGameChannel:output_type -> operator_game.PinTopGameChannelResp
+	42, // 42: operator_game.GameTagService.GetGameTagList:output_type -> operator_game.GetGameTagListResp
+	43, // 43: operator_game.GameHomepageLayoutService.GetGameHomepageLayoutList:output_type -> operator_game.GetGameHomepageLayoutListResp
+	44, // 44: operator_game.GameHomepageLayoutService.GetGameHomepageLayout:output_type -> operator_game.GetGameHomepageLayoutResp
+	45, // 45: operator_game.GameHomepageLayoutService.GetGameHomepageLayoutByCode:output_type -> operator_game.GetGameHomepageLayoutByCodeResp
+	46, // 46: operator_game.GameHomepageLayoutService.UpdateGameHomepageLayout:output_type -> operator_game.UpdateGameHomepageLayoutResp
+	47, // 47: operator_game.GameHomepageLayoutService.GetGameCatalogList:output_type -> operator_game.GetGameCatalogResp
+	48, // 48: operator_game.PublishDataService.SyncPublishedData:output_type -> operator_game.SyncPublishedDataResp
+	49, // 49: operator_game.PublishDataService.DeleteOperatorData:output_type -> operator_game.DeleteOperatorDataResponse
+	25, // [25:50] is the sub-list for method output_type
+	0,  // [0:25] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -144,10 +179,9 @@ func file_operator_game_proto_init() {
 	file_op_game_category_proto_init()
 	file_op_game_provider_proto_init()
 	file_op_game_channel_proto_init()
+	file_op_game_tag_proto_init()
+	file_op_game_homepage_layout_proto_init()
 	file_op_published_data_proto_init()
-	file_op_game_order_proto_init()
-	file_op_game_deposit_proto_init()
-	file_op_game_withdraw_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
@@ -156,7 +190,7 @@ func file_operator_game_proto_init() {
 			NumEnums:      0,
 			NumMessages:   0,
 			NumExtensions: 0,
-			NumServices:   8,
+			NumServices:   7,
 		},
 		GoTypes:           file_operator_game_proto_goTypes,
 		DependencyIndexes: file_operator_game_proto_depIdxs,

@@ -1,3 +1,4 @@
+// 本文件负责服务探活的 RPC 业务逻辑。
 package logic
 
 import (
@@ -15,6 +16,7 @@ type PingLogic struct {
 	logx.Logger
 }
 
+// NewPingLogic 创建当前请求的探活逻辑。
 func NewPingLogic(ctx context.Context, svcCtx *svc.ServiceContext) *PingLogic {
 	return &PingLogic{
 		ctx:    ctx,
@@ -23,6 +25,7 @@ func NewPingLogic(ctx context.Context, svcCtx *svc.ServiceContext) *PingLogic {
 	}
 }
 
+// Ping 处理 Log Center RPC 探活请求。
 func (l *PingLogic) Ping(_ *logcenter.Empty) (*logcenter.Empty, error) {
 	return &logcenter.Empty{}, nil
 }

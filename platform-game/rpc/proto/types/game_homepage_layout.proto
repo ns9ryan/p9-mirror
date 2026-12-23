@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package platform_game;
+
+option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
+
+// ExclusiveProviderSetting 独享厂商设置
+message ExclusiveProviderSetting {
+    string image = 1;  // 图片
+    string category_code = 2;  // 分类编码
+    string provider_code = 3;  // 厠商编码
+    string channel_code = 4;  // 渠道编码
+    string game_code = 5;  // 游戏编码
+    bool status = 6;  // 是否启用
+}
+
+// SectionConfig 版面配置
+message SectionConfig {
+    bool double_display = 1;                           // 双列展示设置
+    ExclusiveProviderSetting exclusive_provider = 2;  // 独享厂商设置
+}
+
+// SectionGame 版面中的游戏
+message SectionGame {
+    string game_code = 1;  // 游戏编码
+    int64 sort_no = 2;  // 排序号
+}
+
+// SectionActivity 版面中的活动
+message SectionActivity {
+    string activity_id = 1;  // 活动ID
+    int64 sort_no = 2;  // 排序号
+}
+
+// Section 首页版面组件
+message Section {
+    string section_code = 1;  // 版面编码
+    string component_type = 2;  // 组件类型
+    map<string, string> name_i18n = 3;  // 版面名称多语言
+    string logo = 4;  // logo图片
+    int64 sort_no = 5;  // 排序号
+    int32 status = 6;  // 版面状态
+    repeated SectionConfig config = 7;  // 版面配置列表
+    repeated SectionGame games = 8;  // 版面游戏列表
+    repeated SectionActivity activities = 9;  // 版面活动列表
+}
+
+// GameHomepageLayoutInfo 游戏首页版面信息
+message GameHomepageLayoutInfo {
+    int64 id = 1;  // 版面配ID
+    string code = 2;  // 版面编码
+    int32 status = 3;  // 版面配置状态(1=启用, 2=禁用)
+    repeated Section sections = 4;  // 版面组件列表
+    string user_code = 5;  // 操作员代码
+    string user_name = 6;  // 操作员名称
+    int64 created_at = 7;  // 创建时间戳
+    int64 updated_at = 8;  // 更新时间戳
+}
+
+// GetGameHomepageLayoutListRequest 获取游戏首页版面列表请求
+message GetGameHomepageLayoutListRequest {
+    int32 page = 1;  // 页码
+    int32 page_size = 2;  // 每页大小
+    string code = 3;  // 版面编码过滤
+    int32 status = 4;  // 版面状态过滤
+}
+
+// GetGameHomepageLayoutListResp 游戏首页版面列表响应
+message GetGameHomepageLayoutListResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    repeated GameHomepageLayoutInfo items = 3;  // 首页版面配置列表
+    int64 total = 4;  // 总数
+    int32 page = 5;  // 当前页码
+    int32 page_size = 6;  // 每页大小
+}
+
+// GetGameHomepageLayoutRequest 获取单个游戏首页版面请求
+message GetGameHomepageLayoutRequest {
+    int64 id = 1;  // 版面配ID
+}
+
+// GetGameHomepageLayoutResp 获取单个游戏首页版面响应
+message GetGameHomepageLayoutResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    GameHomepageLayoutInfo data = 3;  // 首页版面配置信息
+}
+
+// UpdateGameHomepageLayoutRequest 更新游戏首页版面请求
+message UpdateGameHomepageLayoutRequest {
+    int64 id = 1;  // 版面配ID
+    repeated Section sections = 2;  // 版面组件列表
+    int32 status = 3;  // 版面状态
+}
+
+// UpdateGameHomepageLayoutResp 更新游戏首页版面响应
+message UpdateGameHomepageLayoutResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    GameHomepageLayoutInfo data = 3;  // 更新后的首页版面配置信息
+}

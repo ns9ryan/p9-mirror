@@ -1,0 +1,18 @@
+syntax = "v1"
+
+info (
+	title:   "Member H5 API"
+	desc:    "P9 会员 H5 HTTP 接口"
+	author:  "p9"
+	version: "1.0.0"
+)
+
+// 公共接口
+import (
+	"public/ping.api"
+	"public/game_homepage_layout.api"
+	"public/i18n.api"
+)
+
+// 会员接口
+import "member/register.api"

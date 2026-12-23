@@ -40,6 +40,10 @@ func (l *GetGameListLogic) GetGameList(in *platformgame.GetGameListRequest) (*pl
 
 	page, pageSize := utils.HandlePage(int64(in.Page), int64(in.PageSize))
 	offset := (page - 1) * pageSize
+	providerCode := in.ProviderCode
+	categoryCode := in.CategoryCode
+	channelCode := in.ChannelCode
+	tagIDList := in.TagIdList
 
 	games, total, err := l.svcCtx.DAOManager.Game.GetGameList(
 		l.ctx,
@@ -47,9 +51,10 @@ func (l *GetGameListLogic) GetGameList(in *platformgame.GetGameListRequest) (*pl
 		in.GetName(),
 		in.GetStatus(),
 		in.GetGameCode(),
-		int64(in.GetProviderId()),
-		int64(in.GetCategoryId()),
-		int64(in.GetChannelId()),
+		providerCode,
+		categoryCode,
+		channelCode,
+		tagIDList,
 		offset,
 		pageSize,
 	)

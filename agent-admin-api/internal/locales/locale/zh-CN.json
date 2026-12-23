@@ -1,4 +1,11 @@
 {
+  "member": {
+    "emailAlreadyBound": "该邮箱已被其他会员绑定，请更换邮箱",
+    "phoneAlreadyBound": "该手机号已被其他会员绑定，请更换手机号",
+    "contactBindingCodeInvalid": "验证码无效、已过期或与本次修改不匹配",
+    "contactBindingCodeTooFrequent": "验证码请求过于频繁，请稍后重试",
+    "contactBindingCodeSendFailed": "验证码发送失败"
+  },
   "common": {
     "success": "成功",
     "invalid_request": "请求参数格式错误",

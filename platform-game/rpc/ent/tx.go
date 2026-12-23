@@ -12,30 +12,24 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
-	// Currency is the client for interacting with the Currency builders.
-	Currency *CurrencyClient
 	// Game is the client for interacting with the Game builders.
 	Game *GameClient
 	// GameCategory is the client for interacting with the GameCategory builders.
 	GameCategory *GameCategoryClient
 	// GameChannel is the client for interacting with the GameChannel builders.
 	GameChannel *GameChannelClient
-	// GameCurrency is the client for interacting with the GameCurrency builders.
-	GameCurrency *GameCurrencyClient
+	// GameHomepageLayout is the client for interacting with the GameHomepageLayout builders.
+	GameHomepageLayout *GameHomepageLayoutClient
 	// GameProvider is the client for interacting with the GameProvider builders.
 	GameProvider *GameProviderClient
 	// GameSyncCheckpoint is the client for interacting with the GameSyncCheckpoint builders.
 	GameSyncCheckpoint *GameSyncCheckpointClient
-	// Operator is the client for interacting with the Operator builders.
-	Operator *OperatorClient
-	// OperatorGame is the client for interacting with the OperatorGame builders.
-	OperatorGame *OperatorGameClient
-	// OperatorGameCategory is the client for interacting with the OperatorGameCategory builders.
-	OperatorGameCategory *OperatorGameCategoryClient
-	// OperatorGameChannel is the client for interacting with the OperatorGameChannel builders.
-	OperatorGameChannel *OperatorGameChannelClient
-	// OperatorGameProvider is the client for interacting with the OperatorGameProvider builders.
-	OperatorGameProvider *OperatorGameProviderClient
+	// GameTag is the client for interacting with the GameTag builders.
+	GameTag *GameTagClient
+	// GameTagRelation is the client for interacting with the GameTagRelation builders.
+	GameTagRelation *GameTagRelationClient
+	// OperatorGameAllocation is the client for interacting with the OperatorGameAllocation builders.
+	OperatorGameAllocation *OperatorGameAllocationClient
 
 	// lazily loaded.
 	client     *Client
@@ -167,18 +161,15 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
-	tx.Currency = NewCurrencyClient(tx.config)
 	tx.Game = NewGameClient(tx.config)
 	tx.GameCategory = NewGameCategoryClient(tx.config)
 	tx.GameChannel = NewGameChannelClient(tx.config)
-	tx.GameCurrency = NewGameCurrencyClient(tx.config)
+	tx.GameHomepageLayout = NewGameHomepageLayoutClient(tx.config)
 	tx.GameProvider = NewGameProviderClient(tx.config)
 	tx.GameSyncCheckpoint = NewGameSyncCheckpointClient(tx.config)
-	tx.Operator = NewOperatorClient(tx.config)
-	tx.OperatorGame = NewOperatorGameClient(tx.config)
-	tx.OperatorGameCategory = NewOperatorGameCategoryClient(tx.config)
-	tx.OperatorGameChannel = NewOperatorGameChannelClient(tx.config)
-	tx.OperatorGameProvider = NewOperatorGameProviderClient(tx.config)
+	tx.GameTag = NewGameTagClient(tx.config)
+	tx.GameTagRelation = NewGameTagRelationClient(tx.config)
+	tx.OperatorGameAllocation = NewOperatorGameAllocationClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.
@@ -188,7 +179,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: Currency.QueryXXX(), the query will be executed
+// applies a query, for example: Game.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

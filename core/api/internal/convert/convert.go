@@ -231,6 +231,21 @@ func ApiListReq(in *types.ApiListReq) *coreclient.ApiListReq {
 	}
 }
 
+// 菜单绑定接口预览转换为API响应，Description 为 api 组译文
+func MenuAPIItems(ctx context.Context, code string, in []*coreclient.MenuAPIItem) []types.MenuAPIItem {
+	out := make([]types.MenuAPIItem, 0, len(in))
+	for _, it := range in {
+		if it == nil {
+			continue
+		}
+		out = append(out, types.MenuAPIItem{
+			Path: it.Path, Method: it.Method,
+			Description: i18n.TG(ctx, code, i18n.GroupAPI, it.Description),
+		})
+	}
+	return out
+}
+
 // API授权项列表转换为API响应
 func ApiAuthItems(in []*coreclient.ApiAuthItem) []types.ApiAuthItem {
 	out := make([]types.ApiAuthItem, 0, len(in))

@@ -8,7 +8,7 @@ Etcd:
 
 DorisDatabaseConf:
   Host:     127.0.0.1       # 数据库地址
-  Port:     9031            # 数据库端口
+  Port:     9030            # 数据库端口
   DBName:   ns9_statistics  # 数据库名称
   Username: root            # 数据库用户名
   Password: ""            # 数据库密码

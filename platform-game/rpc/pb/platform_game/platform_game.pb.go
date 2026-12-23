@@ -24,226 +24,250 @@ var File_platform_game_proto protoreflect.FileDescriptor
 
 const file_platform_game_proto_rawDesc = "" +
 	"\n" +
-	"\x13platform_game.proto\x12\rplatform_game\x1a\x10types/game.proto\x1a\x19types/game_category.proto\x1a\x19types/game_provider.proto\x1a\x18types/game_channel.proto\x1a\x19types/game_currency.proto\x1a types/game_sync_checkpoint.proto\x1a\x10types/sync.proto\x1a\"types/operator_game_category.proto\x1a!types/operator_game_channel.proto\x1a\"types/operator_game_provider.proto\x1a\x19types/operator_game.proto\x1a$types/operator_game_allocation.proto\x1a\x1etypes/published_category.proto\x1a\x1atypes/published_game.proto\x1a\x1etypes/published_provider.proto\x1a\x1dtypes/published_channel.proto2\xe1\x02\n" +
+	"\x13platform_game.proto\x12\rplatform_game\x1a\x10types/game.proto\x1a\x19types/game_category.proto\x1a\x19types/game_provider.proto\x1a\x18types/game_channel.proto\x1a types/game_sync_checkpoint.proto\x1a\x10types/sync.proto\x1a types/game_homepage_layout.proto\x1a$types/operator_game_allocation.proto\x1a(types/operator_resource_allocation.proto\x1a\x1etypes/published_category.proto\x1a\x1atypes/published_game.proto\x1a\x1etypes/published_provider.proto\x1a\x1dtypes/published_channel.proto\x1a%types/published_homepage_layout.proto\x1a\x14types/game_tag.proto\x1a\x19types/published_tag.proto2\x91\x04\n" +
 	"\vGameService\x12P\n" +
 	"\vGetGameList\x12!.platform_game.GetGameListRequest\x1a\x1e.platform_game.GetGameListResp\x12D\n" +
 	"\aGetGame\x12\x1d.platform_game.GetGameRequest\x1a\x1a.platform_game.GetGameResp\x12M\n" +
 	"\n" +
 	"UpdateGame\x12 .platform_game.UpdateGameRequest\x1a\x1d.platform_game.UpdateGameResp\x12k\n" +
-	"\x14GetPublishedGameList\x12*.platform_game.GetPublishedGameListRequest\x1a'.platform_game.GetPublishedGameListResp2\xca\x03\n" +
+	"\x14GetPublishedGameList\x12*.platform_game.GetPublishedGameListRequest\x1a'.platform_game.GetPublishedGameListResp\x12_\n" +
+	"\x10GetFilterOptions\x12&.platform_game.GetFilterOptionsRequest\x1a#.platform_game.GetFilterOptionsResp\x12M\n" +
+	"\n" +
+	"PinTopGame\x12 .platform_game.PinTopGameRequest\x1a\x1d.platform_game.PinTopGameResp2\xb1\x04\n" +
 	"\x13GameCategoryService\x12h\n" +
 	"\x13GetGameCategoryList\x12).platform_game.GetGameCategoryListRequest\x1a&.platform_game.GetGameCategoryListResp\x12\\\n" +
 	"\x0fGetGameCategory\x12%.platform_game.GetGameCategoryRequest\x1a\".platform_game.GetGameCategoryResp\x12e\n" +
 	"\x12UpdateGameCategory\x12(.platform_game.UpdateGameCategoryRequest\x1a%.platform_game.UpdateGameCategoryResp\x12\x83\x01\n" +
-	"\x1cGetPublishedGameCategoryList\x122.platform_game.GetPublishedGameCategoryListRequest\x1a/.platform_game.GetPublishedGameCategoryListResp2\xca\x03\n" +
+	"\x1cGetPublishedGameCategoryList\x122.platform_game.GetPublishedGameCategoryListRequest\x1a/.platform_game.GetPublishedGameCategoryListResp\x12e\n" +
+	"\x12PinTopGameCategory\x12(.platform_game.PinTopGameCategoryRequest\x1a%.platform_game.PinTopGameCategoryResp2\xb1\x04\n" +
 	"\x13GameProviderService\x12h\n" +
 	"\x13GetGameProviderList\x12).platform_game.GetGameProviderListRequest\x1a&.platform_game.GetGameProviderListResp\x12\\\n" +
 	"\x0fGetGameProvider\x12%.platform_game.GetGameProviderRequest\x1a\".platform_game.GetGameProviderResp\x12e\n" +
 	"\x12UpdateGameProvider\x12(.platform_game.UpdateGameProviderRequest\x1a%.platform_game.UpdateGameProviderResp\x12\x83\x01\n" +
-	"\x1cGetPublishedGameProviderList\x122.platform_game.GetPublishedGameProviderListRequest\x1a/.platform_game.GetPublishedGameProviderListResp2\xbd\x03\n" +
+	"\x1cGetPublishedGameProviderList\x122.platform_game.GetPublishedGameProviderListRequest\x1a/.platform_game.GetPublishedGameProviderListResp\x12e\n" +
+	"\x12PinTopGameProvider\x12(.platform_game.PinTopGameProviderRequest\x1a%.platform_game.PinTopGameProviderResp2\xa1\x04\n" +
 	"\x12GameChannelService\x12Y\n" +
 	"\x0eGetGameChannel\x12$.platform_game.GetGameChannelRequest\x1a!.platform_game.GetGameChannelResp\x12e\n" +
 	"\x12GetGameChannelList\x12(.platform_game.GetGameChannelListRequest\x1a%.platform_game.GetGameChannelListResp\x12b\n" +
 	"\x11UpdateGameChannel\x12'.platform_game.UpdateGameChannelRequest\x1a$.platform_game.UpdateGameChannelResp\x12\x80\x01\n" +
-	"\x1bGetPublishedGameChannelList\x121.platform_game.GetPublishedGameChannelListRequest\x1a..platform_game.GetPublishedGameChannelListResp2\xc4\x02\n" +
-	"\x13GameCurrencyService\x12h\n" +
-	"\x13GetGameCurrencyList\x12).platform_game.GetGameCurrencyListRequest\x1a&.platform_game.GetGameCurrencyListResp\x12\\\n" +
-	"\x0fGetGameCurrency\x12%.platform_game.GetGameCurrencyRequest\x1a\".platform_game.GetGameCurrencyResp\x12e\n" +
-	"\x12UpdateGameCurrency\x12(.platform_game.UpdateGameCurrencyRequest\x1a%.platform_game.UpdateGameCurrencyResp2\xe2\x02\n" +
+	"\x1bGetPublishedGameChannelList\x121.platform_game.GetPublishedGameChannelListRequest\x1a..platform_game.GetPublishedGameChannelListResp\x12b\n" +
+	"\x11PinTopGameChannel\x12'.platform_game.PinTopGameChannelRequest\x1a$.platform_game.PinTopGameChannelResp2\x87\x02\n" +
 	"\x19GameSyncCheckpointService\x12n\n" +
 	"\x15GetGameSyncCheckpoint\x12+.platform_game.GetGameSyncCheckpointRequest\x1a(.platform_game.GetGameSyncCheckpointResp\x12z\n" +
-	"\x19GetGameSyncCheckpointList\x12/.platform_game.GetGameSyncCheckpointListRequest\x1a,.platform_game.GetGameSyncCheckpointListResp\x12Y\n" +
-	"\x0eGetI18nNameMap\x12$.platform_game.GetI18nNameMapRequest\x1a!.platform_game.GetI18nNameMapResp2\xfa\x01\n" +
+	"\x19GetGameSyncCheckpointList\x12/.platform_game.GetGameSyncCheckpointListRequest\x1a,.platform_game.GetGameSyncCheckpointListResp2\xa5\x01\n" +
 	"\vSyncService\x12P\n" +
 	"\vSyncPreview\x12!.platform_game.SyncPreviewRequest\x1a\x1e.platform_game.SyncPreviewResp\x12D\n" +
-	"\aSyncRun\x12\x1d.platform_game.SyncRunRequest\x1a\x1a.platform_game.SyncRunResp\x12S\n" +
-	"\fExecuteV2Sql\x12\".platform_game.ExecuteV2SqlRequest\x1a\x1f.platform_game.ExecuteV2SqlResp2\xd9\x03\n" +
-	"\x1bOperatorGameCategoryService\x12\x80\x01\n" +
-	"\x1bGetOperatorGameCategoryList\x121.platform_game.GetOperatorGameCategoryListRequest\x1a..platform_game.GetOperatorGameCategoryListResp\x12\x9e\x01\n" +
-	"%BatchUpdateOperatorGameCategoryStatus\x12;.platform_game.BatchUpdateOperatorGameCategoryStatusRequest\x1a8.platform_game.BatchUpdateOperatorGameCategoryStatusResp\x12\x95\x01\n" +
-	"\"SaveOperatorGameCategoryAllocation\x128.platform_game.SaveOperatorGameCategoryAllocationRequest\x1a5.platform_game.SaveOperatorGameCategoryAllocationResp2\xce\x03\n" +
-	"\x1aOperatorGameChannelService\x12}\n" +
-	"\x1aGetOperatorGameChannelList\x120.platform_game.GetOperatorGameChannelListRequest\x1a-.platform_game.GetOperatorGameChannelListResp\x12\x9b\x01\n" +
-	"$BatchUpdateOperatorGameChannelStatus\x12:.platform_game.BatchUpdateOperatorGameChannelStatusRequest\x1a7.platform_game.BatchUpdateOperatorGameChannelStatusResp\x12\x92\x01\n" +
-	"!SaveOperatorGameChannelAllocation\x127.platform_game.SaveOperatorGameChannelAllocationRequest\x1a4.platform_game.SaveOperatorGameChannelAllocationResp2\xd9\x03\n" +
-	"\x1bOperatorGameProviderService\x12\x80\x01\n" +
-	"\x1bGetOperatorGameProviderList\x121.platform_game.GetOperatorGameProviderListRequest\x1a..platform_game.GetOperatorGameProviderListResp\x12\x9e\x01\n" +
-	"%BatchUpdateOperatorGameProviderStatus\x12;.platform_game.BatchUpdateOperatorGameProviderStatusRequest\x1a8.platform_game.BatchUpdateOperatorGameProviderStatusResp\x12\x95\x01\n" +
-	"\"SaveOperatorGameProviderAllocation\x128.platform_game.SaveOperatorGameProviderAllocationRequest\x1a5.platform_game.SaveOperatorGameProviderAllocationResp2\x87\x03\n" +
-	"\x13OperatorGameService\x12h\n" +
-	"\x13GetOperatorGameList\x12).platform_game.GetOperatorGameListRequest\x1a&.platform_game.GetOperatorGameListResp\x12\x86\x01\n" +
-	"\x1dBatchUpdateOperatorGameStatus\x123.platform_game.BatchUpdateOperatorGameStatusRequest\x1a0.platform_game.BatchUpdateOperatorGameStatusResp\x12}\n" +
-	"\x1aSaveOperatorGameAllocation\x120.platform_game.SaveOperatorGameAllocationRequest\x1a-.platform_game.SaveOperatorGameAllocationResp2\x9c\x03\n" +
+	"\aSyncRun\x12\x1d.platform_game.SyncRunRequest\x1a\x1a.platform_game.SyncRunResp2\xd9\a\n" +
 	"\x1dOperatorGameAllocationService\x12\x86\x01\n" +
 	"\x1dGetOperatorGameAllocationList\x123.platform_game.GetOperatorGameAllocationListRequest\x1a0.platform_game.GetOperatorGameAllocationListResp\x12\x8a\x01\n" +
 	"\x1dPublishOperatorGameAllocation\x123.platform_game.PublishOperatorGameAllocationRequest\x1a4.platform_game.PublishOperatorGameAllocationResponse\x12e\n" +
-	"\x12DeleteOperatorGame\x12(.platform_game.DeleteOperatorGameRequest\x1a%.platform_game.DeleteOperatorGameRespB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
+	"\x12DeleteOperatorGame\x12(.platform_game.DeleteOperatorGameRequest\x1a%.platform_game.DeleteOperatorGameResp\x12~\n" +
+	"!GetOperatorResourceAllocationList\x12-.platform_game.GetOperatorResourceListRequest\x1a*.platform_game.GetOperatorResourceListResp\x12\x9c\x01\n" +
+	"+BatchUpdateOperatorResourceAllocationStatus\x127.platform_game.BatchUpdateOperatorResourceStatusRequest\x1a4.platform_game.BatchUpdateOperatorResourceStatusResp\x12\x89\x01\n" +
+	"\x1eSaveOperatorResourceAllocation\x124.platform_game.SaveOperatorResourceAllocationRequest\x1a1.platform_game.SaveOperatorResourceAllocationResp\x12\x8f\x01\n" +
+	" InitializeGameResourceAllocation\x126.platform_game.InitializeGameResourceAllocationRequest\x1a3.platform_game.InitializeGameResourceAllocationResp2\x98\x04\n" +
+	"\x19GameHomepageLayoutService\x12z\n" +
+	"\x19GetGameHomepageLayoutList\x12/.platform_game.GetGameHomepageLayoutListRequest\x1a,.platform_game.GetGameHomepageLayoutListResp\x12n\n" +
+	"\x15GetGameHomepageLayout\x12+.platform_game.GetGameHomepageLayoutRequest\x1a(.platform_game.GetGameHomepageLayoutResp\x12w\n" +
+	"\x18UpdateGameHomepageLayout\x12..platform_game.UpdateGameHomepageLayoutRequest\x1a+.platform_game.UpdateGameHomepageLayoutResp\x12\x95\x01\n" +
+	"\"GetPublishedGameHomepageLayoutList\x128.platform_game.GetPublishedGameHomepageLayoutListRequest\x1a5.platform_game.GetPublishedGameHomepageLayoutListResp2\xee\x06\n" +
+	"\x0eGameTagService\x12Y\n" +
+	"\x0eGetGameTagList\x12$.platform_game.GetGameTagListRequest\x1a!.platform_game.GetGameTagListResp\x12M\n" +
+	"\n" +
+	"GetGameTag\x12 .platform_game.GetGameTagRequest\x1a\x1d.platform_game.GetGameTagResp\x12V\n" +
+	"\rCreateGameTag\x12#.platform_game.CreateGameTagRequest\x1a .platform_game.CreateGameTagResp\x12V\n" +
+	"\rUpdateGameTag\x12#.platform_game.UpdateGameTagRequest\x1a .platform_game.UpdateGameTagResp\x12V\n" +
+	"\rDeleteGameTag\x12#.platform_game.DeleteGameTagRequest\x1a .platform_game.DeleteGameTagResp\x12w\n" +
+	"\x18GetGameTagRelationDetail\x12..platform_game.GetGameTagRelationDetailRequest\x1a+.platform_game.GetGameTagRelationDetailResp\x12t\n" +
+	"\x17GetPublishedGameTagList\x12-.platform_game.GetPublishedGameTagListRequest\x1a*.platform_game.GetPublishedGameTagListResp\x12c\n" +
+	"\x10AutoMatchGameTag\x12&.platform_game.AutoMatchGameTagRequest\x1a'.platform_game.AutoMatchGameTagResponse\x12V\n" +
+	"\rPinTopGameTag\x12#.platform_game.PinTopGameTagRequest\x1a .platform_game.PinTopGameTagRespB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
 
 var file_platform_game_proto_goTypes = []any{
-	(*GetGameListRequest)(nil),                           // 0: platform_game.GetGameListRequest
-	(*GetGameRequest)(nil),                               // 1: platform_game.GetGameRequest
-	(*UpdateGameRequest)(nil),                            // 2: platform_game.UpdateGameRequest
-	(*GetPublishedGameListRequest)(nil),                  // 3: platform_game.GetPublishedGameListRequest
-	(*GetGameCategoryListRequest)(nil),                   // 4: platform_game.GetGameCategoryListRequest
-	(*GetGameCategoryRequest)(nil),                       // 5: platform_game.GetGameCategoryRequest
-	(*UpdateGameCategoryRequest)(nil),                    // 6: platform_game.UpdateGameCategoryRequest
-	(*GetPublishedGameCategoryListRequest)(nil),          // 7: platform_game.GetPublishedGameCategoryListRequest
-	(*GetGameProviderListRequest)(nil),                   // 8: platform_game.GetGameProviderListRequest
-	(*GetGameProviderRequest)(nil),                       // 9: platform_game.GetGameProviderRequest
-	(*UpdateGameProviderRequest)(nil),                    // 10: platform_game.UpdateGameProviderRequest
-	(*GetPublishedGameProviderListRequest)(nil),          // 11: platform_game.GetPublishedGameProviderListRequest
-	(*GetGameChannelRequest)(nil),                        // 12: platform_game.GetGameChannelRequest
-	(*GetGameChannelListRequest)(nil),                    // 13: platform_game.GetGameChannelListRequest
-	(*UpdateGameChannelRequest)(nil),                     // 14: platform_game.UpdateGameChannelRequest
-	(*GetPublishedGameChannelListRequest)(nil),           // 15: platform_game.GetPublishedGameChannelListRequest
-	(*GetGameCurrencyListRequest)(nil),                   // 16: platform_game.GetGameCurrencyListRequest
-	(*GetGameCurrencyRequest)(nil),                       // 17: platform_game.GetGameCurrencyRequest
-	(*UpdateGameCurrencyRequest)(nil),                    // 18: platform_game.UpdateGameCurrencyRequest
-	(*GetGameSyncCheckpointRequest)(nil),                 // 19: platform_game.GetGameSyncCheckpointRequest
-	(*GetGameSyncCheckpointListRequest)(nil),             // 20: platform_game.GetGameSyncCheckpointListRequest
-	(*GetI18NNameMapRequest)(nil),                        // 21: platform_game.GetI18nNameMapRequest
-	(*SyncPreviewRequest)(nil),                           // 22: platform_game.SyncPreviewRequest
-	(*SyncRunRequest)(nil),                               // 23: platform_game.SyncRunRequest
-	(*ExecuteV2SqlRequest)(nil),                          // 24: platform_game.ExecuteV2SqlRequest
-	(*GetOperatorGameCategoryListRequest)(nil),           // 25: platform_game.GetOperatorGameCategoryListRequest
-	(*BatchUpdateOperatorGameCategoryStatusRequest)(nil), // 26: platform_game.BatchUpdateOperatorGameCategoryStatusRequest
-	(*SaveOperatorGameCategoryAllocationRequest)(nil),    // 27: platform_game.SaveOperatorGameCategoryAllocationRequest
-	(*GetOperatorGameChannelListRequest)(nil),            // 28: platform_game.GetOperatorGameChannelListRequest
-	(*BatchUpdateOperatorGameChannelStatusRequest)(nil),  // 29: platform_game.BatchUpdateOperatorGameChannelStatusRequest
-	(*SaveOperatorGameChannelAllocationRequest)(nil),     // 30: platform_game.SaveOperatorGameChannelAllocationRequest
-	(*GetOperatorGameProviderListRequest)(nil),           // 31: platform_game.GetOperatorGameProviderListRequest
-	(*BatchUpdateOperatorGameProviderStatusRequest)(nil), // 32: platform_game.BatchUpdateOperatorGameProviderStatusRequest
-	(*SaveOperatorGameProviderAllocationRequest)(nil),    // 33: platform_game.SaveOperatorGameProviderAllocationRequest
-	(*GetOperatorGameListRequest)(nil),                   // 34: platform_game.GetOperatorGameListRequest
-	(*BatchUpdateOperatorGameStatusRequest)(nil),         // 35: platform_game.BatchUpdateOperatorGameStatusRequest
-	(*SaveOperatorGameAllocationRequest)(nil),            // 36: platform_game.SaveOperatorGameAllocationRequest
-	(*GetOperatorGameAllocationListRequest)(nil),         // 37: platform_game.GetOperatorGameAllocationListRequest
-	(*PublishOperatorGameAllocationRequest)(nil),         // 38: platform_game.PublishOperatorGameAllocationRequest
-	(*DeleteOperatorGameRequest)(nil),                    // 39: platform_game.DeleteOperatorGameRequest
-	(*GetGameListResp)(nil),                              // 40: platform_game.GetGameListResp
-	(*GetGameResp)(nil),                                  // 41: platform_game.GetGameResp
-	(*UpdateGameResp)(nil),                               // 42: platform_game.UpdateGameResp
-	(*GetPublishedGameListResp)(nil),                     // 43: platform_game.GetPublishedGameListResp
-	(*GetGameCategoryListResp)(nil),                      // 44: platform_game.GetGameCategoryListResp
-	(*GetGameCategoryResp)(nil),                          // 45: platform_game.GetGameCategoryResp
-	(*UpdateGameCategoryResp)(nil),                       // 46: platform_game.UpdateGameCategoryResp
-	(*GetPublishedGameCategoryListResp)(nil),             // 47: platform_game.GetPublishedGameCategoryListResp
-	(*GetGameProviderListResp)(nil),                      // 48: platform_game.GetGameProviderListResp
-	(*GetGameProviderResp)(nil),                          // 49: platform_game.GetGameProviderResp
-	(*UpdateGameProviderResp)(nil),                       // 50: platform_game.UpdateGameProviderResp
-	(*GetPublishedGameProviderListResp)(nil),             // 51: platform_game.GetPublishedGameProviderListResp
-	(*GetGameChannelResp)(nil),                           // 52: platform_game.GetGameChannelResp
-	(*GetGameChannelListResp)(nil),                       // 53: platform_game.GetGameChannelListResp
-	(*UpdateGameChannelResp)(nil),                        // 54: platform_game.UpdateGameChannelResp
-	(*GetPublishedGameChannelListResp)(nil),              // 55: platform_game.GetPublishedGameChannelListResp
-	(*GetGameCurrencyListResp)(nil),                      // 56: platform_game.GetGameCurrencyListResp
-	(*GetGameCurrencyResp)(nil),                          // 57: platform_game.GetGameCurrencyResp
-	(*UpdateGameCurrencyResp)(nil),                       // 58: platform_game.UpdateGameCurrencyResp
-	(*GetGameSyncCheckpointResp)(nil),                    // 59: platform_game.GetGameSyncCheckpointResp
-	(*GetGameSyncCheckpointListResp)(nil),                // 60: platform_game.GetGameSyncCheckpointListResp
-	(*GetI18NNameMapResp)(nil),                           // 61: platform_game.GetI18nNameMapResp
-	(*SyncPreviewResp)(nil),                              // 62: platform_game.SyncPreviewResp
-	(*SyncRunResp)(nil),                                  // 63: platform_game.SyncRunResp
-	(*ExecuteV2SqlResp)(nil),                             // 64: platform_game.ExecuteV2SqlResp
-	(*GetOperatorGameCategoryListResp)(nil),              // 65: platform_game.GetOperatorGameCategoryListResp
-	(*BatchUpdateOperatorGameCategoryStatusResp)(nil),    // 66: platform_game.BatchUpdateOperatorGameCategoryStatusResp
-	(*SaveOperatorGameCategoryAllocationResp)(nil),       // 67: platform_game.SaveOperatorGameCategoryAllocationResp
-	(*GetOperatorGameChannelListResp)(nil),               // 68: platform_game.GetOperatorGameChannelListResp
-	(*BatchUpdateOperatorGameChannelStatusResp)(nil),     // 69: platform_game.BatchUpdateOperatorGameChannelStatusResp
-	(*SaveOperatorGameChannelAllocationResp)(nil),        // 70: platform_game.SaveOperatorGameChannelAllocationResp
-	(*GetOperatorGameProviderListResp)(nil),              // 71: platform_game.GetOperatorGameProviderListResp
-	(*BatchUpdateOperatorGameProviderStatusResp)(nil),    // 72: platform_game.BatchUpdateOperatorGameProviderStatusResp
-	(*SaveOperatorGameProviderAllocationResp)(nil),       // 73: platform_game.SaveOperatorGameProviderAllocationResp
-	(*GetOperatorGameListResp)(nil),                      // 74: platform_game.GetOperatorGameListResp
-	(*BatchUpdateOperatorGameStatusResp)(nil),            // 75: platform_game.BatchUpdateOperatorGameStatusResp
-	(*SaveOperatorGameAllocationResp)(nil),               // 76: platform_game.SaveOperatorGameAllocationResp
-	(*GetOperatorGameAllocationListResp)(nil),            // 77: platform_game.GetOperatorGameAllocationListResp
-	(*PublishOperatorGameAllocationResponse)(nil),        // 78: platform_game.PublishOperatorGameAllocationResponse
-	(*DeleteOperatorGameResp)(nil),                       // 79: platform_game.DeleteOperatorGameResp
+	(*GetGameListRequest)(nil),                        // 0: platform_game.GetGameListRequest
+	(*GetGameRequest)(nil),                            // 1: platform_game.GetGameRequest
+	(*UpdateGameRequest)(nil),                         // 2: platform_game.UpdateGameRequest
+	(*GetPublishedGameListRequest)(nil),               // 3: platform_game.GetPublishedGameListRequest
+	(*GetFilterOptionsRequest)(nil),                   // 4: platform_game.GetFilterOptionsRequest
+	(*PinTopGameRequest)(nil),                         // 5: platform_game.PinTopGameRequest
+	(*GetGameCategoryListRequest)(nil),                // 6: platform_game.GetGameCategoryListRequest
+	(*GetGameCategoryRequest)(nil),                    // 7: platform_game.GetGameCategoryRequest
+	(*UpdateGameCategoryRequest)(nil),                 // 8: platform_game.UpdateGameCategoryRequest
+	(*GetPublishedGameCategoryListRequest)(nil),       // 9: platform_game.GetPublishedGameCategoryListRequest
+	(*PinTopGameCategoryRequest)(nil),                 // 10: platform_game.PinTopGameCategoryRequest
+	(*GetGameProviderListRequest)(nil),                // 11: platform_game.GetGameProviderListRequest
+	(*GetGameProviderRequest)(nil),                    // 12: platform_game.GetGameProviderRequest
+	(*UpdateGameProviderRequest)(nil),                 // 13: platform_game.UpdateGameProviderRequest
+	(*GetPublishedGameProviderListRequest)(nil),       // 14: platform_game.GetPublishedGameProviderListRequest
+	(*PinTopGameProviderRequest)(nil),                 // 15: platform_game.PinTopGameProviderRequest
+	(*GetGameChannelRequest)(nil),                     // 16: platform_game.GetGameChannelRequest
+	(*GetGameChannelListRequest)(nil),                 // 17: platform_game.GetGameChannelListRequest
+	(*UpdateGameChannelRequest)(nil),                  // 18: platform_game.UpdateGameChannelRequest
+	(*GetPublishedGameChannelListRequest)(nil),        // 19: platform_game.GetPublishedGameChannelListRequest
+	(*PinTopGameChannelRequest)(nil),                  // 20: platform_game.PinTopGameChannelRequest
+	(*GetGameSyncCheckpointRequest)(nil),              // 21: platform_game.GetGameSyncCheckpointRequest
+	(*GetGameSyncCheckpointListRequest)(nil),          // 22: platform_game.GetGameSyncCheckpointListRequest
+	(*SyncPreviewRequest)(nil),                        // 23: platform_game.SyncPreviewRequest
+	(*SyncRunRequest)(nil),                            // 24: platform_game.SyncRunRequest
+	(*GetOperatorGameAllocationListRequest)(nil),      // 25: platform_game.GetOperatorGameAllocationListRequest
+	(*PublishOperatorGameAllocationRequest)(nil),      // 26: platform_game.PublishOperatorGameAllocationRequest
+	(*DeleteOperatorGameRequest)(nil),                 // 27: platform_game.DeleteOperatorGameRequest
+	(*GetOperatorResourceListRequest)(nil),            // 28: platform_game.GetOperatorResourceListRequest
+	(*BatchUpdateOperatorResourceStatusRequest)(nil),  // 29: platform_game.BatchUpdateOperatorResourceStatusRequest
+	(*SaveOperatorResourceAllocationRequest)(nil),     // 30: platform_game.SaveOperatorResourceAllocationRequest
+	(*InitializeGameResourceAllocationRequest)(nil),   // 31: platform_game.InitializeGameResourceAllocationRequest
+	(*GetGameHomepageLayoutListRequest)(nil),          // 32: platform_game.GetGameHomepageLayoutListRequest
+	(*GetGameHomepageLayoutRequest)(nil),              // 33: platform_game.GetGameHomepageLayoutRequest
+	(*UpdateGameHomepageLayoutRequest)(nil),           // 34: platform_game.UpdateGameHomepageLayoutRequest
+	(*GetPublishedGameHomepageLayoutListRequest)(nil), // 35: platform_game.GetPublishedGameHomepageLayoutListRequest
+	(*GetGameTagListRequest)(nil),                     // 36: platform_game.GetGameTagListRequest
+	(*GetGameTagRequest)(nil),                         // 37: platform_game.GetGameTagRequest
+	(*CreateGameTagRequest)(nil),                      // 38: platform_game.CreateGameTagRequest
+	(*UpdateGameTagRequest)(nil),                      // 39: platform_game.UpdateGameTagRequest
+	(*DeleteGameTagRequest)(nil),                      // 40: platform_game.DeleteGameTagRequest
+	(*GetGameTagRelationDetailRequest)(nil),           // 41: platform_game.GetGameTagRelationDetailRequest
+	(*GetPublishedGameTagListRequest)(nil),            // 42: platform_game.GetPublishedGameTagListRequest
+	(*AutoMatchGameTagRequest)(nil),                   // 43: platform_game.AutoMatchGameTagRequest
+	(*PinTopGameTagRequest)(nil),                      // 44: platform_game.PinTopGameTagRequest
+	(*GetGameListResp)(nil),                           // 45: platform_game.GetGameListResp
+	(*GetGameResp)(nil),                               // 46: platform_game.GetGameResp
+	(*UpdateGameResp)(nil),                            // 47: platform_game.UpdateGameResp
+	(*GetPublishedGameListResp)(nil),                  // 48: platform_game.GetPublishedGameListResp
+	(*GetFilterOptionsResp)(nil),                      // 49: platform_game.GetFilterOptionsResp
+	(*PinTopGameResp)(nil),                            // 50: platform_game.PinTopGameResp
+	(*GetGameCategoryListResp)(nil),                   // 51: platform_game.GetGameCategoryListResp
+	(*GetGameCategoryResp)(nil),                       // 52: platform_game.GetGameCategoryResp
+	(*UpdateGameCategoryResp)(nil),                    // 53: platform_game.UpdateGameCategoryResp
+	(*GetPublishedGameCategoryListResp)(nil),          // 54: platform_game.GetPublishedGameCategoryListResp
+	(*PinTopGameCategoryResp)(nil),                    // 55: platform_game.PinTopGameCategoryResp
+	(*GetGameProviderListResp)(nil),                   // 56: platform_game.GetGameProviderListResp
+	(*GetGameProviderResp)(nil),                       // 57: platform_game.GetGameProviderResp
+	(*UpdateGameProviderResp)(nil),                    // 58: platform_game.UpdateGameProviderResp
+	(*GetPublishedGameProviderListResp)(nil),          // 59: platform_game.GetPublishedGameProviderListResp
+	(*PinTopGameProviderResp)(nil),                    // 60: platform_game.PinTopGameProviderResp
+	(*GetGameChannelResp)(nil),                        // 61: platform_game.GetGameChannelResp
+	(*GetGameChannelListResp)(nil),                    // 62: platform_game.GetGameChannelListResp
+	(*UpdateGameChannelResp)(nil),                     // 63: platform_game.UpdateGameChannelResp
+	(*GetPublishedGameChannelListResp)(nil),           // 64: platform_game.GetPublishedGameChannelListResp
+	(*PinTopGameChannelResp)(nil),                     // 65: platform_game.PinTopGameChannelResp
+	(*GetGameSyncCheckpointResp)(nil),                 // 66: platform_game.GetGameSyncCheckpointResp
+	(*GetGameSyncCheckpointListResp)(nil),             // 67: platform_game.GetGameSyncCheckpointListResp
+	(*SyncPreviewResp)(nil),                           // 68: platform_game.SyncPreviewResp
+	(*SyncRunResp)(nil),                               // 69: platform_game.SyncRunResp
+	(*GetOperatorGameAllocationListResp)(nil),         // 70: platform_game.GetOperatorGameAllocationListResp
+	(*PublishOperatorGameAllocationResponse)(nil),     // 71: platform_game.PublishOperatorGameAllocationResponse
+	(*DeleteOperatorGameResp)(nil),                    // 72: platform_game.DeleteOperatorGameResp
+	(*GetOperatorResourceListResp)(nil),               // 73: platform_game.GetOperatorResourceListResp
+	(*BatchUpdateOperatorResourceStatusResp)(nil),     // 74: platform_game.BatchUpdateOperatorResourceStatusResp
+	(*SaveOperatorResourceAllocationResp)(nil),        // 75: platform_game.SaveOperatorResourceAllocationResp
+	(*InitializeGameResourceAllocationResp)(nil),      // 76: platform_game.InitializeGameResourceAllocationResp
+	(*GetGameHomepageLayoutListResp)(nil),             // 77: platform_game.GetGameHomepageLayoutListResp
+	(*GetGameHomepageLayoutResp)(nil),                 // 78: platform_game.GetGameHomepageLayoutResp
+	(*UpdateGameHomepageLayoutResp)(nil),              // 79: platform_game.UpdateGameHomepageLayoutResp
+	(*GetPublishedGameHomepageLayoutListResp)(nil),    // 80: platform_game.GetPublishedGameHomepageLayoutListResp
+	(*GetGameTagListResp)(nil),                        // 81: platform_game.GetGameTagListResp
+	(*GetGameTagResp)(nil),                            // 82: platform_game.GetGameTagResp
+	(*CreateGameTagResp)(nil),                         // 83: platform_game.CreateGameTagResp
+	(*UpdateGameTagResp)(nil),                         // 84: platform_game.UpdateGameTagResp
+	(*DeleteGameTagResp)(nil),                         // 85: platform_game.DeleteGameTagResp
+	(*GetGameTagRelationDetailResp)(nil),              // 86: platform_game.GetGameTagRelationDetailResp
+	(*GetPublishedGameTagListResp)(nil),               // 87: platform_game.GetPublishedGameTagListResp
+	(*AutoMatchGameTagResponse)(nil),                  // 88: platform_game.AutoMatchGameTagResponse
+	(*PinTopGameTagResp)(nil),                         // 89: platform_game.PinTopGameTagResp
 }
 var file_platform_game_proto_depIdxs = []int32{
 	0,  // 0: platform_game.GameService.GetGameList:input_type -> platform_game.GetGameListRequest
 	1,  // 1: platform_game.GameService.GetGame:input_type -> platform_game.GetGameRequest
 	2,  // 2: platform_game.GameService.UpdateGame:input_type -> platform_game.UpdateGameRequest
 	3,  // 3: platform_game.GameService.GetPublishedGameList:input_type -> platform_game.GetPublishedGameListRequest
-	4,  // 4: platform_game.GameCategoryService.GetGameCategoryList:input_type -> platform_game.GetGameCategoryListRequest
-	5,  // 5: platform_game.GameCategoryService.GetGameCategory:input_type -> platform_game.GetGameCategoryRequest
-	6,  // 6: platform_game.GameCategoryService.UpdateGameCategory:input_type -> platform_game.UpdateGameCategoryRequest
-	7,  // 7: platform_game.GameCategoryService.GetPublishedGameCategoryList:input_type -> platform_game.GetPublishedGameCategoryListRequest
-	8,  // 8: platform_game.GameProviderService.GetGameProviderList:input_type -> platform_game.GetGameProviderListRequest
-	9,  // 9: platform_game.GameProviderService.GetGameProvider:input_type -> platform_game.GetGameProviderRequest
-	10, // 10: platform_game.GameProviderService.UpdateGameProvider:input_type -> platform_game.UpdateGameProviderRequest
-	11, // 11: platform_game.GameProviderService.GetPublishedGameProviderList:input_type -> platform_game.GetPublishedGameProviderListRequest
-	12, // 12: platform_game.GameChannelService.GetGameChannel:input_type -> platform_game.GetGameChannelRequest
-	13, // 13: platform_game.GameChannelService.GetGameChannelList:input_type -> platform_game.GetGameChannelListRequest
-	14, // 14: platform_game.GameChannelService.UpdateGameChannel:input_type -> platform_game.UpdateGameChannelRequest
-	15, // 15: platform_game.GameChannelService.GetPublishedGameChannelList:input_type -> platform_game.GetPublishedGameChannelListRequest
-	16, // 16: platform_game.GameCurrencyService.GetGameCurrencyList:input_type -> platform_game.GetGameCurrencyListRequest
-	17, // 17: platform_game.GameCurrencyService.GetGameCurrency:input_type -> platform_game.GetGameCurrencyRequest
-	18, // 18: platform_game.GameCurrencyService.UpdateGameCurrency:input_type -> platform_game.UpdateGameCurrencyRequest
-	19, // 19: platform_game.GameSyncCheckpointService.GetGameSyncCheckpoint:input_type -> platform_game.GetGameSyncCheckpointRequest
-	20, // 20: platform_game.GameSyncCheckpointService.GetGameSyncCheckpointList:input_type -> platform_game.GetGameSyncCheckpointListRequest
-	21, // 21: platform_game.GameSyncCheckpointService.GetI18nNameMap:input_type -> platform_game.GetI18nNameMapRequest
-	22, // 22: platform_game.SyncService.SyncPreview:input_type -> platform_game.SyncPreviewRequest
-	23, // 23: platform_game.SyncService.SyncRun:input_type -> platform_game.SyncRunRequest
-	24, // 24: platform_game.SyncService.ExecuteV2Sql:input_type -> platform_game.ExecuteV2SqlRequest
-	25, // 25: platform_game.OperatorGameCategoryService.GetOperatorGameCategoryList:input_type -> platform_game.GetOperatorGameCategoryListRequest
-	26, // 26: platform_game.OperatorGameCategoryService.BatchUpdateOperatorGameCategoryStatus:input_type -> platform_game.BatchUpdateOperatorGameCategoryStatusRequest
-	27, // 27: platform_game.OperatorGameCategoryService.SaveOperatorGameCategoryAllocation:input_type -> platform_game.SaveOperatorGameCategoryAllocationRequest
-	28, // 28: platform_game.OperatorGameChannelService.GetOperatorGameChannelList:input_type -> platform_game.GetOperatorGameChannelListRequest
-	29, // 29: platform_game.OperatorGameChannelService.BatchUpdateOperatorGameChannelStatus:input_type -> platform_game.BatchUpdateOperatorGameChannelStatusRequest
-	30, // 30: platform_game.OperatorGameChannelService.SaveOperatorGameChannelAllocation:input_type -> platform_game.SaveOperatorGameChannelAllocationRequest
-	31, // 31: platform_game.OperatorGameProviderService.GetOperatorGameProviderList:input_type -> platform_game.GetOperatorGameProviderListRequest
-	32, // 32: platform_game.OperatorGameProviderService.BatchUpdateOperatorGameProviderStatus:input_type -> platform_game.BatchUpdateOperatorGameProviderStatusRequest
-	33, // 33: platform_game.OperatorGameProviderService.SaveOperatorGameProviderAllocation:input_type -> platform_game.SaveOperatorGameProviderAllocationRequest
-	34, // 34: platform_game.OperatorGameService.GetOperatorGameList:input_type -> platform_game.GetOperatorGameListRequest
-	35, // 35: platform_game.OperatorGameService.BatchUpdateOperatorGameStatus:input_type -> platform_game.BatchUpdateOperatorGameStatusRequest
-	36, // 36: platform_game.OperatorGameService.SaveOperatorGameAllocation:input_type -> platform_game.SaveOperatorGameAllocationRequest
-	37, // 37: platform_game.OperatorGameAllocationService.GetOperatorGameAllocationList:input_type -> platform_game.GetOperatorGameAllocationListRequest
-	38, // 38: platform_game.OperatorGameAllocationService.PublishOperatorGameAllocation:input_type -> platform_game.PublishOperatorGameAllocationRequest
-	39, // 39: platform_game.OperatorGameAllocationService.DeleteOperatorGame:input_type -> platform_game.DeleteOperatorGameRequest
-	40, // 40: platform_game.GameService.GetGameList:output_type -> platform_game.GetGameListResp
-	41, // 41: platform_game.GameService.GetGame:output_type -> platform_game.GetGameResp
-	42, // 42: platform_game.GameService.UpdateGame:output_type -> platform_game.UpdateGameResp
-	43, // 43: platform_game.GameService.GetPublishedGameList:output_type -> platform_game.GetPublishedGameListResp
-	44, // 44: platform_game.GameCategoryService.GetGameCategoryList:output_type -> platform_game.GetGameCategoryListResp
-	45, // 45: platform_game.GameCategoryService.GetGameCategory:output_type -> platform_game.GetGameCategoryResp
-	46, // 46: platform_game.GameCategoryService.UpdateGameCategory:output_type -> platform_game.UpdateGameCategoryResp
-	47, // 47: platform_game.GameCategoryService.GetPublishedGameCategoryList:output_type -> platform_game.GetPublishedGameCategoryListResp
-	48, // 48: platform_game.GameProviderService.GetGameProviderList:output_type -> platform_game.GetGameProviderListResp
-	49, // 49: platform_game.GameProviderService.GetGameProvider:output_type -> platform_game.GetGameProviderResp
-	50, // 50: platform_game.GameProviderService.UpdateGameProvider:output_type -> platform_game.UpdateGameProviderResp
-	51, // 51: platform_game.GameProviderService.GetPublishedGameProviderList:output_type -> platform_game.GetPublishedGameProviderListResp
-	52, // 52: platform_game.GameChannelService.GetGameChannel:output_type -> platform_game.GetGameChannelResp
-	53, // 53: platform_game.GameChannelService.GetGameChannelList:output_type -> platform_game.GetGameChannelListResp
-	54, // 54: platform_game.GameChannelService.UpdateGameChannel:output_type -> platform_game.UpdateGameChannelResp
-	55, // 55: platform_game.GameChannelService.GetPublishedGameChannelList:output_type -> platform_game.GetPublishedGameChannelListResp
-	56, // 56: platform_game.GameCurrencyService.GetGameCurrencyList:output_type -> platform_game.GetGameCurrencyListResp
-	57, // 57: platform_game.GameCurrencyService.GetGameCurrency:output_type -> platform_game.GetGameCurrencyResp
-	58, // 58: platform_game.GameCurrencyService.UpdateGameCurrency:output_type -> platform_game.UpdateGameCurrencyResp
-	59, // 59: platform_game.GameSyncCheckpointService.GetGameSyncCheckpoint:output_type -> platform_game.GetGameSyncCheckpointResp
-	60, // 60: platform_game.GameSyncCheckpointService.GetGameSyncCheckpointList:output_type -> platform_game.GetGameSyncCheckpointListResp
-	61, // 61: platform_game.GameSyncCheckpointService.GetI18nNameMap:output_type -> platform_game.GetI18nNameMapResp
-	62, // 62: platform_game.SyncService.SyncPreview:output_type -> platform_game.SyncPreviewResp
-	63, // 63: platform_game.SyncService.SyncRun:output_type -> platform_game.SyncRunResp
-	64, // 64: platform_game.SyncService.ExecuteV2Sql:output_type -> platform_game.ExecuteV2SqlResp
-	65, // 65: platform_game.OperatorGameCategoryService.GetOperatorGameCategoryList:output_type -> platform_game.GetOperatorGameCategoryListResp
-	66, // 66: platform_game.OperatorGameCategoryService.BatchUpdateOperatorGameCategoryStatus:output_type -> platform_game.BatchUpdateOperatorGameCategoryStatusResp
-	67, // 67: platform_game.OperatorGameCategoryService.SaveOperatorGameCategoryAllocation:output_type -> platform_game.SaveOperatorGameCategoryAllocationResp
-	68, // 68: platform_game.OperatorGameChannelService.GetOperatorGameChannelList:output_type -> platform_game.GetOperatorGameChannelListResp
-	69, // 69: platform_game.OperatorGameChannelService.BatchUpdateOperatorGameChannelStatus:output_type -> platform_game.BatchUpdateOperatorGameChannelStatusResp
-	70, // 70: platform_game.OperatorGameChannelService.SaveOperatorGameChannelAllocation:output_type -> platform_game.SaveOperatorGameChannelAllocationResp
-	71, // 71: platform_game.OperatorGameProviderService.GetOperatorGameProviderList:output_type -> platform_game.GetOperatorGameProviderListResp
-	72, // 72: platform_game.OperatorGameProviderService.BatchUpdateOperatorGameProviderStatus:output_type -> platform_game.BatchUpdateOperatorGameProviderStatusResp
-	73, // 73: platform_game.OperatorGameProviderService.SaveOperatorGameProviderAllocation:output_type -> platform_game.SaveOperatorGameProviderAllocationResp
-	74, // 74: platform_game.OperatorGameService.GetOperatorGameList:output_type -> platform_game.GetOperatorGameListResp
-	75, // 75: platform_game.OperatorGameService.BatchUpdateOperatorGameStatus:output_type -> platform_game.BatchUpdateOperatorGameStatusResp
-	76, // 76: platform_game.OperatorGameService.SaveOperatorGameAllocation:output_type -> platform_game.SaveOperatorGameAllocationResp
-	77, // 77: platform_game.OperatorGameAllocationService.GetOperatorGameAllocationList:output_type -> platform_game.GetOperatorGameAllocationListResp
-	78, // 78: platform_game.OperatorGameAllocationService.PublishOperatorGameAllocation:output_type -> platform_game.PublishOperatorGameAllocationResponse
-	79, // 79: platform_game.OperatorGameAllocationService.DeleteOperatorGame:output_type -> platform_game.DeleteOperatorGameResp
-	40, // [40:80] is the sub-list for method output_type
-	0,  // [0:40] is the sub-list for method input_type
+	4,  // 4: platform_game.GameService.GetFilterOptions:input_type -> platform_game.GetFilterOptionsRequest
+	5,  // 5: platform_game.GameService.PinTopGame:input_type -> platform_game.PinTopGameRequest
+	6,  // 6: platform_game.GameCategoryService.GetGameCategoryList:input_type -> platform_game.GetGameCategoryListRequest
+	7,  // 7: platform_game.GameCategoryService.GetGameCategory:input_type -> platform_game.GetGameCategoryRequest
+	8,  // 8: platform_game.GameCategoryService.UpdateGameCategory:input_type -> platform_game.UpdateGameCategoryRequest
+	9,  // 9: platform_game.GameCategoryService.GetPublishedGameCategoryList:input_type -> platform_game.GetPublishedGameCategoryListRequest
+	10, // 10: platform_game.GameCategoryService.PinTopGameCategory:input_type -> platform_game.PinTopGameCategoryRequest
+	11, // 11: platform_game.GameProviderService.GetGameProviderList:input_type -> platform_game.GetGameProviderListRequest
+	12, // 12: platform_game.GameProviderService.GetGameProvider:input_type -> platform_game.GetGameProviderRequest
+	13, // 13: platform_game.GameProviderService.UpdateGameProvider:input_type -> platform_game.UpdateGameProviderRequest
+	14, // 14: platform_game.GameProviderService.GetPublishedGameProviderList:input_type -> platform_game.GetPublishedGameProviderListRequest
+	15, // 15: platform_game.GameProviderService.PinTopGameProvider:input_type -> platform_game.PinTopGameProviderRequest
+	16, // 16: platform_game.GameChannelService.GetGameChannel:input_type -> platform_game.GetGameChannelRequest
+	17, // 17: platform_game.GameChannelService.GetGameChannelList:input_type -> platform_game.GetGameChannelListRequest
+	18, // 18: platform_game.GameChannelService.UpdateGameChannel:input_type -> platform_game.UpdateGameChannelRequest
+	19, // 19: platform_game.GameChannelService.GetPublishedGameChannelList:input_type -> platform_game.GetPublishedGameChannelListRequest
+	20, // 20: platform_game.GameChannelService.PinTopGameChannel:input_type -> platform_game.PinTopGameChannelRequest
+	21, // 21: platform_game.GameSyncCheckpointService.GetGameSyncCheckpoint:input_type -> platform_game.GetGameSyncCheckpointRequest
+	22, // 22: platform_game.GameSyncCheckpointService.GetGameSyncCheckpointList:input_type -> platform_game.GetGameSyncCheckpointListRequest
+	23, // 23: platform_game.SyncService.SyncPreview:input_type -> platform_game.SyncPreviewRequest
+	24, // 24: platform_game.SyncService.SyncRun:input_type -> platform_game.SyncRunRequest
+	25, // 25: platform_game.OperatorGameAllocationService.GetOperatorGameAllocationList:input_type -> platform_game.GetOperatorGameAllocationListRequest
+	26, // 26: platform_game.OperatorGameAllocationService.PublishOperatorGameAllocation:input_type -> platform_game.PublishOperatorGameAllocationRequest
+	27, // 27: platform_game.OperatorGameAllocationService.DeleteOperatorGame:input_type -> platform_game.DeleteOperatorGameRequest
+	28, // 28: platform_game.OperatorGameAllocationService.GetOperatorResourceAllocationList:input_type -> platform_game.GetOperatorResourceListRequest
+	29, // 29: platform_game.OperatorGameAllocationService.BatchUpdateOperatorResourceAllocationStatus:input_type -> platform_game.BatchUpdateOperatorResourceStatusRequest
+	30, // 30: platform_game.OperatorGameAllocationService.SaveOperatorResourceAllocation:input_type -> platform_game.SaveOperatorResourceAllocationRequest
+	31, // 31: platform_game.OperatorGameAllocationService.InitializeGameResourceAllocation:input_type -> platform_game.InitializeGameResourceAllocationRequest
+	32, // 32: platform_game.GameHomepageLayoutService.GetGameHomepageLayoutList:input_type -> platform_game.GetGameHomepageLayoutListRequest
+	33, // 33: platform_game.GameHomepageLayoutService.GetGameHomepageLayout:input_type -> platform_game.GetGameHomepageLayoutRequest
+	34, // 34: platform_game.GameHomepageLayoutService.UpdateGameHomepageLayout:input_type -> platform_game.UpdateGameHomepageLayoutRequest
+	35, // 35: platform_game.GameHomepageLayoutService.GetPublishedGameHomepageLayoutList:input_type -> platform_game.GetPublishedGameHomepageLayoutListRequest
+	36, // 36: platform_game.GameTagService.GetGameTagList:input_type -> platform_game.GetGameTagListRequest
+	37, // 37: platform_game.GameTagService.GetGameTag:input_type -> platform_game.GetGameTagRequest
+	38, // 38: platform_game.GameTagService.CreateGameTag:input_type -> platform_game.CreateGameTagRequest
+	39, // 39: platform_game.GameTagService.UpdateGameTag:input_type -> platform_game.UpdateGameTagRequest
+	40, // 40: platform_game.GameTagService.DeleteGameTag:input_type -> platform_game.DeleteGameTagRequest
+	41, // 41: platform_game.GameTagService.GetGameTagRelationDetail:input_type -> platform_game.GetGameTagRelationDetailRequest
+	42, // 42: platform_game.GameTagService.GetPublishedGameTagList:input_type -> platform_game.GetPublishedGameTagListRequest
+	43, // 43: platform_game.GameTagService.AutoMatchGameTag:input_type -> platform_game.AutoMatchGameTagRequest
+	44, // 44: platform_game.GameTagService.PinTopGameTag:input_type -> platform_game.PinTopGameTagRequest
+	45, // 45: platform_game.GameService.GetGameList:output_type -> platform_game.GetGameListResp
+	46, // 46: platform_game.GameService.GetGame:output_type -> platform_game.GetGameResp
+	47, // 47: platform_game.GameService.UpdateGame:output_type -> platform_game.UpdateGameResp
+	48, // 48: platform_game.GameService.GetPublishedGameList:output_type -> platform_game.GetPublishedGameListResp
+	49, // 49: platform_game.GameService.GetFilterOptions:output_type -> platform_game.GetFilterOptionsResp
+	50, // 50: platform_game.GameService.PinTopGame:output_type -> platform_game.PinTopGameResp
+	51, // 51: platform_game.GameCategoryService.GetGameCategoryList:output_type -> platform_game.GetGameCategoryListResp
+	52, // 52: platform_game.GameCategoryService.GetGameCategory:output_type -> platform_game.GetGameCategoryResp
+	53, // 53: platform_game.GameCategoryService.UpdateGameCategory:output_type -> platform_game.UpdateGameCategoryResp
+	54, // 54: platform_game.GameCategoryService.GetPublishedGameCategoryList:output_type -> platform_game.GetPublishedGameCategoryListResp
+	55, // 55: platform_game.GameCategoryService.PinTopGameCategory:output_type -> platform_game.PinTopGameCategoryResp
+	56, // 56: platform_game.GameProviderService.GetGameProviderList:output_type -> platform_game.GetGameProviderListResp
+	57, // 57: platform_game.GameProviderService.GetGameProvider:output_type -> platform_game.GetGameProviderResp
+	58, // 58: platform_game.GameProviderService.UpdateGameProvider:output_type -> platform_game.UpdateGameProviderResp
+	59, // 59: platform_game.GameProviderService.GetPublishedGameProviderList:output_type -> platform_game.GetPublishedGameProviderListResp
+	60, // 60: platform_game.GameProviderService.PinTopGameProvider:output_type -> platform_game.PinTopGameProviderResp
+	61, // 61: platform_game.GameChannelService.GetGameChannel:output_type -> platform_game.GetGameChannelResp
+	62, // 62: platform_game.GameChannelService.GetGameChannelList:output_type -> platform_game.GetGameChannelListResp
+	63, // 63: platform_game.GameChannelService.UpdateGameChannel:output_type -> platform_game.UpdateGameChannelResp
+	64, // 64: platform_game.GameChannelService.GetPublishedGameChannelList:output_type -> platform_game.GetPublishedGameChannelListResp
+	65, // 65: platform_game.GameChannelService.PinTopGameChannel:output_type -> platform_game.PinTopGameChannelResp
+	66, // 66: platform_game.GameSyncCheckpointService.GetGameSyncCheckpoint:output_type -> platform_game.GetGameSyncCheckpointResp
+	67, // 67: platform_game.GameSyncCheckpointService.GetGameSyncCheckpointList:output_type -> platform_game.GetGameSyncCheckpointListResp
+	68, // 68: platform_game.SyncService.SyncPreview:output_type -> platform_game.SyncPreviewResp
+	69, // 69: platform_game.SyncService.SyncRun:output_type -> platform_game.SyncRunResp
+	70, // 70: platform_game.OperatorGameAllocationService.GetOperatorGameAllocationList:output_type -> platform_game.GetOperatorGameAllocationListResp
+	71, // 71: platform_game.OperatorGameAllocationService.PublishOperatorGameAllocation:output_type -> platform_game.PublishOperatorGameAllocationResponse
+	72, // 72: platform_game.OperatorGameAllocationService.DeleteOperatorGame:output_type -> platform_game.DeleteOperatorGameResp
+	73, // 73: platform_game.OperatorGameAllocationService.GetOperatorResourceAllocationList:output_type -> platform_game.GetOperatorResourceListResp
+	74, // 74: platform_game.OperatorGameAllocationService.BatchUpdateOperatorResourceAllocationStatus:output_type -> platform_game.BatchUpdateOperatorResourceStatusResp
+	75, // 75: platform_game.OperatorGameAllocationService.SaveOperatorResourceAllocation:output_type -> platform_game.SaveOperatorResourceAllocationResp
+	76, // 76: platform_game.OperatorGameAllocationService.InitializeGameResourceAllocation:output_type -> platform_game.InitializeGameResourceAllocationResp
+	77, // 77: platform_game.GameHomepageLayoutService.GetGameHomepageLayoutList:output_type -> platform_game.GetGameHomepageLayoutListResp
+	78, // 78: platform_game.GameHomepageLayoutService.GetGameHomepageLayout:output_type -> platform_game.GetGameHomepageLayoutResp
+	79, // 79: platform_game.GameHomepageLayoutService.UpdateGameHomepageLayout:output_type -> platform_game.UpdateGameHomepageLayoutResp
+	80, // 80: platform_game.GameHomepageLayoutService.GetPublishedGameHomepageLayoutList:output_type -> platform_game.GetPublishedGameHomepageLayoutListResp
+	81, // 81: platform_game.GameTagService.GetGameTagList:output_type -> platform_game.GetGameTagListResp
+	82, // 82: platform_game.GameTagService.GetGameTag:output_type -> platform_game.GetGameTagResp
+	83, // 83: platform_game.GameTagService.CreateGameTag:output_type -> platform_game.CreateGameTagResp
+	84, // 84: platform_game.GameTagService.UpdateGameTag:output_type -> platform_game.UpdateGameTagResp
+	85, // 85: platform_game.GameTagService.DeleteGameTag:output_type -> platform_game.DeleteGameTagResp
+	86, // 86: platform_game.GameTagService.GetGameTagRelationDetail:output_type -> platform_game.GetGameTagRelationDetailResp
+	87, // 87: platform_game.GameTagService.GetPublishedGameTagList:output_type -> platform_game.GetPublishedGameTagListResp
+	88, // 88: platform_game.GameTagService.AutoMatchGameTag:output_type -> platform_game.AutoMatchGameTagResponse
+	89, // 89: platform_game.GameTagService.PinTopGameTag:output_type -> platform_game.PinTopGameTagResp
+	45, // [45:90] is the sub-list for method output_type
+	0,  // [0:45] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -258,18 +282,18 @@ func file_platform_game_proto_init() {
 	file_types_game_category_proto_init()
 	file_types_game_provider_proto_init()
 	file_types_game_channel_proto_init()
-	file_types_game_currency_proto_init()
 	file_types_game_sync_checkpoint_proto_init()
 	file_types_sync_proto_init()
-	file_types_operator_game_category_proto_init()
-	file_types_operator_game_channel_proto_init()
-	file_types_operator_game_provider_proto_init()
-	file_types_operator_game_proto_init()
+	file_types_game_homepage_layout_proto_init()
 	file_types_operator_game_allocation_proto_init()
+	file_types_operator_resource_allocation_proto_init()
 	file_types_published_category_proto_init()
 	file_types_published_game_proto_init()
 	file_types_published_provider_proto_init()
 	file_types_published_channel_proto_init()
+	file_types_published_homepage_layout_proto_init()
+	file_types_game_tag_proto_init()
+	file_types_published_tag_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
@@ -278,7 +302,7 @@ func file_platform_game_proto_init() {
 			NumEnums:      0,
 			NumMessages:   0,
 			NumExtensions: 0,
-			NumServices:   12,
+			NumServices:   9,
 		},
 		GoTypes:           file_platform_game_proto_goTypes,
 		DependencyIndexes: file_platform_game_proto_depIdxs,

@@ -126,8 +126,8 @@ oss:
 	if err != nil || name != "public" || bucket != "images" {
 		t.Fatalf("empty scene: %s %s %v", name, bucket, err)
 	}
-	if _, _, err := s.Upload.ResolveScene("kyc"); err == nil {
-		t.Fatal("unknown scene should fail")
+	if scene, bucket, err := s.Upload.ResolveScene("kyc"); err != nil || scene != "kyc" || bucket != "images" {
+		t.Fatalf("unknown valid scene should use default bucket: %s %s %v", scene, bucket, err)
 	}
 	if _, _, err := s.Upload.ResolveScene("images"); err == nil {
 		t.Fatal("bucket name should fail")
@@ -166,6 +166,10 @@ oss:
 	}
 	if _, _, err := s.Upload.ResolveScene("oss-bucket-private"); err == nil {
 		t.Fatal("hyphenated bucket as scene should fail")
+	}
+	scene, bucket, err := s.Upload.ResolveScene("custom-scene")
+	if err != nil || scene != "custom-scene" || bucket != "images" {
+		t.Fatalf("hyphenated valid scene should use default bucket: %s %s %v", scene, bucket, err)
 	}
 }
 
@@ -310,8 +314,8 @@ func TestLoadFromFile(t *testing.T) {
 	if _, bucket, err := as.Upload.ResolveScene("public"); err != nil || bucket != "oss-bucket" {
 		t.Fatalf("public: %s %v", bucket, err)
 	}
-	if _, _, err := as.Upload.ResolveScene("idcard"); err == nil {
-		t.Fatal("unlisted scene should fail")
+	if scene, bucket, err := as.Upload.ResolveScene("idcard"); err != nil || scene != "idcard" || bucket != "oss-bucket" {
+		t.Fatalf("unlisted valid scene should use default bucket: %s %s %v", scene, bucket, err)
 	}
 }
 

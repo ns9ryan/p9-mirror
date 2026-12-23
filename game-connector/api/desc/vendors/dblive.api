@@ -1,0 +1,60 @@
+syntax = "v1"
+
+// DBLive (OB live casino) wallet callbacks. DBLive posts JSON to eight bare paths (no prefix):
+// /getBalance, /getBatchBalance, /betConfirm, /betCancel, /gamePayout, /activityPayout, /playerbetting, /activityRebate.
+// The body is an envelope {merchantCode, transferNo, params, signature, timestamp} where "params" is the business
+// payload as a JSON string. signature = upper-case hex md5(params + wallet_md5_key); it is also the idempotency key of
+// the call (a call seen again with the same signature gets the first answer back). Player names carry the lower-case
+// merchant code as a prefix, which is stripped to find the platform account.
+// Answers are HTTP 200 {"code":200,"message":"Success","data":"<json string>","signature":"<md5 of data + key>"} on success.
+// Failures are {"code":<n>,"message":".."}: 90000 bad body (HTTP 200), 8000 bad signature (200), 1000 no such player
+// (400, or 200 for getBalance), 1002 insufficient balance (400), 2003 parent transaction not found (400), 99999 other
+// error (500).
+type (
+	DbliveReq {
+		MerchantCode string `json:"merchantCode,optional"`
+		TransferNo   int64  `json:"transferNo,optional"`
+		Params       string `json:"params,optional"`
+		Signature    string `json:"signature,optional"`
+		Timestamp    int64  `json:"timestamp,optional"`
+	}
+)
+
+@server (
+	group:      dblive
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "One player's balance"
+	@handler GetBalance
+	post /getBalance (DbliveReq)
+
+	@doc "Several players' balances"
+	@handler GetBatchBalance
+	post /getBatchBalance (DbliveReq)
+
+	@doc "Bets of a round: one order per bet"
+	@handler BetConfirm
+	post /betConfirm (DbliveReq)
+
+	@doc "Cancel the bets of a round"
+	@handler BetCancel
+	post /betCancel (DbliveReq)
+
+	@doc "Pay out the bets of a round"
+	@handler GamePayout
+	post /gamePayout (DbliveReq)
+
+	@doc "Activity and tip money, in or out"
+	@handler ActivityPayout
+	post /activityPayout (DbliveReq)
+
+	@doc "Betting push: only answers with the merchant code"
+	@handler PlayerBetting
+	post /playerbetting (DbliveReq)
+
+	@doc "Rebate activity credit"
+	@handler ActivityRebate
+	post /activityRebate (DbliveReq)
+}

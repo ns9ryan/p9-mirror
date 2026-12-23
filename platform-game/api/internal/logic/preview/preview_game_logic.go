@@ -6,6 +6,7 @@ package preview
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"oa.98ent.com/p9/platform-game/api/internal/constant"
 	"oa.98ent.com/p9/platform-game/api/internal/svc"
@@ -45,7 +46,12 @@ func (l *PreviewGameLogic) PreviewGame(req *types.SyncPreviewReq) (resp *types.S
 	}
 
 	client := l.svcCtx.GameGrpcClient.GetSyncServiceClient()
-	grpcResp, err := client.SyncPreview(l.ctx, grpcReq)
+
+	// 为 SyncPreview 创建单独的 context，设置 60 秒超时
+	syncCtx, cancel := context.WithTimeout(l.ctx, 60*time.Second)
+	defer cancel()
+
+	grpcResp, err := client.SyncPreview(syncCtx, grpcReq)
 	if err != nil {
 		l.Errorf("[API PreviewGame] gRPC call failed: %v", err)
 		return nil, err

@@ -3,10 +3,7 @@ package gameservicelogic
 import (
 	"context"
 
-	"oa.98ent.com/p9/common/ctxdata"
-	"oa.98ent.com/p9/operator-game/rpc/internal/dao"
 	"oa.98ent.com/p9/operator-game/rpc/internal/svc"
-	"oa.98ent.com/p9/operator-game/rpc/internal/utils"
 	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -36,39 +33,7 @@ func (l *GetGameListLogic) GetGameList(in *operator_game.GetGameListRequest) (*o
 		}, nil
 	}
 
-	page, pageSize := utils.HandlePage(int64(in.Page), int64(in.PageSize))
-	offset := (page - 1) * pageSize
-
-	opts := []dao.GameListOption{
-		dao.WithGameOffset(offset),
-		dao.WithGameLimit(pageSize),
-	}
-
-	// 从上下文获取 OperatorCode
-	operatorCode := ctxdata.OperatorCodeFromCtx(l.ctx)
-	if operatorCode != "" {
-		opts = append(opts, dao.WithGameOpCode(operatorCode))
-	}
-
-	if in.GameCode != "" {
-		opts = append(opts, dao.WithGameCode(in.GameCode))
-	}
-	if in.Name != "" {
-		opts = append(opts, dao.WithGameName(in.Name))
-	}
-	if in.CategoryCode != "" {
-		opts = append(opts, dao.WithGameCategoryCode(in.CategoryCode))
-	}
-	if in.ProviderCode != "" {
-		opts = append(opts, dao.WithGameProviderCode(in.ProviderCode))
-	}
-	if in.ChannelCode != "" {
-		opts = append(opts, dao.WithGameChannelCode(in.ChannelCode))
-	}
-	if in.Status > 0 {
-		opts = append(opts, dao.WithGameStatus(int64(in.Status)))
-	}
-	games, err := l.svcCtx.DAOManager.Game.GetGameList(l.ctx, opts...)
+	games, err := l.svcCtx.DAOManager.Game.GetGameList(l.ctx, in)
 	if err != nil {
 		l.Errorf("[RPC GetGameList] query failed: %v", err)
 		return &operator_game.GetGameListResp{
@@ -77,7 +42,7 @@ func (l *GetGameListLogic) GetGameList(in *operator_game.GetGameListRequest) (*o
 		}, nil
 	}
 
-	total, err := l.svcCtx.DAOManager.Game.CountGameList(l.ctx, opts...)
+	total, err := l.svcCtx.DAOManager.Game.CountGameList(l.ctx, in)
 	if err != nil {
 		l.Errorf("[RPC GetGameList] count failed: %v", err)
 		return &operator_game.GetGameListResp{
@@ -86,23 +51,49 @@ func (l *GetGameListLogic) GetGameList(in *operator_game.GetGameListRequest) (*o
 		}, nil
 	}
 
+	categoryInfoCache := make(map[string]*operator_game.GameCategoryCodeInfo)
+	providerNameCache := make(map[string]string)
+	channelNameCache := make(map[string]string)
+
 	var items []*operator_game.GameInfo
 	for _, g := range games {
-		// 查询对应currency
-		currencyCodeList := make([]string, 0)
-		for _, c := range g.CurrencyList {
-			currencyCodeList = append(currencyCodeList, c.Code)
+		categoryCodeInfo, categoryCached := categoryInfoCache[g.CategoryCode]
+		if !categoryCached {
+			categoryCodeInfo = l.svcCtx.DAOManager.GameCategory.GetCategoryCodeInfo(l.ctx, g.CategoryCode)
+			categoryInfoCache[g.CategoryCode] = categoryCodeInfo
 		}
+
+		providerName, providerCached := providerNameCache[g.ProviderCode]
+		if !providerCached {
+			provider, _ := l.svcCtx.DAOManager.GameProvider.GetGameProviderByCode(l.ctx, g.ProviderCode)
+			if provider != nil {
+				providerName = provider.Name
+			}
+			providerNameCache[g.ProviderCode] = providerName
+		}
+
+		channelName, channelCached := channelNameCache[g.ChannelCode]
+		if !channelCached {
+			channel, _ := l.svcCtx.DAOManager.GameChannel.GetGameChannelByCode(l.ctx, g.ChannelCode)
+			if channel != nil {
+				channelName = channel.Name
+			}
+			channelNameCache[g.ChannelCode] = channelName
+		}
+
 		items = append(items, &operator_game.GameInfo{
 			Id:               g.ID,
-			SourceId:         g.SourceID,
 			GameCode:         g.GameCode,
 			Name:             g.Name,
 			Status:           int32(g.Status),
 			CategoryCode:     g.CategoryCode,
 			ProviderCode:     g.ProviderCode,
 			ChannelCode:      g.ChannelCode,
-			CurrencyCodeList: currencyCodeList,
+			CategoryCodeInfo: categoryCodeInfo,
+			ProviderName:     providerName,
+			ChannelName:      channelName,
+			CurrencyCodeList: g.CurrencyList,
+			TagList:          g.TagList,
 			ProviderKey:      g.ProviderKey,
 			ImageUrl:         g.ImageURL,
 			SortNo:           g.SortNo,
@@ -110,6 +101,8 @@ func (l *GetGameListLogic) GetGameList(in *operator_game.GetGameListRequest) (*o
 			SupportsRedirect: g.SupportsRedirect,
 			CreatedAt:        g.CreatedAt.UnixMilli(),
 			UpdatedAt:        g.UpdatedAt.UnixMilli(),
+			UserCode:         g.UserCode,
+			UserName:         g.UserName,
 		})
 	}
 
@@ -118,7 +111,7 @@ func (l *GetGameListLogic) GetGameList(in *operator_game.GetGameListRequest) (*o
 		Message:  "ok",
 		Items:    items,
 		Total:    int64(total),
-		Page:     int32(page),
-		PageSize: int32(pageSize),
+		Page:     int32(in.Page),
+		PageSize: int32(in.PageSize),
 	}, nil
 }

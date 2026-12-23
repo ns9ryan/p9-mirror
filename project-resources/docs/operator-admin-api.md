@@ -50,6 +50,9 @@
     - [GET /agent/op-logs](#get-agentop-logs)
   - [会员管理](#会员管理)
     - [GET /member/search/code](#get-membersearchcode)
+  - [签到活动](#签到活动)
+    - [GET /activity/checkin/records](#get-activitycheckinrecords)
+    - [POST /activity/checkin](#post-activitycheckin)
   - [代理人工存款订单](#代理人工存款订单)
     - [POST /finance/deposit-order/add](#post-agentdeposit-orderadd)
     - [POST /finance/deposit-order/list](#post-agentdeposit-orderlist)
@@ -1831,12 +1834,117 @@ GET /member/search/code?keyword=user001&limit=10
 
 ---
 
+## 签到活动
+
+签到活动接口经 `Jwt + ActionLog + Authority` 中间件保护，需 catalog 中「签到活动」分组（`api.group.activityCheckin`）对应的 API 权限。
+
+### GET /activity/checkin/records
+
+分页查询会员签到历史记录。时间筛选为 Unix 秒时间戳（`start_at` / `end_at`），对应 `signed_at` 字段（带时区的签到时间）。
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `member_id` | query | 否 | int64 | 会员 ID；不传查全部会员 |
+| `start_at` | query | 否 | int64 | 开始时间 Unix 秒（可选，含本秒）；按 `signed_at` 过滤 |
+| `end_at` | query | 否 | int64 | 结束时间 Unix 秒（可选，含本秒）；按 `signed_at` 过滤，服务端内部自动加 1 秒作排他上界 |
+| `page` | query | 是 | int64 | 页码，从 1 开始 |
+| `page_size` | query | 是 | int64 | 每页数量，1～100 |
+
+```http
+GET /activity/checkin/records?member_id=1001&page=1&page_size=20&start_at=1764547200&end_at=1764633600
+Authorization: Bearer <access_token>
+```
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `total` | int64 | 符合条件的总数 |
+| `list[].id` | int64 | 签到记录 ID |
+| `list[].member_id` | int64 | 会员 ID |
+| `list[].member_code` | string | 会员编码，12 位数字 |
+| `list[].username` | string | 会员登录账号（CRM 批量补充；查不到时为空字符串） |
+| `list[].calendar_day` | string | 签到日标识，`YYYY-MM-DD` |
+| `list[].cycle_round` | int32 | 第几个循环周期，从 1 开始 |
+| `list[].day_of_cycle` | int32 | 本次签到是周期内第几天 |
+| `list[].consecutive_streak` | int32 | 连续签到天数（累计模式下为窗口期内累计天数） |
+| `list[].signed_at` | int64 | 签到精确时间，Unix 秒，带时区（timestamptz）；用于 `start_at`/`end_at` 时间范围过滤 |
+| `list[].created_at` | int64 | 记录创建时间，Unix 秒 |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 2,
+    "list": [
+      {
+        "id": 1,
+        "member_id": 1001,
+        "member_code": "200010000001",
+        "username": "user001",
+        "calendar_day": "2026-12-07",
+        "cycle_round": 1,
+        "day_of_cycle": 5,
+        "consecutive_streak": 5,
+        "signed_at": 1764547215,
+        "created_at": 1764547215
+      }
+    ]
+  }
+}
+```
+
+---
+
+### POST /activity/checkin
+
+管理员代会员执行今日签到。
+
+- 若会员不存在返回 `member.notFound`
+- 若今日已签到，返回 `success = false`，HTTP 状态码仍为 200，前端不应弹出错误
+- 签到周期已结束返回 `activity.checkinCycleEnd`；条件未满足返回 `activity.checkinConditionNotMet`
+
+**请求**
+
+| 字段 | 位置 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- | --- |
+| `member_id` | json | 是 | int64 | 会员 ID，须 > 0 |
+
+```json
+{ "member_id": 1001 }
+```
+
+**响应**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `success` | bool | 是否签到成功；`false` 表示今日已签到，非业务错误 |
+| `day_of_cycle` | int32 | 本次签到是周期内第几天 |
+| `cycle_round` | int32 | 当前第几个循环周期 |
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "success": true,
+    "day_of_cycle": 5,
+    "cycle_round": 1
+  }
+}
+```
+
+---
+
 ## 二、Catalog 注册
 
 服务启动时调用分站 Core `RegisterCatalog`（i18n code=`operator`），注册：
 
-- 菜单：看板、代理管理（列表 / 树 / 配置 / 等级 / 申请）及按钮权限（含 `agent:op-log:list`）
-- API：上表全部 path（`ServiceName=operator-admin-api`，含 `GET /agent/op-logs`）
-- 多语言：`menu` / `api` / `front` / `error` 组词条（含 `agent.opAction.*`、`agent.opResult.*`）
+- 菜单：看板、代理管理（列表 / 树 / 配置 / 等级 / 申请）及按钮权限（含 `agent:op-log:list`）；优惠中心下「签到活动 / 签到记录」（`menu.route.activityCheckin` / `menu.route.activityCheckinRecordList`）
+- API：上表全部 path（`ServiceName=operator-admin-api`，含 `GET /agent/op-logs`、`GET /activity/checkin/records`、`POST /activity/checkin`）
+- 多语言：`menu` / `api` / `front` / `error` 组词条（含 `agent.opAction.*`、`agent.opResult.*`、`activity.checkin*`、`activity.type.14` 签到）
 
 菜单与 API 按 `name`、method+path upsert；超管角色自动补授权。详见 [core-api.md](./core-api.md) 「菜单 / API 自动迁移」。

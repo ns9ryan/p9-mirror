@@ -1,0 +1,364 @@
+syntax = "v1"
+
+info (
+	title:   "member manage api"
+	desc:    "会员管理"
+	author:  "p9"
+	version: "v1"
+)
+
+// ==================== 创建会员 ====================
+
+type CreateMemberReq {
+	// 会员登录账号，4-20位
+	Account string `json:"account" validate:"required,min=4,max=20"`
+	// 初始密码，8-32位
+	Password string `json:"password" validate:"required,min=8,max=32"`
+	// 昵称，不填时使用账号
+	Nickname string `json:"nickname,optional"`
+	// 运营备注，最多200个字符
+	Remark string `json:"remark,optional"`
+}
+
+type CreateMemberResp {
+	// 会员 ID
+	Id int64 `json:"id"`
+	// 12 位会员对外编号
+	Code string `json:"code"`
+	// 会员全局唯一标识
+	MemberGlobalId string `json:"member_global_id"`
+}
+
+type CheckMemberAccountReq {
+	// 待检查的会员登录账号，4-20位
+	Account string `form:"account" validate:"required,min=4,max=20"`
+}
+
+type CheckMemberAccountResp {
+	// true=账号已被占用，false=账号可用
+	Exists bool `json:"exists"`
+}
+
+// ==================== 会员列表 ====================
+
+type ListMembersReq {
+	// 页码，从 1 起
+	Page int32 `json:"page,optional" validate:"gte=0"`
+	// 每页条数，默认 20
+	PageSize int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	// 搜索关键字：匹配账号/编号/昵称
+	Keyword string `json:"keyword,optional"`
+	// 账号状态：0不限 1正常 2冻结 3禁用
+	Status int64 `json:"status,optional" validate:"oneof=0 1 2 3"`
+	// 所属代理 ID，不填则查当前代理下所有
+	AgentId int64 `json:"agent_id,optional" validate:"gte=0"`
+	// 时间类型：0不筛 1注册时间 2最后登录
+	TimeType int32 `json:"time_type,optional" validate:"oneof=0 1 2"`
+	// 时间起始，Unix 毫秒
+	TimeStart int64 `json:"time_start,optional" validate:"gte=0"`
+	// 时间结束，Unix 毫秒
+	TimeEnd int64 `json:"time_end,optional" validate:"gte=0"`
+	// 仅查禁止投注
+	BettingDisabled bool `json:"betting_disabled,optional"`
+	// 仅查未绑定手机
+	NoPhone bool `json:"no_phone,optional"`
+	// 仅查未绑定邮箱
+	NoEmail bool `json:"no_email,optional"`
+	// 仅查有成功充值
+	Deposited bool `json:"deposited,optional"`
+	// 仅查无成功充值
+	NotDeposited bool `json:"not_deposited,optional"`
+}
+
+type MemberListItem {
+	// 会员 ID
+	Id int64 `json:"id"`
+	// 12 位会员编号
+	Code string `json:"code"`
+	// 登录账号
+	Account string `json:"account"`
+	// 昵称
+	Nickname string `json:"nickname"`
+	// 所属代理 ID
+	AgentId int64 `json:"agent_id"`
+	// 所属代理账号
+	AgentAccount string `json:"agent_account"`
+	// 会员状态：1正常 2冻结 3禁用
+	Status int64 `json:"status"`
+	// 是否禁止发言
+	ChatDisabled bool `json:"chat_disabled"`
+	// 是否禁止投注
+	BettingDisabled bool `json:"betting_disabled"`
+	// 是否禁止提款
+	WithdrawalDisabled bool `json:"withdrawal_disabled"`
+	// 注册方式
+	RegisterMethod string `json:"register_method"`
+	// 注册渠道
+	RegisterChannel string `json:"register_channel"`
+	// 注册时间，Unix 毫秒
+	CreatedAt int64 `json:"created_at"`
+	// 最后登录时间，Unix 毫秒
+	LastLoginAt int64 `json:"last_login_at,optional"`
+	// 最后登录 IP
+	LastLoginIp string `json:"last_login_ip,optional"`
+	// 已脱敏手机号
+	Phone string `json:"phone,optional"`
+	// 已脱敏邮箱
+	Email string `json:"email,optional"`
+	// 运营备注
+	Remark string `json:"remark,optional"`
+}
+
+type ListMembersResp {
+	List  []MemberListItem `json:"list"`
+	Total int64            `json:"total"`
+}
+
+// ==================== 会员详情 ====================
+
+type GetMemberDetailReq {
+	// 会员 ID
+	Id int64 `form:"id" validate:"required,gt=0"`
+}
+
+type MemberDetailResp {
+	// 会员 ID
+	Id int64 `json:"id"`
+	// 12 位会员编号
+	Code string `json:"code"`
+	// 登录账号
+	Account string `json:"account,optional"`
+	// 昵称
+	Nickname string `json:"nickname"`
+	// 所属代理 ID
+	AgentId int64 `json:"agent_id"`
+	// 所属代理账号
+	AgentAccount string `json:"agent_account"`
+	// 所属代理线路编码
+	AgentLineCode string `json:"agent_line_code"`
+	// 会员状态：1正常 2冻结 3禁用
+	Status int64 `json:"status"`
+	// 是否禁止发言
+	ChatDisabled bool `json:"chat_disabled"`
+	// 是否禁止投注
+	BettingDisabled bool `json:"betting_disabled"`
+	// 是否禁止提款
+	WithdrawalDisabled bool `json:"withdrawal_disabled"`
+	// 注册方式
+	RegisterMethod string `json:"register_method"`
+	// 注册渠道
+	RegisterChannel string `json:"register_channel"`
+	// 注册时间，Unix 毫秒
+	CreatedAt int64 `json:"created_at"`
+	// 注册 IP
+	RegisterIp string `json:"register_ip,optional"`
+	// 注册设备码
+	RegisterDeviceCode string `json:"register_device_code,optional"`
+	// 注册域名
+	RegisterDomain string `json:"register_domain,optional"`
+	// 最后登录时间，Unix 毫秒
+	LastLoginAt int64 `json:"last_login_at,optional"`
+	// 最后登录 IP
+	LastLoginIp string `json:"last_login_ip,optional"`
+	// 邀请人会员 ID
+	InviterMemberId int64 `json:"inviter_member_id,optional"`
+	// 运营备注
+	Remark string `json:"remark,optional"`
+	// 性别：0未设置 1男 2女 3保密
+	Gender int64 `json:"gender"`
+	// 生日 YYYY-MM-DD
+	Birthday string `json:"birthday,optional"`
+	// 国家/地区编码
+	RegionCode string `json:"region_code,optional"`
+}
+
+// ==================== 会员更新 ====================
+
+type UpdateMemberStatusReq {
+	// 目标会员 ID
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	// 新状态：1正常 2冻结 3禁用
+	Status int64 `json:"status" validate:"required,oneof=1 2 3"`
+}
+
+type UpdateMemberRemarkReq {
+	// 目标会员 ID
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	// 备注内容
+	Remark string `json:"remark"`
+}
+
+type UpdateMemberContactReq {
+	// 目标会员 ID
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	// 头像 ID
+	AvatarId int64 `json:"avatar_id,optional" validate:"gte=0"`
+	// 头像框 ID
+	AvatarFrameId int64 `json:"avatar_frame_id,optional" validate:"gte=0"`
+	// 昵称
+	Nickname string `json:"nickname,optional"`
+	// 真实姓名
+	RealName string `json:"real_name,optional"`
+	// 手机号
+	Phone string `json:"phone,optional"`
+	// 邮箱
+	Email string `json:"email,optional"`
+	// 手机号验证码凭证，修改手机号时必填
+	PhoneVerification *ContactBindingCodeProof `json:"phone_verification,optional"`
+	// 邮箱验证码凭证，修改邮箱时必填
+	EmailVerification *ContactBindingCodeProof `json:"email_verification,optional"`
+}
+
+type ContactBindingCodeProof {
+	// 验证码记录 ID（发送验证码接口返回）
+	RecordId int64 `json:"record_id"`
+	// 六位数字验证码
+	VerificationCode string `json:"verification_code"`
+}
+
+type SendMemberContactBindingCodeReq {
+	// 目标会员 ID
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	// 发送渠道：1 手机短信 2 邮件
+	Channel int32 `json:"channel" validate:"required,oneof=1 2"`
+	// 新手机号或新邮箱，手机号需含国际区号
+	Target string `json:"target" validate:"required"`
+}
+
+type SendMemberContactBindingCodeResp {
+	// 验证码记录 ID，提交修改联系方式时作为 record_id
+	RecordId int64 `json:"record_id"`
+	// 过期时间，Unix 毫秒
+	ExpiresAt int64 `json:"expires_at"`
+}
+
+type UpdateMemberSwitchReq {
+	// 目标会员 ID
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	// 开关类型：1发言 2投注 3提款
+	SwitchType int32 `json:"switch_type" validate:"required,oneof=1 2 3"`
+	// true=禁用 false=启用
+	Disabled bool `json:"disabled"`
+}
+
+// ==================== 会员存款记录 ====================
+
+type ListMemberDepositRecordsReq {
+	// 指定会员 ID，0 不限（只在当前代理名下会员范围内过滤）
+	MemberId int64 `json:"member_id,optional" validate:"gte=0"`
+	// 页码，从 1 起，默认 1
+	Page int32 `json:"page,optional" validate:"gte=0"`
+	// 每页条数，默认 20，最大 100
+	PageSize int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	// 存款方式：0不限 1加密货币 2人工入账 3第三方代收
+	DepositType int32 `json:"deposit_type,optional" validate:"oneof=0 1 2 3"`
+	// 存款时间起始，Unix 秒，0 不限
+	TimeStart int64 `json:"time_start,optional" validate:"gte=0"`
+	// 存款时间结束，Unix 秒，0 不限
+	TimeEnd int64 `json:"time_end,optional" validate:"gte=0"`
+	// 订单号精确匹配，空不限
+	OrderNo string `json:"order_no,optional"`
+	// 三方订单号精确匹配，空不限
+	ThirdPartyOrderNo string `json:"third_party_order_no,optional"`
+	// 会员账号精确匹配，空不限
+	MemberAccount string `json:"member_account,optional"`
+	// 代理 ID，0 不限
+	AgentId int64 `json:"agent_id,optional" validate:"gte=0"`
+	// 订单状态列表，空不限；终态：4通过 5拒绝 6支付成功 7支付失败 8支付拒绝
+	Statuses []int32 `json:"statuses,optional"`
+}
+
+type MemberDepositRecordItem {
+	// 订单 ID
+	Id int64 `json:"id"`
+	// 订单号
+	OrderNo string `json:"order_no"`
+	// 会员 ID
+	MemberId int64 `json:"member_id"`
+	// 会员账号
+	MemberAccount string `json:"member_account"`
+	// 会员编号
+	MemberCode string `json:"member_code"`
+	// 存款方式：1加密货币 2人工入账 3第三方代收
+	DepositType int32 `json:"deposit_type"`
+	// 存款货币
+	DepositCurrency string `json:"deposit_currency"`
+	// 存款金额，最小货币单位
+	DepositAmount int64 `json:"deposit_amount"`
+	// 手续费，最小货币单位
+	FeeAmount int64 `json:"fee_amount"`
+	// 到账金额，最小货币单位
+	ReceivedAmount int64 `json:"received_amount"`
+	// 实际到账金额（到账金额-手续费），最小货币单位
+	ActualReceivedAmount int64 `json:"actual_received_amount"`
+	// 奖励金额，最小货币单位
+	BonusAmount int64 `json:"bonus_amount"`
+	// 订单状态：4通过 5拒绝 6支付成功 7支付失败 8支付拒绝
+	Status int32 `json:"status"`
+	// 存款时间，Unix 秒
+	CreateAt int64 `json:"create_at"`
+	// 最终审核时间，Unix 秒，0 表示无
+	AuditedAt int64 `json:"audited_at"`
+	// 三方订单号，无则空串
+	ThirdPartyOrderNo string `json:"third_party_order_no"`
+}
+
+type ListMemberDepositRecordsResp {
+	List  []MemberDepositRecordItem `json:"list"`
+	Total int64                     `json:"total"`
+}
+
+// ==================== 路由 ====================
+
+@server (
+	group:      member/manage
+	middleware: Jwt
+)
+service agent_admin_api {
+	@doc "创建会员"
+	@handler createMember
+	post /member/create (CreateMemberReq) returns (CreateMemberResp)
+
+	@doc "检查会员账号是否已存在"
+	@handler checkMemberAccount
+	get /member/check-account (CheckMemberAccountReq) returns (CheckMemberAccountResp)
+
+	@doc "会员列表"
+	@handler listMembers
+	post /member/list (ListMembersReq) returns (ListMembersResp)
+
+	@doc "会员详情"
+	@handler getMemberDetail
+	get /member/detail (GetMemberDetailReq) returns (MemberDetailResp)
+
+	@doc "修改会员状态"
+	@handler updateMemberStatus
+	post /member/update/status (UpdateMemberStatusReq) returns (BaseMsgResp)
+
+	@doc "修改会员备注"
+	@handler updateMemberRemark
+	post /member/update/remark (UpdateMemberRemarkReq) returns (BaseMsgResp)
+
+	@doc "修改会员联系资料"
+	@handler updateMemberContact
+	post /member/update/contact (UpdateMemberContactReq) returns (BaseMsgResp)
+
+	@doc "修改会员功能开关"
+	@handler updateMemberSwitch
+	post /member/update/switch (UpdateMemberSwitchReq) returns (BaseMsgResp)
+
+	@doc "会员存款记录（终态）"
+	@handler listMemberDepositRecords
+	post /member/deposit-record/list (ListMemberDepositRecordsReq) returns (ListMemberDepositRecordsResp)
+}
+
+@server (
+	group:      member/manage
+	middleware: Jwt
+	timeout:    45s
+)
+service agent_admin_api {
+	@doc "发送会员联系方式绑定验证码"
+	@handler sendMemberContactBindingCode
+	post /member/contact/binding-codes/send (SendMemberContactBindingCodeReq) returns (SendMemberContactBindingCodeResp)
+}

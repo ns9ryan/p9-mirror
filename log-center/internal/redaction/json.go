@@ -1,3 +1,4 @@
+// 本文件负责JSON 审计载荷中的敏感数据过滤。
 package redaction
 
 import (
@@ -12,6 +13,7 @@ import (
 // Match bearer credentials even when they occur in a free-text value.
 var bearerCredential = regexp.MustCompile(`(?i)\bbearer[[:space:]]+[a-z0-9._~+/-]+=*`)
 
+// JSON 对 JSON 载荷执行敏感字段过滤。
 func JSON(input json.RawMessage, envelope, mask bool) (json.RawMessage, error) {
 	if len(input) == 0 {
 		return nil, nil
@@ -38,6 +40,7 @@ func JSON(input json.RawMessage, envelope, mask bool) (json.RawMessage, error) {
 	return compact.Bytes(), nil
 }
 
+// filterValue 递归过滤 JSON 对象和数组中的敏感内容。
 func filterValue(value any, envelope, audit, mask bool) any {
 	switch value := value.(type) {
 	case map[string]any:
@@ -72,6 +75,7 @@ func filterValue(value any, envelope, audit, mask bool) any {
 	return value
 }
 
+// excludedField 判断字段是否属于禁止记录的敏感项。
 func excludedField(key string) bool {
 	key = strings.Map(func(r rune) rune {
 		if unicode.IsLetter(r) || unicode.IsDigit(r) {

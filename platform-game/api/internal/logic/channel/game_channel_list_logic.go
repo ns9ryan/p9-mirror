@@ -30,8 +30,8 @@ func NewGameChannelListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *G
 }
 
 func (l *GameChannelListLogic) GameChannelList(req *types.GameChannelListReq) (resp *types.GameChannelListResp, err error) {
-	l.Infof("[API GameChannelList] received req: page=%d, page_size=%d, channel_code=%s, name=%s, status=%d, is_deleted=%d",
-		req.Page, req.PageSize, req.ChannelCode, req.Name, req.Status, req.IsDeleted)
+	l.Infof("[API GameChannelList] received req: page=%d, page_size=%d, channel_code=%s, category_code=%s, provider_code=%s, load_type=%d, name=%s, status=%d, is_deleted=%d",
+		req.Page, req.PageSize, req.ChannelCode, req.CategoryCode, req.ProviderCode, req.LoadType, req.Name, req.Status, req.IsDeleted)
 
 	// 检查 gRPC 客户端是否可用
 	if l.svcCtx == nil || l.svcCtx.GameGrpcClient == nil {
@@ -41,11 +41,15 @@ func (l *GameChannelListLogic) GameChannelList(req *types.GameChannelListReq) (r
 
 	// 构建 gRPC 请求（类型转换）
 	grpcReq := &platform_game.GetGameChannelListRequest{
-		Page:        int32(req.Page),
-		PageSize:    int32(req.PageSize),
-		ChannelCode: req.ChannelCode,
-		Status:      int32(req.Status),
-		IsDeleted:   int32(req.IsDeleted),
+		Page:         int32(req.Page),
+		PageSize:     int32(req.PageSize),
+		ChannelCode:  req.ChannelCode,
+		CategoryCode: req.CategoryCode,
+		ProviderCode: req.ProviderCode,
+		Name:         req.Name,
+		LoadType:     req.LoadType,
+		Status:       int32(req.Status),
+		IsDeleted:    int32(req.IsDeleted),
 	}
 
 	// 调用 RPC 服务

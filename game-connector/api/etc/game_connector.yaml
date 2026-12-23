@@ -1,0 +1,16 @@
+# API服务配置：厂商回调、玩家路由、后台路由
+Name: game-connector-api  # API服务名称
+Host: 0.0.0.0                  # API监听地址
+Port: 8080                     # API监听端口
+Mode: dev                      # 运行模式 dev|test|rt|pre|pro
+Timeout: 30000                 # 默认请求超时, 毫秒; 路由可自行设置
+MaxBytes: 1048576              # 请求体上限
+CpuThreshold: 0                # 0=关闭 CPU 降载 (厂商回调不能被降载拒绝；go-zero 范围是 [0:1000)，原代码的 1000 即关闭)
+
+# etcd 配置中心：postgres、redis、jwt、cache、pem 等业务配置仍在 <Key>/ 下并热更新。
+# 环境变量 ETCD_ENDPOINTS / ETCD_CONFIG_KEY 设置时覆盖这里的值。
+# 注意：不能叫 Etcd，RpcServerConf.Etcd 是 zrpc 自己的服务注册。
+ConfigCenter:
+  Hosts:
+    - 127.0.0.1:2379           # Etcd地址
+  Key: /game-connector    # 配置前缀

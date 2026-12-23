@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	pwd "oa.98ent.com/p9/common/password"
 	"strings"
 	"unicode/utf8"
 
@@ -58,7 +59,7 @@ func (s *Service) ResetLoginPasswordWithAudit(ctx context.Context, req *agentpb.
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	hashed, err := dao.HashPassword(plain)
+	hashed, err := dao.HashPassword(pwd.SHA256Hex(plain))
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
@@ -122,12 +123,12 @@ func (s *Service) UpdateLoginPasswordWithAudit(ctx context.Context, req *agentpb
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	if !dao.CheckPassword(row.LoginPasswordHash, oldPw) {
+	if !dao.CheckPassword(row.LoginPasswordHash, pwd.SHA256Hex(oldPw)) {
 		err = xerr.Unauthorized(i18n.AuthPasswordIncorrect)
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	hashed, err := dao.HashPassword(newPw)
+	hashed, err := dao.HashPassword(pwd.SHA256Hex(newPw))
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
@@ -216,7 +217,7 @@ func (s *Service) UpdateShareRate(ctx context.Context, req *agentpb.UpdateAgentS
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	row, err := s.LoadAgent(ctx, agentID)
+	row, err := s.LoadAgentScoped(ctx, agentID)
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
@@ -290,7 +291,7 @@ func (s *Service) UpdatePayoutRestricted(ctx context.Context, req *agentpb.Updat
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	row, err := s.LoadAgent(ctx, agentID)
+	row, err := s.LoadAgentScoped(ctx, agentID)
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
@@ -331,7 +332,7 @@ func (s *Service) UpdateStatus(ctx context.Context, req *agentpb.UpdateAgentStat
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	row, err := s.LoadAgent(ctx, agentID)
+	row, err := s.LoadAgentScoped(ctx, agentID)
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
@@ -376,7 +377,7 @@ func (s *Service) UpdateRemark(ctx context.Context, req *agentpb.UpdateAgentRema
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err
 	}
-	row, err := s.LoadAgent(ctx, agentID)
+	row, err := s.LoadAgentScoped(ctx, agentID)
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err

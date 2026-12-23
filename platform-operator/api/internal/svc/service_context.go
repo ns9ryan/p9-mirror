@@ -25,6 +25,7 @@ import (
 	"oa.98ent.com/p9/platform-operator/rpc/client/agentlineallocationservice"
 	"oa.98ent.com/p9/platform-operator/rpc/client/basicresourceallocationservice"
 	"oa.98ent.com/p9/platform-operator/rpc/client/languageallocationservice"
+	"oa.98ent.com/p9/platform-operator/rpc/client/maintenanceservice"
 	"oa.98ent.com/p9/platform-operator/rpc/client/operatoradminservice"
 	"oa.98ent.com/p9/platform-operator/rpc/client/operatordomainservice"
 	"oa.98ent.com/p9/platform-operator/rpc/client/operatornodeservice"
@@ -43,6 +44,7 @@ type ServiceContext struct {
 	Core coreclient.Core // Core RPC客户端
 
 	// Platform Operator RPC
+	MaintenanceRpc             maintenanceservice.MaintenanceService                         // 总站维护计划、日志及下发任务。
 	PingRpc                    pingservice.PingService                                       // Ping RPC
 	OperatorRpc                operatorservice.OperatorService                               // 分站RPC
 	OperatorNodeRpc            operatornodeservice.OperatorNodeService                       // 分站部署节点RPC
@@ -159,6 +161,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Core: coreCli, // Core RPC客户端
 
 		// Platform Operator RPC
+		MaintenanceRpc:             maintenanceservice.NewMaintenanceService(platformOperatorClient),                         // 复用本站已有RPC连接。
 		PingRpc:                    pingservice.NewPingService(platformOperatorClient),                                       // Ping RPC
 		OperatorRpc:                operatorservice.NewOperatorService(platformOperatorClient),                               // 分站RPC
 		OperatorNodeRpc:            operatornodeservice.NewOperatorNodeService(platformOperatorClient),                       // 分站部署节点RPC

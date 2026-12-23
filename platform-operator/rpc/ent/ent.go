@@ -12,11 +12,14 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"oa.98ent.com/p9/platform-operator/rpc/ent/maintenancedelivery"
+	"oa.98ent.com/p9/platform-operator/rpc/ent/maintenancelog"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operator"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatoradmin"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatoragentlineallocation"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatordomain"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatorlanguageallocation"
+	"oa.98ent.com/p9/platform-operator/rpc/ent/operatormaintenance"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatorprofile"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatorregionallocation"
 )
@@ -79,11 +82,14 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
+			maintenancedelivery.Table:         maintenancedelivery.ValidColumn,
+			maintenancelog.Table:              maintenancelog.ValidColumn,
 			operator.Table:                    operator.ValidColumn,
 			operatoradmin.Table:               operatoradmin.ValidColumn,
 			operatoragentlineallocation.Table: operatoragentlineallocation.ValidColumn,
 			operatordomain.Table:              operatordomain.ValidColumn,
 			operatorlanguageallocation.Table:  operatorlanguageallocation.ValidColumn,
+			operatormaintenance.Table:         operatormaintenance.ValidColumn,
 			operatorprofile.Table:             operatorprofile.ValidColumn,
 			operatorregionallocation.Table:    operatorregionallocation.ValidColumn,
 		})

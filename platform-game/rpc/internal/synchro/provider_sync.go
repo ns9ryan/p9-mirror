@@ -2,17 +2,19 @@ package game_sync
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/game-connector/rpc/client/vendorgameservice"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
 	"oa.98ent.com/p9/platform-game/rpc/internal/config"
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/dao"
-	"oa.98ent.com/p9/platform-game/rpc/internal/locales"
+	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-	"oa.98ent.com/p9/platform-game/rpc/pb/vendors"
 )
 
 // ===== 提供商同步服务 =====
@@ -36,9 +38,9 @@ func NewProviderSyncService(ctx context.Context, config config.Config, daoManage
 }
 
 // Preview 预检查提供商同步
-func (s *ProviderSyncService) Preview(ctx context.Context, client vendors.VendorGameServiceClient, req *platform_game.SyncPreviewRequest, isGetRemoteClient bool) (*platform_game.SyncPreviewResp, *RemoteProviderResponse, error) {
+func (s *ProviderSyncService) Preview(ctx context.Context, client vendorgameservice.VendorGameService, req *platform_game.SyncPreviewRequest) (*platform_game.SyncPreviewResp, *RemoteProviderResponse, error) {
 	// 获取远程提供商数据
-	remoteResp, err := s.getRemoteGameProviders(ctx, client, isGetRemoteClient)
+	remoteResp, err := s.getRemoteGameProviders(ctx, client)
 	if err != nil {
 		s.Errorf("[提供商预检查] 获取测试数据失败: %v", err)
 		return nil, nil, err
@@ -69,7 +71,7 @@ func (s *ProviderSyncService) Preview(ctx context.Context, client vendors.Vendor
 			RemoteData: remoteItems,
 			LocalIndex: localIndexInterface,
 			CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-				remoteProvider := item.(*vendors.VendorInfo)
+				remoteProvider := item.(*vendorgameservice.VendorInfo)
 				localIdx := make(map[string]*ent.GameProvider)
 				for k, v := range localIndex {
 					localIdx[k] = v.(*ent.GameProvider)
@@ -89,7 +91,7 @@ func (s *ProviderSyncService) Preview(ctx context.Context, client vendors.Vendor
 		RemoteData: remoteItems,
 		LocalIndex: localIndexInterface,
 		CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-			remoteProvider := item.(*vendors.VendorInfo)
+			remoteProvider := item.(*vendorgameservice.VendorInfo)
 			localIdx := make(map[string]*ent.GameProvider)
 			for k, v := range localIndex {
 				localIdx[k] = v.(*ent.GameProvider)
@@ -108,7 +110,7 @@ func (s *ProviderSyncService) Preview(ctx context.Context, client vendors.Vendor
 }
 
 // 处理提供商数据的创建和更新（从 Run 提取的业务逻辑）
-func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Context, remoteData []*vendors.VendorInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
+func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Context, remoteData []*vendorgameservice.VendorInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
 	i := 0
 	counterMap := make(map[string]int) // 用于记录每个 source_provider_code 的计数，确保唯一性
 	nameMap := make(map[string]string)
@@ -124,14 +126,28 @@ func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Contex
 		counterMap[remoteProvider.Code]++
 		i++
 		// 检查本地是否存在该提供商（使用上游提供商编码）
-		localProvider, err := s.DAOManager.GameProvider.GetGameProviderBySourceCode(ctx, remoteProvider.Code)
+		localProvider, err := s.DAOManager.GameProvider.GetGameProviderByCode(ctx, remoteProvider.Code)
 		// 生成 P9 内部的提供商编码
-		providerCode := remoteProvider.Code + "_" + fmt.Sprintf("%d", i)
+		providerCode := remoteProvider.Code
+		status := int64(remoteProvider.Status)
+		if status == 0 {
+			// 如果状态为 0，则默认设置为 2（禁用状态）
+			status = constant.CloseStatus
+		}
+		sourceData := map[string]interface{}{}
+		jsonData, _ := json.Marshal(remoteProvider)
+		_ = json.Unmarshal(jsonData, &sourceData)
+		var sortNo int64
+		if remoteProvider.Weight <= 0 {
+			sortNo = remoteProvider.Id + 10000
+		} else {
+			sortNo = remoteProvider.Weight + 10000
+		}
 		if err != nil || localProvider == nil {
 			// 根据 ChanId 查询对应的 channel_code
 			channelCode := ""
 			if remoteProvider.ChanId > 0 {
-				ch, err := s.DAOManager.GameChannel.GetGameChannelBySourceId(ctx, remoteProvider.ChanId)
+				ch, err := s.DAOManager.GameChannel.GetGameChannelByID(ctx, remoteProvider.ChanId)
 				if err == nil && ch != nil {
 					channelCode = ch.ChannelCode
 					s.Debugf("[提供商同步] 获取 channel_code 成功: chanId=%d, channelCode=%s", remoteProvider.ChanId, channelCode)
@@ -140,13 +156,15 @@ func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Contex
 				}
 			}
 			createBuilder := s.DAOManager.DB.GameProvider.Create().
-				SetSourceID(remoteProvider.Id).
+				SetID(remoteProvider.Id).
 				SetProviderCode(providerCode).
-				SetSourceProviderCode(remoteProvider.Code).
-				SetSortNo(int64(remoteProvider.Id)).
-				SetSourceSortNo(0).
-				SetSourceStatus(int64(remoteProvider.Status)).
-				SetStatus(int64(remoteProvider.Status)).
+				SetName(remoteProvider.Name).
+				SetAbbreviation(remoteProvider.Abbr).
+				SetSortNo(sortNo).
+				SetStatus(status).
+				SetSource(sourceData).
+				SetSettings(convertSettingsToGameProviderSettings(remoteProvider.Settings)).
+				SetDescription(remoteProvider.Notes).
 				SetCreatedAt(time.Now()).
 				SetUpdatedAt(time.Now())
 			if channelCode != "" {
@@ -157,35 +175,30 @@ func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Contex
 			s.Infof("[提供商同步] 检测到需要更新的提供商: %s", remoteProvider.Code)
 			update := s.DAOManager.DB.GameProvider.
 				UpdateOneID(localProvider.ID).
-				SetUpdatedAt(time.Now())
+				SetUpdatedAt(time.Now()).
+				SetSource(sourceData)
 
 			if len(syncCols) == 0 {
-				syncCols = append(syncCols, "provider_code")
-				syncCols = append(syncCols, "source_provider_code")
-				syncCols = append(syncCols, "source_status")
-				syncCols = append(syncCols, "source_sort_no")
+				syncCols = append(syncCols, "name")
 				syncCols = append(syncCols, "channel_code")
+				syncCols = append(syncCols, "abbreviation")
+				syncCols = append(syncCols, "settings")
+				syncCols = append(syncCols, "description")
 			}
 			for _, col := range syncCols {
 				switch col {
-				case "provider_code":
-					update.SetProviderCode(providerCode)
-				case "source_provider_code":
-					update.SetSourceProviderCode(remoteProvider.Code)
+				case "name":
+					update.SetName(remoteProvider.Name)
 				case "status":
-					update.SetStatus(int64(remoteProvider.Status))
-				case "source_status":
-					update.SetSourceStatus(int64(remoteProvider.Status))
+					update.SetStatus(status)
 				case "sort_no":
-					update.SetSortNo(int64(remoteProvider.Id))
-				case "source_sort_no":
-					update.SetSourceSortNo(0)
+					update.SetSortNo(sortNo)
 				case "channel_code":
 					// 根据 ChanId 查询对应的 channel_code
 					if remoteProvider.ChanId > 0 {
-						ch, err := s.DAOManager.GameChannel.GetGameChannelBySourceId(ctx, remoteProvider.ChanId)
+						ch, err := s.DAOManager.GameChannel.GetGameChannelByID(ctx, remoteProvider.ChanId)
 						if err == nil && ch != nil {
-							update.SetChannelCode(ch.SourceChannelCode)
+							update.SetChannelCode(ch.ChannelCode)
 							s.Debugf("[提供商更新] 获取 channel_code 成功: chanId=%d, channelCode=%s", remoteProvider.ChanId, ch.ChannelCode)
 						} else {
 							update.ClearChannelCode()
@@ -194,6 +207,12 @@ func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Contex
 					} else {
 						update.ClearChannelCode()
 					}
+				case "abbreviation":
+					update.SetAbbreviation(remoteProvider.Abbr)
+				case "settings":
+					update.SetSettings(convertSettingsToGameProviderSettings(remoteProvider.Settings))
+				case "description":
+					update.SetDescription(remoteProvider.Notes)
 				}
 			}
 
@@ -215,20 +234,15 @@ func (s *ProviderSyncService) processProviderDataWithProgress(ctx context.Contex
 			applyResult.Created += int32(len(createList))
 		}
 	}
-	// 将 nameMap 写入本地 JSON 文件
-	if err := locales.MergeLocalJSON("game_provider_name_map.json", nameMap, constant.ProviderBiz); err != nil {
-		s.Errorf("[提供商同步] 保存名称映射失败: %v", err)
-		// 不返回错误，继续执行后续逻辑
-	}
 	return nil
 }
 
-func (s *ProviderSyncService) Run(ctx context.Context, client vendors.VendorGameServiceClient, syncCols []string, checkpointID int64, isGetRemoteClient bool) error {
+func (s *ProviderSyncService) Run(ctx context.Context, client vendorgameservice.VendorGameService, syncCols []string, checkpointID int64) error {
 	s.Infof("[提供商同步] ===== 开始执行同步 =====")
 
 	// 先执行预检查
 	s.Infof("[提供商同步] 执行预检查")
-	previewResp, remoteResp, err := s.Preview(ctx, client, nil, isGetRemoteClient)
+	previewResp, remoteResp, err := s.Preview(ctx, client, nil)
 	if err != nil {
 		s.Errorf("[提供商同步] 预检查失败: %v", err)
 		return err
@@ -236,22 +250,6 @@ func (s *ProviderSyncService) Run(ctx context.Context, client vendors.VendorGame
 	// 创建并启动进度队列
 	s.progressQueue.Start(ctx)
 	defer s.progressQueue.Stop()
-	// if previewResp.Stats.UpdateTotal == 0 && previewResp.Stats.CreateTotal == 0 && previewResp.Stats.DeleteTotal == 0 && previewResp.Stats.RemoteTotal == previewResp.Stats.LocalTotal && len(syncCols) == 0 {
-	// 	s.Infof("[提供商同步] 无需更新，直接返回")
-	// 	s.Infof("[提供商同步] UpdateTotal=%d, CreateTotal=%d, DeleteTotal=%d, RemoteTotal=%d, LocalTotal=%d",
-	// 		previewResp.Stats.UpdateTotal, previewResp.Stats.CreateTotal, previewResp.Stats.DeleteTotal, previewResp.Stats.RemoteTotal, previewResp.Stats.LocalTotal)
-	// 	// 更新checkpointID进度为100
-	// 	s.progressQueue.Send(&ProgressMessage{
-	// 		TableName:      "provider",
-	// 		ProcessedCount: previewResp.Stats.RemoteTotal,
-	// 		RemoteTotal:    previewResp.Stats.RemoteTotal,
-	// 		LocalTotal:     previewResp.Stats.LocalTotal,
-	// 		Progress:       100,
-	// 		CheckpointID:   checkpointID,
-	// 	})
-	// 	return nil
-	// }
-	// 把remoteResp.Data拆分为多条一批进行处理（可根据实际情况调整批次大小）
 	batchSize := s.config.SyncBatchSize
 	s.Infof("[提供商同步] 预检查完成: remote_total=%d, local_total=%d, 检查点已创建: checkpointID=%d, batch_size=%d",
 		previewResp.Stats.RemoteTotal, previewResp.Stats.LocalTotal, checkpointID, batchSize)
@@ -264,10 +262,6 @@ func (s *ProviderSyncService) Run(ctx context.Context, client vendors.VendorGame
 		}
 		batch := remoteResp.Data[i:end]
 		s.Infof("[提供商同步] 处理批次: start=%d, end=%d", i, end)
-		// 模拟等待
-		s.Debugf("[进度队列] 模拟处理延迟: 表=provider, checkpointID=%d", checkpointID)
-		time.Sleep(1000 * time.Millisecond)
-		s.Debugf("[进度队列] 开始处理消息: 表=provider, checkpointID=%d", checkpointID)
 		err = s.processProviderDataWithProgress(ctx, batch, apply, syncCols, checkpointID)
 		if err != nil {
 			s.Errorf("[提供商同步] 处理数据失败: %v", err)
@@ -336,8 +330,8 @@ func (s *ProviderSyncService) fetchLocal(ctx context.Context) ([]*ent.GameProvid
 	// 构建本地提供商索引（按上游提供商编码）
 	index := make(map[string]*ent.GameProvider)
 	for _, provider := range providers {
-		if provider.SourceProviderCode != "" {
-			index[provider.SourceProviderCode] = provider
+		if provider.ProviderCode != "" {
+			index[provider.ProviderCode] = provider
 		}
 	}
 
@@ -345,7 +339,7 @@ func (s *ProviderSyncService) fetchLocal(ctx context.Context) ([]*ent.GameProvid
 }
 
 // 比较单个提供商的本地和远程数据
-func (s *ProviderSyncService) compareAll(remote *vendors.VendorInfo, localIndex map[string]*ent.GameProvider) *platform_game.SyncDiff {
+func (s *ProviderSyncService) compareAll(remote *vendorgameservice.VendorInfo, localIndex map[string]*ent.GameProvider) *platform_game.SyncDiff {
 	local, exists := localIndex[remote.Code]
 
 	// 初始化差异记录
@@ -368,12 +362,13 @@ func (s *ProviderSyncService) compareAll(remote *vendors.VendorInfo, localIndex 
 	return diff
 }
 
-func (s *ProviderSyncService) compare(diff *platform_game.SyncDiff, remote *vendors.VendorInfo, local *ent.GameProvider) bool {
-	if local.SourceStatus != int64(remote.Status) {
+func (s *ProviderSyncService) compare(diff *platform_game.SyncDiff, remote *vendorgameservice.VendorInfo, local *ent.GameProvider) bool {
+	// 使用ObjectEqual进行对象比较，忽略字段顺序
+	if !utils.ObjectEqual(local.Source, remote) {
 		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("提供商状态变更: %d -> %d", local.SourceStatus, remote.Status)
-		diff.ConflictType = "status_changed"
-		s.Infof("[提供商同步] 检测到提供商状态变更: %d -> %d", local.SourceStatus, remote.Status)
+		diff.Reason = fmt.Sprintf("提供商变更: %s -> %s", utils.JSON(local.Source), utils.JSON(remote))
+		diff.ConflictType = "source_changed"
+		s.Infof("[提供商同步] 检测到提供商变更")
 		return true
 	}
 	diff.Action = constant.SyncActionNoop
@@ -382,7 +377,7 @@ func (s *ProviderSyncService) compare(diff *platform_game.SyncDiff, remote *vend
 }
 
 // 逆向同步：检查本地数据在远程是否存在，不存在则软删除
-func (s *ProviderSyncService) ReverseSync(ctx context.Context, client vendors.VendorGameServiceClient, remoteResp *RemoteProviderResponse, apply *Apply) error {
+func (s *ProviderSyncService) ReverseSync(ctx context.Context, client vendorgameservice.VendorGameService, remoteResp *RemoteProviderResponse, apply *Apply) error {
 	s.Infof("[提供商逆向同步] 开始执行逆向同步")
 
 	// 构建远程提供商编码索引
@@ -414,7 +409,7 @@ func (s *ProviderSyncService) ReverseSync(ctx context.Context, client vendors.Ve
 
 	for _, localProvider := range localProviders {
 		// 如果本地提供商在远程不存在，则软删除
-		if !remoteIndex[localProvider.SourceProviderCode] {
+		if !remoteIndex[localProvider.ProviderCode] {
 			err := tx.GameProvider.UpdateOne(localProvider).
 				SetDeletedAt(time.Now()).
 				Exec(ctx)
@@ -425,7 +420,7 @@ func (s *ProviderSyncService) ReverseSync(ctx context.Context, client vendors.Ve
 				continue
 			}
 			apply.Deleted++
-			s.Infof("[提供商逆向同步] ✓ 已软删除提供商: %s (ID: %d)", localProvider.SourceProviderCode, localProvider.ID)
+			s.Infof("[提供商逆向同步] ✓ 已软删除提供商: %s (ID: %d)", localProvider.ProviderCode, localProvider.ID)
 		}
 	}
 
@@ -439,28 +434,67 @@ func (s *ProviderSyncService) ReverseSync(ctx context.Context, client vendors.Ve
 	return nil
 }
 
-func (s *ProviderSyncService) getRemoteGameProviders(ctx context.Context, client vendors.VendorGameServiceClient, isGetRemoteClient bool) (*RemoteProviderResponse, error) {
-	if isGetRemoteClient {
-		s.Infof("[同步数据源] 使用远程客户端获取数据")
-		remoteResp, err := client.GetVendor(ctx, &vendors.Empty{})
-		if err != nil {
-			s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] ✓ 获取远程数据成功, 共 %d 条", len(remoteResp.VendorList))
-		return &RemoteProviderResponse{Data: remoteResp.VendorList}, nil
-	} else {
-		s.Infof("[同步数据源] 使用本地 JSON 数据获取提供商信息")
-		var list []*vendors.VendorInfo
-		if err := locales.LoadLocalVendorRemoteJSON("provider.json", &list); err != nil {
-			s.Errorf("[同步数据源] 读取 provider.json 失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] ✓ 读取本地 JSON 数据成功, 共 %d 条", len(list))
-		return &RemoteProviderResponse{Data: list}, nil
+func (s *ProviderSyncService) getRemoteGameProviders(ctx context.Context, client vendorgameservice.VendorGameService) (*RemoteProviderResponse, error) {
+	s.Infof("[同步数据源] 使用远程客户端获取数据")
+	remoteResp, err := client.GetVendor(ctx, &vendorgameservice.Empty{})
+	if err != nil {
+		s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
+		return nil, err
 	}
+	s.Infof("[同步数据源] ✓ 获取远程数据成功, 共 %d 条", len(remoteResp.VendorList))
+	return &RemoteProviderResponse{Data: remoteResp.VendorList}, nil
 }
 
 type RemoteProviderResponse struct {
-	Data []*vendors.VendorInfo `json:"data"`
+	Data []*vendorgameservice.VendorInfo `json:"data"`
+}
+
+// convertSettingsToGameProviderSettings 将远程服务的 Settings (map[string]string) 转换为 GameProviderSettings
+// 支持两种格式：
+// 1. JSON 数组格式："[\"US\", \"CN\", \"SG\", \"IL\"]"
+// 2. 逗号分隔格式："US,CN,SG,IL"
+func convertSettingsToGameProviderSettings(settings map[string]string) *platform_game.GameProviderSettings {
+	if settings == nil || len(settings) == 0 {
+		return nil
+	}
+
+	result := &platform_game.GameProviderSettings{}
+
+	// 处理 blocked_countries
+	if blockedStr, exists := settings["blocked_countries"]; exists && blockedStr != "" {
+		result.BlockedCountries = parseCountriesList(blockedStr)
+	}
+
+	// 处理 allowed_countries
+	if allowedStr, exists := settings["allowed_countries"]; exists && allowedStr != "" {
+		result.AllowedCountries = parseCountriesList(allowedStr)
+	}
+
+	return result
+}
+
+// parseCountriesList 解析国家列表，支持 JSON 数组格式和逗号分隔格式
+func parseCountriesList(input string) []string {
+	input = strings.TrimSpace(input)
+	if input == "" {
+		return nil
+	}
+
+	// 尝试作为 JSON 数组解析
+	if strings.HasPrefix(input, "[") && strings.HasSuffix(input, "]") {
+		var countries []string
+		if err := json.Unmarshal([]byte(input), &countries); err == nil {
+			return countries
+		}
+	}
+
+	// 作为逗号分隔的字符串解析
+	parts := strings.Split(input, ",")
+	result := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			result = append(result, trimmed)
+		}
+	}
+	return result
 }

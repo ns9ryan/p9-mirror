@@ -43,6 +43,7 @@ func (l *GetAllOperatorTimezoneInfoLogic) GetAllOperatorTimezoneInfo(in *operato
 		items = append(items, &operatorpb.OperatorTimezoneInfoItem{
 			Code:         op.Code,
 			TimezoneCode: op.TimezoneCode,
+			CurrencyCode: op.SettlementCurrencyCode,
 		})
 	}
 

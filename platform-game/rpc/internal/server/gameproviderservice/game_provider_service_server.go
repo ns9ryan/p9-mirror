@@ -46,3 +46,9 @@ func (s *GameProviderServiceServer) GetPublishedGameProviderList(ctx context.Con
 	l := gameproviderservicelogic.NewGetPublishedGameProviderListLogic(ctx, s.svcCtx)
 	return l.GetPublishedGameProviderList(in)
 }
+
+// 游戏供应商置顶
+func (s *GameProviderServiceServer) PinTopGameProvider(ctx context.Context, in *platform_game.PinTopGameProviderRequest) (*platform_game.PinTopGameProviderResp, error) {
+	l := gameproviderservicelogic.NewPinTopGameProviderLogic(ctx, s.svcCtx)
+	return l.PinTopGameProvider(in)
+}

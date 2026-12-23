@@ -1,0 +1,103 @@
+syntax = "v1"
+
+import "common.api"
+
+// Games (t_game). Create, update and delete follow the legacy rules (see internal/logic/bogame); the two
+// bulk-update routes read a CSV (or a Google Sheets link) and either show or apply the difference.
+type (
+	GameCreateParam {
+		CatId        int64  `json:"cat_id,optional"`
+		VenId        int64  `json:"ven_id,optional"`
+		VenName      string `json:"ven_name,optional"`
+		VenGameCat   string `json:"ven_game_cat,optional"`
+		VenGameId    string `json:"ven_game_id,optional"`
+		VenGameKey   string `json:"ven_game_key,optional"`
+		VenGameName  string `json:"ven_game_name,optional"`
+		GameImageUrl string `json:"game_image_url,optional"`
+	}
+	GameCreateReq {
+		Code       int             `json:"code,optional"`
+		Action     int             `json:"action,optional"`
+		Param      GameCreateParam `json:"param,optional"`
+		Credential BoCredential    `json:"credential,optional"`
+	}
+	GameUpdateParam {
+		CatId        int64  `json:"cat_id,optional"`
+		VenId        int64  `json:"ven_id,optional"`
+		GameId       int64  `json:"game_id,optional"`
+		VenName      string `json:"ven_name,optional"`
+		VenGameCat   string `json:"ven_game_cat,optional"`
+		VenGameId    string `json:"ven_game_id,optional"`
+		VenGameKey   string `json:"ven_game_key,optional"`
+		VenGameName  string `json:"ven_game_name,optional"`
+		GameImageUrl string `json:"game_image_url,optional"`
+		Status       int64  `json:"status,optional"`
+	}
+	GameUpdateReq {
+		Code       int             `json:"code,optional"`
+		Action     int             `json:"action,optional"`
+		Param      GameUpdateParam `json:"param,optional"`
+		Credential BoCredential    `json:"credential,optional"`
+	}
+	GameDeleteParam {
+		GameId  int64   `json:"game_id,optional"`
+		GameIds []int64 `json:"game_ids,optional"`
+	}
+	GameDeleteReq {
+		Code       int             `json:"code,optional"`
+		Action     int             `json:"action,optional"`
+		Param      GameDeleteParam `json:"param,optional"`
+		Credential BoCredential    `json:"credential,optional"`
+	}
+	GameCsvParam {
+		Url string `json:"url,optional"`
+	}
+	GameCsvReq {
+		Code       int          `json:"code,optional"`
+		Action     int          `json:"action,optional"`
+		Param      GameCsvParam `json:"param,optional"`
+		Credential BoCredential `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/game
+	group:      bogame
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Create a game; the LUCKOAI vendor gets a generated key"
+	@handler Create
+	post /create (GameCreateReq) returns (BoResp)
+
+	@doc "Delete games by game_id / game_ids; each is archived first"
+	@handler Delete
+	post /delete (GameDeleteReq) returns (BoResp)
+
+	@doc "Update a game by game_id, or by ven_game_key when no game_id is sent"
+	@handler Update
+	post /update (GameUpdateReq) returns (BoResp)
+
+	@doc "Page through games, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+
+// The bulk update takes a CSV link and answers {list: <plan>, count: <changes>, condition: {0,0}}.
+// Only http(s) links to public hosts are fetched.
+@server (
+	prefix:     /ns9/api/gvg/bo/game/update
+	group:      bogameupdate
+	timeout:    90s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Read the CSV and show what would be inserted and updated, without changing anything"
+	@handler Preview
+	post /preview (GameCsvReq) returns (BoListResp)
+
+	@doc "Read the CSV and apply the inserts and updates"
+	@handler Run
+	post /run (GameCsvReq) returns (BoListResp)
+}

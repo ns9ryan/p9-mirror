@@ -10,15 +10,16 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.2.1
 	github.com/google/uuid v1.6.0
 	github.com/mattn/go-sqlite3 v1.14.28
-	github.com/redis/go-redis/v9 v9.21.0
+	github.com/redis/go-redis/v9 v9.22.0
 	github.com/zeromicro/go-zero v1.10.3
 	golang.org/x/crypto v0.55.0
 	google.golang.org/grpc v1.84.0
 	google.golang.org/protobuf v1.36.12
 	oa.98ent.com/p9/common v1.0.15
+	oa.98ent.com/p9/log-center v0.0.0
 )
 
-// replace oa.98ent.com/p9/common => ../common
+replace oa.98ent.com/p9/common => ../common
 
 require (
 	ariga.io/atlas v0.36.2-0.20250730182955-2c6300d0a3e1 // indirect
@@ -134,3 +135,7 @@ require (
 	sigs.k8s.io/structured-merge-diff/v6 v6.3.0 // indirect
 	sigs.k8s.io/yaml v1.6.0 // indirect
 )
+
+replace oa.98ent.com/p9/log-center => ../log-center
+
+replace oa.98ent.com/p9/integration => ../integration

@@ -30,10 +30,15 @@ func NewGameProviderListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 
 func (l *GameProviderListLogic) GameProviderList(req *types.GameProviderListReq) (resp *types.GameProviderListResp, err error) {
 	pbReq := &pb.GetGameProviderListRequest{
-		Page:         int32(req.Page),
-		PageSize:     int32(req.PageSize),
-		ProviderCode: req.ProviderCode,
-		Status:       int32(req.Status),
+		Page:               int32(req.Page),
+		PageSize:           int32(req.PageSize),
+		ProviderCode:       req.ProviderCode,
+		ChannelCode:        req.ChannelCode,
+		Name:               req.Name,
+		Abbreviation:       req.Abbreviation,
+		AllowedCountryCode: req.AllowedCountryCode,
+		BlockedCountryCode: req.BlockedCountryCode,
+		Status:             int32(req.Status),
 	}
 
 	pbResp, err := l.svcCtx.OperatorGameGrpcClient.GetGameProviderServiceClient().GetGameProviderList(l.ctx, pbReq)

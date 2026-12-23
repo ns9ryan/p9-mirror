@@ -1,0 +1,41 @@
+syntax = "v1"
+
+// Ezugi seamless wallet callbacks, JSON in and out, under /ezugi (POST): auth, debit, credit, rollback, getToken, health.
+// Every call except health carries hash = base64(HMAC-SHA256(secret_key, raw body)) in the header; a wrong one gets
+// {errorCode:1, errorDescription:"invalid hash"}. Every answer is HTTP 200 JSON with errorCode/errorDescription (0 ok, 1 general,
+// 3 insufficient funds, 6 token not found, 7 user not found, 9 transaction not found, 11 not enough real balance for a tip,
+// 24 currency mismatch).
+// auth trades the launch token for a session token (and returns the balance); debit takes a stake (transactionId); credit pays it
+// out (debitTransactionId; returnReason 1 or 2 cancels it instead); rollback cancels a debit; getToken issues a new session token.
+// The logic reads the fields from the raw body (each call has its own); the type here names the player.
+type (
+	EzugiReq {
+		Uid string `json:"uid,optional"`
+	}
+)
+
+@server (
+	prefix:     /ezugi
+	group:      ezugi
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Auth
+	post /auth (EzugiReq)
+
+	@handler Credit
+	post /credit (EzugiReq)
+
+	@handler Debit
+	post /debit (EzugiReq)
+
+	@handler Rollback
+	post /rollback (EzugiReq)
+
+	@handler Health
+	post /health (EzugiReq)
+
+	@handler GetToken
+	post /getToken (EzugiReq)
+}

@@ -15,33 +15,56 @@ service operator_game {
 
 	@handler GameProviderUpdate
 	post /update (GameProviderUpdateReq) returns (GameProviderResp)
+
+	@handler PinTopGameProvider
+	post /pin-top (PinTopGameProviderReq) returns (PinTopGameProviderResp)
 }
 
 // ========== Game Provider ==========
+type CountryInfo {
+	Code string `json:"code" comment:"国家代码（ISO代码）"`
+	Name string `json:"name" comment:"国家名称"`
+}
+
+type GameProviderSettings {
+	AllowedCountries []CountryInfo `json:"allowed_countries" comment:"允许的国家列表"`
+	BlockedCountries []CountryInfo `json:"blocked_countries" comment:"禁用的国家列表"`
+}
+
 type GameProviderResp {
 	ID           int64  `json:"id" comment:"厂商ID"`
 	ProviderCode string `json:"provider_code" comment:"厂商编码"`
 	ChannelCode string `json:"channel_code" comment:"渠道编码"`
+	Abbreviation string `json:"abbreviation" comment:"厂商简称"`
 	ProviderName         string `json:"name" comment:"厂商名称"`
 	ChannelName string `json:"channel_name" comment:"渠道名称"`
 	LogoUrl      string `json:"logo_url" comment:"厂商Logo URL"`
 	SortNo       int32  `json:"sort_no" comment:"排序号"`
 	Status       int32  `json:"status" comment:"状态：1启用/2禁用"`
+	Settings     GameProviderSettings `json:"settings,omitempty" comment:"厂商配置（国家限制等）"`
 	CreatedAt    int64  `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt    int64  `json:"updated_at" comment:"更新时间戳"`
+	UserCode     string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName     string `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameProviderListReq {
 	Page         int64  `form:"page,optional" comment:"页码（默认1）"`
 	PageSize     int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
 	ProviderCode string `form:"provider_code,optional" comment:"厂商编码"`
+	ChannelCode  string `form:"channel_code,optional" comment:"渠道编码"`
+	AllowedCountryCode string `form:"allowed_country_code,optional" comment:"允许国家编码列表"`
+	BlockedCountryCode string `form:"blocked_country_code,optional" comment:"受限国家编码列表"`
 	Name         string `form:"name,optional" comment:"厂商名称"`
+    Abbreviation         string `form:"abbreviation,optional" comment:"厂商简称"`
 	Status       int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
 }
 
 type GameProviderListResp {
 	List []GameProviderResp `json:"list" comment:"厂商列表"`
 	Total int64              `json:"total" comment:"总数"`
+	Page int64              `json:"page" comment:"页码"`
+	PageSize int64           `json:"page_size" comment:"每页大小"`
 }
 
 type GameProviderGetReq {
@@ -52,4 +75,12 @@ type GameProviderUpdateReq {
 	ID          int64  `json:"id" binding:"required" comment:"厂商ID"`
 	SortNo      int32  `json:"sort_no,optional" comment:"排序号"`
 	Status      int16  `json:"status,optional" comment:"状态：1启用/2禁用"`
+}
+
+// ========== Pin Top Game Provider ==========
+type PinTopGameProviderReq {
+	ProviderCode string `json:"provider_code" binding:"required" comment:"供应商编码"`
+}
+
+type PinTopGameProviderResp {
 }

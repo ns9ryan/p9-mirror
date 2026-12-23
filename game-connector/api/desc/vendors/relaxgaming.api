@@ -1,0 +1,158 @@
+syntax = "v1"
+
+// Relax Gaming (RT775RELAXGAMING) seamless wallet callbacks under /relaxgaming, reached through the DCS (Dot Connections) Brand
+// API: POST with a JSON body, answered with {code, msg, data} where data is {brand_uid, currency, balance}. The HTTP status is
+// always 200; the outcome is the code: 1000 success, 1001 system error, 5000 sign error, 5001 request param error, 5003 balance
+// insufficient, 5005 brand not exist, 5009 player (token) not exist, 5013 token belongs to another player, 5016 incorrect
+// amount, 5042 bet record does not exist, 5043 bet record duplicate (answered with the balance the first answer left).
+// Every call carries sign = UPPER(MD5(<fields> + api_key)): brand_id + token for login and getBalance, brand_id + wager_id for
+// wager, cancelWager, appendWager, endWager and freeSpinResult, brand_id + promotion_id + trans_id for promoPayout.
+// login and getBalance check the launch token and answer the balance. wager is a stake (one wallet order per wager_id, a tip
+// is just another wager). endWager, appendWager and freeSpinResult each add a payout to the bet; the payouts of one bet are
+// cumulative (the earlier payout is rolled back and the order is settled again with the running total), and appendWager and
+// freeSpinResult book on a zero-stake order when there is no bet. cancelWager with wager_type 1 refunds the stake (taking back a
+// payout first), with wager_type 2 takes the endWager payout back. promoPayout credits a promotion straight to the player.
+// health is an unsigned liveness probe (200, or 503 when the config or Redis is not usable).
+type (
+	// RelaxBalanceReq is login (DCS 3.1) and getBalance (DCS 3.7).
+	RelaxBalanceReq {
+		BrandId  string `json:"brand_id,optional"`
+		Sign     string `json:"sign,optional"`
+		Token    string `json:"token,optional"`
+		BrandUid string `json:"brand_uid,optional"`
+		Currency string `json:"currency,optional"`
+	}
+	// RelaxWagerReq is wager (DCS 3.2); bet_type is 1 for a bet and 2 for a tip.
+	RelaxWagerReq {
+		BrandId             string  `json:"brand_id,optional"`
+		Sign                string  `json:"sign,optional"`
+		Token               string  `json:"token,optional"`
+		BrandUid            string  `json:"brand_uid,optional"`
+		Currency            string  `json:"currency,optional"`
+		Amount              float64 `json:"amount,optional"`
+		JackpotContribution float64 `json:"jackpot_contribution,optional"`
+		GameId              int64   `json:"game_id,optional"`
+		GameName            string  `json:"game_name,optional"`
+		RoundId             string  `json:"round_id,optional"`
+		WagerId             string  `json:"wager_id,optional"`
+		Provider            string  `json:"provider,optional"`
+		BetType             int     `json:"bet_type,optional"`
+		IsEndround          bool    `json:"is_endround,optional"`
+		TransactionTime     string  `json:"transaction_time,optional"`
+	}
+	// RelaxCancelWagerReq is cancelWager (DCS 3.3); wager_type 1 cancels a wager, 2 cancels an endWager.
+	RelaxCancelWagerReq {
+		BrandId         string `json:"brand_id,optional"`
+		Sign            string `json:"sign,optional"`
+		BrandUid        string `json:"brand_uid,optional"`
+		Currency        string `json:"currency,optional"`
+		RoundId         string `json:"round_id,optional"`
+		WagerId         string `json:"wager_id,optional"`
+		Provider        string `json:"provider,optional"`
+		WagerType       int    `json:"wager_type,optional"`
+		IsEndround      bool   `json:"is_endround,optional"`
+		TransactionTime string `json:"transaction_time,optional"`
+	}
+	// RelaxAppendWagerReq is appendWager (DCS 3.4), a jackpot or prize-drop win.
+	RelaxAppendWagerReq {
+		BrandId         string  `json:"brand_id,optional"`
+		Sign            string  `json:"sign,optional"`
+		BrandUid        string  `json:"brand_uid,optional"`
+		Currency        string  `json:"currency,optional"`
+		Amount          float64 `json:"amount,optional"`
+		GameId          int64   `json:"game_id,optional"`
+		GameName        string  `json:"game_name,optional"`
+		RoundId         string  `json:"round_id,optional"`
+		WagerId         string  `json:"wager_id,optional"`
+		Provider        string  `json:"provider,optional"`
+		Description     string  `json:"description,optional"`
+		IsEndround      bool    `json:"is_endround,optional"`
+		TransactionTime string  `json:"transaction_time,optional"`
+	}
+	// RelaxEndWagerReq is endWager (DCS 3.5), the settle and payout of a bet. It carries no game_id.
+	RelaxEndWagerReq {
+		BrandId         string  `json:"brand_id,optional"`
+		Sign            string  `json:"sign,optional"`
+		BrandUid        string  `json:"brand_uid,optional"`
+		Currency        string  `json:"currency,optional"`
+		Amount          float64 `json:"amount,optional"`
+		RoundId         string  `json:"round_id,optional"`
+		WagerId         string  `json:"wager_id,optional"`
+		Provider        string  `json:"provider,optional"`
+		IsEndround      bool    `json:"is_endround,optional"`
+		GameResult      string  `json:"game_result,optional"`
+		TransactionTime string  `json:"transaction_time,optional"`
+	}
+	// RelaxFreeSpinResultReq is freeSpinResult (DCS 3.6), the payout of an operator-funded free-spin round.
+	RelaxFreeSpinResultReq {
+		BrandId             string  `json:"brand_id,optional"`
+		Sign                string  `json:"sign,optional"`
+		BrandUid            string  `json:"brand_uid,optional"`
+		Currency            string  `json:"currency,optional"`
+		Amount              float64 `json:"amount,optional"`
+		GameId              int64   `json:"game_id,optional"`
+		GameName            string  `json:"game_name,optional"`
+		RoundId             string  `json:"round_id,optional"`
+		WagerId             string  `json:"wager_id,optional"`
+		Provider            string  `json:"provider,optional"`
+		IsEndround          bool    `json:"is_endround,optional"`
+		FreespinId          int64   `json:"freespin_id,optional"`
+		FreespinDescription string  `json:"freespin_description,optional"`
+		TransactionTime     string  `json:"transaction_time,optional"`
+	}
+	// RelaxPromoPayoutReq is promoPayout (DCS 3.8), a promotion bonus credited straight to the player.
+	RelaxPromoPayoutReq {
+		BrandId         string  `json:"brand_id,optional"`
+		Sign            string  `json:"sign,optional"`
+		BrandUid        string  `json:"brand_uid,optional"`
+		Currency        string  `json:"currency,optional"`
+		Amount          float64 `json:"amount,optional"`
+		PromotionId     string  `json:"promotion_id,optional"`
+		TransId         string  `json:"trans_id,optional"`
+		Provider        string  `json:"provider,optional"`
+		TransactionTime string  `json:"transaction_time,optional"`
+	}
+)
+
+@server (
+	prefix:     /relaxgaming
+	group:      relaxgaming
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	// Liveness probe, unsigned
+	@handler Health
+	get /health
+
+	// Validates the launch token and answers the balance
+	@handler Login
+	post /login (RelaxBalanceReq)
+
+	@handler GetBalance
+	post /getBalance (RelaxBalanceReq)
+
+	// A stake
+	@handler Wager
+	post /wager (RelaxWagerReq)
+
+	// Cancels a wager (type 1) or an endWager (type 2)
+	@handler CancelWager
+	post /cancelWager (RelaxCancelWagerReq)
+
+	// A jackpot or prize-drop win
+	@handler AppendWager
+	post /appendWager (RelaxAppendWagerReq)
+
+	// Settles the bet and pays out
+	@handler EndWager
+	post /endWager (RelaxEndWagerReq)
+
+	// The payout of an operator-funded free-spin round
+	@handler FreeSpinResult
+	post /freeSpinResult (RelaxFreeSpinResultReq)
+
+	// A promotion bonus
+	@handler PromoPayout
+	post /promoPayout (RelaxPromoPayoutReq)
+}

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gamechannel"
@@ -18,35 +19,12 @@ type GameChannelCreate struct {
 	config
 	mutation *GameChannelMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
-// SetOpCode sets the "op_code" field.
-func (_c *GameChannelCreate) SetOpCode(v string) *GameChannelCreate {
-	_c.mutation.SetOpCode(v)
-	return _c
-}
-
-// SetChannelCode sets the "channel_code" field.
-func (_c *GameChannelCreate) SetChannelCode(v string) *GameChannelCreate {
-	_c.mutation.SetChannelCode(v)
-	return _c
-}
-
-// SetSortNo sets the "sort_no" field.
-func (_c *GameChannelCreate) SetSortNo(v int64) *GameChannelCreate {
-	_c.mutation.SetSortNo(v)
-	return _c
-}
-
-// SetLoadType sets the "load_type" field.
-func (_c *GameChannelCreate) SetLoadType(v int64) *GameChannelCreate {
-	_c.mutation.SetLoadType(v)
-	return _c
-}
-
-// SetStatus sets the "status" field.
-func (_c *GameChannelCreate) SetStatus(v int64) *GameChannelCreate {
-	_c.mutation.SetStatus(v)
+// SetOperatorCode sets the "operator_code" field.
+func (_c *GameChannelCreate) SetOperatorCode(v string) *GameChannelCreate {
+	_c.mutation.SetOperatorCode(v)
 	return _c
 }
 
@@ -78,6 +56,86 @@ func (_c *GameChannelCreate) SetNillableUpdatedAt(v *time.Time) *GameChannelCrea
 	return _c
 }
 
+// SetUserCode sets the "user_code" field.
+func (_c *GameChannelCreate) SetUserCode(v string) *GameChannelCreate {
+	_c.mutation.SetUserCode(v)
+	return _c
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_c *GameChannelCreate) SetNillableUserCode(v *string) *GameChannelCreate {
+	if v != nil {
+		_c.SetUserCode(*v)
+	}
+	return _c
+}
+
+// SetUserName sets the "user_name" field.
+func (_c *GameChannelCreate) SetUserName(v string) *GameChannelCreate {
+	_c.mutation.SetUserName(v)
+	return _c
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_c *GameChannelCreate) SetNillableUserName(v *string) *GameChannelCreate {
+	if v != nil {
+		_c.SetUserName(*v)
+	}
+	return _c
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (_c *GameChannelCreate) SetChannelCode(v string) *GameChannelCreate {
+	_c.mutation.SetChannelCode(v)
+	return _c
+}
+
+// SetName sets the "name" field.
+func (_c *GameChannelCreate) SetName(v string) *GameChannelCreate {
+	_c.mutation.SetName(v)
+	return _c
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_c *GameChannelCreate) SetNillableName(v *string) *GameChannelCreate {
+	if v != nil {
+		_c.SetName(*v)
+	}
+	return _c
+}
+
+// SetSortNo sets the "sort_no" field.
+func (_c *GameChannelCreate) SetSortNo(v int64) *GameChannelCreate {
+	_c.mutation.SetSortNo(v)
+	return _c
+}
+
+// SetLoadType sets the "load_type" field.
+func (_c *GameChannelCreate) SetLoadType(v int64) *GameChannelCreate {
+	_c.mutation.SetLoadType(v)
+	return _c
+}
+
+// SetCategoryList sets the "category_list" field.
+func (_c *GameChannelCreate) SetCategoryList(v []string) *GameChannelCreate {
+	_c.mutation.SetCategoryList(v)
+	return _c
+}
+
+// SetStatus sets the "status" field.
+func (_c *GameChannelCreate) SetStatus(v int64) *GameChannelCreate {
+	_c.mutation.SetStatus(v)
+	return _c
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_c *GameChannelCreate) SetNillableStatus(v *int64) *GameChannelCreate {
+	if v != nil {
+		_c.SetStatus(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *GameChannelCreate) SetID(v int64) *GameChannelCreate {
 	_c.mutation.SetID(v)
@@ -91,7 +149,9 @@ func (_c *GameChannelCreate) Mutation() *GameChannelMutation {
 
 // Save creates the GameChannel in the database.
 func (_c *GameChannelCreate) Save(ctx context.Context) (*GameChannel, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -118,24 +178,84 @@ func (_c *GameChannelCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *GameChannelCreate) defaults() {
+func (_c *GameChannelCreate) defaults() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if gamechannel.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized gamechannel.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
 		v := gamechannel.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if gamechannel.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized gamechannel.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
 		v := gamechannel.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		v := gamechannel.DefaultUserCode
+		_c.mutation.SetUserCode(v)
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		v := gamechannel.DefaultUserName
+		_c.mutation.SetUserName(v)
+	}
+	if _, ok := _c.mutation.CategoryList(); !ok {
+		v := gamechannel.DefaultCategoryList
+		_c.mutation.SetCategoryList(v)
+	}
+	if _, ok := _c.mutation.Status(); !ok {
+		v := gamechannel.DefaultStatus
+		_c.mutation.SetStatus(v)
+	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *GameChannelCreate) check() error {
-	if _, ok := _c.mutation.OpCode(); !ok {
-		return &ValidationError{Name: "op_code", err: errors.New(`ent: missing required field "GameChannel.op_code"`)}
+	if _, ok := _c.mutation.OperatorCode(); !ok {
+		return &ValidationError{Name: "operator_code", err: errors.New(`ent: missing required field "GameChannel.operator_code"`)}
+	}
+	if v, ok := _c.mutation.OperatorCode(); ok {
+		if err := gamechannel.OperatorCodeValidator(v); err != nil {
+			return &ValidationError{Name: "operator_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.operator_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GameChannel.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "GameChannel.updated_at"`)}
+	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		return &ValidationError{Name: "user_code", err: errors.New(`ent: missing required field "GameChannel.user_code"`)}
+	}
+	if v, ok := _c.mutation.UserCode(); ok {
+		if err := gamechannel.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.user_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		return &ValidationError{Name: "user_name", err: errors.New(`ent: missing required field "GameChannel.user_name"`)}
+	}
+	if v, ok := _c.mutation.UserName(); ok {
+		if err := gamechannel.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "GameChannel.user_name": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.ChannelCode(); !ok {
 		return &ValidationError{Name: "channel_code", err: errors.New(`ent: missing required field "GameChannel.channel_code"`)}
+	}
+	if v, ok := _c.mutation.ChannelCode(); ok {
+		if err := gamechannel.ChannelCodeValidator(v); err != nil {
+			return &ValidationError{Name: "channel_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.channel_code": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.Name(); ok {
+		if err := gamechannel.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "GameChannel.name": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.SortNo(); !ok {
 		return &ValidationError{Name: "sort_no", err: errors.New(`ent: missing required field "GameChannel.sort_no"`)}
@@ -146,11 +266,10 @@ func (_c *GameChannelCreate) check() error {
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "GameChannel.status"`)}
 	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GameChannel.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "GameChannel.updated_at"`)}
+	if v, ok := _c.mutation.Status(); ok {
+		if err := gamechannel.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "GameChannel.status": %w`, err)}
+		}
 	}
 	return nil
 }
@@ -180,29 +299,14 @@ func (_c *GameChannelCreate) createSpec() (*GameChannel, *sqlgraph.CreateSpec) {
 		_node = &GameChannel{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(gamechannel.Table, sqlgraph.NewFieldSpec(gamechannel.FieldID, field.TypeInt64))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.OpCode(); ok {
-		_spec.SetField(gamechannel.FieldOpCode, field.TypeString, value)
-		_node.OpCode = value
-	}
-	if value, ok := _c.mutation.ChannelCode(); ok {
-		_spec.SetField(gamechannel.FieldChannelCode, field.TypeString, value)
-		_node.ChannelCode = value
-	}
-	if value, ok := _c.mutation.SortNo(); ok {
-		_spec.SetField(gamechannel.FieldSortNo, field.TypeInt64, value)
-		_node.SortNo = value
-	}
-	if value, ok := _c.mutation.LoadType(); ok {
-		_spec.SetField(gamechannel.FieldLoadType, field.TypeInt64, value)
-		_node.LoadType = value
-	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(gamechannel.FieldStatus, field.TypeInt64, value)
-		_node.Status = value
+	if value, ok := _c.mutation.OperatorCode(); ok {
+		_spec.SetField(gamechannel.FieldOperatorCode, field.TypeString, value)
+		_node.OperatorCode = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(gamechannel.FieldCreatedAt, field.TypeTime, value)
@@ -212,7 +316,474 @@ func (_c *GameChannelCreate) createSpec() (*GameChannel, *sqlgraph.CreateSpec) {
 		_spec.SetField(gamechannel.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.UserCode(); ok {
+		_spec.SetField(gamechannel.FieldUserCode, field.TypeString, value)
+		_node.UserCode = value
+	}
+	if value, ok := _c.mutation.UserName(); ok {
+		_spec.SetField(gamechannel.FieldUserName, field.TypeString, value)
+		_node.UserName = value
+	}
+	if value, ok := _c.mutation.ChannelCode(); ok {
+		_spec.SetField(gamechannel.FieldChannelCode, field.TypeString, value)
+		_node.ChannelCode = value
+	}
+	if value, ok := _c.mutation.Name(); ok {
+		_spec.SetField(gamechannel.FieldName, field.TypeString, value)
+		_node.Name = value
+	}
+	if value, ok := _c.mutation.SortNo(); ok {
+		_spec.SetField(gamechannel.FieldSortNo, field.TypeInt64, value)
+		_node.SortNo = value
+	}
+	if value, ok := _c.mutation.LoadType(); ok {
+		_spec.SetField(gamechannel.FieldLoadType, field.TypeInt64, value)
+		_node.LoadType = value
+	}
+	if value, ok := _c.mutation.CategoryList(); ok {
+		_spec.SetField(gamechannel.FieldCategoryList, field.TypeJSON, value)
+		_node.CategoryList = value
+	}
+	if value, ok := _c.mutation.Status(); ok {
+		_spec.SetField(gamechannel.FieldStatus, field.TypeInt64, value)
+		_node.Status = value
+	}
 	return _node, _spec
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.GameChannel.Create().
+//		SetOperatorCode(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.GameChannelUpsert) {
+//			SetOperatorCode(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *GameChannelCreate) OnConflict(opts ...sql.ConflictOption) *GameChannelUpsertOne {
+	_c.conflict = opts
+	return &GameChannelUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.GameChannel.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *GameChannelCreate) OnConflictColumns(columns ...string) *GameChannelUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &GameChannelUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// GameChannelUpsertOne is the builder for "upsert"-ing
+	//  one GameChannel node.
+	GameChannelUpsertOne struct {
+		create *GameChannelCreate
+	}
+
+	// GameChannelUpsert is the "OnConflict" setter.
+	GameChannelUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *GameChannelUpsert) SetUpdatedAt(v time.Time) *GameChannelUpsert {
+	u.Set(gamechannel.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateUpdatedAt() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldUpdatedAt)
+	return u
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *GameChannelUpsert) SetUserCode(v string) *GameChannelUpsert {
+	u.Set(gamechannel.FieldUserCode, v)
+	return u
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateUserCode() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldUserCode)
+	return u
+}
+
+// SetUserName sets the "user_name" field.
+func (u *GameChannelUpsert) SetUserName(v string) *GameChannelUpsert {
+	u.Set(gamechannel.FieldUserName, v)
+	return u
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateUserName() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldUserName)
+	return u
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (u *GameChannelUpsert) SetChannelCode(v string) *GameChannelUpsert {
+	u.Set(gamechannel.FieldChannelCode, v)
+	return u
+}
+
+// UpdateChannelCode sets the "channel_code" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateChannelCode() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldChannelCode)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *GameChannelUpsert) SetName(v string) *GameChannelUpsert {
+	u.Set(gamechannel.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateName() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldName)
+	return u
+}
+
+// ClearName clears the value of the "name" field.
+func (u *GameChannelUpsert) ClearName() *GameChannelUpsert {
+	u.SetNull(gamechannel.FieldName)
+	return u
+}
+
+// SetSortNo sets the "sort_no" field.
+func (u *GameChannelUpsert) SetSortNo(v int64) *GameChannelUpsert {
+	u.Set(gamechannel.FieldSortNo, v)
+	return u
+}
+
+// UpdateSortNo sets the "sort_no" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateSortNo() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldSortNo)
+	return u
+}
+
+// AddSortNo adds v to the "sort_no" field.
+func (u *GameChannelUpsert) AddSortNo(v int64) *GameChannelUpsert {
+	u.Add(gamechannel.FieldSortNo, v)
+	return u
+}
+
+// SetLoadType sets the "load_type" field.
+func (u *GameChannelUpsert) SetLoadType(v int64) *GameChannelUpsert {
+	u.Set(gamechannel.FieldLoadType, v)
+	return u
+}
+
+// UpdateLoadType sets the "load_type" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateLoadType() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldLoadType)
+	return u
+}
+
+// AddLoadType adds v to the "load_type" field.
+func (u *GameChannelUpsert) AddLoadType(v int64) *GameChannelUpsert {
+	u.Add(gamechannel.FieldLoadType, v)
+	return u
+}
+
+// SetCategoryList sets the "category_list" field.
+func (u *GameChannelUpsert) SetCategoryList(v []string) *GameChannelUpsert {
+	u.Set(gamechannel.FieldCategoryList, v)
+	return u
+}
+
+// UpdateCategoryList sets the "category_list" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateCategoryList() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldCategoryList)
+	return u
+}
+
+// ClearCategoryList clears the value of the "category_list" field.
+func (u *GameChannelUpsert) ClearCategoryList() *GameChannelUpsert {
+	u.SetNull(gamechannel.FieldCategoryList)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *GameChannelUpsert) SetStatus(v int64) *GameChannelUpsert {
+	u.Set(gamechannel.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *GameChannelUpsert) UpdateStatus() *GameChannelUpsert {
+	u.SetExcluded(gamechannel.FieldStatus)
+	return u
+}
+
+// AddStatus adds v to the "status" field.
+func (u *GameChannelUpsert) AddStatus(v int64) *GameChannelUpsert {
+	u.Add(gamechannel.FieldStatus, v)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.GameChannel.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(gamechannel.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *GameChannelUpsertOne) UpdateNewValues() *GameChannelUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(gamechannel.FieldID)
+		}
+		if _, exists := u.create.mutation.OperatorCode(); exists {
+			s.SetIgnore(gamechannel.FieldOperatorCode)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(gamechannel.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.GameChannel.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *GameChannelUpsertOne) Ignore() *GameChannelUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *GameChannelUpsertOne) DoNothing() *GameChannelUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the GameChannelCreate.OnConflict
+// documentation for more info.
+func (u *GameChannelUpsertOne) Update(set func(*GameChannelUpsert)) *GameChannelUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&GameChannelUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *GameChannelUpsertOne) SetUpdatedAt(v time.Time) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateUpdatedAt() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *GameChannelUpsertOne) SetUserCode(v string) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetUserCode(v)
+	})
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateUserCode() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateUserCode()
+	})
+}
+
+// SetUserName sets the "user_name" field.
+func (u *GameChannelUpsertOne) SetUserName(v string) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetUserName(v)
+	})
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateUserName() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateUserName()
+	})
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (u *GameChannelUpsertOne) SetChannelCode(v string) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetChannelCode(v)
+	})
+}
+
+// UpdateChannelCode sets the "channel_code" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateChannelCode() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateChannelCode()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *GameChannelUpsertOne) SetName(v string) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateName() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateName()
+	})
+}
+
+// ClearName clears the value of the "name" field.
+func (u *GameChannelUpsertOne) ClearName() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.ClearName()
+	})
+}
+
+// SetSortNo sets the "sort_no" field.
+func (u *GameChannelUpsertOne) SetSortNo(v int64) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetSortNo(v)
+	})
+}
+
+// AddSortNo adds v to the "sort_no" field.
+func (u *GameChannelUpsertOne) AddSortNo(v int64) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.AddSortNo(v)
+	})
+}
+
+// UpdateSortNo sets the "sort_no" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateSortNo() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateSortNo()
+	})
+}
+
+// SetLoadType sets the "load_type" field.
+func (u *GameChannelUpsertOne) SetLoadType(v int64) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetLoadType(v)
+	})
+}
+
+// AddLoadType adds v to the "load_type" field.
+func (u *GameChannelUpsertOne) AddLoadType(v int64) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.AddLoadType(v)
+	})
+}
+
+// UpdateLoadType sets the "load_type" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateLoadType() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateLoadType()
+	})
+}
+
+// SetCategoryList sets the "category_list" field.
+func (u *GameChannelUpsertOne) SetCategoryList(v []string) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetCategoryList(v)
+	})
+}
+
+// UpdateCategoryList sets the "category_list" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateCategoryList() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateCategoryList()
+	})
+}
+
+// ClearCategoryList clears the value of the "category_list" field.
+func (u *GameChannelUpsertOne) ClearCategoryList() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.ClearCategoryList()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *GameChannelUpsertOne) SetStatus(v int64) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// AddStatus adds v to the "status" field.
+func (u *GameChannelUpsertOne) AddStatus(v int64) *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.AddStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *GameChannelUpsertOne) UpdateStatus() *GameChannelUpsertOne {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// Exec executes the query.
+func (u *GameChannelUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for GameChannelCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *GameChannelUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *GameChannelUpsertOne) ID(ctx context.Context) (id int64, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *GameChannelUpsertOne) IDX(ctx context.Context) int64 {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
 }
 
 // GameChannelCreateBulk is the builder for creating many GameChannel entities in bulk.
@@ -220,6 +791,7 @@ type GameChannelCreateBulk struct {
 	config
 	err      error
 	builders []*GameChannelCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the GameChannel entities in the database.
@@ -249,6 +821,7 @@ func (_c *GameChannelCreateBulk) Save(ctx context.Context) ([]*GameChannel, erro
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -299,6 +872,287 @@ func (_c *GameChannelCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *GameChannelCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.GameChannel.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.GameChannelUpsert) {
+//			SetOperatorCode(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *GameChannelCreateBulk) OnConflict(opts ...sql.ConflictOption) *GameChannelUpsertBulk {
+	_c.conflict = opts
+	return &GameChannelUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.GameChannel.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *GameChannelCreateBulk) OnConflictColumns(columns ...string) *GameChannelUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &GameChannelUpsertBulk{
+		create: _c,
+	}
+}
+
+// GameChannelUpsertBulk is the builder for "upsert"-ing
+// a bulk of GameChannel nodes.
+type GameChannelUpsertBulk struct {
+	create *GameChannelCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.GameChannel.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(gamechannel.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *GameChannelUpsertBulk) UpdateNewValues() *GameChannelUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(gamechannel.FieldID)
+			}
+			if _, exists := b.mutation.OperatorCode(); exists {
+				s.SetIgnore(gamechannel.FieldOperatorCode)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(gamechannel.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.GameChannel.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *GameChannelUpsertBulk) Ignore() *GameChannelUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *GameChannelUpsertBulk) DoNothing() *GameChannelUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the GameChannelCreateBulk.OnConflict
+// documentation for more info.
+func (u *GameChannelUpsertBulk) Update(set func(*GameChannelUpsert)) *GameChannelUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&GameChannelUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *GameChannelUpsertBulk) SetUpdatedAt(v time.Time) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateUpdatedAt() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *GameChannelUpsertBulk) SetUserCode(v string) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetUserCode(v)
+	})
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateUserCode() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateUserCode()
+	})
+}
+
+// SetUserName sets the "user_name" field.
+func (u *GameChannelUpsertBulk) SetUserName(v string) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetUserName(v)
+	})
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateUserName() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateUserName()
+	})
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (u *GameChannelUpsertBulk) SetChannelCode(v string) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetChannelCode(v)
+	})
+}
+
+// UpdateChannelCode sets the "channel_code" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateChannelCode() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateChannelCode()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *GameChannelUpsertBulk) SetName(v string) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateName() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateName()
+	})
+}
+
+// ClearName clears the value of the "name" field.
+func (u *GameChannelUpsertBulk) ClearName() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.ClearName()
+	})
+}
+
+// SetSortNo sets the "sort_no" field.
+func (u *GameChannelUpsertBulk) SetSortNo(v int64) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetSortNo(v)
+	})
+}
+
+// AddSortNo adds v to the "sort_no" field.
+func (u *GameChannelUpsertBulk) AddSortNo(v int64) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.AddSortNo(v)
+	})
+}
+
+// UpdateSortNo sets the "sort_no" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateSortNo() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateSortNo()
+	})
+}
+
+// SetLoadType sets the "load_type" field.
+func (u *GameChannelUpsertBulk) SetLoadType(v int64) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetLoadType(v)
+	})
+}
+
+// AddLoadType adds v to the "load_type" field.
+func (u *GameChannelUpsertBulk) AddLoadType(v int64) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.AddLoadType(v)
+	})
+}
+
+// UpdateLoadType sets the "load_type" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateLoadType() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateLoadType()
+	})
+}
+
+// SetCategoryList sets the "category_list" field.
+func (u *GameChannelUpsertBulk) SetCategoryList(v []string) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetCategoryList(v)
+	})
+}
+
+// UpdateCategoryList sets the "category_list" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateCategoryList() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateCategoryList()
+	})
+}
+
+// ClearCategoryList clears the value of the "category_list" field.
+func (u *GameChannelUpsertBulk) ClearCategoryList() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.ClearCategoryList()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *GameChannelUpsertBulk) SetStatus(v int64) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// AddStatus adds v to the "status" field.
+func (u *GameChannelUpsertBulk) AddStatus(v int64) *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.AddStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *GameChannelUpsertBulk) UpdateStatus() *GameChannelUpsertBulk {
+	return u.Update(func(s *GameChannelUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// Exec executes the query.
+func (u *GameChannelUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the GameChannelCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for GameChannelCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *GameChannelUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

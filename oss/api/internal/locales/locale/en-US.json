@@ -1,2 +1,7 @@
 {
+  "upload": {
+    "tooFrequent": "Image uploads are too frequent. Please try again later.",
+    "dailyLimit": "The daily image upload limit has been reached. Please try again tomorrow.",
+    "limitUnavailable": "Image upload quota checks are temporarily unavailable. Please try again later."
+  }
 }

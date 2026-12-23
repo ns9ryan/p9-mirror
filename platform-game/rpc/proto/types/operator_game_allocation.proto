@@ -4,39 +4,48 @@ package platform_game;
 
 option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
 
+// OperatorInfo 分站基本信息
+message OperatorInfo {
+    int64 id = 1;  // 分站ID
+    string code = 2;  // 分站编码
+    string name = 3;  // 分站名称
+    int64 updated_at = 4;  // 更新时间戳
+}
+
 // OperatorGameAllocationInfo 分站游戏信息
 message OperatorGameAllocationInfo {
-    int64 id = 1;
-    string op_code = 2;
-    string op_name = 3;
-    int32 game_count = 4;
-    int32 game_category_count = 5;
-    int32 game_provider_count = 6;
-    int32 game_channel_count = 7;
-    int64 updated_at = 8;
+    int64 id = 1;  // 分站游戏配ID
+    string operator_code = 2;  // 分站代码
+    string op_name = 3;  // 分站名称
+    int32 game_count = 4;  // 游戏数量
+    int32 game_category_count = 5;  // 游戏分类数量
+    int32 game_provider_count = 6;  // 游戏供应商数量
+    int32 game_channel_count = 7;  // 游戏渠道数量
+    int64 updated_at = 8;  // 更新时间戳
 }
 
 // GetOperatorGameListRequest 获取分站游戏列表请求
 message GetOperatorGameAllocationListRequest {
-    int32 page = 1;
-    int32 page_size = 2;
-    string op_code = 3;
-    int32 status = 4;
+    int32 page = 1;  // 页码
+    int32 page_size = 2;  // 每页大小
+    string operator_code = 3;  // 分站代码过滤
+    int32 status = 4;  // 状态过滤
+    repeated OperatorInfo operators = 5;  // 分站列表（由 API 层传入）
 }
 
 // GetOperatorGameAllocationListResp 分站游戏列表响应
 message GetOperatorGameAllocationListResp {
-    int32 code = 1;
-    string message = 2;
-    repeated OperatorGameAllocationInfo items = 3;
-    int64 total = 4;
-    int32 page = 5;
-    int32 page_size = 6;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    repeated OperatorGameAllocationInfo items = 3;  // 分站游戏配置列表
+    int64 total = 4;  // 总数
+    int32 page = 5;  // 当前页码
+    int32 page_size = 6;  // 每页大小
 }
 
 // PublishOperatorGameAllocationRequest 发布游戏资源分配请求
 message PublishOperatorGameAllocationRequest {
-    string op_code = 1; // 分站全局唯一业务编码
+    string operator_code = 1; // 分站全局唯一业务编码
 }
 
 // PublishOperatorGameAllocationResponse 发布游戏资源分配响应

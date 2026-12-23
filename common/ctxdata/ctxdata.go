@@ -96,6 +96,11 @@ func WithClaims(ctx context.Context, c *Claims) context.Context {
 	)
 }
 
+// WithLocalClaims sets claims on a child context without updating the parent holder.
+func WithLocalClaims(ctx context.Context, c *Claims) context.Context {
+	return context.WithValue(ctx, claimsKey, &claimsBox{c: c})
+}
+
 // ClaimsFromCtx 从上下文中获取用户身份信息
 func ClaimsFromCtx(ctx context.Context) *Claims {
 	if box := boxFrom(ctx); box != nil && box.c != nil {
@@ -110,6 +115,20 @@ func OperatorClaimsFromCtx(ctx context.Context) (*Claims, bool) {
 	if claims == nil ||
 		claims.UserID <= 0 ||
 		!claims.UserType.IsOperator() ||
+		claims.OperatorCode == "" {
+		return nil, false
+	}
+
+	return claims, true
+}
+
+// OperatorOrAgentClaimsFromCtx 获取有效的分站运营身份或者代理身份
+func OperatorOrAgentClaimsFromCtx(ctx context.Context) (*Claims, bool) {
+	claims := ClaimsFromCtx(ctx)
+	isOperatorOrAgent := claims.UserType.IsOperator() || claims.UserType.IsAgent()
+	if claims == nil ||
+		claims.UserID <= 0 ||
+		!isOperatorOrAgent ||
 		claims.OperatorCode == "" {
 		return nil, false
 	}
@@ -148,6 +167,16 @@ func WithOperatorCode(ctx context.Context, code string) context.Context {
 		return WithClaims(ctx, &next)
 	}
 	return WithClaims(ctx, &Claims{OperatorCode: code})
+}
+
+// WithOutgoingOperatorCode sets the tenant for a service-to-service request.
+func WithOutgoingOperatorCode(ctx context.Context, code string) context.Context {
+	md, _ := metadata.FromOutgoingContext(ctx)
+	if md == nil {
+		md = metadata.MD{}
+	}
+	md.Set(headerOperatorCode, code)
+	return metadata.NewOutgoingContext(ctx, md)
 }
 
 // WithRawToken 添加原始令牌到上下文

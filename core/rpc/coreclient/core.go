@@ -22,6 +22,7 @@ type (
 	ApiInfo                  = core.ApiInfo
 	ApiListReq               = core.ApiListReq
 	ApiListResp              = core.ApiListResp
+	ApiRef                   = core.ApiRef
 	BindRolesReq             = core.BindRolesReq
 	BootstrapAdminReq        = core.BootstrapAdminReq
 	BootstrapOperatorReq     = core.BootstrapOperatorReq
@@ -46,6 +47,8 @@ type (
 	ExportI18NResp           = core.ExportI18NResp
 	GetEnabledI18NLangsReq   = core.GetEnabledI18NLangsReq
 	GetI18NDictReq           = core.GetI18NDictReq
+	GetMenuAPIsReq           = core.GetMenuAPIsReq
+	GetMenuAPIsResp          = core.GetMenuAPIsResp
 	I18NDictResp             = core.I18NDictResp
 	I18NFileItem             = core.I18NFileItem
 	I18NInfo                 = core.I18NInfo
@@ -67,6 +70,7 @@ type (
 	LoginReq                 = core.LoginReq
 	LoginResp                = core.LoginResp
 	LogoutReq                = core.LogoutReq
+	MenuAPIItem              = core.MenuAPIItem
 	MenuAuthReq              = core.MenuAuthReq
 	MenuAuthResp             = core.MenuAuthResp
 	MenuInfo                 = core.MenuInfo
@@ -80,11 +84,17 @@ type (
 	RegisterCatalogReq       = core.RegisterCatalogReq
 	RegisterMenuReq          = core.RegisterMenuReq
 	ReorderI18NLangReq       = core.ReorderI18NLangReq
+	RevokeUserSessionReq     = core.RevokeUserSessionReq
+	RevokeUserSessionResp    = core.RevokeUserSessionResp
+	RevokeUserSessionsReq    = core.RevokeUserSessionsReq
+	RevokeUserSessionsResp   = core.RevokeUserSessionsResp
 	RoleIdReq                = core.RoleIdReq
 	RoleInfo                 = core.RoleInfo
 	RoleListReq              = core.RoleListReq
 	RoleListResp             = core.RoleListResp
 	SelfPasswordReq          = core.SelfPasswordReq
+	SessionVersionsReq       = core.SessionVersionsReq
+	SessionVersionsResp      = core.SessionVersionsResp
 	TokenInfo                = core.TokenInfo
 	UpdateApiReq             = core.UpdateApiReq
 	UpdateI18NByKeyReq       = core.UpdateI18NByKeyReq
@@ -97,6 +107,7 @@ type (
 	UserListReq              = core.UserListReq
 	UserListResp             = core.UserListResp
 	UserPublic               = core.UserPublic
+	UserSessionVersion       = core.UserSessionVersion
 
 	Core interface {
 		// API management
@@ -118,6 +129,7 @@ type (
 		GetMenuAuthority(ctx context.Context, in *RoleIdReq, opts ...grpc.CallOption) (*MenuAuthResp, error)
 		UpdateApiAuthority(ctx context.Context, in *ApiAuthReq, opts ...grpc.CallOption) (*Empty, error)
 		GetApiAuthority(ctx context.Context, in *RoleIdReq, opts ...grpc.CallOption) (*ApiAuthResp, error)
+		GetMenuAPIs(ctx context.Context, in *GetMenuAPIsReq, opts ...grpc.CallOption) (*GetMenuAPIsResp, error)
 		Ping(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Empty, error)
 		RegisterCatalog(ctx context.Context, in *RegisterCatalogReq, opts ...grpc.CallOption) (*Empty, error)
 		// I18n management
@@ -141,6 +153,12 @@ type (
 		GetAdminActionLogList(ctx context.Context, in *AdminActionLogListReq, opts ...grpc.CallOption) (*AdminActionLogListResp, error)
 		CreateErrorLog(ctx context.Context, in *CreateErrorLogReq, opts ...grpc.CallOption) (*Empty, error)
 		GetErrorLogList(ctx context.Context, in *ErrorLogListReq, opts ...grpc.CallOption) (*ErrorLogListResp, error)
+		// 认证agent服务凭据，分页读取当前踢线任务的目标会话，不执行计划。
+		SessionVersions(ctx context.Context, in *SessionVersionsReq, opts ...grpc.CallOption) (*SessionVersionsResp, error)
+		// 认证agent并核对当前任务，按用户和旧Salt条件修改，不管理维护计划或事件。
+		RevokeUserSession(ctx context.Context, in *RevokeUserSessionReq, opts ...grpc.CallOption) (*RevokeUserSessionResp, error)
+		// 认证agent并核对有效任务，最多200人同事务批量改盐；旧摘要不匹配跳过，失败整批回滚。
+		RevokeUserSessions(ctx context.Context, in *RevokeUserSessionsReq, opts ...grpc.CallOption) (*RevokeUserSessionsResp, error)
 		// Menu management
 		GetMenuByRole(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*MenuTreeResp, error)
 		CreateMenu(ctx context.Context, in *CreateMenuReq, opts ...grpc.CallOption) (*MenuInfo, error)
@@ -266,6 +284,11 @@ func (m *defaultCore) GetApiAuthority(ctx context.Context, in *RoleIdReq, opts .
 	return client.GetApiAuthority(ctx, in, opts...)
 }
 
+func (m *defaultCore) GetMenuAPIs(ctx context.Context, in *GetMenuAPIsReq, opts ...grpc.CallOption) (*GetMenuAPIsResp, error) {
+	client := core.NewCoreClient(m.cli.Conn())
+	return client.GetMenuAPIs(ctx, in, opts...)
+}
+
 func (m *defaultCore) Ping(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Empty, error) {
 	client := core.NewCoreClient(m.cli.Conn())
 	return client.Ping(ctx, in, opts...)
@@ -375,6 +398,24 @@ func (m *defaultCore) CreateErrorLog(ctx context.Context, in *CreateErrorLogReq,
 func (m *defaultCore) GetErrorLogList(ctx context.Context, in *ErrorLogListReq, opts ...grpc.CallOption) (*ErrorLogListResp, error) {
 	client := core.NewCoreClient(m.cli.Conn())
 	return client.GetErrorLogList(ctx, in, opts...)
+}
+
+// 认证agent服务凭据，分页读取当前踢线任务的目标会话，不执行计划。
+func (m *defaultCore) SessionVersions(ctx context.Context, in *SessionVersionsReq, opts ...grpc.CallOption) (*SessionVersionsResp, error) {
+	client := core.NewCoreClient(m.cli.Conn())
+	return client.SessionVersions(ctx, in, opts...)
+}
+
+// 认证agent并核对当前任务，按用户和旧Salt条件修改，不管理维护计划或事件。
+func (m *defaultCore) RevokeUserSession(ctx context.Context, in *RevokeUserSessionReq, opts ...grpc.CallOption) (*RevokeUserSessionResp, error) {
+	client := core.NewCoreClient(m.cli.Conn())
+	return client.RevokeUserSession(ctx, in, opts...)
+}
+
+// 认证agent并核对有效任务，最多200人同事务批量改盐；旧摘要不匹配跳过，失败整批回滚。
+func (m *defaultCore) RevokeUserSessions(ctx context.Context, in *RevokeUserSessionsReq, opts ...grpc.CallOption) (*RevokeUserSessionsResp, error) {
+	client := core.NewCoreClient(m.cli.Conn())
+	return client.RevokeUserSessions(ctx, in, opts...)
 }
 
 // Menu management

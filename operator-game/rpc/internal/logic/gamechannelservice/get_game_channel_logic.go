@@ -48,11 +48,14 @@ func (l *GetGameChannelLogic) GetGameChannel(in *operator_game.GetGameChannelReq
 		Data: &operator_game.GameChannelInfo{
 			Id:          gc.ID,
 			ChannelCode: gc.ChannelCode,
+			Name:        gc.Name,
 			SortNo:      int32(gc.SortNo),
 			LoadType:    int32(gc.LoadType),
 			Status:      int32(gc.Status),
 			CreatedAt:   gc.CreatedAt.UnixMilli(),
 			UpdatedAt:   gc.UpdatedAt.UnixMilli(),
+			UserCode:    gc.UserCode,
+			UserName:    gc.UserName,
 		},
 	}, nil
 }

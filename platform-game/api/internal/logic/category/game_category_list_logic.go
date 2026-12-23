@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/common/i18n"
 	"oa.98ent.com/p9/platform-game/api/internal/constant"
 	"oa.98ent.com/p9/platform-game/api/internal/logic"
 	"oa.98ent.com/p9/platform-game/api/internal/svc"
@@ -41,8 +42,10 @@ func (l *GameCategoryListLogic) GameCategoryList(req *types.GameCategoryListReq)
 		Page:         int32(req.Page),
 		PageSize:     int32(req.PageSize),
 		CategoryCode: req.CategoryCode,
+		Name:         req.Name,
 		Status:       int32(req.Status),
 		IsDeleted:    int32(req.IsDeleted),
+		Lang:         i18n.Lang(l.ctx, nil),
 	}
 
 	client := l.svcCtx.GameGrpcClient.GetGameCategoryServiceClient()

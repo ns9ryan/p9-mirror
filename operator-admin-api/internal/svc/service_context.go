@@ -4,7 +4,6 @@
 package svc
 
 import (
-	"context"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -117,6 +116,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	// 创建业务RPC客户端
 	baseClient := zrpc.MustNewClient(c.OperatorBaseRpc)
+	// 重置密码的 RPC 响应含明文新密码，禁止慢调用日志记录正文。
+	zrpc.DontLogClientContentForMethod(crmrpc.Member_ResetLoginPassword_FullMethodName)
 	crmClient := zrpc.MustNewClient(c.CrmRpc)
 	walletClient := zrpc.MustNewClient(c.MemberWalletRpc)
 	activityClient := zrpc.MustNewClient(c.ActivityRpc)
@@ -196,7 +197,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		Authority: middleware.Authority(auth),
 		SiteAuth:  localmw.NewSiteAuth(auth), // 站点设置认证链复用当前Core客户端，仅在请求时校验。
 
-		ActionLog: middleware.ActionLog(contactActionRecorder{coreadapt.ActionRecorder(coreRpc)}),
+		ActionLog: middleware.ActionLog(coreadapt.ActionRecorder(coreRpc)),
 		ErrorLog:  middleware.ErrorLog(c.Name, exportErrorRecorder{coreadapt.ErrorRecorder(coreRpc)}),
 	}
 }
@@ -215,20 +216,4 @@ func newPlatformBaseClient(conf zrpc.RpcClientConf) zrpc.Client {
 		return nil
 	}
 	return client
-}
-
-type contactActionRecorder struct {
-	middleware.ActionRecorder
-}
-
-func (recorder contactActionRecorder) RecordAction(ctx context.Context, record middleware.ActionRecord) {
-	switch record.RequestPath {
-	case "/member/export/v2":
-		record.RequestQuery = ""
-		record.RequestBody = ""
-		record.ResponseBody = ""
-	case "/member/contact/update", "/member/contact/binding-codes/send":
-		record.RequestBody = ""
-	}
-	recorder.ActionRecorder.RecordAction(ctx, record)
 }

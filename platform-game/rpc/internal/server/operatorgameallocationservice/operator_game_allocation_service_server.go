@@ -40,3 +40,27 @@ func (s *OperatorGameAllocationServiceServer) DeleteOperatorGame(ctx context.Con
 	l := operatorgameallocationservicelogic.NewDeleteOperatorGameLogic(ctx, s.svcCtx)
 	return l.DeleteOperatorGame(in)
 }
+
+// 获取分站资源分配列表（通用，支持所有资源类型）
+func (s *OperatorGameAllocationServiceServer) GetOperatorResourceAllocationList(ctx context.Context, in *platform_game.GetOperatorResourceListRequest) (*platform_game.GetOperatorResourceListResp, error) {
+	l := operatorgameallocationservicelogic.NewGetOperatorResourceAllocationListLogic(ctx, s.svcCtx)
+	return l.GetOperatorResourceAllocationList(in)
+}
+
+// 批量修改分站资源分配状态（通用，支持所有资源类型）
+func (s *OperatorGameAllocationServiceServer) BatchUpdateOperatorResourceAllocationStatus(ctx context.Context, in *platform_game.BatchUpdateOperatorResourceStatusRequest) (*platform_game.BatchUpdateOperatorResourceStatusResp, error) {
+	l := operatorgameallocationservicelogic.NewBatchUpdateOperatorResourceAllocationStatusLogic(ctx, s.svcCtx)
+	return l.BatchUpdateOperatorResourceAllocationStatus(in)
+}
+
+// 保存分站资源分配（通用，支持所有资源类型）
+func (s *OperatorGameAllocationServiceServer) SaveOperatorResourceAllocation(ctx context.Context, in *platform_game.SaveOperatorResourceAllocationRequest) (*platform_game.SaveOperatorResourceAllocationResp, error) {
+	l := operatorgameallocationservicelogic.NewSaveOperatorResourceAllocationLogic(ctx, s.svcCtx)
+	return l.SaveOperatorResourceAllocation(in)
+}
+
+// 初始化分站游戏资源分配（查出所有游戏及其关联资源）
+func (s *OperatorGameAllocationServiceServer) InitializeGameResourceAllocation(ctx context.Context, in *platform_game.InitializeGameResourceAllocationRequest) (*platform_game.InitializeGameResourceAllocationResp, error) {
+	l := operatorgameallocationservicelogic.NewInitializeGameResourceAllocationLogic(ctx, s.svcCtx)
+	return l.InitializeGameResourceAllocation(in)
+}

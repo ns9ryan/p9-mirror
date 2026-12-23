@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"oa.98ent.com/p9/core/rpc/ent/api"
+	"oa.98ent.com/p9/core/rpc/ent/menu"
 )
 
 // APICreate is the builder for creating a API entity.
@@ -98,6 +99,21 @@ func (_c *APICreate) SetServiceName(v string) *APICreate {
 func (_c *APICreate) SetID(v int64) *APICreate {
 	_c.mutation.SetID(v)
 	return _c
+}
+
+// AddMenuIDs adds the "menus" edge to the Menu entity by IDs.
+func (_c *APICreate) AddMenuIDs(ids ...int64) *APICreate {
+	_c.mutation.AddMenuIDs(ids...)
+	return _c
+}
+
+// AddMenus adds the "menus" edges to the Menu entity.
+func (_c *APICreate) AddMenus(v ...*Menu) *APICreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMenuIDs(ids...)
 }
 
 // Mutation returns the APIMutation object of the builder.
@@ -264,6 +280,22 @@ func (_c *APICreate) createSpec() (*API, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ServiceName(); ok {
 		_spec.SetField(api.FieldServiceName, field.TypeString, value)
 		_node.ServiceName = value
+	}
+	if nodes := _c.mutation.MenusIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   api.MenusTable,
+			Columns: api.MenusPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(menu.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

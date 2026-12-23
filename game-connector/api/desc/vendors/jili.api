@@ -1,0 +1,45 @@
+syntax = "v1"
+
+// JILI seamless wallet callbacks under /jili, JSON in and out. Calls are authenticated by the token minted at game launch
+// (or, for a payment or cancel that arrives after the token expired, by userId), plus optional HTTP Basic credentials: when
+// callback_user is configured a call without the matching Authorization header is HTTP 401. Every other answer is HTTP 200
+// {errorCode, message, username, currency, balance}: 0 success, 1 already accepted (bet) / already cancelled (cancel), 2 not
+// enough balance (bet) / round not found (cancel), 3 bad parameter, 4 token expired, 5 other failure, 6 balance too low to
+// reverse the payout (cancelBet).
+// round, game and sessionId are 19-20 digit numbers that overflow int64, so the logic reads them from the raw body; the type
+// here names only the fields that are text.
+// bet: a slot or fishing round, bet and settlement in one call (the round is the order key). cancelBet takes it back.
+// sessionBet: a table-game session; type 1 places one bet (each its own order), type 2 settles every open bet of the
+// session. cancelSessionBet cancels one type-1 bet before the session settles.
+type (
+	JiliReq {
+		ReqId    string `json:"reqId,optional"`
+		Token    string `json:"token,optional"`
+		Currency string `json:"currency,optional"`
+		UserId   string `json:"userId,optional"`
+	}
+)
+
+@server (
+	prefix:     /jili
+	group:      jili
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	// The player behind a token, and the balance
+	@handler Auth
+	post /auth (JiliReq)
+
+	@handler Bet
+	post /bet (JiliReq)
+
+	@handler CancelBet
+	post /cancelBet (JiliReq)
+
+	@handler SessionBet
+	post /sessionBet (JiliReq)
+
+	@handler CancelSessionBet
+	post /cancelSessionBet (JiliReq)
+}

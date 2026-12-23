@@ -3,8 +3,7 @@ syntax = "v1"
 type (
 	// 统一素材上传，multipart 还需唯一的 file 文件；不接受站点或目录参数。
 	UploadResourceRequest {
-		Scene string `form:"scene"` // 必填：vipicon、default_avatar、default_avatar_frame。
-		MinLevel *int64 `form:"min_level,optional"` // 仅 vipicon 必填：0、10…90；其他场景禁止提交。
+		Scene string `form:"scene,optional"` // 省略使用通用image；合法场景可按需配置。
 	}
 	// 只返回素材，保存配置仍调用原有保存或修改接口。
 	UploadResourceResponse {
@@ -20,11 +19,11 @@ type (
 	group: resource
 	prefix: /resource
 	middleware: Jwt,ActionLog,Authority
-	maxBytes: 270336
+	maxBytes: 33619968
 	timeout: 60s
 )
 service platform_base {
-	// 总站统一上传 VIP 图标、默认头像及头像框，规格按 scene 校验。
+	// 总站上传图片，场景、尺寸和文件大小由OSS统一处理。
 	@handler UploadResource
 	post /upload (UploadResourceRequest) returns (UploadResourceResponse)
 }

@@ -124,6 +124,9 @@ func frontI18n(i18nCode string) []*coreclient.I18NItem {
 	add("agent.loginResult.2", "密码无效", "密碼無效", "Invalid password")
 	add("agent.loginResult.3", "账号停用", "帳號停用", "Account disabled")
 	add("agent.loginResult.4", "账号不存在", "帳號不存在", "Account not found")
+	add("audit.status.SUCCESS", "成功", "成功", "Success")
+	add("audit.status.FAILED", "失败", "失敗", "Failed")
+	add("audit.status.UNKNOWN", "未知", "未知", "Unknown")
 	return out
 }
 
@@ -162,11 +165,17 @@ func errorI18n(i18nCode string) []*coreclient.I18NItem {
 	add("auth.refreshTokenRequired", "刷新令牌不能为空", "刷新令牌不能為空", "Refresh token required")
 	add("agent.fieldsRequired", "代理字段不能为空", "代理字段不能為空", "Agent fields required")
 	add("agent.conflict", "代理账号已存在", "代理賬號已存在", "Agent account already exists")
+	add("agent.withdrawPasswordInvalid", "提现密码必须为6位纯数字", "提現密碼必須為6位純數字", "Withdrawal password must be 6 digits")
 	add("agent.parentNotFound", "上级代理不存在", "上級代理不存在", "Parent agent not found")
 	add("agent.parentLevelInvalid", "上级代理层级无效", "上級代理層級無效", "Parent agent level invalid")
 	add("agent.parentDisabled", "上级代理已停用", "上級代理已停用", "Parent agent disabled")
 	add("agent.levelExceeded", "代理层级超限，无法再添加下级", "代理層級超限，無法再添加下級", "Agent level exceeded, cannot add sub-agent")
 	add("agent.shareRateInvalid", "占成比例无效", "佔成比例無效", "Invalid share rate")
 	add("agent.shareRateExceedParent", "占成不能超过上级", "佔成不能超過上級", "Share rate exceeds parent")
+	add("member.contactBindingCodeInvalid", "验证码无效或已过期", "驗證碼無效或已過期", "Invalid or expired verification code")
+	add("member.contactBindingCodeTooFrequent", "验证码请求过于频繁", "驗證碼請求過於頻繁", "Verification code requested too frequently")
+	add("member.contactBindingCodeSendFailed", "验证码发送失败", "驗證碼發送失敗", "Could not send verification code")
+	add("member.emailAlreadyBound", "该邮箱已被其他会员绑定，请更换邮箱", "該郵箱已被其他會員綁定，請更換郵箱", "This email is already bound to another member. Use a different email.")
+	add("member.phoneAlreadyBound", "该手机号已被其他会员绑定，请更换手机号", "該手機號已被其他會員綁定，請更換手機號", "This phone number is already bound to another member. Use a different phone number.")
 	return out
 }

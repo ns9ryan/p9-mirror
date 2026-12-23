@@ -29,6 +29,8 @@ type GameSyncCheckpointResp {
 	LastErrorMessage string `json:"last_error_message,omitempty" comment:"最后错误信息"`
 	LastSuccessAt    int64  `json:"last_success_at" comment:"最后成功时间戳"`
 	LastSyncAt       int64  `json:"last_sync_at" comment:"最后同步时间戳"`
+	UserCode         string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName         string `json:"user_name,omitempty" comment:"操作员名称"`
 	CreatedAt        int64  `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt        int64  `json:"updated_at" comment:"更新时间戳"`
 }

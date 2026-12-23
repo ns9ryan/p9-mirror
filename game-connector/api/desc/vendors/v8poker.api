@@ -1,0 +1,26 @@
+syntax = "v1"
+
+// V8 Poker seamless wallet callback: one GET URL, /v8poker/seamlesswallet?agent&timestamp&param&key. key = MD5(agent +
+// timestamp + md5_key) in lower-case hex; param = base64(AES-ECB/PKCS5(des_key, query string)), and the sub-command is "s" in
+// that decrypted query string: 1001 balance, 1002 bet, 1003 settle, 1004 order status, 1005 cancel.
+// Every answer is HTTP 200 {"m":"/channelHandle","s":<sub-command>,"d":{code, ...}}: code 0 success, 1 insufficient balance,
+// 2 account missing, 5 parameter error, 6 decrypt error, 7 MD5 error, 8 unknown sub-command, 10 agent not found, 13 internal
+// error. 1002 and 1003 answer {code, account, money} with the balance floored to 2 places; 1004 and 1005 answer {code, status}.
+type (
+	V8pokerReq {
+		Agent     string `form:"agent,optional"`
+		Timestamp string `form:"timestamp,optional"`
+		Param     string `form:"param,optional"`
+		Key       string `form:"key,optional"`
+	}
+)
+
+@server (
+	prefix:  /v8poker
+	group:   v8poker
+	timeout: 30s
+)
+service gateway {
+	@handler Seamless
+	get /seamlesswallet (V8pokerReq)
+}

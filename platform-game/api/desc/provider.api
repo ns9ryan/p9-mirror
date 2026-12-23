@@ -15,31 +15,49 @@ service platform_game {
 
 	@handler GameProviderUpdate
 	post /update (GameProviderUpdateReq) returns (GameProviderUpdateResp)
+
+	@handler PinTopGameProvider
+	post /pin-top (PinTopGameProviderReq) returns (PinTopGameProviderResp)
 }
 
 // ========== Game Provider ==========
+type CountryInfo {
+	Code string `json:"code" comment:"国家代码（ISO代码）"`
+	Name string `json:"name" comment:"国家名称"`
+}
+
+type GameProviderSettings {
+	AllowedCountries []CountryInfo `json:"allowed_countries" comment:"允许的国家列表"`
+	BlockedCountries []CountryInfo `json:"blocked_countries" comment:"禁用的国家列表"`
+}
+
 type GameProviderResp {
-	ID                 int64  `json:"id" comment:"厂商ID"`
-	SourceID           int64  `json:"source_id" comment:"上游厂商ID"`
-	ProviderCode       string `json:"provider_code" comment:"厂商编码"`
-	SourceProviderCode string `json:"source_provider_code" comment:"上游厂商编码"`
-	Name           	   string `json:"name" comment:"厂商名称（多语言JSON）"`
-	SourceLogoUrl      string `json:"source_logo_url,omitempty" comment:"上游厂商Logo URL"`
-	LogoUrl            string `json:"logo_url,omitempty" comment:"厂商Logo URL"`
-	SourceSortNo       int32  `json:"source_sort_no,omitempty" comment:"上游排序号"`
-	SortNo             int32  `json:"sort_no" comment:"排序号"`
-	SourceStatus       int16  `json:"source_status" comment:"上游状态：1启用/2禁用"`
-	Status             int16  `json:"status" comment:"状态：1启用/2禁用"`
-	IsDeleted          int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
-	CreatedAt          int64  `json:"created_at" comment:"创建时间戳"`
-	UpdatedAt          int64  `json:"updated_at" comment:"更新时间戳"`
+	ID                 int64                   `json:"id" comment:"厂商ID"`
+	ProviderCode       string                  `json:"provider_code" comment:"厂商编码"`
+    ChannelCode        string                  `json:"channel_code" comment:"渠道编码"`
+	Abbreviation       string                  `json:"abbreviation,omitempty" comment:"厂商简称/缩写"`
+	Name               string                  `json:"name" comment:"厂商名称"`
+    ChannelName        string                  `json:"channel_name" comment:"渠道名称"`
+	LogoUrl            string                  `json:"logo_url,omitempty" comment:"厂商Logo URL"`
+	SortNo             int32                   `json:"sort_no" comment:"排序号"`
+	Status             int16                   `json:"status" comment:"状态：1启用/2禁用"`
+	Settings           GameProviderSettings    `json:"settings,omitempty" comment:"厂商配置（国家限制等）"`
+	IsDeleted          int16                   `json:"is_deleted" comment:"软删除：0正常/1已删除"`
+	CreatedAt          int64                   `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt          int64                   `json:"updated_at" comment:"更新时间戳"`
+	UserCode           string                  `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName           string                  `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameProviderListReq {
 	Page         int64  `form:"page,optional" comment:"页码（默认1）"`
 	PageSize     int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
 	ProviderCode string `form:"provider_code,optional" comment:"厂商编码"`
-	Name         string `form:"name,optional" comment:"厂商名称（查询 source_name_i18n.default）"`
+    ChannelCode  string `form:"channel_code,optional" comment:"渠道编码"`
+    AllowedCountryCode   string `form:"allowed_country_code,optional" comment:"允许国家编码列表"`
+    BlockedCountryCode   string `form:"blocked_country_code,optional" comment:"受限国家编码列表"`
+	Name         string `form:"name,optional" comment:"厂商名称"`
+    Abbreviation string `form:"abbreviation,optional" comment:"厂商简称"`
 	Status       int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
 	IsDeleted    int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
 	SortBy       string `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
@@ -56,12 +74,20 @@ type GameProviderGetReq {
 }
 
 type GameProviderUpdateReq {
-	ID          int64  `json:"id" binding:"required" comment:"厂商ID"`
-	NameI18n    string `json:"name_i18n,optional" comment:"厂商名称（多语言JSON）"`
-	LogoUrl     string `json:"logo_url,optional" comment:"厂商Logo URL"`
-	SortNo      int32  `json:"sort_no,optional" comment:"排序号"`
-	Status      int16  `json:"status,optional" comment:"状态：1启用/2禁用"`
-	ForceLogout bool   `json:"force_logout,optional" comment:"状态变更为停用时是否强制踢线"`
+	ID          int64                   `json:"id" binding:"required" comment:"厂商ID"`
+	NameI18n    string                  `json:"name_i18n,optional" comment:"厂商名称（多语言JSON）"`
+	LogoUrl     string                  `json:"logo_url,optional" comment:"厂商Logo URL"`
+	SortNo      int32                   `json:"sort_no,optional" comment:"排序号"`
+	Status      int16                   `json:"status,optional" comment:"状态：1启用/2禁用"`
+	Settings    GameProviderSettings    `json:"settings,optional" comment:"厂商配置（国家限制等）"`
+	ForceLogout bool                    `json:"force_logout,optional" comment:"状态变更为停用时是否强制踢线"`
 }
 
 type GameProviderUpdateResp {}
+
+// ========== Game Provider PinTop ==========
+type PinTopGameProviderReq {
+	ProviderCode string `json:"provider_code" binding:"required" comment:"供应商编码"`
+}
+
+type PinTopGameProviderResp {}

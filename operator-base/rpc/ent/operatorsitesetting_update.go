@@ -146,6 +146,27 @@ func (_u *OperatorSiteSettingUpdate) AddIPMemberRegisterLimit(v int64) *Operator
 	return _u
 }
 
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (_u *OperatorSiteSettingUpdate) SetAgentMemberLimit(v int64) *OperatorSiteSettingUpdate {
+	_u.mutation.ResetAgentMemberLimit()
+	_u.mutation.SetAgentMemberLimit(v)
+	return _u
+}
+
+// SetNillableAgentMemberLimit sets the "agent_member_limit" field if the given value is not nil.
+func (_u *OperatorSiteSettingUpdate) SetNillableAgentMemberLimit(v *int64) *OperatorSiteSettingUpdate {
+	if v != nil {
+		_u.SetAgentMemberLimit(*v)
+	}
+	return _u
+}
+
+// AddAgentMemberLimit adds value to the "agent_member_limit" field.
+func (_u *OperatorSiteSettingUpdate) AddAgentMemberLimit(v int64) *OperatorSiteSettingUpdate {
+	_u.mutation.AddAgentMemberLimit(v)
+	return _u
+}
+
 // SetRegisterCaptchaMode sets the "register_captcha_mode" field.
 func (_u *OperatorSiteSettingUpdate) SetRegisterCaptchaMode(v int64) *OperatorSiteSettingUpdate {
 	_u.mutation.ResetRegisterCaptchaMode()
@@ -348,6 +369,12 @@ func (_u *OperatorSiteSettingUpdate) sqlSave(ctx context.Context) (_node int, er
 	if value, ok := _u.mutation.AddedIPMemberRegisterLimit(); ok {
 		_spec.AddField(operatorsitesetting.FieldIPMemberRegisterLimit, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.AgentMemberLimit(); ok {
+		_spec.SetField(operatorsitesetting.FieldAgentMemberLimit, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedAgentMemberLimit(); ok {
+		_spec.AddField(operatorsitesetting.FieldAgentMemberLimit, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.RegisterCaptchaMode(); ok {
 		_spec.SetField(operatorsitesetting.FieldRegisterCaptchaMode, field.TypeInt64, value)
 	}
@@ -501,6 +528,27 @@ func (_u *OperatorSiteSettingUpdateOne) SetNillableIPMemberRegisterLimit(v *int6
 // AddIPMemberRegisterLimit adds value to the "ip_member_register_limit" field.
 func (_u *OperatorSiteSettingUpdateOne) AddIPMemberRegisterLimit(v int64) *OperatorSiteSettingUpdateOne {
 	_u.mutation.AddIPMemberRegisterLimit(v)
+	return _u
+}
+
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (_u *OperatorSiteSettingUpdateOne) SetAgentMemberLimit(v int64) *OperatorSiteSettingUpdateOne {
+	_u.mutation.ResetAgentMemberLimit()
+	_u.mutation.SetAgentMemberLimit(v)
+	return _u
+}
+
+// SetNillableAgentMemberLimit sets the "agent_member_limit" field if the given value is not nil.
+func (_u *OperatorSiteSettingUpdateOne) SetNillableAgentMemberLimit(v *int64) *OperatorSiteSettingUpdateOne {
+	if v != nil {
+		_u.SetAgentMemberLimit(*v)
+	}
+	return _u
+}
+
+// AddAgentMemberLimit adds value to the "agent_member_limit" field.
+func (_u *OperatorSiteSettingUpdateOne) AddAgentMemberLimit(v int64) *OperatorSiteSettingUpdateOne {
+	_u.mutation.AddAgentMemberLimit(v)
 	return _u
 }
 
@@ -735,6 +783,12 @@ func (_u *OperatorSiteSettingUpdateOne) sqlSave(ctx context.Context) (_node *Ope
 	}
 	if value, ok := _u.mutation.AddedIPMemberRegisterLimit(); ok {
 		_spec.AddField(operatorsitesetting.FieldIPMemberRegisterLimit, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AgentMemberLimit(); ok {
+		_spec.SetField(operatorsitesetting.FieldAgentMemberLimit, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedAgentMemberLimit(); ok {
+		_spec.AddField(operatorsitesetting.FieldAgentMemberLimit, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.RegisterCaptchaMode(); ok {
 		_spec.SetField(operatorsitesetting.FieldRegisterCaptchaMode, field.TypeInt64, value)

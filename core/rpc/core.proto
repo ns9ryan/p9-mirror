@@ -79,6 +79,11 @@ message ApiListResp {
   int64 total = 2;
 }
 
+message ApiRef {
+  string path = 1;
+  string method = 2;
+}
+
 message BindRolesReq {
   int64 user_id = 1;
   repeated int64 role_ids = 2;
@@ -279,6 +284,14 @@ message GetI18nDictReq {
   string i18n_code = 3;
 }
 
+message GetMenuAPIsReq {
+  repeated int64 menu_ids = 1;
+}
+
+message GetMenuAPIsResp {
+  repeated MenuAPIItem list = 1;
+}
+
 message I18nDictResp {
   map<string,string> items = 1;
 }
@@ -421,6 +434,12 @@ message LogoutReq {
   string refresh_token = 1;
 }
 
+message MenuAPIItem {
+  string path = 1;
+  string method = 2;
+  string description = 3;
+}
+
 message MenuAuthReq {
   int64 role_id = 1;
   repeated int64 menu_ids = 2;
@@ -510,6 +529,7 @@ message RegisterMenuReq {
   int32 sort = 10;
   int32 disabled = 11;
   string parent_name = 12;
+  repeated ApiRef apis = 13;
 }
 
 message ReorderI18nLangReq {
@@ -666,6 +686,50 @@ message UserPublic {
   repeated string ip_whitelist = 16;
 }
 
+// agent查询当前踢线任务对应的管理员会话快照，须提供维护服务密钥。
+message SessionVersionsReq {
+  string operator_code = 1; // 任务目标分站。
+  int64 event_id = 2; // 分站base持久化的踢线任务编号。
+  int64 after_user_id = 3; // 上一页最大用户ID，0从头开始。
+}
+
+// 单个管理员的旧会话版本，仅在服务间传输，不记录报文或下发浏览器。
+message UserSessionVersion {
+  int64 user_id = 1; // 目标分站管理员ID。
+  string salt_hash = 2; // Salt的SHA-256摘要，只用于比较会话版本。
+}
+
+// 当前页最多200人，空页表示已经处理完。
+message SessionVersionsResp {
+  repeated UserSessionVersion users = 1; // 按用户ID升序的旧会话快照。
+}
+
+// 只撤销旧快照所对应的会话，重试不能再次修改已换过的Salt。
+message RevokeUserSessionReq {
+  string operator_code = 1; // 必须与管理员及任务分站一致。
+  int64 event_id = 2; // 已验证的分站base踢线任务。
+  int64 user_id = 3; // 要处理的管理员。
+  string expected_salt_hash = 4; // base首次保存的版本摘要，重试不换新值。
+}
+
+// 调用成功仅表示该用户的旧会话已处理，不代表浏览器收到提醒。
+message RevokeUserSessionResp {
+  bool changed = 1; // true本次修改；false旧版本已不匹配，不重复修改。
+}
+
+// agent按base已保存的原快照批量撤销会话，每页1～200人，整个批次同一事务。
+message RevokeUserSessionsReq {
+  string operator_code = 1; // 必须与任务及每个管理员所属分站一致。
+  int64 event_id = 2; // 分站base持久化的有效踢线任务编号。
+  repeated UserSessionVersion users = 3; // ID严格升序且不重复；salt_hash沿用base首次保存的摘要。
+}
+
+// 只有整批提交成功才返回；超时结果未知时重试同一快照，不重复修改已换过的Salt。
+message RevokeUserSessionsResp {
+  int32 processed_count = 1; // 已核对人数，包含已处理、旧摘要不匹配或已删除的用户，等于请求人数。
+  int32 changed_count = 2; // 本次实际改盐人数，不大于processed_count；不代表浏览器已退出。
+}
+
 service Core {
   //  API management
   //  group: api
@@ -703,6 +767,8 @@ service Core {
   rpc updateApiAuthority(ApiAuthReq) returns (Empty);
   //  group: authority
   rpc getApiAuthority(RoleIdReq) returns (ApiAuthResp);
+  //  group: authority
+  rpc getMenuAPIs(GetMenuAPIsReq) returns (GetMenuAPIsResp);
   //  group: base
   rpc ping(Empty) returns (Empty);
   //  group: catalog
@@ -795,5 +861,17 @@ service Core {
   rpc bindUserRoles(BindRolesReq) returns (Empty);
   //  group: user
   rpc updateUserIpWhitelist(UpdateUserIpWhitelistReq) returns (Empty);
+
+  // 认证agent服务凭据，分页读取当前踢线任务的目标会话，不执行计划。
+  // group: maintenance
+  rpc sessionVersions(SessionVersionsReq) returns (SessionVersionsResp);
+
+  // 认证agent并核对当前任务，按用户和旧Salt条件修改，不管理维护计划或事件。
+  // group: maintenance
+  rpc revokeUserSession(RevokeUserSessionReq) returns (RevokeUserSessionResp);
+
+  // 认证agent并核对有效任务，最多200人同事务批量改盐；旧摘要不匹配跳过，失败整批回滚。
+  // group: maintenance
+  rpc revokeUserSessions(RevokeUserSessionsReq) returns (RevokeUserSessionsResp);
 }
 

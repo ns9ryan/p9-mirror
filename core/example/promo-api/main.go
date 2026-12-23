@@ -160,7 +160,7 @@ func registerPromoCatalog(cli coreclient.Core) error {
 	}
 	var last error
 	for range 20 {
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		_, last = cli.RegisterCatalog(ctx, req)
 		cancel()
 		if last == nil {

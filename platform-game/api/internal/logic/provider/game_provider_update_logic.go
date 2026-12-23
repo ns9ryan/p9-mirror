@@ -36,12 +36,24 @@ func (l *GameProviderUpdateLogic) GameProviderUpdate(req *types.GameProviderUpda
 		logger.Error("[API GameProviderUpdate] gRPC client not available")
 		return nil, fmt.Errorf("gRPC client not available")
 	}
-
+	allowedCountries := []string{}
+	blockedCountries := []string{}
+	for _, country := range req.Settings.AllowedCountries {
+		allowedCountries = append(allowedCountries, country.Code)
+	}
+	for _, country := range req.Settings.BlockedCountries {
+		blockedCountries = append(blockedCountries, country.Code)
+	}
+	settings := &platform_game.GameProviderSettings{
+		AllowedCountries: allowedCountries,
+		BlockedCountries: blockedCountries,
+	}
 	grpcReq := &platform_game.UpdateGameProviderRequest{
 		Id:          req.ID,
 		SortNo:      req.SortNo,
 		Status:      int32(req.Status),
 		LogoUrl:     req.LogoUrl,
+		Settings:    settings,
 		ForceLogout: req.ForceLogout,
 	}
 

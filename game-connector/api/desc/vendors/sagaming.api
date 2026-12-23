@@ -1,0 +1,35 @@
+syntax = "v1"
+
+// SA Gaming seamless wallet pushes (section 6.2), mounted at the root: POST /GetUserBalance, /PlaceBet, /PlayerWin, /PlayerLost,
+// /PlaceBetCancel and /BalanceAdjustment. The request body is not JSON: it is the URL-encoded, base64 DES-CBC ciphertext (iv =
+// key, the vendor's encrypt_key) of a query string such as "username=user7&currency=USD&amount=10.00&txnid=1&gameid=G1&hostid=H",
+// so the handlers read the raw body. Every answer is HTTP 200 with a plaintext XML body
+// <RequestResponse><username/><currency/><amount/><error/></RequestResponse>, amount with 2 places. error: 0 success, 1000 user
+// not found, 1001 invalid currency, 1002 invalid amount, 1004 insufficient balance, 1005 general (also a duplicate, and a push for
+// something we never saw: a no-op with the untouched balance), 1006 decryption error, 9999 system (an unknown adjustment type).
+// PlaceBet takes the stake as an order under txnid; PlayerWin / PlayerLost settle the bet of the round (gameid) with their own
+// txnid; PlaceBetCancel refunds txn_reverse_id; BalanceAdjustment type 1 credits a reward, 2 sends a gift (a debit), 3 cancels
+// a gift (canceltxnid).
+@server (
+	group:   sagaming
+	timeout: 30s
+)
+service gateway {
+	@handler GetUserBalance
+	post /GetUserBalance
+
+	@handler PlaceBet
+	post /PlaceBet
+
+	@handler PlayerWin
+	post /PlayerWin
+
+	@handler PlayerLost
+	post /PlayerLost
+
+	@handler PlaceBetCancel
+	post /PlaceBetCancel
+
+	@handler BalanceAdjustment
+	post /BalanceAdjustment
+}

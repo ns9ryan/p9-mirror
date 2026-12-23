@@ -45,40 +45,16 @@ func (f GameChannelFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameChannelMutation", m)
 }
 
-// The GameChatLogFunc type is an adapter to allow the use of ordinary
-// function as GameChatLog mutator.
-type GameChatLogFunc func(context.Context, *ent.GameChatLogMutation) (ent.Value, error)
+// The GameHomepageLayoutFunc type is an adapter to allow the use of ordinary
+// function as GameHomepageLayout mutator.
+type GameHomepageLayoutFunc func(context.Context, *ent.GameHomepageLayoutMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f GameChatLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GameChatLogMutation); ok {
+func (f GameHomepageLayoutFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GameHomepageLayoutMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameChatLogMutation", m)
-}
-
-// The GameDepositFunc type is an adapter to allow the use of ordinary
-// function as GameDeposit mutator.
-type GameDepositFunc func(context.Context, *ent.GameDepositMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f GameDepositFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GameDepositMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameDepositMutation", m)
-}
-
-// The GameOrderFunc type is an adapter to allow the use of ordinary
-// function as GameOrder mutator.
-type GameOrderFunc func(context.Context, *ent.GameOrderMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f GameOrderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GameOrderMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameOrderMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameHomepageLayoutMutation", m)
 }
 
 // The GameProviderFunc type is an adapter to allow the use of ordinary
@@ -93,16 +69,16 @@ func (f GameProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameProviderMutation", m)
 }
 
-// The GameWithdrawFunc type is an adapter to allow the use of ordinary
-// function as GameWithdraw mutator.
-type GameWithdrawFunc func(context.Context, *ent.GameWithdrawMutation) (ent.Value, error)
+// The GameTagFunc type is an adapter to allow the use of ordinary
+// function as GameTag mutator.
+type GameTagFunc func(context.Context, *ent.GameTagMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f GameWithdrawFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GameWithdrawMutation); ok {
+func (f GameTagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GameTagMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameWithdrawMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameTagMutation", m)
 }
 
 // Condition is a hook condition function.

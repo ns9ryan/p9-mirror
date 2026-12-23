@@ -39,9 +39,9 @@ const (
 	AuditStage2 = int8(2) // 二审
 
 	// BonusRateDivisor bonus_rate 存储单位换算除数。
-	// bonus_rate 以百分比×100 存储（如 10.5% 存为 1050），计算奖励金额时除以此值：
+	// bonus_rate 以百分比×100 存储（如 10.5% 存为 105000），计算奖励金额时除以此值：
 	// bonusAmount = depositAmount × bonusRate / BonusRateDivisor
-	BonusRateDivisor = commonCons.PercentageMultiplier
+	BonusRateDivisor = commonCons.PercentageMultiplier * 100
 
 	// TODO: 财务二审金额阈值 — 有财务配置功能后从配置表读取【财务二审金额】字段。
 	// FinanceSecondAuditConfigAmount 为显示单位（主币金额），与货币倍率相乘后得到分为单位的阈值。

@@ -1,0 +1,56 @@
+syntax = "v1"
+
+// TOP (Betby sportsbook) wallet callbacks. Betby calls fixed paths (/bet/make ..., GET /balance, GET /ping)
+// that other vendors (Betby itself, CFA88) use too; the handler picks the vendor from the request host
+// (X-Forwarded-Host, else Host), e.g. "top.vendor.prod" -> top. Every call is {"payload":"<RS256 JWT>"};
+// the logic verifies it with Betby's public key (etcd <prefix>/pem/top_public_key).
+type (
+	TopPayloadReq {
+		Payload string `json:"payload,optional"`
+	}
+)
+
+@server (
+	prefix:  /bet
+	group:   bet
+	timeout: 30s
+)
+service gateway {
+	@handler Make
+	post /make (TopPayloadReq)
+
+	@handler Commit
+	post /commit (TopPayloadReq)
+
+	@handler Settlement
+	post /settlement (TopPayloadReq)
+
+	@handler Refund
+	post /refund (TopPayloadReq)
+
+	@handler Win
+	post /win (TopPayloadReq)
+
+	@handler Lost
+	post /lost (TopPayloadReq)
+
+	@handler Discard
+	post /discard (TopPayloadReq)
+
+	@handler Rollback
+	post /rollback (TopPayloadReq)
+}
+
+@server (
+	group:   betroot
+	timeout: 30s
+)
+service gateway {
+	@doc "Heartbeat, answers the unix time in seconds"
+	@handler Ping
+	get /ping
+
+	@doc "Player balance (the request carries a JSON body)"
+	@handler Balance
+	get /balance (TopPayloadReq)
+}

@@ -33,6 +33,9 @@ func DiffSettings(prev, next Settings) []string {
 	add("upload.default_scene", quote(prev.Upload.DefaultScene), quote(next.Upload.DefaultScene))
 	add("upload.scenes", joinScenes(prev.Upload.Scenes), joinScenes(next.Upload.Scenes))
 
+	add("upload.image_limits", imageLimitsSummary(prev.Upload.ImageLimits), imageLimitsSummary(next.Upload.ImageLimits))
+	addSecret("upload.image_limits.redis.password", prev.Upload.ImageLimits.Redis.Password,
+		next.Upload.ImageLimits.Redis.Password, &lines)
 	add("oss.driver", prev.OSS.Driver, next.OSS.Driver)
 	add("oss.endpoint", quote(prev.OSS.Endpoint), quote(next.OSS.Endpoint))
 	add("oss.file_url", quote(prev.OSS.FileURL), quote(next.OSS.FileURL))

@@ -13,6 +13,7 @@ import (
 	"oa.98ent.com/p9/core/rpc/internal/logic/catalog"
 	"oa.98ent.com/p9/core/rpc/internal/logic/i18n"
 	"oa.98ent.com/p9/core/rpc/internal/logic/log"
+	"oa.98ent.com/p9/core/rpc/internal/logic/maintenance"
 	"oa.98ent.com/p9/core/rpc/internal/logic/menu"
 	"oa.98ent.com/p9/core/rpc/internal/logic/operator"
 	"oa.98ent.com/p9/core/rpc/internal/logic/role"
@@ -117,6 +118,11 @@ func (s *CoreServer) UpdateApiAuthority(ctx context.Context, in *core.ApiAuthReq
 func (s *CoreServer) GetApiAuthority(ctx context.Context, in *core.RoleIdReq) (*core.ApiAuthResp, error) {
 	l := authority.NewGetApiAuthorityLogic(ctx, s.svcCtx)
 	return l.GetApiAuthority(in)
+}
+
+func (s *CoreServer) GetMenuAPIs(ctx context.Context, in *core.GetMenuAPIsReq) (*core.GetMenuAPIsResp, error) {
+	l := authority.NewGetMenuAPIsLogic(ctx, s.svcCtx)
+	return l.GetMenuAPIs(in)
 }
 
 func (s *CoreServer) Ping(ctx context.Context, in *core.Empty) (*core.Empty, error) {
@@ -228,6 +234,24 @@ func (s *CoreServer) CreateErrorLog(ctx context.Context, in *core.CreateErrorLog
 func (s *CoreServer) GetErrorLogList(ctx context.Context, in *core.ErrorLogListReq) (*core.ErrorLogListResp, error) {
 	l := log.NewGetErrorLogListLogic(ctx, s.svcCtx)
 	return l.GetErrorLogList(in)
+}
+
+// 认证agent服务凭据，分页读取当前踢线任务的目标会话，不执行计划。
+func (s *CoreServer) SessionVersions(ctx context.Context, in *core.SessionVersionsReq) (*core.SessionVersionsResp, error) {
+	l := maintenance.NewSessionVersionsLogic(ctx, s.svcCtx)
+	return l.SessionVersions(in)
+}
+
+// 认证agent并核对当前任务，按用户和旧Salt条件修改，不管理维护计划或事件。
+func (s *CoreServer) RevokeUserSession(ctx context.Context, in *core.RevokeUserSessionReq) (*core.RevokeUserSessionResp, error) {
+	l := maintenance.NewRevokeUserSessionLogic(ctx, s.svcCtx)
+	return l.RevokeUserSession(in)
+}
+
+// 认证agent并核对有效任务，最多200人同事务批量改盐；旧摘要不匹配跳过，失败整批回滚。
+func (s *CoreServer) RevokeUserSessions(ctx context.Context, in *core.RevokeUserSessionsReq) (*core.RevokeUserSessionsResp, error) {
+	l := maintenance.NewRevokeUserSessionsLogic(ctx, s.svcCtx)
+	return l.RevokeUserSessions(in)
 }
 
 // Menu management

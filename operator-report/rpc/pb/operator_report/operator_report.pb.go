@@ -24,29 +24,35 @@ var File_operator_report_proto protoreflect.FileDescriptor
 
 const file_operator_report_proto_rawDesc = "" +
 	"\n" +
-	"\x15operator_report.proto\x12\x0foperator_report\x1a\x16types/statistics.proto\x1a\x12types/member.proto2\xd3\x02\n" +
+	"\x15operator_report.proto\x12\x0foperator_report\x1a\x16types/statistics.proto\x1a\x17types/member_stat.proto\x1a\x19types/activity_stat.proto2z\n" +
+	"\x0fActivityService\x12g\n" +
+	"\x10GetActivityStats\x12(.operator_report.GetActivityStatsRequest\x1a).operator_report.GetActivityStatsResponse2\xd3\x02\n" +
 	"\x11StatisticsService\x12l\n" +
 	"\x13GetDailyGrowthTrend\x12).operator_report.MemberGrowthTrendRequest\x1a*.operator_report.MemberGrowthTrendResponse\x12m\n" +
 	"\x12QueryUserRetention\x12*.operator_report.UserRetentionQueryRequest\x1a+.operator_report.UserRetentionQueryResponse\x12a\n" +
 	"\x10GetMemberSummary\x12%.operator_report.MemberSummaryRequest\x1a&.operator_report.MemberSummaryResponseB8Z6oa.98ent.com/p9/operator-report/rpc/pb/operator_reportb\x06proto3"
 
 var file_operator_report_proto_goTypes = []any{
-	(*MemberGrowthTrendRequest)(nil),   // 0: operator_report.MemberGrowthTrendRequest
-	(*UserRetentionQueryRequest)(nil),  // 1: operator_report.UserRetentionQueryRequest
-	(*MemberSummaryRequest)(nil),       // 2: operator_report.MemberSummaryRequest
-	(*MemberGrowthTrendResponse)(nil),  // 3: operator_report.MemberGrowthTrendResponse
-	(*UserRetentionQueryResponse)(nil), // 4: operator_report.UserRetentionQueryResponse
-	(*MemberSummaryResponse)(nil),      // 5: operator_report.MemberSummaryResponse
+	(*GetActivityStatsRequest)(nil),    // 0: operator_report.GetActivityStatsRequest
+	(*MemberGrowthTrendRequest)(nil),   // 1: operator_report.MemberGrowthTrendRequest
+	(*UserRetentionQueryRequest)(nil),  // 2: operator_report.UserRetentionQueryRequest
+	(*MemberSummaryRequest)(nil),       // 3: operator_report.MemberSummaryRequest
+	(*GetActivityStatsResponse)(nil),   // 4: operator_report.GetActivityStatsResponse
+	(*MemberGrowthTrendResponse)(nil),  // 5: operator_report.MemberGrowthTrendResponse
+	(*UserRetentionQueryResponse)(nil), // 6: operator_report.UserRetentionQueryResponse
+	(*MemberSummaryResponse)(nil),      // 7: operator_report.MemberSummaryResponse
 }
 var file_operator_report_proto_depIdxs = []int32{
-	0, // 0: operator_report.StatisticsService.GetDailyGrowthTrend:input_type -> operator_report.MemberGrowthTrendRequest
-	1, // 1: operator_report.StatisticsService.QueryUserRetention:input_type -> operator_report.UserRetentionQueryRequest
-	2, // 2: operator_report.StatisticsService.GetMemberSummary:input_type -> operator_report.MemberSummaryRequest
-	3, // 3: operator_report.StatisticsService.GetDailyGrowthTrend:output_type -> operator_report.MemberGrowthTrendResponse
-	4, // 4: operator_report.StatisticsService.QueryUserRetention:output_type -> operator_report.UserRetentionQueryResponse
-	5, // 5: operator_report.StatisticsService.GetMemberSummary:output_type -> operator_report.MemberSummaryResponse
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
+	0, // 0: operator_report.ActivityService.GetActivityStats:input_type -> operator_report.GetActivityStatsRequest
+	1, // 1: operator_report.StatisticsService.GetDailyGrowthTrend:input_type -> operator_report.MemberGrowthTrendRequest
+	2, // 2: operator_report.StatisticsService.QueryUserRetention:input_type -> operator_report.UserRetentionQueryRequest
+	3, // 3: operator_report.StatisticsService.GetMemberSummary:input_type -> operator_report.MemberSummaryRequest
+	4, // 4: operator_report.ActivityService.GetActivityStats:output_type -> operator_report.GetActivityStatsResponse
+	5, // 5: operator_report.StatisticsService.GetDailyGrowthTrend:output_type -> operator_report.MemberGrowthTrendResponse
+	6, // 6: operator_report.StatisticsService.QueryUserRetention:output_type -> operator_report.UserRetentionQueryResponse
+	7, // 7: operator_report.StatisticsService.GetMemberSummary:output_type -> operator_report.MemberSummaryResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -58,7 +64,8 @@ func file_operator_report_proto_init() {
 		return
 	}
 	file_types_statistics_proto_init()
-	file_types_member_proto_init()
+	file_types_member_stat_proto_init()
+	file_types_activity_stat_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
@@ -67,7 +74,7 @@ func file_operator_report_proto_init() {
 			NumEnums:      0,
 			NumMessages:   0,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_operator_report_proto_goTypes,
 		DependencyIndexes: file_operator_report_proto_depIdxs,

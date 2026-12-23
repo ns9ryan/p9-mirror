@@ -1,3 +1,4 @@
+// 本文件负责Kafka 审计上报写入器配置。
 package report
 
 import (
@@ -6,6 +7,7 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
+// NewKafkaWriter 创建等待 broker 确认的 Kafka 事件写入器。
 func NewKafkaWriter(brokers []string, topic string) *kafka.Writer {
 	return &kafka.Writer{
 		Addr:                   kafka.TCP(brokers...),

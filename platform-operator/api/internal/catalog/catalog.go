@@ -15,9 +15,9 @@ const (
 // registerRequest 创建Platform Operator目录注册请求
 func registerRequest() *coreclient.RegisterCatalogReq {
 	return &coreclient.RegisterCatalogReq{
-		Menus: menus(),
-		Apis:  apis(),
-		I18N:  platformOperatorI18n(),
+		Menus: append(menus(), maintenanceMenus()...), // 原分站管理菜单与独立系统维护目录一起登记。
+		Apis:  append(apis(), maintenanceAPIs()...),
+		I18N:  append(platformOperatorI18n(), maintenanceI18n()...),
 	}
 }
 
@@ -127,5 +127,8 @@ func apis() []*coreclient.CreateApiReq {
 		{Path: "/admin/operator/game-channel/save-allocation", Method: http.MethodPost, Description: "api.operatorGameChannelSaveAllocation", ApiGroup: "api.group.game_allocation", ServiceName: "platform-operator-api"},
 
 		{Path: "/admin/operator/game-allocation/publish", Method: http.MethodPost, Description: "api.operatorGameAllocationPublish", ApiGroup: "api.group.game_allocation", ServiceName: "platform-operator-api"},
+		{Path: "/admin/operator/game-allocation/resource-list", Method: http.MethodGet, Description: "api.operatorGameAllocationResourceList", ApiGroup: "api.group.game_allocation", ServiceName: "platform-operator-api"},
+		{Path: "/admin/operator/game-allocation/batch-update-status", Method: http.MethodPost, Description: "api.operatorGameAllocationBatchUpdateStatus", ApiGroup: "api.group.game_allocation", ServiceName: "platform-operator-api"},
+		{Path: "/admin/operator/game-allocation/save", Method: http.MethodPost, Description: "api.operatorGameAllocationSave", ApiGroup: "api.group.game_allocation", ServiceName: "platform-operator-api"},
 	}
 }

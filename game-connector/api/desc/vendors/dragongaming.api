@@ -1,0 +1,57 @@
+syntax = "v1"
+
+// Dragon Gaming (Chronos) seamless wallet callbacks, all under /dragongaming and all JSON. Dragon Gaming signs nothing: the
+// session token minted at game launch (cached under wallet:dragongaming:session:<token>) is the credential, and the account_id
+// of a call must match the one the token was minted for. Amounts are integer cents. Every answer is HTTP 200: success has
+// status 0, a failure is {status:1, error_id, error_code, error_message}.
+// transaction_id, original_transaction_id, round_id and game_id are a string or a bare number on the wire, which go-zero cannot
+// bind, so they are not declared here: the logic reads them from the raw body and turns them into text.
+type (
+	DragongamingSessionReq {
+		Token string `json:"token,optional"`
+	}
+	DragongamingBalanceReq {
+		Token     string `json:"token,optional"`
+		AccountId string `json:"account_id,optional"`
+	}
+	DragongamingTxnReq {
+		Token                 string      `json:"token,optional"`
+		AccountId             string      `json:"account_id,optional"`
+		Amount                int64       `json:"amount,optional"`
+		AmountType            string      `json:"amount_type,optional"`
+		Currency              string      `json:"currency,optional"`
+		GameType              string      `json:"game_type,optional"`
+		GameName              string      `json:"game_name,optional"`
+		Note                  string      `json:"note,optional"`
+		BonusId               string      `json:"bonus_id,optional"`
+		RoundEndState         bool        `json:"round_end_state,optional"`
+		IsFreeSpins           bool        `json:"isfreespin,optional"`
+	}
+)
+
+@server (
+	prefix:     /dragongaming
+	group:      dragongaming
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	// The player behind a launch token
+	@handler GetSession
+	post /get_session (DragongamingSessionReq)
+
+	@handler GetBalance
+	post /get_balance (DragongamingBalanceReq)
+
+	// Stake deduction
+	@handler Debit
+	post /debit (DragongamingTxnReq)
+
+	// Win payout (or a bonus / free-spin credit with no open bet)
+	@handler Credit
+	post /credit (DragongamingTxnReq)
+
+	// Reversal of an earlier debit
+	@handler Refund
+	post /refund (DragongamingTxnReq)
+}

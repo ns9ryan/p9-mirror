@@ -60,7 +60,7 @@ Authorization: Bearer <access_token>
 
 ### 1.3 图标组与图片规格
 
-图标固定十组，不分页，不新增、删除或调整等级范围。保存和恢复使用 **`group_no`**；统一上传使用 **`scene=vipicon` 和 `min_level=group_no×10`**，不使用记录 `id` 定位。
+图标固定十组，不分页，不新增、删除或调整等级范围。保存和恢复使用 **`group_no`**；统一上传只提交 **`scene=vipicon` 和 `file`**，不再提交 `min_level`，不使用记录 `id` 定位。
 
 | `group_no` | 对应 VIP 等级 | 查询返回的 `start_level` | 查询返回的 `end_level` |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Authorization: Bearer <access_token>
 | 8 | 80–89 级 | 80 | 89 |
 | 9 | 90–99 级 | 90 | 99 |
 
-`group_no=0` 是合法的第一组，不能省略。图片必须是有效 PNG，文件后缀 `.png`，**宽 115 × 高 165 像素，不超过 204800 字节（200 KiB）**。不能把 JPG 改名成 PNG；接口不自动裁剪或缩放。
+`group_no=0` 是合法的第一组，不能省略。图片支持完整 PNG/JPG/JPEG，后缀与真实格式一致。OSS 主 YAML 默认115 × 165像素、200 KiB，实际规格可配置；不自动裁剪或缩放，统一规则见 [上传说明](./resource-upload-api.md)。
 
 ---
 
@@ -170,13 +170,12 @@ POST http://192.168.10.220:38010/resource/upload
 Authorization: Bearer <access_token>
 ```
 
-**Query：** 不传。**Body：** 在 Apifox / Postman 中选择 `form-data`，恰好提交以下三个字段，各一次：
+**Query：** 不传。**Body：** 在 Apifox / Postman 中选择 `form-data`，恰好提交以下两个字段，各一次：
 
 | 字段 | 工具中的类型 | 必填 | 示例与说明 |
 | --- | --- | --- | --- |
 | `scene` | Text / 文本 | 是 | 固定 `vipicon` |
-| `min_level` | Text / 文本 | 是 | `group_no×10`，只能为 0、10…90；0 也必须明确提交 |
-| `file` | File / 文件 | 是 | 选择一张本地 PNG，115 × 165 像素，最大 200 KiB |
+| `file` | File / 文件 | 是 | 选择完整PNG/JPEG，主 YAML 默认115 × 165像素、200 KiB |
 
 不能用 JSON 上传，不能用 Text 填文件路径或图片 URL。Content-Type 由工具自动生成，不手写遗漏 boundary 的 `multipart/form-data`。不要额外传 `id`、`group_no`、`operator_code`、桶名或 OSS 地址；额外表单字段或重复字段会被拒绝。
 
@@ -204,7 +203,7 @@ Authorization: Bearer <access_token>
 | `data.visibility` | string | 固定 `public`，图片公开访问 |
 | `data.url_expires_in` | int64 | 固定 `0`，表示永久公开地址 |
 
-本站图片目录为 `vipicon/{登录站点编码}/{等级下限}-{等级上限}/{服务端生成的文件名}.png`。前端直接使用返回值，不自行生成文件名，不把其他站点或其他等级组的 Key 用于当前组。
+新图片目录为`vipicon-operator/登录站点编码/日期/随机文件名.实际后缀`；旧`vipicon/站点编码/日期/...`、等级目录和站点前缀目录继续兼容，上方旧路径示例仍合法。前端使用返回值，不拼文件名。OSS校验本站归属或总站公共默认图，不再将图片目录绑定到等级组。
 
 用 `data.url` 更新本次预览，将 `data.key` 暂存在待保存数据中。只上传不保存、取消编辑或关闭页面，都不会修改当前图标；已上传的对象不会因此自动删除。
 
@@ -234,7 +233,7 @@ Content-Type: application/json
 | `group_no` | int64 | 是 | 要保存的组，0–9，0 有效 |
 | `icon_url` | string | 是 | 对应组上传返回的 `data.key` 或完整 `data.url`，最长 1024 字节；不能省略、传 `null`、空字符串或纯空白 |
 
-字段名仍叫 `icon_url`，不要改为 `key`。优先直接提交上传返回的 Key；完整公开 URL 同样可用。VIP 目录须与当前站点、等级组匹配。历史完整公开 URL 继续兼容，但不要提交本地路径、临时签名地址或自行拼造的图片路径。
+字段名仍叫 `icon_url`，不要改为 `key`。优先直接提交上传返回的 Key；完整公开 URL 同样可用。API 在保存前调用 OSS 校验素材场景及本站归属，需要 `GET /p9/oss/url/detail` 权限；OSS 拒绝或不可用时不保存。CRM 保留等级组和本站数据校验，不再检查等级目录。历史完整公开 URL 继续兼容，但不要提交本地路径、临时签名地址或自行拼造的图片路径。
 
 **成功响应：** 第一节的 `data: {}`。成功后重新查询列表，取得最终完整图片地址；不会在保存响应中返回 URL。
 
@@ -309,7 +308,7 @@ Content-Type: application/json
 
 1. 使用目标分站后台账号登录，确认四个 VIP 接口和 OSS 上传接口权限。
 2. 打开图标页时查询十组，使用 `group_no` 对应每个编辑项，使用 `icon_url` 展示当前图片。
-3. 用户选择图片后校验规格，上传时提交 `scene=vipicon + min_level=group_no×10 + file`；上传成功用 `data.url` 预览，暂存 `data.key`。
+3. 用户选择图片后校验规格，上传时只提交 `scene=vipicon + file`；上传成功用 `data.url` 预览，暂存 `data.key`。
 4. 用户点击保存时，将同一组的 `group_no + icon_url` 提交给保存接口，`icon_url` 使用刚暂存的 Key。
 5. 用户点击恢复默认时，只提交目标 `group_no` 到恢复接口，成功后不再调用保存接口。
 6. 保存或恢复成功后重新查询。对同一组的保存、恢复请求应串行处理，避免旧的待保存图片覆盖刚完成的恢复。

@@ -9,9 +9,11 @@ import (
 	category "oa.98ent.com/p9/operator-game/api/internal/handler/category"
 	channel "oa.98ent.com/p9/operator-game/api/internal/handler/channel"
 	game "oa.98ent.com/p9/operator-game/api/internal/handler/game"
+	homepage_layout "oa.98ent.com/p9/operator-game/api/internal/handler/homepage_layout"
 	ping "oa.98ent.com/p9/operator-game/api/internal/handler/ping"
 	provider "oa.98ent.com/p9/operator-game/api/internal/handler/provider"
 	publish_data "oa.98ent.com/p9/operator-game/api/internal/handler/publish_data"
+	tag "oa.98ent.com/p9/operator-game/api/internal/handler/tag"
 	"oa.98ent.com/p9/operator-game/api/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -31,6 +33,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodGet,
 					Path:    "/list",
 					Handler: category.GameCategoryListHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/pin-top",
+					Handler: category.PinTopGameCategoryHandler(serverCtx),
 				},
 				{
 					Method:  http.MethodPost,
@@ -58,6 +65,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				},
 				{
 					Method:  http.MethodPost,
+					Path:    "/pin-top",
+					Handler: channel.PinTopGameChannelHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
 					Path:    "/update",
 					Handler: channel.GameChannelUpdateHandler(serverCtx),
 				},
@@ -72,6 +84,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Route{
 				{
 					Method:  http.MethodGet,
+					Path:    "/filter-options",
+					Handler: game.GetFilterOptionsHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodGet,
 					Path:    "/get",
 					Handler: game.GameGetHandler(serverCtx),
 				},
@@ -82,12 +99,41 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				},
 				{
 					Method:  http.MethodPost,
+					Path:    "/pin-top",
+					Handler: game.PinTopGameHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
 					Path:    "/update",
 					Handler: game.GameUpdateHandler(serverCtx),
 				},
 			}...,
 		),
 		rest.WithPrefix("/operator-game/game"),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
+			[]rest.Route{
+				{
+					Method:  http.MethodGet,
+					Path:    "/get",
+					Handler: homepage_layout.GameHomepageLayoutGetHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodGet,
+					Path:    "/list",
+					Handler: homepage_layout.GameHomepageLayoutListHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
+					Path:    "/update",
+					Handler: homepage_layout.GameHomepageLayoutUpdateHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithPrefix("/operator-game/homepage-layout"),
 	)
 
 	server.AddRoutes(
@@ -116,6 +162,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				},
 				{
 					Method:  http.MethodPost,
+					Path:    "/pin-top",
+					Handler: provider.PinTopGameProviderHandler(serverCtx),
+				},
+				{
+					Method:  http.MethodPost,
 					Path:    "/update",
 					Handler: provider.GameProviderUpdateHandler(serverCtx),
 				},
@@ -133,5 +184,19 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 		},
 		rest.WithPrefix("/operator-game/publish-data"),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
+			[]rest.Route{
+				{
+					Method:  http.MethodGet,
+					Path:    "/list",
+					Handler: tag.GameTagListHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithPrefix("/operator-game/game-tag"),
 	)
 }

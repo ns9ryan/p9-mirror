@@ -15,17 +15,11 @@ type GameCategory func(*sql.Selector)
 // GameChannel is the predicate function for gamechannel builders.
 type GameChannel func(*sql.Selector)
 
-// GameChatLog is the predicate function for gamechatlog builders.
-type GameChatLog func(*sql.Selector)
-
-// GameDeposit is the predicate function for gamedeposit builders.
-type GameDeposit func(*sql.Selector)
-
-// GameOrder is the predicate function for gameorder builders.
-type GameOrder func(*sql.Selector)
+// GameHomepageLayout is the predicate function for gamehomepagelayout builders.
+type GameHomepageLayout func(*sql.Selector)
 
 // GameProvider is the predicate function for gameprovider builders.
 type GameProvider func(*sql.Selector)
 
-// GameWithdraw is the predicate function for gamewithdraw builders.
-type GameWithdraw func(*sql.Selector)
+// GameTag is the predicate function for gametag builders.
+type GameTag func(*sql.Selector)

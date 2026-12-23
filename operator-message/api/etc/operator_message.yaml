@@ -1,0 +1,52 @@
+Name: operator_message # 分站消息API名称。
+Host: 0.0.0.0 # HTTP监听地址。
+Port: 8888 # HTTP和管理员通知WS共用端口。
+
+Log: # API运行日志。
+  Mode: console # 输出到控制台，Docker可查看。
+  Level: info # 记录运行信息和错误。
+
+CatalogRegister: # 启动后向分站Core登记接口权限；单次最多3秒，不阻塞API。
+  MaxAttempts: 5 # 共尝试5次，含首次；成功即停，耗尽后重启再试；非正值用5。
+  RetryInterval: 5000 # 登记失败后等待毫秒数；非正值用5000，与通知发送无关。
+
+CoreRpc: # 连接分站Core，检查管理员登录和权限，并登记接口。
+  Endpoints: # 分站Core地址。
+    - 127.0.0.1:19100 # 本地分站Core入口。
+  NonBlock: true # 不等待Core上线；离线时相关请求失败。
+
+MessageRpc: # 连接消息RPC，查询通知、保存已读状态和创建会员通知。
+  Endpoints: # 消息RPC地址。
+    - 127.0.0.1:39004 # 对应消息RPC监听端口。
+  NonBlock: true # 不等待消息RPC上线；离线时相关请求失败。
+
+CrmRpc: # 连接分站CRM，核对接收会员是否属于本站。
+  Endpoints:
+    - 127.0.0.1:39002 # 本地CRM入口；容器内用operator-crm-rpc:39002。
+  NonBlock: true # 不等待CRM上线；离线时无法核对会员。
+  Timeout: 3000 # 单次查询超时毫秒数，不自动重试；创建接口总限时30秒。
+
+NoticeRedis: # 连接分站Redis，接收入库提醒、记录会员退出及MQTT账号。
+  Enabled: true # 开启Redis；离线不阻止API启动，会员通知请求返回503。
+  Host: "127.0.0.1:6379" # 与消息RPC连接同一Redis。
+  Pass: "" # Redis密码，无密码留空。
+  DB: 0 # Redis逻辑库编号。
+  Channel: "operator-message:notice" # 提醒频道，须与消息RPC一致。
+
+NoticeSocket: # 管理员连接/admin/notice/ws的Cookie和网站来源设置。
+  InsecureCookie: true # true允许HTTP Cookie；false要求安全Cookie，配合HTTPS/WSS。
+  AllowedOrigins: [] # 额外允许的网站地址，填写协议和域名；空数组仅允许同源。
+
+MemberMQTT: # API连接专用Mosquitto，签名模式由$CONTROL/member-ticket/v1确认密钥配对及退出。
+  Signed: true # 启用短期签名，插件不可用时拒绝签发；回退需同时恢复原Broker配置并重启。
+  SigningKey: "0026169ef54a7f0b6482bba4be059528754bea3019711d716c83b18d21e03fc7" # 与专用Broker的plugin_opt_signing_key配对，HMAC-SHA256使用64位小写十六进制文本。
+  Enabled: true # 开启账号管理；Broker故障时领取失败，API继续运行。
+  Broker: "tcp://127.0.0.1:18883" # API连接的Broker入口，与消息RPC使用同一Broker。
+  WebBroker: "ws://127.0.0.1:19083/mqtt" # 会员浏览器连接地址；HTTPS页面须配置WSS。
+  Username: "svc-member-control" # Broker管理账号，与dynamic-security.json配对，不发给会员。
+  Password: "gR2LzOgz4BRUARucY7/RfZOrQ9B+wvlidSWHQJie8Og=" # 管理密码明文，对应Broker的PBKDF2-SHA512哈希；盐12字节、迭代101次。
+  CredentialTTL: 3600 # 签名凭据最长60分钟，不晚于登录到期；可设30～3600秒，仅旧模式允许0跟随登录。
+  CommandTimeout: 3000 # 连接或管理命令超时毫秒数，500～10000；未确认则不发凭据。
+  RetryInterval: 5000 # 连接失败或断线后等待毫秒数，1000～60000；省略用5000，退出即停。
+  MaxRetries: 5 # 首次之外的重试上限，0～100；省略用5，0不重试；就绪清零，耗尽后重启API。
+  CleanupInterval: 10000 # 仅旧动态账号模式扫描，1000～60000毫秒；签名模式由插件按到期秒处理。

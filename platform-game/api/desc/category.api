@@ -15,6 +15,9 @@ service platform_game {
 
 	@handler GameCategoryUpdate
 	post /update (GameCategoryUpdateReq) returns (GameCategoryUpdateResp)
+
+	@handler PinTopGameCategory
+	post /pin-top (PinTopGameCategoryReq) returns (PinTopGameCategoryResp)
 }
 
 // ========== Game Category ==========
@@ -25,17 +28,15 @@ type GameCategoryInfo {
 
 type GameCategoryResp {
 	ID                 int64  `json:"id" comment:"分类ID"`
-	SourceID           int64  `json:"source_id" comment:"上游分类ID"`
 	CategoryCode       string `json:"category_code" comment:"分类编码"`
-	SourceCategoryCode string `json:"source_category_code" comment:"上游分类编码"`
 	Name           	   string `json:"name" comment:"分类名称"`
-	SourceSortNo       int32  `json:"source_sort_no,omitempty" comment:"上游排序号"`
 	SortNo             int32  `json:"sort_no" comment:"排序号"`
-	SourceStatus       int16  `json:"source_status" comment:"上游状态：1启用/2禁用"`
 	Status             int16  `json:"status" comment:"状态：1启用/2禁用"`
 	IsDeleted          int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
 	CreatedAt          int64  `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt          int64  `json:"updated_at" comment:"更新时间戳"`
+	UserCode           string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName           string `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameCategoryListReq {
@@ -67,3 +68,10 @@ type GameCategoryUpdateReq {
 }
 
 type GameCategoryUpdateResp {}
+
+// ========== Game Category PinTop ==========
+type PinTopGameCategoryReq {
+	CategoryCode string `json:"category_code" binding:"required" comment:"分类编码"`
+}
+
+type PinTopGameCategoryResp {}

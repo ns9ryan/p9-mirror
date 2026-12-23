@@ -141,6 +141,10 @@ func (d *Deps) doLogin(ctx context.Context, req LoginReq) (*LoginResult, *model.
 	if ctxdata.ClientIPFromCtx(ctx) == "" && req.ClientIP != "" {
 		ctx = ctxdata.WithClientIP(ctx, req.ClientIP)
 	}
+	// 只在分站登录签发前检查后台维护；用户已经读取，若随后被踢线，其旧Salt签出的Token仍会失效。
+	if err := d.CheckMaintenanceLogin(ctx, strVal(u.OperatorCode)); err != nil {
+		return nil, u, xerr.AsError(err).Message, err
+	}
 	tok, err := d.SignTokenPair(ctx, u, roles.Codes)
 	if err != nil {
 		return nil, u, xerr.AsError(err).Message, err
@@ -244,6 +248,10 @@ func (d *Deps) Refresh(ctx context.Context, req RefreshReq) (*LoginResult, error
 	}
 	u, roles, err := d.sessionFromClaims(ctx, c)
 	if err != nil {
+		return nil, err
+	}
+	// 刷新也会签发新Token，须复用登录的维护检查，不能在批量踢线尚未完成时继续续期。
+	if err := d.CheckMaintenanceLogin(ctx, strVal(u.OperatorCode)); err != nil {
 		return nil, err
 	}
 	tok, err := d.SignTokenPair(ctx, u, roles.Codes)

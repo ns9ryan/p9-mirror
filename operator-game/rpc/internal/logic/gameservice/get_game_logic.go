@@ -47,7 +47,6 @@ func (l *GetGameLogic) GetGame(in *operator_game.GetGameRequest) (*operator_game
 		Message: "ok",
 		Data: &operator_game.GameInfo{
 			Id:               g.ID,
-			SourceId:         g.SourceID,
 			GameCode:         g.GameCode,
 			Name:             g.Name,
 			Status:           int32(g.Status),

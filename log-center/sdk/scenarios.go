@@ -1,3 +1,4 @@
+// 本文件负责登录、操作和行为的 SDK 上报入口。
 package sdk
 
 import (
@@ -23,6 +24,7 @@ type EventContext struct {
 
 type eventContextKey struct{}
 
+// WithEventContext 将本次上报所需的设备、请求和审计上下文字段写入上下文。
 func WithEventContext(ctx context.Context, fields EventContext) context.Context {
 	return context.WithValue(ctx, eventContextKey{}, fields)
 }
@@ -31,9 +33,14 @@ type LoginSDK struct{ client *Client }
 type OperationSDK struct{ client *Client }
 type BehaviorSDK struct{ client *Client }
 
-func (c *Client) Login() LoginSDK         { return LoginSDK{c} }
+// Login 返回登录审计入口。
+func (c *Client) Login() LoginSDK { return LoginSDK{c} }
+
+// Operation 返回业务操作审计入口。
 func (c *Client) Operation() OperationSDK { return OperationSDK{c} }
-func (c *Client) Behavior() BehaviorSDK   { return BehaviorSDK{c} }
+
+// Behavior 返回行为审计入口。
+func (c *Client) Behavior() BehaviorSDK { return BehaviorSDK{c} }
 
 type LoginReport struct {
 	CatalogID   int64   `json:"-"`
@@ -66,6 +73,7 @@ type BehaviorReport struct {
 	Outcome   Outcome
 }
 
+// ReportLogin 提交登录结果、登录账号和操作人信息。
 func (s LoginSDK) ReportLogin(ctx context.Context, apiDesc string, req LoginReport) error {
 	switch req.SubjectType {
 	case "admin", "agent", "member":
@@ -75,11 +83,13 @@ func (s LoginSDK) ReportLogin(ctx context.Context, apiDesc string, req LoginRepo
 	return s.client.reportScenario(ctx, apiDesc, Result{EventType: "LOGIN", catalogID: req.CatalogID, catalogAction: req.ActionKey, Outcome: req.Outcome, login: &req})
 }
 
+// ReportOp 提交操作审计及其目标和前后快照。
 func (s OperationSDK) ReportOp(ctx context.Context, apiDesc string, req OpReport) error {
 	return s.client.reportScenario(ctx, apiDesc, Result{EventType: "OPERATION", catalogID: req.CatalogID, catalogAction: req.ActionKey, Outcome: req.Outcome,
 		Target: Target{Type: req.TargetType, ID: req.TargetID}, failReason: req.FailReason, BeforeSnapshot: req.Before, AfterSnapshot: req.After})
 }
 
+// ReportBehavior 提交客户端行为审计信息。
 func (s BehaviorSDK) ReportBehavior(ctx context.Context, apiDesc string, req BehaviorReport) error {
 	if req.Outcome == 0 {
 		req.Outcome = Success
@@ -87,6 +97,7 @@ func (s BehaviorSDK) ReportBehavior(ctx context.Context, apiDesc string, req Beh
 	return s.client.reportScenario(ctx, apiDesc, Result{EventType: "BEHAVIOR", catalogID: req.CatalogID, catalogAction: req.ActionKey, Outcome: req.Outcome, behavior: req.Ext})
 }
 
+// reportScenario 合并可信身份及业务字段并提交审计场景事件。
 func (c *Client) reportScenario(ctx context.Context, desc string, result Result) error {
 	if c == nil {
 		return errors.New("audit SDK requires a client")
@@ -184,6 +195,7 @@ type eventMetadata struct {
 	SessionID    string `json:"sessionId,omitempty"`
 }
 
+// metadata 提取业务上报请求中随事件保存的元数据。
 func (o *Operation) metadata() *eventMetadata {
 	if o.request == nil {
 		return nil

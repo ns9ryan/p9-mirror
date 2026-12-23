@@ -1,0 +1,46 @@
+syntax = "v1"
+
+// LuckoAI wallet callbacks (JSON). Every call is signed: sign = md5(secret_key + "&" + "k1=v1&k2=v2...") over the
+// fields the call carries, ordered by name, without "sign" and without empty values (lower-case hex, compared
+// without regard to case). agent_id is the merchant code in the LuckoAI vendor config, secret_key its secret.
+// A bet is identified by bet_txn_id; the game is game_id + "-" + inst_id.
+// Answers are always HTTP 200 {"code":200,"msg":"success","data":{"balance":"..","currency":".."}} on success, and
+// {"code":<n>,"msg":"..","data":null} on failure: 408000 bad parameters, 600100 bad signature, 800100 service error,
+// 800101 no such player, 800106 bet failed, 800109 payout failed.
+type (
+	LuckoReq {
+		AgentId    string `json:"agent_id,optional"`
+		UserId     string `json:"user_id,optional"`
+		GameId     string `json:"game_id,optional"`
+		InstId     string `json:"inst_id,optional"`
+		ShoeId     *int   `json:"shoe_id,optional"`
+		RoundId    *int   `json:"round_id,optional"`
+		BetTxnId   string `json:"bet_txn_id,optional"`
+		BetAmount  string `json:"bet_amount,optional"`
+		BetTime    *int   `json:"bet_time,optional"`
+		WinAmount  string `json:"win_amount,optional"`
+		PayOutTime *int   `json:"pay_out_time,optional"`
+		Currency   string `json:"currency,optional"`
+		Timestamp  *int   `json:"timestamp,optional"`
+		Sign       string `json:"sign,optional"`
+	}
+)
+
+@server (
+	prefix:     /aigame/v1/wallet
+	group:      luckoai
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Balance
+	post /balance (LuckoReq)
+
+	@doc "Take a bet"
+	@handler Bet
+	post /bet (LuckoReq)
+
+	@doc "Pay out a bet"
+	@handler Payout
+	post /payout (LuckoReq)
+}

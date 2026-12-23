@@ -1,0 +1,42 @@
+syntax = "v1"
+
+// Vivo Gaming (VGS) seamless wallet callbacks under /vivo: /Authenticate, /ChangeBalance, /GetStatus and /GetBalance, each as a
+// GET (parameters in the query string, answered with an XML <VGSSYSTEM> envelope) and as a POST (a JSON object or a form body,
+// answered with JSON). Every answer echoes the request parameters, then has RESULT OK or FAILED (with a code) and the fields of
+// the call. Every call carries "hash" = md5(the fields of the call in order + hash_key): token for authenticate, userId for
+// getBalance, userId + casinoTransactionId for getStatus, userId + amount + trnType + trnDescription + roundId + gameId + history
+// for changeBalance. Codes: 299 win without a valid bet, 300 insufficient funds, 301 operation failed, 302 transaction never
+// processed, 310 wrong user id, 399 internal error, 400 invalid token, 500 invalid hash.
+// authenticate exchanges the launch token for the player, currency, balance and a game session id. changeBalance books BET and
+// TIP (debits) and WIN, BONUS_WIN and CANCELED_BET (credits); the legs of a round (table + round id) are one wallet order.
+// The parameters are read from the raw request, so the routes take no typed request.
+@server (
+	prefix:  /vivo
+	group:   vivo
+	timeout: 30s
+)
+service gateway {
+	@handler Authenticate
+	get /Authenticate
+
+	@handler AuthenticatePost
+	post /Authenticate
+
+	@handler ChangeBalance
+	get /ChangeBalance
+
+	@handler ChangeBalancePost
+	post /ChangeBalance
+
+	@handler GetStatus
+	get /GetStatus
+
+	@handler GetStatusPost
+	post /GetStatus
+
+	@handler GetBalance
+	get /GetBalance
+
+	@handler GetBalancePost
+	post /GetBalance
+}

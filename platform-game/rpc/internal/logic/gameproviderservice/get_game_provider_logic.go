@@ -46,8 +46,15 @@ func (l *GetGameProviderLogic) GetGameProvider(in *platformgame.GetGameProviderR
 			Data:    nil,
 		}, nil
 	}
-
-	item := logic.ProviderModelToProto(provider)
+	channelName := ""
+	channel, err := l.svcCtx.DAOManager.GameChannel.GetGameChannelByCode(l.ctx, provider.ChannelCode)
+	if err != nil {
+		l.Errorf("[RPC GetGameProviderList] get channel by code failed: %v", err)
+	}
+	if err == nil && channel != nil {
+		channelName = channel.Name
+	}
+	item := logic.ProviderModelToProto(provider, channelName)
 
 	return &platformgame.GetGameProviderResp{
 		Code:    constant.CodeSuccess,

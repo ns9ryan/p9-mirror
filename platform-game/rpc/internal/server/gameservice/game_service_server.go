@@ -46,3 +46,15 @@ func (s *GameServiceServer) GetPublishedGameList(ctx context.Context, in *platfo
 	l := gameservicelogic.NewGetPublishedGameListLogic(ctx, s.svcCtx)
 	return l.GetPublishedGameList(in)
 }
+
+// 获取筛选选项（分类、厂商、渠道的code列表）
+func (s *GameServiceServer) GetFilterOptions(ctx context.Context, in *platform_game.GetFilterOptionsRequest) (*platform_game.GetFilterOptionsResp, error) {
+	l := gameservicelogic.NewGetFilterOptionsLogic(ctx, s.svcCtx)
+	return l.GetFilterOptions(in)
+}
+
+// 游戏置顶
+func (s *GameServiceServer) PinTopGame(ctx context.Context, in *platform_game.PinTopGameRequest) (*platform_game.PinTopGameResp, error) {
+	l := gameservicelogic.NewPinTopGameLogic(ctx, s.svcCtx)
+	return l.PinTopGame(in)
+}

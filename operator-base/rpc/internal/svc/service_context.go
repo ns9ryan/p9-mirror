@@ -1,7 +1,11 @@
 package svc
 
 import (
+	"oa.98ent.com/p9/common/audit"
+	"oa.98ent.com/p9/core/common/coreadapt"
 	"oa.98ent.com/p9/core/rpc/coreclient"
+	logpb "oa.98ent.com/p9/log-center/rpc/types/logcenter"
+	"oa.98ent.com/p9/log-center/sdk"
 	"oa.98ent.com/p9/operator-base/rpc/ent"
 	_ "oa.98ent.com/p9/operator-base/rpc/ent/runtime"
 	"oa.98ent.com/p9/operator-base/rpc/internal/config"
@@ -17,13 +21,14 @@ import (
 
 // ServiceContext 服务上下文
 type ServiceContext struct {
-	Config      config.Config
-	DB          *ent.Client                     // Ent数据库客户端
-	Operator    *operatorservice.Service        // operator业务服务
-	CoreRpc     coreclient.Core                 // 本站语言资料RPC
-	RegionRpc   regionservice.RegionService     // 总网国家地区RPC
-	CurrencyRpc currencyservice.CurrencyService // 总网货币RPC
-	TimezoneRpc timezoneservice.TimezoneService // 总网时区RPC
+	Config       config.Config
+	LogCenterRpc audit.Reporter
+	DB           *ent.Client                     // Ent数据库客户端
+	Operator     *operatorservice.Service        // operator业务服务
+	CoreRpc      coreclient.Core                 // 本站语言资料RPC
+	RegionRpc    regionservice.RegionService     // 总网国家地区RPC
+	CurrencyRpc  currencyservice.CurrencyService // 总网货币RPC
+	TimezoneRpc  timezoneservice.TimezoneService // 总网时区RPC
 }
 
 // NewServiceContext 创建服务上下文
@@ -55,6 +60,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		operatorCoreConf := *c.OperatorCoreRpc
 		operatorCoreConf.NonBlock = true
 		coreRpc = coreclient.NewCore(zrpc.MustNewClient(operatorCoreConf))
+		audit.SetFailureDictLoader(coreadapt.DictLoader(coreRpc))
 	}
 
 	// 创建总网基础资料 RPC 客户端，各业务只检查实际使用的依赖。
@@ -70,14 +76,24 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		timezoneRpc = timezoneservice.NewTimezoneService(platformBase)
 	}
 
+	var reporter audit.Reporter
+	if c.LogCenterRpc != nil {
+		zrpc.DontLogClientContentForMethod(logpb.LogCenter_ReportEvent_FullMethodName)
+		client := zrpc.MustNewClient(*c.LogCenterRpc)
+		auditClient, err := sdk.New(logpb.NewLogCenterClient(client.Conn()), "operator-base", nil)
+		logx.Must(err)
+		reporter = auditClient
+	}
+
 	// 返回服务上下文
 	return &ServiceContext{
-		Config:      c,
-		DB:          db,
-		Operator:    operatorService,
-		CoreRpc:     coreRpc,
-		RegionRpc:   regionRpc,
-		CurrencyRpc: currencyRpc,
-		TimezoneRpc: timezoneRpc,
+		Config:       c,
+		LogCenterRpc: reporter,
+		DB:           db,
+		Operator:     operatorService,
+		CoreRpc:      coreRpc,
+		RegionRpc:    regionRpc,
+		CurrencyRpc:  currencyRpc,
+		TimezoneRpc:  timezoneRpc,
 	}
 }

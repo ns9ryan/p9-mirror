@@ -1,0 +1,39 @@
+syntax = "v1"
+
+// BETCORE (TVBET, BetOnGames, ElCasino) partner callbacks under /tvbet (POST). Every request body is an RS256 JWT (the raw token,
+// or the token in JSON quotes) whose "data" claim holds the payload, so these routes read the body themselves instead of binding JSON.
+// Every answer is {ErrorCode, Message, Value}: HTTP 200 for ErrorCode 200, HTTP 400 otherwise.
+// users/auth trades a one-time refresh token for a new one and the player; users/data is the balance. payments/make,
+// payments/make-list, rollbacks/make and cashback-payments/make are acknowledged at once and processed afterwards under the player's
+// lock; the result is reported to BETCORE with POST /payments/accept (/rollbacks/accept, /cashback-payments/accept) within 30 seconds.
+// payments/info lists the transactions booked for a bet; payments/close is only acknowledged.
+@server (
+	prefix:  /tvbet
+	group:   betcore
+	timeout: 30s
+)
+service gateway {
+	@handler UsersAuth
+	post /users/auth
+
+	@handler UsersData
+	post /users/data
+
+	@handler PaymentsMake
+	post /payments/make
+
+	@handler PaymentsInfo
+	post /payments/info
+
+	@handler PaymentsClose
+	post /payments/close
+
+	@handler PaymentsMakeList
+	post /payments/make-list
+
+	@handler CashbackMake
+	post /cashback-payments/make
+
+	@handler RollbacksMake
+	post /rollbacks/make
+}

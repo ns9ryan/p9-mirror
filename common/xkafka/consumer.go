@@ -53,6 +53,12 @@ type consumerQueue struct {
 // CommitInterval=0 表示手动提交，与 ForceCommit 配合。
 // 应在 Consume/startQueue 内调用一次；重复调用会再追加 Reader，不作为公开重启接口。
 func (q *consumerQueue) Start() {
+	logx.Infof(
+		"[kafka-debug] consumer starting: brokers=%v, topic=%s, group=%s",
+		q.conf.Brokers,
+		q.conf.Topic,
+		q.conf.Group,
+	)
 	ctx, cancel := context.WithCancel(context.Background())
 	q.mu.Lock()
 	q.cancel = cancel
@@ -72,15 +78,25 @@ func (q *consumerQueue) Start() {
 		maxBytes = 10485760
 	}
 
+	dialer, err := newDialer(q.conf.Username, q.conf.Password, q.conf.CaFile)
+	if err != nil {
+		logx.Errorf("[xkafka] build dialer failed topic=%s err=%v", q.conf.Topic, err)
+		cancel()
+		return
+	}
+	logAuthMode(q.conf.Username, q.conf.CaFile)
+	checkKafkaConnection(
+		context.Background(),
+		dialer,
+		q.conf.Brokers,
+		q.conf.Topic,
+	)
 	for range n {
 		r := kafka.NewReader(kafka.ReaderConfig{
-			Brokers: q.conf.Brokers,
-			GroupID: q.conf.Group,
-			Topic:   q.conf.Topic,
-			Dialer: &kafka.Dialer{
-				Timeout:   dialTimeout,
-				DualStack: true,
-			},
+			Brokers:        q.conf.Brokers,
+			GroupID:        q.conf.Group,
+			Topic:          q.conf.Topic,
+			Dialer:         dialer,
 			StartOffset:    offset,
 			MinBytes:       minBytes,
 			MaxBytes:       maxBytes,
@@ -103,11 +119,29 @@ func (q *consumerQueue) loop(ctx context.Context, r *kafka.Reader) {
 		km, err := r.FetchMessage(ctx)
 		if err != nil {
 			if ctx.Err() != nil {
+				logx.Infof(
+					"[kafka-debug] consumer context canceled: topic=%s, group=%s",
+					q.conf.Topic,
+					q.conf.Group,
+				)
 				return
 			}
-			logx.Errorf("[xkafka] fetch message error topic=%s err=%v", q.conf.Topic, err)
+			logx.Errorf(
+				"[kafka-debug] fetch message failed: topic=%s, group=%s, brokers=%v, err_type=%T, err=%v",
+				q.conf.Topic,
+				q.conf.Group,
+				q.conf.Brokers,
+				err,
+				err,
+			)
 			continue
 		}
+		logx.Infof(
+			"[kafka-debug] message fetched: topic=%s, partition=%d, offset=%d",
+			km.Topic,
+			km.Partition,
+			km.Offset,
+		)
 		topicName := km.Topic
 		if topicName == "" {
 			topicName = q.conf.Topic
@@ -256,4 +290,43 @@ func StopMany(queues []queue.MessageQueue) {
 		logx.Error("[xkafka] stop many timeout")
 	}
 	logx.Info("[xkafka] all consumers stopped")
+}
+
+func checkKafkaConnection(
+	ctx context.Context,
+	dialer *kafka.Dialer,
+	brokers []string,
+	topic string,
+) {
+	for _, broker := range brokers {
+		logx.Infof(
+			"[kafka-debug] testing broker connection: broker=%s, topic=%s",
+			broker,
+			topic,
+		)
+
+		conn, err := dialer.DialContext(ctx, "tcp", broker)
+		if err != nil {
+			logx.Errorf(
+				"[kafka-debug] broker connection failed: broker=%s, err_type=%T, err=%v",
+				broker,
+				err,
+				err,
+			)
+			continue
+		}
+
+		logx.Infof(
+			"[kafka-debug] broker TCP connection successful: broker=%s",
+			broker,
+		)
+
+		if err := conn.Close(); err != nil {
+			logx.Errorf(
+				"[kafka-debug] close test connection failed: broker=%s, err=%v",
+				broker,
+				err,
+			)
+		}
+	}
 }

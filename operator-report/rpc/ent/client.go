@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsdelta"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsidempotent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberloginevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberregisterevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/userretentiondaily"
@@ -24,6 +26,10 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// ActivityOrderStatsDelta is the client for interacting with the ActivityOrderStatsDelta builders.
+	ActivityOrderStatsDelta *ActivityOrderStatsDeltaClient
+	// ActivityOrderStatsIdempotent is the client for interacting with the ActivityOrderStatsIdempotent builders.
+	ActivityOrderStatsIdempotent *ActivityOrderStatsIdempotentClient
 	// DwdMemberLoginEvent is the client for interacting with the DwdMemberLoginEvent builders.
 	DwdMemberLoginEvent *DwdMemberLoginEventClient
 	// DwdMemberRegisterEvent is the client for interacting with the DwdMemberRegisterEvent builders.
@@ -41,6 +47,8 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.ActivityOrderStatsDelta = NewActivityOrderStatsDeltaClient(c.config)
+	c.ActivityOrderStatsIdempotent = NewActivityOrderStatsIdempotentClient(c.config)
 	c.DwdMemberLoginEvent = NewDwdMemberLoginEventClient(c.config)
 	c.DwdMemberRegisterEvent = NewDwdMemberRegisterEventClient(c.config)
 	c.UserRetentionDaily = NewUserRetentionDailyClient(c.config)
@@ -134,11 +142,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                    ctx,
-		config:                 cfg,
-		DwdMemberLoginEvent:    NewDwdMemberLoginEventClient(cfg),
-		DwdMemberRegisterEvent: NewDwdMemberRegisterEventClient(cfg),
-		UserRetentionDaily:     NewUserRetentionDailyClient(cfg),
+		ctx:                          ctx,
+		config:                       cfg,
+		ActivityOrderStatsDelta:      NewActivityOrderStatsDeltaClient(cfg),
+		ActivityOrderStatsIdempotent: NewActivityOrderStatsIdempotentClient(cfg),
+		DwdMemberLoginEvent:          NewDwdMemberLoginEventClient(cfg),
+		DwdMemberRegisterEvent:       NewDwdMemberRegisterEventClient(cfg),
+		UserRetentionDaily:           NewUserRetentionDailyClient(cfg),
 	}, nil
 }
 
@@ -156,18 +166,20 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                    ctx,
-		config:                 cfg,
-		DwdMemberLoginEvent:    NewDwdMemberLoginEventClient(cfg),
-		DwdMemberRegisterEvent: NewDwdMemberRegisterEventClient(cfg),
-		UserRetentionDaily:     NewUserRetentionDailyClient(cfg),
+		ctx:                          ctx,
+		config:                       cfg,
+		ActivityOrderStatsDelta:      NewActivityOrderStatsDeltaClient(cfg),
+		ActivityOrderStatsIdempotent: NewActivityOrderStatsIdempotentClient(cfg),
+		DwdMemberLoginEvent:          NewDwdMemberLoginEventClient(cfg),
+		DwdMemberRegisterEvent:       NewDwdMemberRegisterEventClient(cfg),
+		UserRetentionDaily:           NewUserRetentionDailyClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		DwdMemberLoginEvent.
+//		ActivityOrderStatsDelta.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -189,6 +201,8 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
+	c.ActivityOrderStatsDelta.Use(hooks...)
+	c.ActivityOrderStatsIdempotent.Use(hooks...)
 	c.DwdMemberLoginEvent.Use(hooks...)
 	c.DwdMemberRegisterEvent.Use(hooks...)
 	c.UserRetentionDaily.Use(hooks...)
@@ -197,6 +211,8 @@ func (c *Client) Use(hooks ...Hook) {
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
+	c.ActivityOrderStatsDelta.Intercept(interceptors...)
+	c.ActivityOrderStatsIdempotent.Intercept(interceptors...)
 	c.DwdMemberLoginEvent.Intercept(interceptors...)
 	c.DwdMemberRegisterEvent.Intercept(interceptors...)
 	c.UserRetentionDaily.Intercept(interceptors...)
@@ -205,6 +221,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *ActivityOrderStatsDeltaMutation:
+		return c.ActivityOrderStatsDelta.mutate(ctx, m)
+	case *ActivityOrderStatsIdempotentMutation:
+		return c.ActivityOrderStatsIdempotent.mutate(ctx, m)
 	case *DwdMemberLoginEventMutation:
 		return c.DwdMemberLoginEvent.mutate(ctx, m)
 	case *DwdMemberRegisterEventMutation:
@@ -213,6 +233,272 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserRetentionDaily.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// ActivityOrderStatsDeltaClient is a client for the ActivityOrderStatsDelta schema.
+type ActivityOrderStatsDeltaClient struct {
+	config
+}
+
+// NewActivityOrderStatsDeltaClient returns a client for the ActivityOrderStatsDelta from the given config.
+func NewActivityOrderStatsDeltaClient(c config) *ActivityOrderStatsDeltaClient {
+	return &ActivityOrderStatsDeltaClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activityorderstatsdelta.Hooks(f(g(h())))`.
+func (c *ActivityOrderStatsDeltaClient) Use(hooks ...Hook) {
+	c.hooks.ActivityOrderStatsDelta = append(c.hooks.ActivityOrderStatsDelta, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activityorderstatsdelta.Intercept(f(g(h())))`.
+func (c *ActivityOrderStatsDeltaClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActivityOrderStatsDelta = append(c.inters.ActivityOrderStatsDelta, interceptors...)
+}
+
+// Create returns a builder for creating a ActivityOrderStatsDelta entity.
+func (c *ActivityOrderStatsDeltaClient) Create() *ActivityOrderStatsDeltaCreate {
+	mutation := newActivityOrderStatsDeltaMutation(c.config, OpCreate)
+	return &ActivityOrderStatsDeltaCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActivityOrderStatsDelta entities.
+func (c *ActivityOrderStatsDeltaClient) CreateBulk(builders ...*ActivityOrderStatsDeltaCreate) *ActivityOrderStatsDeltaCreateBulk {
+	return &ActivityOrderStatsDeltaCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityOrderStatsDeltaClient) MapCreateBulk(slice any, setFunc func(*ActivityOrderStatsDeltaCreate, int)) *ActivityOrderStatsDeltaCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityOrderStatsDeltaCreateBulk{err: fmt.Errorf("calling to ActivityOrderStatsDeltaClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityOrderStatsDeltaCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityOrderStatsDeltaCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActivityOrderStatsDelta.
+func (c *ActivityOrderStatsDeltaClient) Update() *ActivityOrderStatsDeltaUpdate {
+	mutation := newActivityOrderStatsDeltaMutation(c.config, OpUpdate)
+	return &ActivityOrderStatsDeltaUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityOrderStatsDeltaClient) UpdateOne(_m *ActivityOrderStatsDelta) *ActivityOrderStatsDeltaUpdateOne {
+	mutation := newActivityOrderStatsDeltaMutation(c.config, OpUpdateOne, withActivityOrderStatsDelta(_m))
+	return &ActivityOrderStatsDeltaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityOrderStatsDeltaClient) UpdateOneID(id int) *ActivityOrderStatsDeltaUpdateOne {
+	mutation := newActivityOrderStatsDeltaMutation(c.config, OpUpdateOne, withActivityOrderStatsDeltaID(id))
+	return &ActivityOrderStatsDeltaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActivityOrderStatsDelta.
+func (c *ActivityOrderStatsDeltaClient) Delete() *ActivityOrderStatsDeltaDelete {
+	mutation := newActivityOrderStatsDeltaMutation(c.config, OpDelete)
+	return &ActivityOrderStatsDeltaDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityOrderStatsDeltaClient) DeleteOne(_m *ActivityOrderStatsDelta) *ActivityOrderStatsDeltaDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityOrderStatsDeltaClient) DeleteOneID(id int) *ActivityOrderStatsDeltaDeleteOne {
+	builder := c.Delete().Where(activityorderstatsdelta.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityOrderStatsDeltaDeleteOne{builder}
+}
+
+// Query returns a query builder for ActivityOrderStatsDelta.
+func (c *ActivityOrderStatsDeltaClient) Query() *ActivityOrderStatsDeltaQuery {
+	return &ActivityOrderStatsDeltaQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivityOrderStatsDelta},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActivityOrderStatsDelta entity by its id.
+func (c *ActivityOrderStatsDeltaClient) Get(ctx context.Context, id int) (*ActivityOrderStatsDelta, error) {
+	return c.Query().Where(activityorderstatsdelta.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityOrderStatsDeltaClient) GetX(ctx context.Context, id int) *ActivityOrderStatsDelta {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityOrderStatsDeltaClient) Hooks() []Hook {
+	return c.hooks.ActivityOrderStatsDelta
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityOrderStatsDeltaClient) Interceptors() []Interceptor {
+	return c.inters.ActivityOrderStatsDelta
+}
+
+func (c *ActivityOrderStatsDeltaClient) mutate(ctx context.Context, m *ActivityOrderStatsDeltaMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityOrderStatsDeltaCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityOrderStatsDeltaUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityOrderStatsDeltaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityOrderStatsDeltaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActivityOrderStatsDelta mutation op: %q", m.Op())
+	}
+}
+
+// ActivityOrderStatsIdempotentClient is a client for the ActivityOrderStatsIdempotent schema.
+type ActivityOrderStatsIdempotentClient struct {
+	config
+}
+
+// NewActivityOrderStatsIdempotentClient returns a client for the ActivityOrderStatsIdempotent from the given config.
+func NewActivityOrderStatsIdempotentClient(c config) *ActivityOrderStatsIdempotentClient {
+	return &ActivityOrderStatsIdempotentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activityorderstatsidempotent.Hooks(f(g(h())))`.
+func (c *ActivityOrderStatsIdempotentClient) Use(hooks ...Hook) {
+	c.hooks.ActivityOrderStatsIdempotent = append(c.hooks.ActivityOrderStatsIdempotent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activityorderstatsidempotent.Intercept(f(g(h())))`.
+func (c *ActivityOrderStatsIdempotentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActivityOrderStatsIdempotent = append(c.inters.ActivityOrderStatsIdempotent, interceptors...)
+}
+
+// Create returns a builder for creating a ActivityOrderStatsIdempotent entity.
+func (c *ActivityOrderStatsIdempotentClient) Create() *ActivityOrderStatsIdempotentCreate {
+	mutation := newActivityOrderStatsIdempotentMutation(c.config, OpCreate)
+	return &ActivityOrderStatsIdempotentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActivityOrderStatsIdempotent entities.
+func (c *ActivityOrderStatsIdempotentClient) CreateBulk(builders ...*ActivityOrderStatsIdempotentCreate) *ActivityOrderStatsIdempotentCreateBulk {
+	return &ActivityOrderStatsIdempotentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityOrderStatsIdempotentClient) MapCreateBulk(slice any, setFunc func(*ActivityOrderStatsIdempotentCreate, int)) *ActivityOrderStatsIdempotentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityOrderStatsIdempotentCreateBulk{err: fmt.Errorf("calling to ActivityOrderStatsIdempotentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityOrderStatsIdempotentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityOrderStatsIdempotentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActivityOrderStatsIdempotent.
+func (c *ActivityOrderStatsIdempotentClient) Update() *ActivityOrderStatsIdempotentUpdate {
+	mutation := newActivityOrderStatsIdempotentMutation(c.config, OpUpdate)
+	return &ActivityOrderStatsIdempotentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityOrderStatsIdempotentClient) UpdateOne(_m *ActivityOrderStatsIdempotent) *ActivityOrderStatsIdempotentUpdateOne {
+	mutation := newActivityOrderStatsIdempotentMutation(c.config, OpUpdateOne, withActivityOrderStatsIdempotent(_m))
+	return &ActivityOrderStatsIdempotentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityOrderStatsIdempotentClient) UpdateOneID(id int) *ActivityOrderStatsIdempotentUpdateOne {
+	mutation := newActivityOrderStatsIdempotentMutation(c.config, OpUpdateOne, withActivityOrderStatsIdempotentID(id))
+	return &ActivityOrderStatsIdempotentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActivityOrderStatsIdempotent.
+func (c *ActivityOrderStatsIdempotentClient) Delete() *ActivityOrderStatsIdempotentDelete {
+	mutation := newActivityOrderStatsIdempotentMutation(c.config, OpDelete)
+	return &ActivityOrderStatsIdempotentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityOrderStatsIdempotentClient) DeleteOne(_m *ActivityOrderStatsIdempotent) *ActivityOrderStatsIdempotentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityOrderStatsIdempotentClient) DeleteOneID(id int) *ActivityOrderStatsIdempotentDeleteOne {
+	builder := c.Delete().Where(activityorderstatsidempotent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityOrderStatsIdempotentDeleteOne{builder}
+}
+
+// Query returns a query builder for ActivityOrderStatsIdempotent.
+func (c *ActivityOrderStatsIdempotentClient) Query() *ActivityOrderStatsIdempotentQuery {
+	return &ActivityOrderStatsIdempotentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivityOrderStatsIdempotent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActivityOrderStatsIdempotent entity by its id.
+func (c *ActivityOrderStatsIdempotentClient) Get(ctx context.Context, id int) (*ActivityOrderStatsIdempotent, error) {
+	return c.Query().Where(activityorderstatsidempotent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityOrderStatsIdempotentClient) GetX(ctx context.Context, id int) *ActivityOrderStatsIdempotent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityOrderStatsIdempotentClient) Hooks() []Hook {
+	return c.hooks.ActivityOrderStatsIdempotent
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityOrderStatsIdempotentClient) Interceptors() []Interceptor {
+	return c.inters.ActivityOrderStatsIdempotent
+}
+
+func (c *ActivityOrderStatsIdempotentClient) mutate(ctx context.Context, m *ActivityOrderStatsIdempotentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityOrderStatsIdempotentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityOrderStatsIdempotentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityOrderStatsIdempotentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityOrderStatsIdempotentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActivityOrderStatsIdempotent mutation op: %q", m.Op())
 	}
 }
 
@@ -618,10 +904,11 @@ func (c *UserRetentionDailyClient) mutate(ctx context.Context, m *UserRetentionD
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		DwdMemberLoginEvent, DwdMemberRegisterEvent, UserRetentionDaily []ent.Hook
+		ActivityOrderStatsDelta, ActivityOrderStatsIdempotent, DwdMemberLoginEvent,
+		DwdMemberRegisterEvent, UserRetentionDaily []ent.Hook
 	}
 	inters struct {
-		DwdMemberLoginEvent, DwdMemberRegisterEvent,
-		UserRetentionDaily []ent.Interceptor
+		ActivityOrderStatsDelta, ActivityOrderStatsIdempotent, DwdMemberLoginEvent,
+		DwdMemberRegisterEvent, UserRetentionDaily []ent.Interceptor
 	}
 )

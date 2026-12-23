@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sync"
@@ -11,10 +12,13 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"oa.98ent.com/p9/operator-base/rpc/ent/maintenancecommand"
+	"oa.98ent.com/p9/operator-base/rpc/ent/maintenanceevent"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operator"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatoragentline"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatordomain"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorlanguage"
+	"oa.98ent.com/p9/operator-base/rpc/ent/operatormaintenance"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorregion"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorsitesetting"
 	"oa.98ent.com/p9/operator-base/rpc/ent/predicate"
@@ -29,13 +33,1704 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
+	TypeMaintenanceCommand  = "MaintenanceCommand"
+	TypeMaintenanceEvent    = "MaintenanceEvent"
 	TypeOperator            = "Operator"
 	TypeOperatorAgentLine   = "OperatorAgentLine"
 	TypeOperatorDomain      = "OperatorDomain"
 	TypeOperatorLanguage    = "OperatorLanguage"
+	TypeOperatorMaintenance = "OperatorMaintenance"
 	TypeOperatorRegion      = "OperatorRegion"
 	TypeOperatorSiteSetting = "OperatorSiteSetting"
 )
+
+// MaintenanceCommandMutation represents an operation that mutates the MaintenanceCommand nodes in the graph.
+type MaintenanceCommandMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	delivery_no   *string
+	request_hash  *string
+	operator_code *string
+	result        *json.RawMessage
+	appendresult  json.RawMessage
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*MaintenanceCommand, error)
+	predicates    []predicate.MaintenanceCommand
+}
+
+var _ ent.Mutation = (*MaintenanceCommandMutation)(nil)
+
+// maintenancecommandOption allows management of the mutation configuration using functional options.
+type maintenancecommandOption func(*MaintenanceCommandMutation)
+
+// newMaintenanceCommandMutation creates new mutation for the MaintenanceCommand entity.
+func newMaintenanceCommandMutation(c config, op Op, opts ...maintenancecommandOption) *MaintenanceCommandMutation {
+	m := &MaintenanceCommandMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMaintenanceCommand,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMaintenanceCommandID sets the ID field of the mutation.
+func withMaintenanceCommandID(id int64) maintenancecommandOption {
+	return func(m *MaintenanceCommandMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MaintenanceCommand
+		)
+		m.oldValue = func(ctx context.Context) (*MaintenanceCommand, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MaintenanceCommand.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMaintenanceCommand sets the old MaintenanceCommand of the mutation.
+func withMaintenanceCommand(node *MaintenanceCommand) maintenancecommandOption {
+	return func(m *MaintenanceCommandMutation) {
+		m.oldValue = func(context.Context) (*MaintenanceCommand, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MaintenanceCommandMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MaintenanceCommandMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MaintenanceCommand entities.
+func (m *MaintenanceCommandMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MaintenanceCommandMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MaintenanceCommandMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MaintenanceCommand.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetDeliveryNo sets the "delivery_no" field.
+func (m *MaintenanceCommandMutation) SetDeliveryNo(s string) {
+	m.delivery_no = &s
+}
+
+// DeliveryNo returns the value of the "delivery_no" field in the mutation.
+func (m *MaintenanceCommandMutation) DeliveryNo() (r string, exists bool) {
+	v := m.delivery_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliveryNo returns the old "delivery_no" field's value of the MaintenanceCommand entity.
+// If the MaintenanceCommand object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceCommandMutation) OldDeliveryNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliveryNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryNo: %w", err)
+	}
+	return oldValue.DeliveryNo, nil
+}
+
+// ResetDeliveryNo resets all changes to the "delivery_no" field.
+func (m *MaintenanceCommandMutation) ResetDeliveryNo() {
+	m.delivery_no = nil
+}
+
+// SetRequestHash sets the "request_hash" field.
+func (m *MaintenanceCommandMutation) SetRequestHash(s string) {
+	m.request_hash = &s
+}
+
+// RequestHash returns the value of the "request_hash" field in the mutation.
+func (m *MaintenanceCommandMutation) RequestHash() (r string, exists bool) {
+	v := m.request_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestHash returns the old "request_hash" field's value of the MaintenanceCommand entity.
+// If the MaintenanceCommand object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceCommandMutation) OldRequestHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestHash: %w", err)
+	}
+	return oldValue.RequestHash, nil
+}
+
+// ResetRequestHash resets all changes to the "request_hash" field.
+func (m *MaintenanceCommandMutation) ResetRequestHash() {
+	m.request_hash = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *MaintenanceCommandMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *MaintenanceCommandMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the MaintenanceCommand entity.
+// If the MaintenanceCommand object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceCommandMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *MaintenanceCommandMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetResult sets the "result" field.
+func (m *MaintenanceCommandMutation) SetResult(jm json.RawMessage) {
+	m.result = &jm
+	m.appendresult = nil
+}
+
+// Result returns the value of the "result" field in the mutation.
+func (m *MaintenanceCommandMutation) Result() (r json.RawMessage, exists bool) {
+	v := m.result
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResult returns the old "result" field's value of the MaintenanceCommand entity.
+// If the MaintenanceCommand object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceCommandMutation) OldResult(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResult is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResult requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResult: %w", err)
+	}
+	return oldValue.Result, nil
+}
+
+// AppendResult adds jm to the "result" field.
+func (m *MaintenanceCommandMutation) AppendResult(jm json.RawMessage) {
+	m.appendresult = append(m.appendresult, jm...)
+}
+
+// AppendedResult returns the list of values that were appended to the "result" field in this mutation.
+func (m *MaintenanceCommandMutation) AppendedResult() (json.RawMessage, bool) {
+	if len(m.appendresult) == 0 {
+		return nil, false
+	}
+	return m.appendresult, true
+}
+
+// ResetResult resets all changes to the "result" field.
+func (m *MaintenanceCommandMutation) ResetResult() {
+	m.result = nil
+	m.appendresult = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MaintenanceCommandMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MaintenanceCommandMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MaintenanceCommand entity.
+// If the MaintenanceCommand object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceCommandMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MaintenanceCommandMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the MaintenanceCommandMutation builder.
+func (m *MaintenanceCommandMutation) Where(ps ...predicate.MaintenanceCommand) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MaintenanceCommandMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MaintenanceCommandMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MaintenanceCommand, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MaintenanceCommandMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MaintenanceCommandMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MaintenanceCommand).
+func (m *MaintenanceCommandMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MaintenanceCommandMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.delivery_no != nil {
+		fields = append(fields, maintenancecommand.FieldDeliveryNo)
+	}
+	if m.request_hash != nil {
+		fields = append(fields, maintenancecommand.FieldRequestHash)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, maintenancecommand.FieldOperatorCode)
+	}
+	if m.result != nil {
+		fields = append(fields, maintenancecommand.FieldResult)
+	}
+	if m.created_at != nil {
+		fields = append(fields, maintenancecommand.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MaintenanceCommandMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case maintenancecommand.FieldDeliveryNo:
+		return m.DeliveryNo()
+	case maintenancecommand.FieldRequestHash:
+		return m.RequestHash()
+	case maintenancecommand.FieldOperatorCode:
+		return m.OperatorCode()
+	case maintenancecommand.FieldResult:
+		return m.Result()
+	case maintenancecommand.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MaintenanceCommandMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case maintenancecommand.FieldDeliveryNo:
+		return m.OldDeliveryNo(ctx)
+	case maintenancecommand.FieldRequestHash:
+		return m.OldRequestHash(ctx)
+	case maintenancecommand.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case maintenancecommand.FieldResult:
+		return m.OldResult(ctx)
+	case maintenancecommand.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MaintenanceCommand field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaintenanceCommandMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case maintenancecommand.FieldDeliveryNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliveryNo(v)
+		return nil
+	case maintenancecommand.FieldRequestHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestHash(v)
+		return nil
+	case maintenancecommand.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case maintenancecommand.FieldResult:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResult(v)
+		return nil
+	case maintenancecommand.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceCommand field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MaintenanceCommandMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MaintenanceCommandMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaintenanceCommandMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown MaintenanceCommand numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MaintenanceCommandMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MaintenanceCommandMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MaintenanceCommandMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MaintenanceCommand nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MaintenanceCommandMutation) ResetField(name string) error {
+	switch name {
+	case maintenancecommand.FieldDeliveryNo:
+		m.ResetDeliveryNo()
+		return nil
+	case maintenancecommand.FieldRequestHash:
+		m.ResetRequestHash()
+		return nil
+	case maintenancecommand.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case maintenancecommand.FieldResult:
+		m.ResetResult()
+		return nil
+	case maintenancecommand.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceCommand field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MaintenanceCommandMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MaintenanceCommandMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MaintenanceCommandMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MaintenanceCommandMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MaintenanceCommandMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MaintenanceCommandMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MaintenanceCommandMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MaintenanceCommand unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MaintenanceCommandMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MaintenanceCommand edge %s", name)
+}
+
+// MaintenanceEventMutation represents an operation that mutates the MaintenanceEvent nodes in the graph.
+type MaintenanceEventMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *int64
+	messages             *json.RawMessage
+	appendmessages       json.RawMessage
+	rotation_cursor      *int64
+	addrotation_cursor   *int64
+	rotation_users       *json.RawMessage
+	appendrotation_users json.RawMessage
+	rotation_last_page   *bool
+	rotation_ready       *bool
+	logout_completed     *bool
+	operator_code        *string
+	revision             *int64
+	addrevision          *int64
+	kind                 *string
+	starts_at            *time.Time
+	ends_at              *time.Time
+	created_at           *time.Time
+	acknowledged         *bool
+	clearedFields        map[string]struct{}
+	done                 bool
+	oldValue             func(context.Context) (*MaintenanceEvent, error)
+	predicates           []predicate.MaintenanceEvent
+}
+
+var _ ent.Mutation = (*MaintenanceEventMutation)(nil)
+
+// maintenanceeventOption allows management of the mutation configuration using functional options.
+type maintenanceeventOption func(*MaintenanceEventMutation)
+
+// newMaintenanceEventMutation creates new mutation for the MaintenanceEvent entity.
+func newMaintenanceEventMutation(c config, op Op, opts ...maintenanceeventOption) *MaintenanceEventMutation {
+	m := &MaintenanceEventMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMaintenanceEvent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMaintenanceEventID sets the ID field of the mutation.
+func withMaintenanceEventID(id int64) maintenanceeventOption {
+	return func(m *MaintenanceEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MaintenanceEvent
+		)
+		m.oldValue = func(ctx context.Context) (*MaintenanceEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MaintenanceEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMaintenanceEvent sets the old MaintenanceEvent of the mutation.
+func withMaintenanceEvent(node *MaintenanceEvent) maintenanceeventOption {
+	return func(m *MaintenanceEventMutation) {
+		m.oldValue = func(context.Context) (*MaintenanceEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MaintenanceEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MaintenanceEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MaintenanceEvent entities.
+func (m *MaintenanceEventMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MaintenanceEventMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MaintenanceEventMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MaintenanceEvent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetMessages sets the "messages" field.
+func (m *MaintenanceEventMutation) SetMessages(jm json.RawMessage) {
+	m.messages = &jm
+	m.appendmessages = nil
+}
+
+// Messages returns the value of the "messages" field in the mutation.
+func (m *MaintenanceEventMutation) Messages() (r json.RawMessage, exists bool) {
+	v := m.messages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMessages returns the old "messages" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldMessages(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMessages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMessages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMessages: %w", err)
+	}
+	return oldValue.Messages, nil
+}
+
+// AppendMessages adds jm to the "messages" field.
+func (m *MaintenanceEventMutation) AppendMessages(jm json.RawMessage) {
+	m.appendmessages = append(m.appendmessages, jm...)
+}
+
+// AppendedMessages returns the list of values that were appended to the "messages" field in this mutation.
+func (m *MaintenanceEventMutation) AppendedMessages() (json.RawMessage, bool) {
+	if len(m.appendmessages) == 0 {
+		return nil, false
+	}
+	return m.appendmessages, true
+}
+
+// ClearMessages clears the value of the "messages" field.
+func (m *MaintenanceEventMutation) ClearMessages() {
+	m.messages = nil
+	m.appendmessages = nil
+	m.clearedFields[maintenanceevent.FieldMessages] = struct{}{}
+}
+
+// MessagesCleared returns if the "messages" field was cleared in this mutation.
+func (m *MaintenanceEventMutation) MessagesCleared() bool {
+	_, ok := m.clearedFields[maintenanceevent.FieldMessages]
+	return ok
+}
+
+// ResetMessages resets all changes to the "messages" field.
+func (m *MaintenanceEventMutation) ResetMessages() {
+	m.messages = nil
+	m.appendmessages = nil
+	delete(m.clearedFields, maintenanceevent.FieldMessages)
+}
+
+// SetRotationCursor sets the "rotation_cursor" field.
+func (m *MaintenanceEventMutation) SetRotationCursor(i int64) {
+	m.rotation_cursor = &i
+	m.addrotation_cursor = nil
+}
+
+// RotationCursor returns the value of the "rotation_cursor" field in the mutation.
+func (m *MaintenanceEventMutation) RotationCursor() (r int64, exists bool) {
+	v := m.rotation_cursor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRotationCursor returns the old "rotation_cursor" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldRotationCursor(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRotationCursor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRotationCursor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRotationCursor: %w", err)
+	}
+	return oldValue.RotationCursor, nil
+}
+
+// AddRotationCursor adds i to the "rotation_cursor" field.
+func (m *MaintenanceEventMutation) AddRotationCursor(i int64) {
+	if m.addrotation_cursor != nil {
+		*m.addrotation_cursor += i
+	} else {
+		m.addrotation_cursor = &i
+	}
+}
+
+// AddedRotationCursor returns the value that was added to the "rotation_cursor" field in this mutation.
+func (m *MaintenanceEventMutation) AddedRotationCursor() (r int64, exists bool) {
+	v := m.addrotation_cursor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRotationCursor resets all changes to the "rotation_cursor" field.
+func (m *MaintenanceEventMutation) ResetRotationCursor() {
+	m.rotation_cursor = nil
+	m.addrotation_cursor = nil
+}
+
+// SetRotationUsers sets the "rotation_users" field.
+func (m *MaintenanceEventMutation) SetRotationUsers(jm json.RawMessage) {
+	m.rotation_users = &jm
+	m.appendrotation_users = nil
+}
+
+// RotationUsers returns the value of the "rotation_users" field in the mutation.
+func (m *MaintenanceEventMutation) RotationUsers() (r json.RawMessage, exists bool) {
+	v := m.rotation_users
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRotationUsers returns the old "rotation_users" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldRotationUsers(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRotationUsers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRotationUsers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRotationUsers: %w", err)
+	}
+	return oldValue.RotationUsers, nil
+}
+
+// AppendRotationUsers adds jm to the "rotation_users" field.
+func (m *MaintenanceEventMutation) AppendRotationUsers(jm json.RawMessage) {
+	m.appendrotation_users = append(m.appendrotation_users, jm...)
+}
+
+// AppendedRotationUsers returns the list of values that were appended to the "rotation_users" field in this mutation.
+func (m *MaintenanceEventMutation) AppendedRotationUsers() (json.RawMessage, bool) {
+	if len(m.appendrotation_users) == 0 {
+		return nil, false
+	}
+	return m.appendrotation_users, true
+}
+
+// ClearRotationUsers clears the value of the "rotation_users" field.
+func (m *MaintenanceEventMutation) ClearRotationUsers() {
+	m.rotation_users = nil
+	m.appendrotation_users = nil
+	m.clearedFields[maintenanceevent.FieldRotationUsers] = struct{}{}
+}
+
+// RotationUsersCleared returns if the "rotation_users" field was cleared in this mutation.
+func (m *MaintenanceEventMutation) RotationUsersCleared() bool {
+	_, ok := m.clearedFields[maintenanceevent.FieldRotationUsers]
+	return ok
+}
+
+// ResetRotationUsers resets all changes to the "rotation_users" field.
+func (m *MaintenanceEventMutation) ResetRotationUsers() {
+	m.rotation_users = nil
+	m.appendrotation_users = nil
+	delete(m.clearedFields, maintenanceevent.FieldRotationUsers)
+}
+
+// SetRotationLastPage sets the "rotation_last_page" field.
+func (m *MaintenanceEventMutation) SetRotationLastPage(b bool) {
+	m.rotation_last_page = &b
+}
+
+// RotationLastPage returns the value of the "rotation_last_page" field in the mutation.
+func (m *MaintenanceEventMutation) RotationLastPage() (r bool, exists bool) {
+	v := m.rotation_last_page
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRotationLastPage returns the old "rotation_last_page" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldRotationLastPage(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRotationLastPage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRotationLastPage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRotationLastPage: %w", err)
+	}
+	return oldValue.RotationLastPage, nil
+}
+
+// ResetRotationLastPage resets all changes to the "rotation_last_page" field.
+func (m *MaintenanceEventMutation) ResetRotationLastPage() {
+	m.rotation_last_page = nil
+}
+
+// SetRotationReady sets the "rotation_ready" field.
+func (m *MaintenanceEventMutation) SetRotationReady(b bool) {
+	m.rotation_ready = &b
+}
+
+// RotationReady returns the value of the "rotation_ready" field in the mutation.
+func (m *MaintenanceEventMutation) RotationReady() (r bool, exists bool) {
+	v := m.rotation_ready
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRotationReady returns the old "rotation_ready" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldRotationReady(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRotationReady is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRotationReady requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRotationReady: %w", err)
+	}
+	return oldValue.RotationReady, nil
+}
+
+// ResetRotationReady resets all changes to the "rotation_ready" field.
+func (m *MaintenanceEventMutation) ResetRotationReady() {
+	m.rotation_ready = nil
+}
+
+// SetLogoutCompleted sets the "logout_completed" field.
+func (m *MaintenanceEventMutation) SetLogoutCompleted(b bool) {
+	m.logout_completed = &b
+}
+
+// LogoutCompleted returns the value of the "logout_completed" field in the mutation.
+func (m *MaintenanceEventMutation) LogoutCompleted() (r bool, exists bool) {
+	v := m.logout_completed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLogoutCompleted returns the old "logout_completed" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldLogoutCompleted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLogoutCompleted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLogoutCompleted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLogoutCompleted: %w", err)
+	}
+	return oldValue.LogoutCompleted, nil
+}
+
+// ResetLogoutCompleted resets all changes to the "logout_completed" field.
+func (m *MaintenanceEventMutation) ResetLogoutCompleted() {
+	m.logout_completed = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *MaintenanceEventMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *MaintenanceEventMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *MaintenanceEventMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *MaintenanceEventMutation) SetRevision(i int64) {
+	m.revision = &i
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *MaintenanceEventMutation) Revision() (r int64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldRevision(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds i to the "revision" field.
+func (m *MaintenanceEventMutation) AddRevision(i int64) {
+	if m.addrevision != nil {
+		*m.addrevision += i
+	} else {
+		m.addrevision = &i
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *MaintenanceEventMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *MaintenanceEventMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *MaintenanceEventMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *MaintenanceEventMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *MaintenanceEventMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetStartsAt sets the "starts_at" field.
+func (m *MaintenanceEventMutation) SetStartsAt(t time.Time) {
+	m.starts_at = &t
+}
+
+// StartsAt returns the value of the "starts_at" field in the mutation.
+func (m *MaintenanceEventMutation) StartsAt() (r time.Time, exists bool) {
+	v := m.starts_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartsAt returns the old "starts_at" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldStartsAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartsAt: %w", err)
+	}
+	return oldValue.StartsAt, nil
+}
+
+// ResetStartsAt resets all changes to the "starts_at" field.
+func (m *MaintenanceEventMutation) ResetStartsAt() {
+	m.starts_at = nil
+}
+
+// SetEndsAt sets the "ends_at" field.
+func (m *MaintenanceEventMutation) SetEndsAt(t time.Time) {
+	m.ends_at = &t
+}
+
+// EndsAt returns the value of the "ends_at" field in the mutation.
+func (m *MaintenanceEventMutation) EndsAt() (r time.Time, exists bool) {
+	v := m.ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndsAt returns the old "ends_at" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldEndsAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndsAt: %w", err)
+	}
+	return oldValue.EndsAt, nil
+}
+
+// ResetEndsAt resets all changes to the "ends_at" field.
+func (m *MaintenanceEventMutation) ResetEndsAt() {
+	m.ends_at = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MaintenanceEventMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MaintenanceEventMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MaintenanceEventMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetAcknowledged sets the "acknowledged" field.
+func (m *MaintenanceEventMutation) SetAcknowledged(b bool) {
+	m.acknowledged = &b
+}
+
+// Acknowledged returns the value of the "acknowledged" field in the mutation.
+func (m *MaintenanceEventMutation) Acknowledged() (r bool, exists bool) {
+	v := m.acknowledged
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAcknowledged returns the old "acknowledged" field's value of the MaintenanceEvent entity.
+// If the MaintenanceEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceEventMutation) OldAcknowledged(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAcknowledged is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAcknowledged requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcknowledged: %w", err)
+	}
+	return oldValue.Acknowledged, nil
+}
+
+// ResetAcknowledged resets all changes to the "acknowledged" field.
+func (m *MaintenanceEventMutation) ResetAcknowledged() {
+	m.acknowledged = nil
+}
+
+// Where appends a list predicates to the MaintenanceEventMutation builder.
+func (m *MaintenanceEventMutation) Where(ps ...predicate.MaintenanceEvent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MaintenanceEventMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MaintenanceEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MaintenanceEvent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MaintenanceEventMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MaintenanceEventMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MaintenanceEvent).
+func (m *MaintenanceEventMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MaintenanceEventMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.messages != nil {
+		fields = append(fields, maintenanceevent.FieldMessages)
+	}
+	if m.rotation_cursor != nil {
+		fields = append(fields, maintenanceevent.FieldRotationCursor)
+	}
+	if m.rotation_users != nil {
+		fields = append(fields, maintenanceevent.FieldRotationUsers)
+	}
+	if m.rotation_last_page != nil {
+		fields = append(fields, maintenanceevent.FieldRotationLastPage)
+	}
+	if m.rotation_ready != nil {
+		fields = append(fields, maintenanceevent.FieldRotationReady)
+	}
+	if m.logout_completed != nil {
+		fields = append(fields, maintenanceevent.FieldLogoutCompleted)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, maintenanceevent.FieldOperatorCode)
+	}
+	if m.revision != nil {
+		fields = append(fields, maintenanceevent.FieldRevision)
+	}
+	if m.kind != nil {
+		fields = append(fields, maintenanceevent.FieldKind)
+	}
+	if m.starts_at != nil {
+		fields = append(fields, maintenanceevent.FieldStartsAt)
+	}
+	if m.ends_at != nil {
+		fields = append(fields, maintenanceevent.FieldEndsAt)
+	}
+	if m.created_at != nil {
+		fields = append(fields, maintenanceevent.FieldCreatedAt)
+	}
+	if m.acknowledged != nil {
+		fields = append(fields, maintenanceevent.FieldAcknowledged)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MaintenanceEventMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case maintenanceevent.FieldMessages:
+		return m.Messages()
+	case maintenanceevent.FieldRotationCursor:
+		return m.RotationCursor()
+	case maintenanceevent.FieldRotationUsers:
+		return m.RotationUsers()
+	case maintenanceevent.FieldRotationLastPage:
+		return m.RotationLastPage()
+	case maintenanceevent.FieldRotationReady:
+		return m.RotationReady()
+	case maintenanceevent.FieldLogoutCompleted:
+		return m.LogoutCompleted()
+	case maintenanceevent.FieldOperatorCode:
+		return m.OperatorCode()
+	case maintenanceevent.FieldRevision:
+		return m.Revision()
+	case maintenanceevent.FieldKind:
+		return m.Kind()
+	case maintenanceevent.FieldStartsAt:
+		return m.StartsAt()
+	case maintenanceevent.FieldEndsAt:
+		return m.EndsAt()
+	case maintenanceevent.FieldCreatedAt:
+		return m.CreatedAt()
+	case maintenanceevent.FieldAcknowledged:
+		return m.Acknowledged()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MaintenanceEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case maintenanceevent.FieldMessages:
+		return m.OldMessages(ctx)
+	case maintenanceevent.FieldRotationCursor:
+		return m.OldRotationCursor(ctx)
+	case maintenanceevent.FieldRotationUsers:
+		return m.OldRotationUsers(ctx)
+	case maintenanceevent.FieldRotationLastPage:
+		return m.OldRotationLastPage(ctx)
+	case maintenanceevent.FieldRotationReady:
+		return m.OldRotationReady(ctx)
+	case maintenanceevent.FieldLogoutCompleted:
+		return m.OldLogoutCompleted(ctx)
+	case maintenanceevent.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case maintenanceevent.FieldRevision:
+		return m.OldRevision(ctx)
+	case maintenanceevent.FieldKind:
+		return m.OldKind(ctx)
+	case maintenanceevent.FieldStartsAt:
+		return m.OldStartsAt(ctx)
+	case maintenanceevent.FieldEndsAt:
+		return m.OldEndsAt(ctx)
+	case maintenanceevent.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case maintenanceevent.FieldAcknowledged:
+		return m.OldAcknowledged(ctx)
+	}
+	return nil, fmt.Errorf("unknown MaintenanceEvent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaintenanceEventMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case maintenanceevent.FieldMessages:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMessages(v)
+		return nil
+	case maintenanceevent.FieldRotationCursor:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRotationCursor(v)
+		return nil
+	case maintenanceevent.FieldRotationUsers:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRotationUsers(v)
+		return nil
+	case maintenanceevent.FieldRotationLastPage:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRotationLastPage(v)
+		return nil
+	case maintenanceevent.FieldRotationReady:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRotationReady(v)
+		return nil
+	case maintenanceevent.FieldLogoutCompleted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLogoutCompleted(v)
+		return nil
+	case maintenanceevent.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case maintenanceevent.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case maintenanceevent.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case maintenanceevent.FieldStartsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartsAt(v)
+		return nil
+	case maintenanceevent.FieldEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndsAt(v)
+		return nil
+	case maintenanceevent.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case maintenanceevent.FieldAcknowledged:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcknowledged(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceEvent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MaintenanceEventMutation) AddedFields() []string {
+	var fields []string
+	if m.addrotation_cursor != nil {
+		fields = append(fields, maintenanceevent.FieldRotationCursor)
+	}
+	if m.addrevision != nil {
+		fields = append(fields, maintenanceevent.FieldRevision)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MaintenanceEventMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case maintenanceevent.FieldRotationCursor:
+		return m.AddedRotationCursor()
+	case maintenanceevent.FieldRevision:
+		return m.AddedRevision()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaintenanceEventMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case maintenanceevent.FieldRotationCursor:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRotationCursor(v)
+		return nil
+	case maintenanceevent.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceEvent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MaintenanceEventMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(maintenanceevent.FieldMessages) {
+		fields = append(fields, maintenanceevent.FieldMessages)
+	}
+	if m.FieldCleared(maintenanceevent.FieldRotationUsers) {
+		fields = append(fields, maintenanceevent.FieldRotationUsers)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MaintenanceEventMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MaintenanceEventMutation) ClearField(name string) error {
+	switch name {
+	case maintenanceevent.FieldMessages:
+		m.ClearMessages()
+		return nil
+	case maintenanceevent.FieldRotationUsers:
+		m.ClearRotationUsers()
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceEvent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MaintenanceEventMutation) ResetField(name string) error {
+	switch name {
+	case maintenanceevent.FieldMessages:
+		m.ResetMessages()
+		return nil
+	case maintenanceevent.FieldRotationCursor:
+		m.ResetRotationCursor()
+		return nil
+	case maintenanceevent.FieldRotationUsers:
+		m.ResetRotationUsers()
+		return nil
+	case maintenanceevent.FieldRotationLastPage:
+		m.ResetRotationLastPage()
+		return nil
+	case maintenanceevent.FieldRotationReady:
+		m.ResetRotationReady()
+		return nil
+	case maintenanceevent.FieldLogoutCompleted:
+		m.ResetLogoutCompleted()
+		return nil
+	case maintenanceevent.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case maintenanceevent.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case maintenanceevent.FieldKind:
+		m.ResetKind()
+		return nil
+	case maintenanceevent.FieldStartsAt:
+		m.ResetStartsAt()
+		return nil
+	case maintenanceevent.FieldEndsAt:
+		m.ResetEndsAt()
+		return nil
+	case maintenanceevent.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case maintenanceevent.FieldAcknowledged:
+		m.ResetAcknowledged()
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceEvent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MaintenanceEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MaintenanceEventMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MaintenanceEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MaintenanceEventMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MaintenanceEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MaintenanceEventMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MaintenanceEventMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MaintenanceEvent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MaintenanceEventMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MaintenanceEvent edge %s", name)
+}
 
 // OperatorMutation represents an operation that mutates the Operator nodes in the graph.
 type OperatorMutation struct {
@@ -2790,6 +4485,1148 @@ func (m *OperatorLanguageMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown OperatorLanguage edge %s", name)
 }
 
+// OperatorMaintenanceMutation represents an operation that mutates the OperatorMaintenance nodes in the graph.
+type OperatorMaintenanceMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *int64
+	messages       *json.RawMessage
+	appendmessages json.RawMessage
+	operator_code  *string
+	revision       *int64
+	addrevision    *int64
+	action         *string
+	starts_at      *time.Time
+	ends_at        *time.Time
+	is_active      *bool
+	auto_open      *bool
+	notify_before  *bool
+	started        *bool
+	notified       *bool
+	ended          *bool
+	sender_id      *int64
+	addsender_id   *int64
+	updated_at     *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*OperatorMaintenance, error)
+	predicates     []predicate.OperatorMaintenance
+}
+
+var _ ent.Mutation = (*OperatorMaintenanceMutation)(nil)
+
+// operatormaintenanceOption allows management of the mutation configuration using functional options.
+type operatormaintenanceOption func(*OperatorMaintenanceMutation)
+
+// newOperatorMaintenanceMutation creates new mutation for the OperatorMaintenance entity.
+func newOperatorMaintenanceMutation(c config, op Op, opts ...operatormaintenanceOption) *OperatorMaintenanceMutation {
+	m := &OperatorMaintenanceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOperatorMaintenance,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOperatorMaintenanceID sets the ID field of the mutation.
+func withOperatorMaintenanceID(id int64) operatormaintenanceOption {
+	return func(m *OperatorMaintenanceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OperatorMaintenance
+		)
+		m.oldValue = func(ctx context.Context) (*OperatorMaintenance, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OperatorMaintenance.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOperatorMaintenance sets the old OperatorMaintenance of the mutation.
+func withOperatorMaintenance(node *OperatorMaintenance) operatormaintenanceOption {
+	return func(m *OperatorMaintenanceMutation) {
+		m.oldValue = func(context.Context) (*OperatorMaintenance, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OperatorMaintenanceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OperatorMaintenanceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OperatorMaintenance entities.
+func (m *OperatorMaintenanceMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OperatorMaintenanceMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OperatorMaintenanceMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OperatorMaintenance.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetMessages sets the "messages" field.
+func (m *OperatorMaintenanceMutation) SetMessages(jm json.RawMessage) {
+	m.messages = &jm
+	m.appendmessages = nil
+}
+
+// Messages returns the value of the "messages" field in the mutation.
+func (m *OperatorMaintenanceMutation) Messages() (r json.RawMessage, exists bool) {
+	v := m.messages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMessages returns the old "messages" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldMessages(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMessages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMessages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMessages: %w", err)
+	}
+	return oldValue.Messages, nil
+}
+
+// AppendMessages adds jm to the "messages" field.
+func (m *OperatorMaintenanceMutation) AppendMessages(jm json.RawMessage) {
+	m.appendmessages = append(m.appendmessages, jm...)
+}
+
+// AppendedMessages returns the list of values that were appended to the "messages" field in this mutation.
+func (m *OperatorMaintenanceMutation) AppendedMessages() (json.RawMessage, bool) {
+	if len(m.appendmessages) == 0 {
+		return nil, false
+	}
+	return m.appendmessages, true
+}
+
+// ClearMessages clears the value of the "messages" field.
+func (m *OperatorMaintenanceMutation) ClearMessages() {
+	m.messages = nil
+	m.appendmessages = nil
+	m.clearedFields[operatormaintenance.FieldMessages] = struct{}{}
+}
+
+// MessagesCleared returns if the "messages" field was cleared in this mutation.
+func (m *OperatorMaintenanceMutation) MessagesCleared() bool {
+	_, ok := m.clearedFields[operatormaintenance.FieldMessages]
+	return ok
+}
+
+// ResetMessages resets all changes to the "messages" field.
+func (m *OperatorMaintenanceMutation) ResetMessages() {
+	m.messages = nil
+	m.appendmessages = nil
+	delete(m.clearedFields, operatormaintenance.FieldMessages)
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *OperatorMaintenanceMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *OperatorMaintenanceMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *OperatorMaintenanceMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetRevision sets the "revision" field.
+func (m *OperatorMaintenanceMutation) SetRevision(i int64) {
+	m.revision = &i
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *OperatorMaintenanceMutation) Revision() (r int64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevision returns the old "revision" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldRevision(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// AddRevision adds i to the "revision" field.
+func (m *OperatorMaintenanceMutation) AddRevision(i int64) {
+	if m.addrevision != nil {
+		*m.addrevision += i
+	} else {
+		m.addrevision = &i
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *OperatorMaintenanceMutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *OperatorMaintenanceMutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
+}
+
+// SetAction sets the "action" field.
+func (m *OperatorMaintenanceMutation) SetAction(s string) {
+	m.action = &s
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *OperatorMaintenanceMutation) Action() (r string, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldAction(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *OperatorMaintenanceMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetStartsAt sets the "starts_at" field.
+func (m *OperatorMaintenanceMutation) SetStartsAt(t time.Time) {
+	m.starts_at = &t
+}
+
+// StartsAt returns the value of the "starts_at" field in the mutation.
+func (m *OperatorMaintenanceMutation) StartsAt() (r time.Time, exists bool) {
+	v := m.starts_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartsAt returns the old "starts_at" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldStartsAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartsAt: %w", err)
+	}
+	return oldValue.StartsAt, nil
+}
+
+// ResetStartsAt resets all changes to the "starts_at" field.
+func (m *OperatorMaintenanceMutation) ResetStartsAt() {
+	m.starts_at = nil
+}
+
+// SetEndsAt sets the "ends_at" field.
+func (m *OperatorMaintenanceMutation) SetEndsAt(t time.Time) {
+	m.ends_at = &t
+}
+
+// EndsAt returns the value of the "ends_at" field in the mutation.
+func (m *OperatorMaintenanceMutation) EndsAt() (r time.Time, exists bool) {
+	v := m.ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndsAt returns the old "ends_at" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldEndsAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndsAt: %w", err)
+	}
+	return oldValue.EndsAt, nil
+}
+
+// ResetEndsAt resets all changes to the "ends_at" field.
+func (m *OperatorMaintenanceMutation) ResetEndsAt() {
+	m.ends_at = nil
+}
+
+// SetIsActive sets the "is_active" field.
+func (m *OperatorMaintenanceMutation) SetIsActive(b bool) {
+	m.is_active = &b
+}
+
+// IsActive returns the value of the "is_active" field in the mutation.
+func (m *OperatorMaintenanceMutation) IsActive() (r bool, exists bool) {
+	v := m.is_active
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsActive returns the old "is_active" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldIsActive(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsActive is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsActive requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsActive: %w", err)
+	}
+	return oldValue.IsActive, nil
+}
+
+// ResetIsActive resets all changes to the "is_active" field.
+func (m *OperatorMaintenanceMutation) ResetIsActive() {
+	m.is_active = nil
+}
+
+// SetAutoOpen sets the "auto_open" field.
+func (m *OperatorMaintenanceMutation) SetAutoOpen(b bool) {
+	m.auto_open = &b
+}
+
+// AutoOpen returns the value of the "auto_open" field in the mutation.
+func (m *OperatorMaintenanceMutation) AutoOpen() (r bool, exists bool) {
+	v := m.auto_open
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoOpen returns the old "auto_open" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldAutoOpen(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoOpen is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoOpen requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoOpen: %w", err)
+	}
+	return oldValue.AutoOpen, nil
+}
+
+// ResetAutoOpen resets all changes to the "auto_open" field.
+func (m *OperatorMaintenanceMutation) ResetAutoOpen() {
+	m.auto_open = nil
+}
+
+// SetNotifyBefore sets the "notify_before" field.
+func (m *OperatorMaintenanceMutation) SetNotifyBefore(b bool) {
+	m.notify_before = &b
+}
+
+// NotifyBefore returns the value of the "notify_before" field in the mutation.
+func (m *OperatorMaintenanceMutation) NotifyBefore() (r bool, exists bool) {
+	v := m.notify_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNotifyBefore returns the old "notify_before" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldNotifyBefore(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNotifyBefore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNotifyBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotifyBefore: %w", err)
+	}
+	return oldValue.NotifyBefore, nil
+}
+
+// ResetNotifyBefore resets all changes to the "notify_before" field.
+func (m *OperatorMaintenanceMutation) ResetNotifyBefore() {
+	m.notify_before = nil
+}
+
+// SetStarted sets the "started" field.
+func (m *OperatorMaintenanceMutation) SetStarted(b bool) {
+	m.started = &b
+}
+
+// Started returns the value of the "started" field in the mutation.
+func (m *OperatorMaintenanceMutation) Started() (r bool, exists bool) {
+	v := m.started
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStarted returns the old "started" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldStarted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStarted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStarted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStarted: %w", err)
+	}
+	return oldValue.Started, nil
+}
+
+// ResetStarted resets all changes to the "started" field.
+func (m *OperatorMaintenanceMutation) ResetStarted() {
+	m.started = nil
+}
+
+// SetNotified sets the "notified" field.
+func (m *OperatorMaintenanceMutation) SetNotified(b bool) {
+	m.notified = &b
+}
+
+// Notified returns the value of the "notified" field in the mutation.
+func (m *OperatorMaintenanceMutation) Notified() (r bool, exists bool) {
+	v := m.notified
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNotified returns the old "notified" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldNotified(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNotified is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNotified requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNotified: %w", err)
+	}
+	return oldValue.Notified, nil
+}
+
+// ResetNotified resets all changes to the "notified" field.
+func (m *OperatorMaintenanceMutation) ResetNotified() {
+	m.notified = nil
+}
+
+// SetEnded sets the "ended" field.
+func (m *OperatorMaintenanceMutation) SetEnded(b bool) {
+	m.ended = &b
+}
+
+// Ended returns the value of the "ended" field in the mutation.
+func (m *OperatorMaintenanceMutation) Ended() (r bool, exists bool) {
+	v := m.ended
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnded returns the old "ended" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldEnded(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnded is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnded requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnded: %w", err)
+	}
+	return oldValue.Ended, nil
+}
+
+// ResetEnded resets all changes to the "ended" field.
+func (m *OperatorMaintenanceMutation) ResetEnded() {
+	m.ended = nil
+}
+
+// SetSenderID sets the "sender_id" field.
+func (m *OperatorMaintenanceMutation) SetSenderID(i int64) {
+	m.sender_id = &i
+	m.addsender_id = nil
+}
+
+// SenderID returns the value of the "sender_id" field in the mutation.
+func (m *OperatorMaintenanceMutation) SenderID() (r int64, exists bool) {
+	v := m.sender_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSenderID returns the old "sender_id" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldSenderID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSenderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSenderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSenderID: %w", err)
+	}
+	return oldValue.SenderID, nil
+}
+
+// AddSenderID adds i to the "sender_id" field.
+func (m *OperatorMaintenanceMutation) AddSenderID(i int64) {
+	if m.addsender_id != nil {
+		*m.addsender_id += i
+	} else {
+		m.addsender_id = &i
+	}
+}
+
+// AddedSenderID returns the value that was added to the "sender_id" field in this mutation.
+func (m *OperatorMaintenanceMutation) AddedSenderID() (r int64, exists bool) {
+	v := m.addsender_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSenderID resets all changes to the "sender_id" field.
+func (m *OperatorMaintenanceMutation) ResetSenderID() {
+	m.sender_id = nil
+	m.addsender_id = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OperatorMaintenanceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OperatorMaintenanceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OperatorMaintenance entity.
+// If the OperatorMaintenance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorMaintenanceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OperatorMaintenanceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the OperatorMaintenanceMutation builder.
+func (m *OperatorMaintenanceMutation) Where(ps ...predicate.OperatorMaintenance) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OperatorMaintenanceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OperatorMaintenanceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OperatorMaintenance, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OperatorMaintenanceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OperatorMaintenanceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (OperatorMaintenance).
+func (m *OperatorMaintenanceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OperatorMaintenanceMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.messages != nil {
+		fields = append(fields, operatormaintenance.FieldMessages)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, operatormaintenance.FieldOperatorCode)
+	}
+	if m.revision != nil {
+		fields = append(fields, operatormaintenance.FieldRevision)
+	}
+	if m.action != nil {
+		fields = append(fields, operatormaintenance.FieldAction)
+	}
+	if m.starts_at != nil {
+		fields = append(fields, operatormaintenance.FieldStartsAt)
+	}
+	if m.ends_at != nil {
+		fields = append(fields, operatormaintenance.FieldEndsAt)
+	}
+	if m.is_active != nil {
+		fields = append(fields, operatormaintenance.FieldIsActive)
+	}
+	if m.auto_open != nil {
+		fields = append(fields, operatormaintenance.FieldAutoOpen)
+	}
+	if m.notify_before != nil {
+		fields = append(fields, operatormaintenance.FieldNotifyBefore)
+	}
+	if m.started != nil {
+		fields = append(fields, operatormaintenance.FieldStarted)
+	}
+	if m.notified != nil {
+		fields = append(fields, operatormaintenance.FieldNotified)
+	}
+	if m.ended != nil {
+		fields = append(fields, operatormaintenance.FieldEnded)
+	}
+	if m.sender_id != nil {
+		fields = append(fields, operatormaintenance.FieldSenderID)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, operatormaintenance.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OperatorMaintenanceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case operatormaintenance.FieldMessages:
+		return m.Messages()
+	case operatormaintenance.FieldOperatorCode:
+		return m.OperatorCode()
+	case operatormaintenance.FieldRevision:
+		return m.Revision()
+	case operatormaintenance.FieldAction:
+		return m.Action()
+	case operatormaintenance.FieldStartsAt:
+		return m.StartsAt()
+	case operatormaintenance.FieldEndsAt:
+		return m.EndsAt()
+	case operatormaintenance.FieldIsActive:
+		return m.IsActive()
+	case operatormaintenance.FieldAutoOpen:
+		return m.AutoOpen()
+	case operatormaintenance.FieldNotifyBefore:
+		return m.NotifyBefore()
+	case operatormaintenance.FieldStarted:
+		return m.Started()
+	case operatormaintenance.FieldNotified:
+		return m.Notified()
+	case operatormaintenance.FieldEnded:
+		return m.Ended()
+	case operatormaintenance.FieldSenderID:
+		return m.SenderID()
+	case operatormaintenance.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OperatorMaintenanceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case operatormaintenance.FieldMessages:
+		return m.OldMessages(ctx)
+	case operatormaintenance.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case operatormaintenance.FieldRevision:
+		return m.OldRevision(ctx)
+	case operatormaintenance.FieldAction:
+		return m.OldAction(ctx)
+	case operatormaintenance.FieldStartsAt:
+		return m.OldStartsAt(ctx)
+	case operatormaintenance.FieldEndsAt:
+		return m.OldEndsAt(ctx)
+	case operatormaintenance.FieldIsActive:
+		return m.OldIsActive(ctx)
+	case operatormaintenance.FieldAutoOpen:
+		return m.OldAutoOpen(ctx)
+	case operatormaintenance.FieldNotifyBefore:
+		return m.OldNotifyBefore(ctx)
+	case operatormaintenance.FieldStarted:
+		return m.OldStarted(ctx)
+	case operatormaintenance.FieldNotified:
+		return m.OldNotified(ctx)
+	case operatormaintenance.FieldEnded:
+		return m.OldEnded(ctx)
+	case operatormaintenance.FieldSenderID:
+		return m.OldSenderID(ctx)
+	case operatormaintenance.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown OperatorMaintenance field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OperatorMaintenanceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case operatormaintenance.FieldMessages:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMessages(v)
+		return nil
+	case operatormaintenance.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case operatormaintenance.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
+		return nil
+	case operatormaintenance.FieldAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case operatormaintenance.FieldStartsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartsAt(v)
+		return nil
+	case operatormaintenance.FieldEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndsAt(v)
+		return nil
+	case operatormaintenance.FieldIsActive:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsActive(v)
+		return nil
+	case operatormaintenance.FieldAutoOpen:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoOpen(v)
+		return nil
+	case operatormaintenance.FieldNotifyBefore:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNotifyBefore(v)
+		return nil
+	case operatormaintenance.FieldStarted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStarted(v)
+		return nil
+	case operatormaintenance.FieldNotified:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNotified(v)
+		return nil
+	case operatormaintenance.FieldEnded:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnded(v)
+		return nil
+	case operatormaintenance.FieldSenderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSenderID(v)
+		return nil
+	case operatormaintenance.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OperatorMaintenance field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OperatorMaintenanceMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, operatormaintenance.FieldRevision)
+	}
+	if m.addsender_id != nil {
+		fields = append(fields, operatormaintenance.FieldSenderID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OperatorMaintenanceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case operatormaintenance.FieldRevision:
+		return m.AddedRevision()
+	case operatormaintenance.FieldSenderID:
+		return m.AddedSenderID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OperatorMaintenanceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case operatormaintenance.FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
+	case operatormaintenance.FieldSenderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSenderID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OperatorMaintenance numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OperatorMaintenanceMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(operatormaintenance.FieldMessages) {
+		fields = append(fields, operatormaintenance.FieldMessages)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OperatorMaintenanceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OperatorMaintenanceMutation) ClearField(name string) error {
+	switch name {
+	case operatormaintenance.FieldMessages:
+		m.ClearMessages()
+		return nil
+	}
+	return fmt.Errorf("unknown OperatorMaintenance nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OperatorMaintenanceMutation) ResetField(name string) error {
+	switch name {
+	case operatormaintenance.FieldMessages:
+		m.ResetMessages()
+		return nil
+	case operatormaintenance.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case operatormaintenance.FieldRevision:
+		m.ResetRevision()
+		return nil
+	case operatormaintenance.FieldAction:
+		m.ResetAction()
+		return nil
+	case operatormaintenance.FieldStartsAt:
+		m.ResetStartsAt()
+		return nil
+	case operatormaintenance.FieldEndsAt:
+		m.ResetEndsAt()
+		return nil
+	case operatormaintenance.FieldIsActive:
+		m.ResetIsActive()
+		return nil
+	case operatormaintenance.FieldAutoOpen:
+		m.ResetAutoOpen()
+		return nil
+	case operatormaintenance.FieldNotifyBefore:
+		m.ResetNotifyBefore()
+		return nil
+	case operatormaintenance.FieldStarted:
+		m.ResetStarted()
+		return nil
+	case operatormaintenance.FieldNotified:
+		m.ResetNotified()
+		return nil
+	case operatormaintenance.FieldEnded:
+		m.ResetEnded()
+		return nil
+	case operatormaintenance.FieldSenderID:
+		m.ResetSenderID()
+		return nil
+	case operatormaintenance.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown OperatorMaintenance field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OperatorMaintenanceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OperatorMaintenanceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OperatorMaintenanceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OperatorMaintenanceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OperatorMaintenanceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OperatorMaintenanceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OperatorMaintenanceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown OperatorMaintenance unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OperatorMaintenanceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown OperatorMaintenance edge %s", name)
+}
+
 // OperatorRegionMutation represents an operation that mutates the OperatorRegion nodes in the graph.
 type OperatorRegionMutation struct {
 	config
@@ -3392,6 +6229,8 @@ type OperatorSiteSettingMutation struct {
 	addmember_password_error_limit *int64
 	ip_member_register_limit       *int64
 	addip_member_register_limit    *int64
+	agent_member_limit             *int64
+	addagent_member_limit          *int64
 	register_captcha_mode          *int64
 	addregister_captcha_mode       *int64
 	login_captcha_mode             *int64
@@ -3914,6 +6753,62 @@ func (m *OperatorSiteSettingMutation) ResetIPMemberRegisterLimit() {
 	m.addip_member_register_limit = nil
 }
 
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (m *OperatorSiteSettingMutation) SetAgentMemberLimit(i int64) {
+	m.agent_member_limit = &i
+	m.addagent_member_limit = nil
+}
+
+// AgentMemberLimit returns the value of the "agent_member_limit" field in the mutation.
+func (m *OperatorSiteSettingMutation) AgentMemberLimit() (r int64, exists bool) {
+	v := m.agent_member_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgentMemberLimit returns the old "agent_member_limit" field's value of the OperatorSiteSetting entity.
+// If the OperatorSiteSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorSiteSettingMutation) OldAgentMemberLimit(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgentMemberLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgentMemberLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgentMemberLimit: %w", err)
+	}
+	return oldValue.AgentMemberLimit, nil
+}
+
+// AddAgentMemberLimit adds i to the "agent_member_limit" field.
+func (m *OperatorSiteSettingMutation) AddAgentMemberLimit(i int64) {
+	if m.addagent_member_limit != nil {
+		*m.addagent_member_limit += i
+	} else {
+		m.addagent_member_limit = &i
+	}
+}
+
+// AddedAgentMemberLimit returns the value that was added to the "agent_member_limit" field in this mutation.
+func (m *OperatorSiteSettingMutation) AddedAgentMemberLimit() (r int64, exists bool) {
+	v := m.addagent_member_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAgentMemberLimit resets all changes to the "agent_member_limit" field.
+func (m *OperatorSiteSettingMutation) ResetAgentMemberLimit() {
+	m.agent_member_limit = nil
+	m.addagent_member_limit = nil
+}
+
 // SetRegisterCaptchaMode sets the "register_captcha_mode" field.
 func (m *OperatorSiteSettingMutation) SetRegisterCaptchaMode(i int64) {
 	m.register_captcha_mode = &i
@@ -4143,7 +7038,7 @@ func (m *OperatorSiteSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OperatorSiteSettingMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, operatorsitesetting.FieldCreatedAt)
 	}
@@ -4170,6 +7065,9 @@ func (m *OperatorSiteSettingMutation) Fields() []string {
 	}
 	if m.ip_member_register_limit != nil {
 		fields = append(fields, operatorsitesetting.FieldIPMemberRegisterLimit)
+	}
+	if m.agent_member_limit != nil {
+		fields = append(fields, operatorsitesetting.FieldAgentMemberLimit)
 	}
 	if m.register_captcha_mode != nil {
 		fields = append(fields, operatorsitesetting.FieldRegisterCaptchaMode)
@@ -4206,6 +7104,8 @@ func (m *OperatorSiteSettingMutation) Field(name string) (ent.Value, bool) {
 		return m.MemberPasswordErrorLimit()
 	case operatorsitesetting.FieldIPMemberRegisterLimit:
 		return m.IPMemberRegisterLimit()
+	case operatorsitesetting.FieldAgentMemberLimit:
+		return m.AgentMemberLimit()
 	case operatorsitesetting.FieldRegisterCaptchaMode:
 		return m.RegisterCaptchaMode()
 	case operatorsitesetting.FieldLoginCaptchaMode:
@@ -4239,6 +7139,8 @@ func (m *OperatorSiteSettingMutation) OldField(ctx context.Context, name string)
 		return m.OldMemberPasswordErrorLimit(ctx)
 	case operatorsitesetting.FieldIPMemberRegisterLimit:
 		return m.OldIPMemberRegisterLimit(ctx)
+	case operatorsitesetting.FieldAgentMemberLimit:
+		return m.OldAgentMemberLimit(ctx)
 	case operatorsitesetting.FieldRegisterCaptchaMode:
 		return m.OldRegisterCaptchaMode(ctx)
 	case operatorsitesetting.FieldLoginCaptchaMode:
@@ -4317,6 +7219,13 @@ func (m *OperatorSiteSettingMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetIPMemberRegisterLimit(v)
 		return nil
+	case operatorsitesetting.FieldAgentMemberLimit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgentMemberLimit(v)
+		return nil
 	case operatorsitesetting.FieldRegisterCaptchaMode:
 		v, ok := value.(int64)
 		if !ok {
@@ -4358,6 +7267,9 @@ func (m *OperatorSiteSettingMutation) AddedFields() []string {
 	if m.addip_member_register_limit != nil {
 		fields = append(fields, operatorsitesetting.FieldIPMemberRegisterLimit)
 	}
+	if m.addagent_member_limit != nil {
+		fields = append(fields, operatorsitesetting.FieldAgentMemberLimit)
+	}
 	if m.addregister_captcha_mode != nil {
 		fields = append(fields, operatorsitesetting.FieldRegisterCaptchaMode)
 	}
@@ -4383,6 +7295,8 @@ func (m *OperatorSiteSettingMutation) AddedField(name string) (ent.Value, bool) 
 		return m.AddedMemberPasswordErrorLimit()
 	case operatorsitesetting.FieldIPMemberRegisterLimit:
 		return m.AddedIPMemberRegisterLimit()
+	case operatorsitesetting.FieldAgentMemberLimit:
+		return m.AddedAgentMemberLimit()
 	case operatorsitesetting.FieldRegisterCaptchaMode:
 		return m.AddedRegisterCaptchaMode()
 	case operatorsitesetting.FieldLoginCaptchaMode:
@@ -4425,6 +7339,13 @@ func (m *OperatorSiteSettingMutation) AddField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddIPMemberRegisterLimit(v)
+		return nil
+	case operatorsitesetting.FieldAgentMemberLimit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAgentMemberLimit(v)
 		return nil
 	case operatorsitesetting.FieldRegisterCaptchaMode:
 		v, ok := value.(int64)
@@ -4500,6 +7421,9 @@ func (m *OperatorSiteSettingMutation) ResetField(name string) error {
 		return nil
 	case operatorsitesetting.FieldIPMemberRegisterLimit:
 		m.ResetIPMemberRegisterLimit()
+		return nil
+	case operatorsitesetting.FieldAgentMemberLimit:
+		m.ResetAgentMemberLimit()
 		return nil
 	case operatorsitesetting.FieldRegisterCaptchaMode:
 		m.ResetRegisterCaptchaMode()

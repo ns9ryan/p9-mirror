@@ -45,6 +45,7 @@ const (
 	AgentApplyAccountUsedByOther   = "agent.applyAccountUsedByOther"
 	AgentApplyMemberCodeExists     = "agent.applyMemberCodeExists"
 	AgentNotFound                  = "agent.notFound"
+	AgentWithdrawPasswordInvalid   = "agent.withdrawPasswordInvalid"
 	AgentHasChildren               = "agent.hasChildren"
 	AgentCannotDeleteRoot          = "agent.cannotDeleteRoot"
 	AgentIsDesignated              = "agent.isDesignated"

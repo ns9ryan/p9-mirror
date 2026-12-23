@@ -1,0 +1,27 @@
+syntax = "v1"
+
+// BNG (Booongo) seamless wallet. BNG posts JSON to ONE path, /bng, and names the command in the body's "name": login,
+// getbalance, transaction, rollback or logout. When wallet_sign_key is set, every call carries "Security-Hash" (hex
+// HMAC-SHA256 of the body) and every answer does too; when allowed_ips is set only those callers are served (others get
+// HTTP 403, as does a bad hash). A bad command or body is HTTP 500, a wallet failure HTTP 503.
+// Answers are JSON {uid, balance{value (2 decimals), version}} (login also player), or {uid, error{code}} with
+// INVALID_TOKEN or FUNDS_EXCEED. The answer to a command is kept by its uid and sent again when BNG repeats the uid
+// (getbalance excepted).
+// A round (round_id) is one wallet order: the first bet opens it, later bets of the round are added to it, the first win
+// settles it, and later wins resettle it. A rollback of the round's only transaction cancels the order; a rollback in a
+// settled round resettles it without that transaction.
+type (
+	BngReq {
+		Name string `json:"name,optional"`
+		Uid  string `json:"uid,optional"`
+	}
+)
+
+@server (
+	group:   bng
+	timeout: 30s
+)
+service gateway {
+	@handler Seamless
+	post /bng (BngReq)
+}

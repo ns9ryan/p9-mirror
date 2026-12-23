@@ -163,6 +163,7 @@ func toActivityStatsListItem(in *activitypb.ActivityStatsListItem) types.Activit
 		OpenAtSec:          in.OpenAtSec,
 		CloseAtSec:         in.CloseAtSec,
 		Status:             in.GetStatus(),
+		IsPermanent:        in.GetIsPermanent(),
 		ClaimMemberCount:   in.GetClaimMemberCount(),
 		ClaimedAmount:      in.GetClaimedAmount(),
 		UnclaimedAmount:    in.GetUnclaimedAmount(),

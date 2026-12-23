@@ -12,6 +12,10 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// MaintenanceDelivery is the client for interacting with the MaintenanceDelivery builders.
+	MaintenanceDelivery *MaintenanceDeliveryClient
+	// MaintenanceLog is the client for interacting with the MaintenanceLog builders.
+	MaintenanceLog *MaintenanceLogClient
 	// Operator is the client for interacting with the Operator builders.
 	Operator *OperatorClient
 	// OperatorAdmin is the client for interacting with the OperatorAdmin builders.
@@ -22,6 +26,8 @@ type Tx struct {
 	OperatorDomain *OperatorDomainClient
 	// OperatorLanguageAllocation is the client for interacting with the OperatorLanguageAllocation builders.
 	OperatorLanguageAllocation *OperatorLanguageAllocationClient
+	// OperatorMaintenance is the client for interacting with the OperatorMaintenance builders.
+	OperatorMaintenance *OperatorMaintenanceClient
 	// OperatorProfile is the client for interacting with the OperatorProfile builders.
 	OperatorProfile *OperatorProfileClient
 	// OperatorRegionAllocation is the client for interacting with the OperatorRegionAllocation builders.
@@ -157,11 +163,14 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.MaintenanceDelivery = NewMaintenanceDeliveryClient(tx.config)
+	tx.MaintenanceLog = NewMaintenanceLogClient(tx.config)
 	tx.Operator = NewOperatorClient(tx.config)
 	tx.OperatorAdmin = NewOperatorAdminClient(tx.config)
 	tx.OperatorAgentLineAllocation = NewOperatorAgentLineAllocationClient(tx.config)
 	tx.OperatorDomain = NewOperatorDomainClient(tx.config)
 	tx.OperatorLanguageAllocation = NewOperatorLanguageAllocationClient(tx.config)
+	tx.OperatorMaintenance = NewOperatorMaintenanceClient(tx.config)
 	tx.OperatorProfile = NewOperatorProfileClient(tx.config)
 	tx.OperatorRegionAllocation = NewOperatorRegionAllocationClient(tx.config)
 }
@@ -173,7 +182,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: Operator.QueryXXX(), the query will be executed
+// applies a query, for example: MaintenanceDelivery.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

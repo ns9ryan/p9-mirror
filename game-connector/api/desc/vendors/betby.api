@@ -1,0 +1,47 @@
+syntax = "v1"
+
+// Betby player route: mint the token the Betby front end starts with (ES256, signed with the key in etcd pem/ec_private).
+// Always HTTP 200; the business code is in "code": 1 success, 10001 unreadable body, 10003 the token could not be made,
+// 10007 the caller's country is refused (info.suggested_games lists other games to offer). The wallet callbacks of
+// Betby are in top.api (the paths are shared with TOP).
+type (
+	TokenBetbyReq {
+		Header     TokenHeader     `json:"header,optional"`
+		Param      TokenParam      `json:"param,optional"`
+		Credential TokenCredential `json:"credential,optional"`
+	}
+	TokenHeader {
+		PageUrl string `json:"page_url,optional"`
+		Version string `json:"version,optional"`
+	}
+	TokenParam {
+		UserId    string `json:"user_id,optional"`
+		Account   string `json:"account,optional"`
+		Currency  string `json:"currency,optional"`
+		Timestamp int64  `json:"timestamp,optional"`
+	}
+	TokenCredential {
+		Did   int64  `json:"did,optional"`
+		Mode  int    `json:"mode,optional"`
+		Pid   int    `json:"pid,optional"`
+		Uid   int64  `json:"uid,optional"`
+		Token string `json:"token,optional"`
+	}
+	TokenResp {
+		Code int         `json:"code"`
+		Msg  string      `json:"msg"`
+		Info interface{} `json:"info,omitempty"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/game-user
+	group:      usertoken
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Betby token for the sportsbook front end"
+	@handler TokenBetby
+	post /token/betby (TokenBetbyReq) returns (TokenResp)
+}

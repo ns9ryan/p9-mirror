@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package operator_game;
+
+option go_package = "oa.98ent.com/p9/operator-game/rpc/pb/operator_game";
+
+// GameTagInfo 标签信息
+message GameTagInfo {
+    int64 id = 1;
+    string name = 2;  // 标签名称
+    map<string, string> name_i18n = 3;  // 标签名称多语言
+    repeated string match_keywords = 4;  // 匹配关键字
+    int32 status = 5;  // 1.正常, 2.暂停
+    int32 sort_no = 6;  // 排序号
+    int64 created_at = 7;  // 创建时间戳
+    int64 updated_at = 8;  // 更新时间戳
+    string user_code = 9;  // 操作员代码
+    string user_name = 10;  // 操作员名称
+}
+
+// GetGameTagListRequest 获取标签列表请求
+message GetGameTagListRequest {
+    int32 page = 1;  // 页码
+    int32 page_size = 2;  // 每页大小
+    string name = 3;  // 标签名称过滤
+    int32 status = 4;  // 标签状态过滤
+}
+
+// GetGameTagListResp 标签列表响应
+message GetGameTagListResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    repeated GameTagInfo items = 3;  // 标签信息列表
+    int64 total = 4;  // 总数
+    int32 page = 5;  // 当前页码
+    int32 page_size = 6;  // 每页大小
+}
+
+// GameTag 游戏标签
+message GameTag {
+  int64 id = 1;  // 标签ID
+  string name = 2;  // 标签名称
+  map<string, string> name_i18n = 3;  // 标签名称多语言
+}

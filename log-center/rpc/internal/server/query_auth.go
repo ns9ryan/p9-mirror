@@ -1,3 +1,4 @@
+// 本文件负责审计查询 RPC 开关拦截。
 package server
 
 import (
@@ -10,6 +11,7 @@ import (
 	pb "oa.98ent.com/p9/log-center/rpc/types/logcenter"
 )
 
+// QueryAccess 按查询开关控制对应 RPC 的可用性。
 func QueryAccess(enabled bool) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 		switch info.FullMethod {

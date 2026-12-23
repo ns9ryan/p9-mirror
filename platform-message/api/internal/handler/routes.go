@@ -5,7 +5,9 @@ package handler
 
 import (
 	"net/http"
+	"time"
 
+	notice "oa.98ent.com/p9/platform-message/api/internal/handler/notice"
 	"oa.98ent.com/p9/platform-message/api/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -20,5 +22,25 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: PingHandler(serverCtx),
 			},
 		},
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 手动创建总站到分站的官方通知，须总站访问令牌和接口权限
+				Method:  http.MethodPost,
+				Path:    "/create",
+				Handler: notice.CreateNoticeHandler(serverCtx),
+			},
+			{
+				// 总站官方通知发送记录列表，须总站访问令牌和列表接口权限
+				Method:  http.MethodPost,
+				Path:    "/list",
+				Handler: notice.ListNoticesHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/admin/notice"),
+		rest.WithTimeout(30000*time.Millisecond),
+		rest.WithMaxBytes(4194304),
 	)
 }

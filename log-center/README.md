@@ -1,18 +1,29 @@
 # log-center
 
-部署配置、健康检查、消费指标和故障排查见 [部署 README](deploy/README.md)。
+P9 审计日志服务。业务服务通过 gRPC 上报，后台通过 Core API 查询。总站和各分站分别部署 Log Center RPC，各自连接本站 MongoDB。
 
-P9 统一日志服务。业务服务通过 gRPC 上报，后台通过 Core API 查询。
+部署、健康检查和故障排查见 [部署 README](deploy/README.md)。上报契约和查询参数见 [Log Center API](../project-resources/docs/log-center-api.md)，组件之间的数据流见 [上报与查询流程](../project-resources/docs/log-center-flow.md)。
 
-- `rpc/log_center.proto` 定义 gRPC 服务。
-- `rpc/types/logcenter/`、`rpc/log_center_client/` 和 `sdk/` 提供调用方使用的类型和客户端。
-- `rpc/etc/` 保存 RPC 配置，启动时可通过 `-f` 指定配置。
+## 内部结构
+
+| 路径 | 职责 |
+| --- | --- |
+| [rpc](rpc/) | 定义 RPC 协议、服务入口、请求鉴权和组件装配。启动配置位于 `rpc/etc/`。 |
+| [sdk](sdk/) | 提供 Go 上报与查询客户端。RPC 类型和生成的客户端位于 `rpc/types/logcenter/` 和 `rpc/log_center_client/`。 |
+| [internal/catalog](internal/catalog/) | 管理 MongoDB 审计目录、默认条目和目录缓存。 |
+| [internal/ingest](internal/ingest/) | 消费进程内队列或 Kafka，解析目录，持久化事件，并从 MongoDB 补写 Doris。 |
+| [internal/query](internal/query/) | 负责查询筛选和响应转换，`mongostore` 实现 MongoDB 事件列表、详情和汇总。 |
+| [internal/query/description](internal/query/description/) | 根据动作、目标和快照生成 `changeDescription`。活动操作、活动奖励订单、任务以及代理动作与字段规则各有对应文件。 |
+| [internal/nums](internal/nums/) | 定义审计快照用到的会员、代理、活动、任务、角色和站点等数值枚举。公共目标类型复用 `common/audit`。 |
+| [internal/dbpool](internal/dbpool/)、[internal/mongomodel](internal/mongomodel/)、[internal/redaction](internal/redaction/) | 分别管理 MongoDB 连接、持久化模型和事件字段脱敏。 |
 
 ## 本地运行
 
 ```sh
 go run ./rpc -f rpc/etc/log_center.yaml
 ```
+
+示例配置已开启 `Reporting.Enabled` 和 `AuditQuery.Enabled`，并使用 `Ingest.Mode: memory`。运行前准备 Etcd 凭据及 MongoDB、Doris 连接。MongoDB 优先使用 Etcd 的 `mongo_uri`，也可在本地通过 `Ingest.MongoURI` 配置。仅启用查询时使用 MongoDB 即可。
 
 ## 生成与构建
 
@@ -38,7 +49,7 @@ RPC 服务启动时通过服务上下文创建一个事件构建器。上报入�
 
 ## 日志上报 RPC
 
-默认本地配置保留 Ping。启用上报时，在 RPC 配置中设置以下字段，并通过部署环境注入密钥。
+本地示例使用内存队列。部署为 Kafka 模式时，可按以下方式配置本站 Topic 和消费组，并通过 Etcd 提供上报凭据。
 
 ```yaml
 Reporting:
@@ -47,11 +58,14 @@ Ingest:
   Mode: kafka
   Kafka:
     Brokers:
-      - 192.168.10.220:9094
-    Topic: log-center.audit-events.v1
+      - kafka:9092
+    Topic: log-center.audit-events.site-a
+    GroupID: log-center.site-a
 ```
 
-上报 RPC 监听回环地址，业务服务通过同一网络命名空间连接。客户端只需配置连接地址。请求的 `source` 必须在服务端 Etcd 的 `reporters` 中登记，配置了 `site_code` 时上报站点必须匹配。预分配签名密钥至少 32 字节，由 Log Center 持有。Kafka 模式启动时复用已有 Topic，缺失时按集群默认分区数和副本数创建。
+本地示例监听回环地址，业务服务通过同一网络命名空间连接。请求的 `source` 必须在服务端 Etcd 的 `reporters` 中登记，配置了 `site_code` 时上报站点必须匹配。预分配签名密钥至少 32 字节，由 Log Center 持有。Kafka 模式启动时复用已有 Topic，缺失时按集群默认分区数和副本数创建。
+
+Log Center RPC 在进程启动时读取 Etcd 凭据。调整 `reporters` 或 `site_code` 后，重启对应实例以加载新配置。目录上报可直接通过 `catalog_id` 或 `action_key` 提交。以下步骤适用于需要预分配事件 ID 的调用方。
 
 1. 调用 `ReserveEventIds`，传入 `source`、`count`（1–100）和可选的已有 `traceId`。客户端记录返回的 `eventId`、`traceId` 和签名 `ticket`。预分配仅发号，不写 Kafka。
 2. 调用 `ReportEvent` 或 `BatchReportEvents`，传入原始预分配凭证、事件来源、类型、发生时间（Unix 毫秒）、业务结果和可选的 JSON 数据。单批次使用同一来源，最多 100 条，且受 gRPC 消息大小限制。单事件 JSON 合计最多 64 KiB。
@@ -69,15 +83,23 @@ go test -v -count=1 -run '^TestKafkaIntegration$' ./rpc/internal/report
 
 ## 后台摄取
 
-RPC 内的 worker 支持 `Ingest.Mode: memory | kafka`，批量查询 MongoDB 审计目录，先写 MongoDB，再写 Doris。Kafka 模式在两步成功后提交 offset。内存模式使用有界队列。首次部署、历史迁移和监控见 [部署说明](deploy/README.md)。
+启用上报时，RPC 启动阶段会初始化 MongoDB 审计目录索引，并从 [default_entries.json](internal/catalog/default_entries.json) 补齐缺失条目。已有 `source` 与 `action_key` 组合继续使用数据库中的 ID 和配置。新增 API 审计动作的字段规则见 [后台审计 SDK 指南](../project-resources/docs/backend-audit-sdk-guide.md)。
+
+1. RPC 校验上报范围，把事件送入进程内有界队列或本站 Kafka Topic。
+2. 消费者解析目录并写入 MongoDB 的 `audit_events`。事件首写成功后即可查询。Kafka 模式在持久化后提交 offset。
+3. 同一 RPC 进程中的 Doris 补写任务从 MongoDB 读取待写事件，写入 Doris 的 `audit_events` 和 `api_events`。两张表均写入成功后，才在 MongoDB 标记完成。
 
 ## Go 业务 SDK
+
+后台业务可通过 `common/audit` 上报登录或操作结果，Log Center SDK 实现了 `audit.Reporter`。调用示例见 [后台审计 SDK 指南](../project-resources/docs/backend-audit-sdk-guide.md)。
 
 常规上报可以直接使用 `Start` 和 `Done`。`err` 为业务函数的命名返回值，`Done` 在函数退出时读取它以判定结果。目标或快照在业务执行后才确定时，用 `defer func() { op.Done(ctx, &err, targetID, afterData) }()`。SDK 计算耗时，上报失败只记录 WARN。
 
 ```go
-op := audit.Start(ctx, "member.disable", sdk.StartOptions{TargetType: "member"})
-defer op.Done(ctx, &err, memberID, nil)
+op := audit.Start(ctx, "member.remark.update", sdk.StartOptions{TargetType: "member"})
+defer func() {
+    op.Done(ctx, &err, memberCode, map[string]any{"remark": savedRemark})
+}()
 ```
 
 API 层在各自的 `catalog.go` 定义动作与模块，在调用内部 RPC 时通过 `sdk.WithRPCClassification` 传递。RPC 侧的 `Start` 读取 `actionKey` 和 `moduleCode`。直接调用 RPC 时，使用 `Start` 传入的默认动作。
@@ -101,14 +123,14 @@ if err != nil {
     return err
 }
 
-before, after, businessErr := disableMember(ctx, memberID)
+before, after, businessErr := updateMemberRemark(ctx, memberCode, remark)
 outcome := sdk.Success
 if businessErr != nil {
     outcome = sdk.Failed
 }
 pending, err := operation.Prepare(ctx, sdk.Result{
-    ActionKey: "member.disable",
-    Target: sdk.Target{Type: "member", ID: memberID},
+    ActionKey: "member.remark.update",
+    Target: sdk.Target{Type: "member", ID: memberCode},
     Before: before, After: after, Outcome: outcome,
 })
 if err != nil {
@@ -137,26 +159,17 @@ AuditQuery:
 | QueryEvents | `GET /core/log/audit/events` |
 | GetEvent | `GET /core/log/audit/events/{eventId}` |
 
-列表和详情都可使用可选的 `siteCode` 精确匹配站点。总站可跨站查询。分站仅可查询登录身份所属站点。
+列表和详情都可用 `operatorCode` 精确匹配站点，并兼容旧参数 `siteCode`。查询范围受当前 RPC 连接的 MongoDB 和调用方权限共同限制。分站查询限定在登录身份所属站点。
 
-列表支持 `from`、`to`、`siteCode`、`actorId`、`targetId`、`status`、`traceId`、`eventId`、`catalogId`，条件取交集。时间使用 RFC3339，精度最多毫秒，范围为 `[from,to)`。分页从 `page=1` 开始，默认 `pageSize=20`，最大 100。列表返回 `items`、`page`、`pageSize`、`hasMore`。列表、详情和 SDK 回执中的 `eventId` 均为 JSON 字符串。
+列表支持按时间、站点、操作人、目标、模块、动作和结果等字段筛选，条件取交集。时间使用 RFC3339，精度最多毫秒，范围为 `[from,to)`。省略起止时间时，默认查北京时间当月及前两个自然月，截止到请求时刻。分页从 `page=1` 开始，默认 `pageSize=20`，最大 100。列表返回 `items`、`page`、`pageSize`、`hasMore`。列表、详情和 SDK 回执中的 `eventId` 均为 JSON 字符串。
 
-查询 RPC 地址和 MongoDB 连接配置见 [部署配置](deploy/README.md)。查询接口见 [Log Center API](../project-resources/docs/log-center-api.md)。全部测试运行 `go test ./...`。设置 `LOG_CENTER_TEST_MONGO_URI` 后可运行真实 MongoDB 的查询集成测试。
+查询 RPC 地址和 MongoDB 连接配置见 [部署配置](deploy/README.md)。查询接口见 [Log Center API](../project-resources/docs/log-center-api.md)。全部测试运行 `go test ./...`。
 
-## Business event SDK and schema upgrade
+## 目录快照和补充信息
 
-The scenario SDKs are available from `sdk.Client` as `Login().ReportLogin`, `Operation().ReportOp`, and
-`Behavior().ReportBehavior`. They use the authenticated reporting connection and send a catalog ID directly to `ReportEvent`. See the [backend audit SDK guide](backend-audit-sdk-guide.md).
-The default identity extractor reads authenticated `common/ctxdata` claims. `sdk.WithEventContext` can provide
-a correlation session ID and start time, or the realm and site for pre-authentication login attempts.
-Use an opaque correlation ID for `SessionID`. Legacy reporting calls remain available.
+消费者绑定目录时保存当时的动作名称，查询从事件记录返回 `actionName`。早期记录可能缺少该字段。历史事件需写入 MongoDB 后才可通过审计 API 查询。初始化空的 Doris 数据库时使用 [Doris 建表脚本](internal/ingest/bootstrap_doris.sql)。
 
-At startup, the reporting RPC creates missing MongoDB collections and indexes, then registers missing audit catalog entries. Existing catalog entries keep their IDs and settings. To move an existing PostgreSQL catalog, run the [offline migration](deploy/README.md) before starting the new RPC. For a fresh Doris database, run the [Doris bootstrap](internal/ingest/bootstrap_doris.sql) and apply pending [Doris migrations](internal/ingest/migrations) separately.
-
-The worker reads `api_event_catalog.action_name` when it binds the directory snapshot. Queries return the stored snapshot as `actionName`. Historical records without a snapshot can omit this field. The DDL does not backfill historical detail rows.
-
-Legacy events can use the optional `Ingest.EnrichmentFile` setting for classification and IP lookup.
-For example:
+可以通过 `Ingest.EnrichmentFile` 为旧事件补充动作分类和 IP 归属。示例配置如下。
 
 ```json
 {
@@ -169,10 +182,4 @@ For example:
 }
 ```
 
-Action or description keys can look up API catalog classifications in `actions`. For IP locations, longest
-matching CIDR wins. Without the snapshot, events still ingest with original classifications and no lookup
-result. Device and browser detection are based on User-Agent heuristics.
-
-`ListEvents` supports `account`, `clientIp`, and `udid` in addition to the existing filters.
-`GetEvent` accepts an optional `event_type`. `SummarizeEvents` uses the existing scoped query credentials
-and reads Doris for distinct agents by IP or device, daily login outcome counts, and behavior counts by action.
+`actions` 按动作键或描述键匹配分类。IP 匹配采用最长 CIDR 前缀，设备和浏览器识别使用 User-Agent。

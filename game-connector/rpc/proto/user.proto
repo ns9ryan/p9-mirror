@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "oa.98ent.com/p9/game-connector/rpc/pb/gatewayuser;gatewayuser";
+
+// ===============================
+// gRPC 服务定义
+// ===============================
+// ===============================
+// 用户游戏登录服务定义
+// ===============================
+
+// GameUserService 游戏用户服务
+service GameUserService {
+  // LoginGame 游戏登录
+  rpc LoginGame(LoginGameRequest) returns (LoginGameReply);
+  // GetSportsToken mints a sportsbook player token. The caller must already have checked that the player
+  // exists, may play and is not in a blocked country: the gateway does not.
+  rpc GetSportsToken(SportsTokenRequest) returns (SportsTokenReply);
+}
+
+message SportsTokenRequest {
+  string ven_code = 1;                 // only BETBY for now
+  string user_id = 2;
+}
+
+message SportsTokenReply {
+  int64 code = 1;                      // same codes as LoginGameReply
+  string message = 2;
+  string token = 3;
+  string brand_id = 4;
+}
+
+// ===============================
+// 登录相关消息定义
+// ===============================
+
+// LoginGameRequest 游戏登录请求
+message LoginGameRequest {
+  int32 action = 1;                    // 动作类型，1表示登录
+  LoginGameParam param = 2;            // 登录参数
+}
+
+// LoginGameParam 登录参数
+message LoginGameParam {
+  string ven_code = 1;                 // 游戏厂商类型，如：ORANGE, LUCKOAI, GL, BETBY
+  string user_id = 2;                  // 用户ID
+  string username = 3;                 // 用户名，必填
+  string password = 4;                 // 密码，必填
+  string currency = 5;                 // 货币类型，如：USD
+  string email = 6;                    // 邮箱地址，可选
+  string phone = 7;                    // 手机号码，可选
+  int32 device_type = 8;               // 设备类型，1=PC, 2=Mobile, 3=Tablet
+  string language = 9;                 // 语言代码，如：en-US
+  string token = 10;                   // 令牌
+  int64 game_id = 11;                  // 游戏ID
+  string table_id = 12;                // 桌台ID
+  string game_ven_key = 13;            // 游戏厂商键
+  string back_url = 14;                // 返回URL
+  string ip = 15;                      // ip 地址
+}
+
+// LoginGameResponse 游戏登录响应
+message LoginGameReply {
+  int64 code = 1;                      // 响应码，0表示成功
+  string message = 2;                  // 响应消息
+  LoginGameData data = 3;              // 响应数据
+}
+
+// LoginGameData 登录响应数据
+message LoginGameData {
+  string username = 1;                 // 用户名
+  string game_url = 2;                 // 游戏URL
+  string token = 3;                    // 访问令牌
+}
+
+// 登录错误码
+enum LoginErrorCode {
+  LOGIN_FAILED = 0;                    // 登录失败
+  LOGIN_SUCCESS = 1;                   // 登录成功
+  
+  LOGIN_PARAM_ERROR = 10001;           // 参数错误
+  LOGIN_UNSUPPORTED_VENDOR = 10002;    // 不支持的厂商
+  LOGIN_INTERNAL_ERROR = 10003;        // 内部错误
+  LOGIN_AUTH_FAILED = 10004;           // 认证失败
+  LOGIN_NETWORK_ERROR = 10005;         // 网络错误
+}
+
+// 通用错误码
+enum ErrorCode {
+  SUCCESS = 0;                         // 成功
+  PARAM_ERROR = 1;                     // 参数错误
+  NOT_FOUND = 2;                       // 未找到
+  INTERNAL_ERROR = 3;                  // 内部错误
+}

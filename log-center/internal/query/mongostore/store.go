@@ -1,3 +1,4 @@
+// 本文件负责MongoDB 审计筛选、分页和结果解码。
 package mongostore
 
 import (
@@ -5,10 +6,13 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/xpwu/go-mongodb/fields"
+	"github.com/xpwu/go-mongodb/filter"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
+	"oa.98ent.com/p9/log-center/internal/mongomodel"
 	"oa.98ent.com/p9/log-center/internal/query"
 )
 
@@ -16,90 +20,94 @@ type Store struct {
 	Events *mongo.Collection
 }
 
-// mongoFilter 使用写入时生成的明细字段筛选，查询范围直接下推到 MongoDB。
-func mongoFilter(f query.Filter) bson.M {
-	match := bson.M{}
+// mongoFilters 用共享 BSON 模型生成站点及审计字段筛选。
+// mongoFilters uses fields generated from the BSON document shared with ingestion.
+func mongoFilters(f query.Filter) []filter.Filter {
+	event := mongomodel.EventColl
+	detail := event.DetailF()
+	var match []filter.Filter
 	if f.EventID > 0 {
-		match["_id"] = f.EventID
+		match = append(match, event.IDF().Eq(f.EventID))
 	}
 	if f.CatalogID > 0 {
-		match["detail.catalog_id"] = f.CatalogID
+		match = append(match, detail.CatalogIDF().Eq(f.CatalogID))
 	}
-	period := bson.M{}
 	if !f.From.IsZero() {
-		period["$gte"] = f.From.UTC()
+		match = append(match, detail.OccurredAtF().Gte(f.From.UTC()))
 	}
 	if !f.To.IsZero() {
-		period["$lt"] = f.To.UTC()
+		match = append(match, detail.OccurredAtF().Lt(f.To.UTC()))
 	}
-	if len(period) > 0 {
-		match["detail.occurred_at"] = period
-	}
-	if f.Realm == "PLATFORM" {
-		match["detail.operator_code"] = ""
-	}
-	if f.Realm == "OPERATOR" || f.Realm == "AGENT" {
-		match["detail.operator_code"] = bson.M{"$ne": ""}
-	}
-	if f.Realm == "MEMBER" {
-		match["detail.realm"] = "MEMBER"
+	switch f.Realm {
+	case "PLATFORM":
+		match = append(match, detail.OperatorCodeF().Eq(""))
+	case "OPERATOR", "AGENT":
+		match = append(match, detail.OperatorCodeF().Ne(""))
+	case "MEMBER":
+		match = append(match, detail.RealmF().Eq("MEMBER"))
 	}
 	if f.Realm == "AGENT" {
 		// 兼容早期 realm 为 OPERATOR 的代理事件。
-		match["$or"] = bson.A{
-			bson.M{"detail.realm": "AGENT"},
-			bson.M{"detail.realm": "OPERATOR", "detail.actor_type": "agent"},
-			bson.M{"detail.realm": "OPERATOR", "detail.event_type": "LOGIN", "detail.subject_type": "agent"},
-		}
+		match = append(match, filter.Or(
+			detail.RealmF().Eq("AGENT"),
+			filter.And(detail.RealmF().Eq("OPERATOR"), detail.ActorTypeF().Eq("agent")),
+			filter.And(detail.RealmF().Eq("OPERATOR"), detail.EventTypeF().Eq("LOGIN"), detail.SubjectTypeF().Eq("agent")),
+		))
 	}
 	if f.SiteCode != "" {
-		// 站点授权和 realm 条件同时生效，显式站点不能覆盖平台范围。
-		match["$and"] = bson.A{bson.M{"detail.operator_code": f.SiteCode}}
+		// 站点权限与 realm 条件取交集。
+		match = append(match, detail.OperatorCodeF().Eq(f.SiteCode))
 	}
-	for _, field := range []struct{ name, value string }{
-		{"event_type", f.EventType}, {"outcome", f.Status},
-		{"trace_id", f.TraceID}, {"menu_code", f.MenuCode}, {"module_code", f.ModuleCode},
-		{"action_key", f.ActionKey}, {"actor_id", f.ActorID}, {"target_id", f.TargetID},
-		{"account", f.Account}, {"client_ip", f.ClientIP}, {"udid", f.UDID},
+	for _, pair := range []struct {
+		field fields.StringField
+		value string
+	}{
+		{detail.EventTypeF(), f.EventType}, {detail.OutcomeF(), f.Status},
+		{detail.TraceIDF(), f.TraceID}, {detail.MenuCodeF(), f.MenuCode}, {detail.ModuleCodeF(), f.ModuleCode},
+		{detail.ActionKeyF(), f.ActionKey}, {detail.ActorIDF(), f.ActorID}, {detail.TargetIDF(), f.TargetID},
+		{detail.AccountF(), f.Account}, {detail.ClientIPF(), f.ClientIP}, {detail.UDIDF(), f.UDID},
 	} {
-		if field.value != "" {
-			match["detail."+field.name] = field.value
+		if pair.value != "" {
+			match = append(match, pair.field.Eq(pair.value))
 		}
 	}
 	return match
 }
 
-type mongoEvent struct {
-	Event  []byte `bson:"event_json"`
-	Detail struct {
-		CatalogID  int64  `bson:"catalog_id"`
-		ActionName string `bson:"action_name"`
-	} `bson:"detail"`
+// matchDocument 将 MongoDB 条件合并为查询文档，空筛选返回空文档。
+func matchDocument(conditions []filter.Filter) bson.D {
+	if len(conditions) == 0 {
+		return bson.D{}
+	}
+	return filter.And(conditions...).ToBsonD()
 }
 
-func (m Store) List(ctx context.Context, filter query.Filter) (query.Page, error) {
+// List 在 MongoDB 中按事件时间和 ID 倒序读取审计列表。
+func (m Store) List(ctx context.Context, request query.Filter) (query.Page, error) {
+	event := mongomodel.EventColl
+	detail := event.DetailF()
 	find := options.Find().
-		SetSort(bson.D{{Key: "detail.occurred_at", Value: -1}, {Key: "_id", Value: -1}}).
-		SetSkip(int64(filter.Page-1) * int64(filter.Size)).
-		SetLimit(int64(filter.Size) + 1).
-		SetProjection(bson.M{"event_json": 1, "detail.catalog_id": 1, "detail.action_name": 1})
-	cursor, err := m.Events.Find(ctx, mongoFilter(filter), find)
+		SetSort(bson.D{{Key: detail.OccurredAtF().FullName(), Value: -1}, {Key: event.IDF().FullName(), Value: -1}}).
+		SetSkip(int64(request.Page-1) * int64(request.Size)).
+		SetLimit(int64(request.Size) + 1).
+		SetProjection(bson.M{event.EventF().FullName(): 1, detail.CatalogIDF().FullName(): 1, detail.ActionNameF().FullName(): 1})
+	cursor, err := m.Events.Find(ctx, matchDocument(mongoFilters(request)), find)
 	if err != nil {
 		return query.Page{}, err
 	}
 	defer cursor.Close(ctx)
 
-	page := query.Page{Items: []query.Event{}, Page: filter.Page, PageSize: filter.Size}
+	page := query.Page{Items: []query.Event{}, Page: request.Page, PageSize: request.Size}
 	for cursor.Next(ctx) {
-		if len(page.Items) == filter.Size {
+		if len(page.Items) == request.Size {
 			page.HasMore = true
 			break
 		}
-		var doc mongoEvent
+		var doc mongomodel.Event
 		if err := cursor.Decode(&doc); err != nil {
 			return query.Page{}, err
 		}
-		event, err := doc.decode()
+		event, err := decodeEvent(doc)
 		if err != nil {
 			return query.Page{}, err
 		}
@@ -108,7 +116,8 @@ func (m Store) List(ctx context.Context, filter query.Filter) (query.Page, error
 	return page, cursor.Err()
 }
 
-func (d mongoEvent) decode() (query.Event, error) {
+// decodeEvent 从 MongoDB 事件快照恢复查询结果。
+func decodeEvent(d mongomodel.Event) (query.Event, error) {
 	var raw struct {
 		EventID    int64           `json:"event_id"`
 		EventType  string          `json:"event_type"`
@@ -130,12 +139,18 @@ func (d mongoEvent) decode() (query.Event, error) {
 	e := query.Event{
 		EventID: raw.EventID, EventType: raw.EventType, SiteCode: raw.SiteCode, TraceID: raw.TraceID,
 		Source: raw.Source, Status: raw.Status, EventTime: raw.EventTime,
-		CatalogID: d.Detail.CatalogID, ActionName: d.Detail.ActionName,
+	}
+	if d.Detail.CatalogID != nil {
+		e.CatalogID = *d.Detail.CatalogID
+	}
+	if d.Detail.ActionName != nil {
+		e.ActionName = *d.Detail.ActionName
 	}
 	return query.DecodePayload(e, rawJSON(raw.Payload), rawJSON(raw.Before), rawJSON(raw.After),
 		raw.MenuCode, raw.ModuleCode, raw.ActionKey), nil
 }
 
+// rawJSON 将可选 JSON 载荷转成查询解码使用的字符串。
 func rawJSON(value json.RawMessage) string {
 	if string(value) == "null" {
 		return ""

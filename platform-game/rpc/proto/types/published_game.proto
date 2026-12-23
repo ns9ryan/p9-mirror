@@ -2,41 +2,43 @@ syntax = "proto3";
 
 package platform_game;
 
+import "types/game_tag.proto";
+
 option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
 
 // PublishedGameInfo 已发布的游戏信息
 message PublishedGameInfo {
-    int64 id = 1;
-    int64 source_id = 2;
-    string game_code = 3;
-    string category_code = 4;
-    string provider_code = 5;
-    string channel_code = 6;
-    string name = 7;
-    repeated string currency_code_list = 8;
-    string provider_key = 9;
-    string image_url = 10;
-    int64 sort_no = 11;
-    bool supports_embed = 12;
-    bool supports_redirect = 13;
-    int32 status = 14;
-    int64 created_at = 15;
-    int64 updated_at = 16;
+    int64 id = 1;  // 游戏ID
+    string game_code = 3;  // 游戏编码
+    string category_code = 4;  // 分类编码
+    string provider_code = 5;  // 供应商编码
+    string channel_code = 6;  // 渠道编码
+    string name = 7;  // 游戏名称
+    repeated string currency_code_list = 8;  // 支持的币种代码列表
+    repeated GameTag tag_list = 9;  // 游戏标签列表
+    string provider_key = 10;  // 供应商密钥
+    string image_url = 11;  // 游戏图片URL
+    int64 sort_no = 12;  // 排序号
+    bool supports_embed = 13;  // 是否支持内嵌
+    bool supports_redirect = 14;  // 是否支持跳转
+    int32 status = 15;  // 游戏状态(1=启用, 2=禁用)
+    int64 created_at = 16;  // 创建时间戳
+    int64 updated_at = 17;  // 更新时间戳
 }
 
 // GetPublishedGameListRequest 获取已发布游戏列表请求
 message GetPublishedGameListRequest {
-    string op_code = 1;
-    int32 page = 2;
-    int32 page_size = 3;
-    string category_code = 4;
-    string provider_code = 5;
+    string operator_code = 1;  // 分站代码
+    int32 page = 2;  // 页码
+    int32 page_size = 3;  // 每页大小
+    string category_code = 4;  // 分类编码过滤
+    string provider_code = 5;  // 厠商编码过滤
 }
 
 // GetPublishedGameListResp 已发布游戏列表响应
 message GetPublishedGameListResp {
-    repeated PublishedGameInfo game_items = 1;
-    int64 total = 2;
-    int32 page = 3;
-    int32 page_size = 4;
+    repeated PublishedGameInfo game_items = 1;  // 游戏信息列表
+    int64 total = 2;  // 总数
+    int32 page = 3;  // 当前页码
+    int32 page_size = 4;  // 每页大小
 }

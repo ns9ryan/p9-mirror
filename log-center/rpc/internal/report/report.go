@@ -1,3 +1,4 @@
+// 本文件负责上报校验、凭证签名和消息发布。
 package report
 
 import (
@@ -42,6 +43,7 @@ type Service struct {
 	publishTimeout time.Duration
 }
 
+// New 校验签名配置并创建审计上报服务。
 func New(events *event.Builder, publisher Publisher, signingKey string, timeout time.Duration) (*Service, error) {
 	if len(signingKey) < 32 {
 		return nil, errors.New("reporting requires a reservation signing key of at least 32 bytes")
@@ -49,6 +51,7 @@ func New(events *event.Builder, publisher Publisher, signingKey string, timeout 
 	return &Service{events: events, publisher: publisher, signingKey: []byte(signingKey), publishTimeout: timeout}, nil
 }
 
+// signature 为来源、事件 ID 和链路追踪 ID 计算签名。
 func (s *Service) signature(source string, id int64, traceID string) []byte {
 	mac := hmac.New(sha256.New, s.signingKey)
 	fmt.Fprintf(mac, "log-center:v1\n%s\n%d\n%s", source, id, traceID)
@@ -170,6 +173,7 @@ func (s *Service) prepare(ctx context.Context, req *pb.ReportEventRequest) (kafk
 		&pb.ReportEventResponse{EventId: id, TraceId: traceID}, nil
 }
 
+// Report 使用统一校验和发布流程处理单条事件。
 func (s *Service) Report(ctx context.Context, req *pb.ReportEventRequest) (*pb.ReportEventResponse, error) {
 	results, err := s.Batch(ctx, []*pb.ReportEventRequest{req})
 	if err != nil {
@@ -181,6 +185,7 @@ func (s *Service) Report(ctx context.Context, req *pb.ReportEventRequest) (*pb.R
 	return results[0], nil
 }
 
+// Batch 准备并发布审计事件批次，按发布结果生成接收状态。
 func (s *Service) Batch(ctx context.Context, requests []*pb.ReportEventRequest) ([]*pb.ReportEventResponse, error) {
 	if len(requests) == 0 || len(requests) > maxBatch {
 		return nil, status.Errorf(codes.InvalidArgument, "batch size must be between 1 and %d", maxBatch)

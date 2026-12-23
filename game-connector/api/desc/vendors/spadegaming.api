@@ -1,0 +1,23 @@
+syntax = "v1"
+
+// SpadeGaming (RT775SPADEGAMING) one-wallet callbacks. SpadeGaming posts JSON to ONE path, /spadegaming, and names the
+// operation in the "API" header: getBalance or transfer. Every call carries "Digest" (hex md5 of the body + secret_key,
+// compared in lower case) and the merchantCode of the vendor config in its body. Answers are JSON {serialNo, code, msg,
+// merchantCode, ...} with the headers API, DataType: JSON and Digest of the answer body; code 0 is success, 1 system error,
+// 2 invalid request, 104 forbidden (bad merchant or digest), 105 missing parameters, 106 bad parameters, 109 related id not
+// found, 118 invalid format, 50100 account not found, 50110 insufficient balance, 50112 currency invalid.
+// transfer "type": 1 bet, 2 cancel (of referenceId's bet), 4 payout (cumulative: it adds to what was paid), 7 bonus.
+type (
+	SpadegamingReq {
+		MerchantCode string `json:"merchantCode,optional"`
+	}
+)
+
+@server (
+	group:   spadegaming
+	timeout: 30s
+)
+service gateway {
+	@handler Seamless
+	post /spadegaming (SpadegamingReq)
+}

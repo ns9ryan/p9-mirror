@@ -5,8 +5,14 @@ package operator_report;
 option go_package = "oa.98ent.com/p9/operator-report/rpc/pb/operator_report";
 
 import "types/statistics.proto";
-import "types/member.proto";
+import "types/member_stat.proto";
+import "types/activity_stat.proto";
 
+
+service ActivityService {
+    // 批量查询活动统计数据（从 Doris 聚合）
+    rpc GetActivityStats(operator_report.GetActivityStatsRequest) returns (operator_report.GetActivityStatsResponse);
+}
 
 service StatisticsService {
     // // 获取今日会员统计数据

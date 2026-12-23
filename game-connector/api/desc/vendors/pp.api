@@ -1,0 +1,55 @@
+syntax = "v1"
+
+// Pragmatic Play seamless-wallet callbacks, mounted at /pp. PP posts form-encoded bodies; every call carries a
+// "hash" (md5 of the sorted "k=v" fields joined by "&" plus the secret key) that the logic checks against the raw
+// body, so the request type here names only the hash. Answers are always HTTP 200 {"error": n, "description": ...}
+// plus the call's fields; an error answers only those two (PP's certification rejects more):
+// 0 ok, 1 insufficient balance, 2 player not found, 4 token invalid, 5 invalid hash, 7 bad parameter,
+// 100 internal error (PP retries), 130 endRound failed (PP retries).
+// bet opens a bet, result settles a win, endRound settles a lost round, refund cancels, bonusWin only acknowledges
+// (wins are credited on result), jackpotWin and promoWin and adjustment credit (adjustment may debit).
+type (
+	PpReq {
+		Hash string `form:"hash,optional"`
+	}
+)
+
+@server (
+	prefix:  /pp
+	group:   pp
+	timeout: 30s
+)
+service gateway {
+	@handler Authenticate
+	post /authenticate (PpReq)
+
+	@handler Balance
+	post /balance (PpReq)
+
+	@handler Bet
+	post /bet (PpReq)
+
+	@handler Result
+	post /result (PpReq)
+
+	@handler BonusWin
+	post /bonusWin (PpReq)
+
+	@handler JackpotWin
+	post /jackpotWin (PpReq)
+
+	@handler PromoWin
+	post /promoWin (PpReq)
+
+	@handler Adjustment
+	post /adjustment (PpReq)
+
+	@handler EndRound
+	post /endRound (PpReq)
+
+	@handler Refund
+	post /refund (PpReq)
+
+	@handler SessionExpired
+	post /session/expired (PpReq)
+}

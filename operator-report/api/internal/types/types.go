@@ -15,6 +15,7 @@ type MemberGrowthTrendRequest struct {
 	AgentId     string `json:"agent_id,optional"` // 代理ID (可选，不传则统计整个分站)
 	Source      string `json:"source,optional"`   // 来源过滤 (可选)
 	Type        string `json:"type"`              // 统计类型: register(注册数)、login(登录数)、retention(留存率)
+	Timezone    string `json:"timezone,optional"` // 时区
 }
 
 type MemberGrowthTrendResponse struct {
@@ -38,7 +39,8 @@ type MemberSummary struct {
 }
 
 type MemberSummaryRequest struct {
-	AgentId string `json:"agent_id,optional"` // 代理ID (可选，不传则统计整个分站)
+	AgentId  string `json:"agent_id,optional"` // 代理ID (可选，不传则统计整个分站)
+	Timezone string `json:"timezone,optional"` // 时区
 }
 
 type MemberSummaryResponse struct {

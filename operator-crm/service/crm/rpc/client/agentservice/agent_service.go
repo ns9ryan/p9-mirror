@@ -73,6 +73,8 @@ type (
 		ListAgentLoginAssociations(ctx context.Context, in *agentpb.ListAgentLoginAssociationsReq, opts ...grpc.CallOption) (*agentpb.ListAgentLoginAssociationsResp, error)
 		// group: agent 查询代理操作日志
 		ListAgentOpLogs(ctx context.Context, in *agentpb.ListAgentOpLogsReq, opts ...grpc.CallOption) (*agentpb.ListAgentOpLogsResp, error)
+		// group: agent 检查代理账号是否已存在
+		CheckAgentAccount(ctx context.Context, in *agentpb.CheckAgentAccountReq, opts ...grpc.CallOption) (*agentpb.CheckAgentAccountResp, error)
 	}
 
 	defaultAgentService struct {
@@ -252,4 +254,10 @@ func (m *defaultAgentService) ListAgentLoginAssociations(ctx context.Context, in
 func (m *defaultAgentService) ListAgentOpLogs(ctx context.Context, in *agentpb.ListAgentOpLogsReq, opts ...grpc.CallOption) (*agentpb.ListAgentOpLogsResp, error) {
 	client := crmrpc.NewAgentServiceClient(m.cli.Conn())
 	return client.ListAgentOpLogs(ctx, in, opts...)
+}
+
+// group: agent 检查代理账号是否已存在
+func (m *defaultAgentService) CheckAgentAccount(ctx context.Context, in *agentpb.CheckAgentAccountReq, opts ...grpc.CallOption) (*agentpb.CheckAgentAccountResp, error) {
+	client := crmrpc.NewAgentServiceClient(m.cli.Conn())
+	return client.CheckAgentAccount(ctx, in, opts...)
 }

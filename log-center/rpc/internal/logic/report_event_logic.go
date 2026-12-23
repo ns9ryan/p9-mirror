@@ -1,3 +1,4 @@
+// 本文件负责单条上报的 RPC 业务逻辑。
 package logic
 
 import (
@@ -15,6 +16,7 @@ type ReportEventLogic struct {
 	logx.Logger
 }
 
+// NewReportEventLogic 创建绑定当前请求的单条上报逻辑。
 func NewReportEventLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ReportEventLogic {
 	return &ReportEventLogic{
 		ctx:    ctx,
@@ -23,6 +25,7 @@ func NewReportEventLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Repor
 	}
 }
 
+// ReportEvent 处理单条审计事件上报并返回接收状态。
 func (l *ReportEventLogic) ReportEvent(in *logcenter.ReportEventRequest) (*logcenter.ReportEventResponse, error) {
 	reporting, err := l.svcCtx.Reporting()
 	if err != nil {

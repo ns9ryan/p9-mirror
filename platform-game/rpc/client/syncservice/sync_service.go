@@ -14,20 +14,16 @@ import (
 )
 
 type (
-	ExecuteV2SqlRequest = platform_game.ExecuteV2SqlRequest
-	ExecuteV2SqlResp    = platform_game.ExecuteV2SqlResp
-	SyncPreviewRequest  = platform_game.SyncPreviewRequest
-	SyncPreviewResp     = platform_game.SyncPreviewResp
-	SyncRunRequest      = platform_game.SyncRunRequest
-	SyncRunResp         = platform_game.SyncRunResp
+	SyncPreviewRequest = platform_game.SyncPreviewRequest
+	SyncPreviewResp    = platform_game.SyncPreviewResp
+	SyncRunRequest     = platform_game.SyncRunRequest
+	SyncRunResp        = platform_game.SyncRunResp
 
 	SyncService interface {
 		// 同步预检查（查看差异，不修改数据）
 		SyncPreview(ctx context.Context, in *SyncPreviewRequest, opts ...grpc.CallOption) (*SyncPreviewResp, error)
 		// 同步执行（执行同步操作）
 		SyncRun(ctx context.Context, in *SyncRunRequest, opts ...grpc.CallOption) (*SyncRunResp, error)
-		// 执行 v2sql 下的 SQL 初始化脚本（供运维/初始化使用）
-		ExecuteV2Sql(ctx context.Context, in *ExecuteV2SqlRequest, opts ...grpc.CallOption) (*ExecuteV2SqlResp, error)
 	}
 
 	defaultSyncService struct {
@@ -51,10 +47,4 @@ func (m *defaultSyncService) SyncPreview(ctx context.Context, in *SyncPreviewReq
 func (m *defaultSyncService) SyncRun(ctx context.Context, in *SyncRunRequest, opts ...grpc.CallOption) (*SyncRunResp, error) {
 	client := platform_game.NewSyncServiceClient(m.cli.Conn())
 	return client.SyncRun(ctx, in, opts...)
-}
-
-// 执行 v2sql 下的 SQL 初始化脚本（供运维/初始化使用）
-func (m *defaultSyncService) ExecuteV2Sql(ctx context.Context, in *ExecuteV2SqlRequest, opts ...grpc.CallOption) (*ExecuteV2SqlResp, error) {
-	client := platform_game.NewSyncServiceClient(m.cli.Conn())
-	return client.ExecuteV2Sql(ctx, in, opts...)
 }

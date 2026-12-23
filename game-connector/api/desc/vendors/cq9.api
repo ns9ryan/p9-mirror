@@ -1,0 +1,92 @@
+syntax = "v1"
+
+// CQ9 seamless wallet callbacks under /cq9. Every call carries the shared secret in the wtoken header; a wrong one is
+// {status:{code:"1001"}}. Every answer is HTTP 200 {data, status:{code, message, datetime}}: code "0" success, 1001 invalid token,
+// 1002 method not allowed (also the answer to any other uri or method under /cq9), 1003 invalid parameter, 1004 invalid datetime,
+// 1005 insufficient balance, 1006 player not found, 1014 transaction not found. Amounts in data are printed with 4 decimals.
+// GET /player/check/:account and /transaction/balance/:account.
+// Form routes (application/x-www-form-urlencoded; mtcode is the transaction id, roundid the round): game/bet (an open bet; a second
+// bet on the round grows it), game/endround (data is a JSON array of payouts, settles the round), game/rollout (a partial stake
+// into a game session), game/takeall (the whole balance), game/rollin (settles the session), game/debit and game/credit (corrections),
+// user/payoff (a promotion reward), game/refund (cancels a bet, rollout or takeall by its mtcode).
+// JSON routes (sports): game/bets (batch bet, atomic), game/refunds (batch refund, atomic), game/cancel (re-enables the payout of
+// refunded bets), game/wins (several players, partial success), game/amends (several players, partial success), game/amend (one
+// player, atomic).
+// The logic reads the fields from the raw body (each call has its own); the types here name the player.
+type (
+	Cq9AccountReq {
+		Account string `path:"account"`
+	}
+	Cq9FormReq {
+		Account string `form:"account,optional"`
+	}
+	Cq9JsonReq {
+		Account string `json:"account,optional"`
+	}
+)
+
+@server (
+	prefix:  /cq9
+	group:   cq9
+	timeout: 30s
+)
+service gateway {
+	@handler CheckPlayer
+	get /player/check/:account (Cq9AccountReq)
+
+	@handler Balance
+	get /transaction/balance/:account (Cq9AccountReq)
+
+	@handler Bet
+	post /transaction/game/bet (Cq9FormReq)
+
+	@handler EndRound
+	post /transaction/game/endround (Cq9FormReq)
+
+	@handler Rollout
+	post /transaction/game/rollout (Cq9FormReq)
+
+	@handler TakeAll
+	post /transaction/game/takeall (Cq9FormReq)
+
+	@handler Rollin
+	post /transaction/game/rollin (Cq9FormReq)
+
+	@handler Debit
+	post /transaction/game/debit (Cq9FormReq)
+
+	@handler Credit
+	post /transaction/game/credit (Cq9FormReq)
+
+	@handler Payoff
+	post /transaction/user/payoff (Cq9FormReq)
+
+	@handler Refund
+	post /transaction/game/refund (Cq9FormReq)
+}
+
+@server (
+	prefix:     /cq9
+	group:      cq9
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler BatchBets
+	post /transaction/game/bets (Cq9JsonReq)
+
+	@handler Refunds
+	post /transaction/game/refunds (Cq9JsonReq)
+
+	@handler Cancel
+	post /transaction/game/cancel (Cq9JsonReq)
+
+	@handler Wins
+	post /transaction/game/wins (Cq9JsonReq)
+
+	@handler Amends
+	post /transaction/game/amends (Cq9JsonReq)
+
+	@handler Amend
+	post /transaction/game/amend (Cq9JsonReq)
+}

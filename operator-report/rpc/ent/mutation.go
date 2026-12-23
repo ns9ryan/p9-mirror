@@ -11,6 +11,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsdelta"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsidempotent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberloginevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberregisterevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/predicate"
@@ -26,10 +28,2050 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeDwdMemberLoginEvent    = "DwdMemberLoginEvent"
-	TypeDwdMemberRegisterEvent = "DwdMemberRegisterEvent"
-	TypeUserRetentionDaily     = "UserRetentionDaily"
+	TypeActivityOrderStatsDelta      = "ActivityOrderStatsDelta"
+	TypeActivityOrderStatsIdempotent = "ActivityOrderStatsIdempotent"
+	TypeDwdMemberLoginEvent          = "DwdMemberLoginEvent"
+	TypeDwdMemberRegisterEvent       = "DwdMemberRegisterEvent"
+	TypeUserRetentionDaily           = "UserRetentionDaily"
 )
+
+// ActivityOrderStatsDeltaMutation represents an operation that mutates the ActivityOrderStatsDelta nodes in the graph.
+type ActivityOrderStatsDeltaMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *int
+	operator_code           *string
+	activity_id             *int64
+	addactivity_id          *int64
+	unclaimed_amount        *int64
+	addunclaimed_amount     *int64
+	pending_audit_amount    *int64
+	addpending_audit_amount *int64
+	rejected_amount         *int64
+	addrejected_amount      *int64
+	claimed_amount          *int64
+	addclaimed_amount       *int64
+	claimed_order_count     *int64
+	addclaimed_order_count  *int64
+	claim_member_count      *int64
+	addclaim_member_count   *int64
+	expired_amount          *int64
+	addexpired_amount       *int64
+	risk_blocked_amount     *int64
+	addrisk_blocked_amount  *int64
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*ActivityOrderStatsDelta, error)
+	predicates              []predicate.ActivityOrderStatsDelta
+}
+
+var _ ent.Mutation = (*ActivityOrderStatsDeltaMutation)(nil)
+
+// activityorderstatsdeltaOption allows management of the mutation configuration using functional options.
+type activityorderstatsdeltaOption func(*ActivityOrderStatsDeltaMutation)
+
+// newActivityOrderStatsDeltaMutation creates new mutation for the ActivityOrderStatsDelta entity.
+func newActivityOrderStatsDeltaMutation(c config, op Op, opts ...activityorderstatsdeltaOption) *ActivityOrderStatsDeltaMutation {
+	m := &ActivityOrderStatsDeltaMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivityOrderStatsDelta,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityOrderStatsDeltaID sets the ID field of the mutation.
+func withActivityOrderStatsDeltaID(id int) activityorderstatsdeltaOption {
+	return func(m *ActivityOrderStatsDeltaMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActivityOrderStatsDelta
+		)
+		m.oldValue = func(ctx context.Context) (*ActivityOrderStatsDelta, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActivityOrderStatsDelta.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivityOrderStatsDelta sets the old ActivityOrderStatsDelta of the mutation.
+func withActivityOrderStatsDelta(node *ActivityOrderStatsDelta) activityorderstatsdeltaOption {
+	return func(m *ActivityOrderStatsDeltaMutation) {
+		m.oldValue = func(context.Context) (*ActivityOrderStatsDelta, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityOrderStatsDeltaMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityOrderStatsDeltaMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityOrderStatsDeltaMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityOrderStatsDeltaMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActivityOrderStatsDelta.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *ActivityOrderStatsDeltaMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetActivityID sets the "activity_id" field.
+func (m *ActivityOrderStatsDeltaMutation) SetActivityID(i int64) {
+	m.activity_id = &i
+	m.addactivity_id = nil
+}
+
+// ActivityID returns the value of the "activity_id" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) ActivityID() (r int64, exists bool) {
+	v := m.activity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityID returns the old "activity_id" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldActivityID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityID: %w", err)
+	}
+	return oldValue.ActivityID, nil
+}
+
+// AddActivityID adds i to the "activity_id" field.
+func (m *ActivityOrderStatsDeltaMutation) AddActivityID(i int64) {
+	if m.addactivity_id != nil {
+		*m.addactivity_id += i
+	} else {
+		m.addactivity_id = &i
+	}
+}
+
+// AddedActivityID returns the value that was added to the "activity_id" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedActivityID() (r int64, exists bool) {
+	v := m.addactivity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActivityID resets all changes to the "activity_id" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetActivityID() {
+	m.activity_id = nil
+	m.addactivity_id = nil
+}
+
+// SetUnclaimedAmount sets the "unclaimed_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) SetUnclaimedAmount(i int64) {
+	m.unclaimed_amount = &i
+	m.addunclaimed_amount = nil
+}
+
+// UnclaimedAmount returns the value of the "unclaimed_amount" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) UnclaimedAmount() (r int64, exists bool) {
+	v := m.unclaimed_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUnclaimedAmount returns the old "unclaimed_amount" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldUnclaimedAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUnclaimedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUnclaimedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUnclaimedAmount: %w", err)
+	}
+	return oldValue.UnclaimedAmount, nil
+}
+
+// AddUnclaimedAmount adds i to the "unclaimed_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) AddUnclaimedAmount(i int64) {
+	if m.addunclaimed_amount != nil {
+		*m.addunclaimed_amount += i
+	} else {
+		m.addunclaimed_amount = &i
+	}
+}
+
+// AddedUnclaimedAmount returns the value that was added to the "unclaimed_amount" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedUnclaimedAmount() (r int64, exists bool) {
+	v := m.addunclaimed_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUnclaimedAmount resets all changes to the "unclaimed_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetUnclaimedAmount() {
+	m.unclaimed_amount = nil
+	m.addunclaimed_amount = nil
+}
+
+// SetPendingAuditAmount sets the "pending_audit_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) SetPendingAuditAmount(i int64) {
+	m.pending_audit_amount = &i
+	m.addpending_audit_amount = nil
+}
+
+// PendingAuditAmount returns the value of the "pending_audit_amount" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) PendingAuditAmount() (r int64, exists bool) {
+	v := m.pending_audit_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPendingAuditAmount returns the old "pending_audit_amount" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldPendingAuditAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPendingAuditAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPendingAuditAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPendingAuditAmount: %w", err)
+	}
+	return oldValue.PendingAuditAmount, nil
+}
+
+// AddPendingAuditAmount adds i to the "pending_audit_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) AddPendingAuditAmount(i int64) {
+	if m.addpending_audit_amount != nil {
+		*m.addpending_audit_amount += i
+	} else {
+		m.addpending_audit_amount = &i
+	}
+}
+
+// AddedPendingAuditAmount returns the value that was added to the "pending_audit_amount" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedPendingAuditAmount() (r int64, exists bool) {
+	v := m.addpending_audit_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPendingAuditAmount resets all changes to the "pending_audit_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetPendingAuditAmount() {
+	m.pending_audit_amount = nil
+	m.addpending_audit_amount = nil
+}
+
+// SetRejectedAmount sets the "rejected_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) SetRejectedAmount(i int64) {
+	m.rejected_amount = &i
+	m.addrejected_amount = nil
+}
+
+// RejectedAmount returns the value of the "rejected_amount" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) RejectedAmount() (r int64, exists bool) {
+	v := m.rejected_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRejectedAmount returns the old "rejected_amount" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldRejectedAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRejectedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRejectedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRejectedAmount: %w", err)
+	}
+	return oldValue.RejectedAmount, nil
+}
+
+// AddRejectedAmount adds i to the "rejected_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) AddRejectedAmount(i int64) {
+	if m.addrejected_amount != nil {
+		*m.addrejected_amount += i
+	} else {
+		m.addrejected_amount = &i
+	}
+}
+
+// AddedRejectedAmount returns the value that was added to the "rejected_amount" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedRejectedAmount() (r int64, exists bool) {
+	v := m.addrejected_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRejectedAmount resets all changes to the "rejected_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetRejectedAmount() {
+	m.rejected_amount = nil
+	m.addrejected_amount = nil
+}
+
+// SetClaimedAmount sets the "claimed_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) SetClaimedAmount(i int64) {
+	m.claimed_amount = &i
+	m.addclaimed_amount = nil
+}
+
+// ClaimedAmount returns the value of the "claimed_amount" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) ClaimedAmount() (r int64, exists bool) {
+	v := m.claimed_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimedAmount returns the old "claimed_amount" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldClaimedAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimedAmount: %w", err)
+	}
+	return oldValue.ClaimedAmount, nil
+}
+
+// AddClaimedAmount adds i to the "claimed_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) AddClaimedAmount(i int64) {
+	if m.addclaimed_amount != nil {
+		*m.addclaimed_amount += i
+	} else {
+		m.addclaimed_amount = &i
+	}
+}
+
+// AddedClaimedAmount returns the value that was added to the "claimed_amount" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedClaimedAmount() (r int64, exists bool) {
+	v := m.addclaimed_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetClaimedAmount resets all changes to the "claimed_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetClaimedAmount() {
+	m.claimed_amount = nil
+	m.addclaimed_amount = nil
+}
+
+// SetClaimedOrderCount sets the "claimed_order_count" field.
+func (m *ActivityOrderStatsDeltaMutation) SetClaimedOrderCount(i int64) {
+	m.claimed_order_count = &i
+	m.addclaimed_order_count = nil
+}
+
+// ClaimedOrderCount returns the value of the "claimed_order_count" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) ClaimedOrderCount() (r int64, exists bool) {
+	v := m.claimed_order_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimedOrderCount returns the old "claimed_order_count" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldClaimedOrderCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimedOrderCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimedOrderCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimedOrderCount: %w", err)
+	}
+	return oldValue.ClaimedOrderCount, nil
+}
+
+// AddClaimedOrderCount adds i to the "claimed_order_count" field.
+func (m *ActivityOrderStatsDeltaMutation) AddClaimedOrderCount(i int64) {
+	if m.addclaimed_order_count != nil {
+		*m.addclaimed_order_count += i
+	} else {
+		m.addclaimed_order_count = &i
+	}
+}
+
+// AddedClaimedOrderCount returns the value that was added to the "claimed_order_count" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedClaimedOrderCount() (r int64, exists bool) {
+	v := m.addclaimed_order_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetClaimedOrderCount resets all changes to the "claimed_order_count" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetClaimedOrderCount() {
+	m.claimed_order_count = nil
+	m.addclaimed_order_count = nil
+}
+
+// SetClaimMemberCount sets the "claim_member_count" field.
+func (m *ActivityOrderStatsDeltaMutation) SetClaimMemberCount(i int64) {
+	m.claim_member_count = &i
+	m.addclaim_member_count = nil
+}
+
+// ClaimMemberCount returns the value of the "claim_member_count" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) ClaimMemberCount() (r int64, exists bool) {
+	v := m.claim_member_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimMemberCount returns the old "claim_member_count" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldClaimMemberCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimMemberCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimMemberCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimMemberCount: %w", err)
+	}
+	return oldValue.ClaimMemberCount, nil
+}
+
+// AddClaimMemberCount adds i to the "claim_member_count" field.
+func (m *ActivityOrderStatsDeltaMutation) AddClaimMemberCount(i int64) {
+	if m.addclaim_member_count != nil {
+		*m.addclaim_member_count += i
+	} else {
+		m.addclaim_member_count = &i
+	}
+}
+
+// AddedClaimMemberCount returns the value that was added to the "claim_member_count" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedClaimMemberCount() (r int64, exists bool) {
+	v := m.addclaim_member_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetClaimMemberCount resets all changes to the "claim_member_count" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetClaimMemberCount() {
+	m.claim_member_count = nil
+	m.addclaim_member_count = nil
+}
+
+// SetExpiredAmount sets the "expired_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) SetExpiredAmount(i int64) {
+	m.expired_amount = &i
+	m.addexpired_amount = nil
+}
+
+// ExpiredAmount returns the value of the "expired_amount" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) ExpiredAmount() (r int64, exists bool) {
+	v := m.expired_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiredAmount returns the old "expired_amount" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldExpiredAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiredAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiredAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiredAmount: %w", err)
+	}
+	return oldValue.ExpiredAmount, nil
+}
+
+// AddExpiredAmount adds i to the "expired_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) AddExpiredAmount(i int64) {
+	if m.addexpired_amount != nil {
+		*m.addexpired_amount += i
+	} else {
+		m.addexpired_amount = &i
+	}
+}
+
+// AddedExpiredAmount returns the value that was added to the "expired_amount" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedExpiredAmount() (r int64, exists bool) {
+	v := m.addexpired_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetExpiredAmount resets all changes to the "expired_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetExpiredAmount() {
+	m.expired_amount = nil
+	m.addexpired_amount = nil
+}
+
+// SetRiskBlockedAmount sets the "risk_blocked_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) SetRiskBlockedAmount(i int64) {
+	m.risk_blocked_amount = &i
+	m.addrisk_blocked_amount = nil
+}
+
+// RiskBlockedAmount returns the value of the "risk_blocked_amount" field in the mutation.
+func (m *ActivityOrderStatsDeltaMutation) RiskBlockedAmount() (r int64, exists bool) {
+	v := m.risk_blocked_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRiskBlockedAmount returns the old "risk_blocked_amount" field's value of the ActivityOrderStatsDelta entity.
+// If the ActivityOrderStatsDelta object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsDeltaMutation) OldRiskBlockedAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRiskBlockedAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRiskBlockedAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRiskBlockedAmount: %w", err)
+	}
+	return oldValue.RiskBlockedAmount, nil
+}
+
+// AddRiskBlockedAmount adds i to the "risk_blocked_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) AddRiskBlockedAmount(i int64) {
+	if m.addrisk_blocked_amount != nil {
+		*m.addrisk_blocked_amount += i
+	} else {
+		m.addrisk_blocked_amount = &i
+	}
+}
+
+// AddedRiskBlockedAmount returns the value that was added to the "risk_blocked_amount" field in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedRiskBlockedAmount() (r int64, exists bool) {
+	v := m.addrisk_blocked_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRiskBlockedAmount resets all changes to the "risk_blocked_amount" field.
+func (m *ActivityOrderStatsDeltaMutation) ResetRiskBlockedAmount() {
+	m.risk_blocked_amount = nil
+	m.addrisk_blocked_amount = nil
+}
+
+// Where appends a list predicates to the ActivityOrderStatsDeltaMutation builder.
+func (m *ActivityOrderStatsDeltaMutation) Where(ps ...predicate.ActivityOrderStatsDelta) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityOrderStatsDeltaMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityOrderStatsDeltaMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActivityOrderStatsDelta, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityOrderStatsDeltaMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityOrderStatsDeltaMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActivityOrderStatsDelta).
+func (m *ActivityOrderStatsDeltaMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityOrderStatsDeltaMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.operator_code != nil {
+		fields = append(fields, activityorderstatsdelta.FieldOperatorCode)
+	}
+	if m.activity_id != nil {
+		fields = append(fields, activityorderstatsdelta.FieldActivityID)
+	}
+	if m.unclaimed_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldUnclaimedAmount)
+	}
+	if m.pending_audit_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldPendingAuditAmount)
+	}
+	if m.rejected_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldRejectedAmount)
+	}
+	if m.claimed_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldClaimedAmount)
+	}
+	if m.claimed_order_count != nil {
+		fields = append(fields, activityorderstatsdelta.FieldClaimedOrderCount)
+	}
+	if m.claim_member_count != nil {
+		fields = append(fields, activityorderstatsdelta.FieldClaimMemberCount)
+	}
+	if m.expired_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldExpiredAmount)
+	}
+	if m.risk_blocked_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldRiskBlockedAmount)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityOrderStatsDeltaMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activityorderstatsdelta.FieldOperatorCode:
+		return m.OperatorCode()
+	case activityorderstatsdelta.FieldActivityID:
+		return m.ActivityID()
+	case activityorderstatsdelta.FieldUnclaimedAmount:
+		return m.UnclaimedAmount()
+	case activityorderstatsdelta.FieldPendingAuditAmount:
+		return m.PendingAuditAmount()
+	case activityorderstatsdelta.FieldRejectedAmount:
+		return m.RejectedAmount()
+	case activityorderstatsdelta.FieldClaimedAmount:
+		return m.ClaimedAmount()
+	case activityorderstatsdelta.FieldClaimedOrderCount:
+		return m.ClaimedOrderCount()
+	case activityorderstatsdelta.FieldClaimMemberCount:
+		return m.ClaimMemberCount()
+	case activityorderstatsdelta.FieldExpiredAmount:
+		return m.ExpiredAmount()
+	case activityorderstatsdelta.FieldRiskBlockedAmount:
+		return m.RiskBlockedAmount()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityOrderStatsDeltaMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activityorderstatsdelta.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case activityorderstatsdelta.FieldActivityID:
+		return m.OldActivityID(ctx)
+	case activityorderstatsdelta.FieldUnclaimedAmount:
+		return m.OldUnclaimedAmount(ctx)
+	case activityorderstatsdelta.FieldPendingAuditAmount:
+		return m.OldPendingAuditAmount(ctx)
+	case activityorderstatsdelta.FieldRejectedAmount:
+		return m.OldRejectedAmount(ctx)
+	case activityorderstatsdelta.FieldClaimedAmount:
+		return m.OldClaimedAmount(ctx)
+	case activityorderstatsdelta.FieldClaimedOrderCount:
+		return m.OldClaimedOrderCount(ctx)
+	case activityorderstatsdelta.FieldClaimMemberCount:
+		return m.OldClaimMemberCount(ctx)
+	case activityorderstatsdelta.FieldExpiredAmount:
+		return m.OldExpiredAmount(ctx)
+	case activityorderstatsdelta.FieldRiskBlockedAmount:
+		return m.OldRiskBlockedAmount(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActivityOrderStatsDelta field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityOrderStatsDeltaMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activityorderstatsdelta.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case activityorderstatsdelta.FieldActivityID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityID(v)
+		return nil
+	case activityorderstatsdelta.FieldUnclaimedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUnclaimedAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldPendingAuditAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPendingAuditAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldRejectedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRejectedAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldClaimedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimedAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldClaimedOrderCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimedOrderCount(v)
+		return nil
+	case activityorderstatsdelta.FieldClaimMemberCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimMemberCount(v)
+		return nil
+	case activityorderstatsdelta.FieldExpiredAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiredAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldRiskBlockedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRiskBlockedAmount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityOrderStatsDelta field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedFields() []string {
+	var fields []string
+	if m.addactivity_id != nil {
+		fields = append(fields, activityorderstatsdelta.FieldActivityID)
+	}
+	if m.addunclaimed_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldUnclaimedAmount)
+	}
+	if m.addpending_audit_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldPendingAuditAmount)
+	}
+	if m.addrejected_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldRejectedAmount)
+	}
+	if m.addclaimed_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldClaimedAmount)
+	}
+	if m.addclaimed_order_count != nil {
+		fields = append(fields, activityorderstatsdelta.FieldClaimedOrderCount)
+	}
+	if m.addclaim_member_count != nil {
+		fields = append(fields, activityorderstatsdelta.FieldClaimMemberCount)
+	}
+	if m.addexpired_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldExpiredAmount)
+	}
+	if m.addrisk_blocked_amount != nil {
+		fields = append(fields, activityorderstatsdelta.FieldRiskBlockedAmount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityOrderStatsDeltaMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case activityorderstatsdelta.FieldActivityID:
+		return m.AddedActivityID()
+	case activityorderstatsdelta.FieldUnclaimedAmount:
+		return m.AddedUnclaimedAmount()
+	case activityorderstatsdelta.FieldPendingAuditAmount:
+		return m.AddedPendingAuditAmount()
+	case activityorderstatsdelta.FieldRejectedAmount:
+		return m.AddedRejectedAmount()
+	case activityorderstatsdelta.FieldClaimedAmount:
+		return m.AddedClaimedAmount()
+	case activityorderstatsdelta.FieldClaimedOrderCount:
+		return m.AddedClaimedOrderCount()
+	case activityorderstatsdelta.FieldClaimMemberCount:
+		return m.AddedClaimMemberCount()
+	case activityorderstatsdelta.FieldExpiredAmount:
+		return m.AddedExpiredAmount()
+	case activityorderstatsdelta.FieldRiskBlockedAmount:
+		return m.AddedRiskBlockedAmount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityOrderStatsDeltaMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case activityorderstatsdelta.FieldActivityID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActivityID(v)
+		return nil
+	case activityorderstatsdelta.FieldUnclaimedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUnclaimedAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldPendingAuditAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPendingAuditAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldRejectedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRejectedAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldClaimedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddClaimedAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldClaimedOrderCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddClaimedOrderCount(v)
+		return nil
+	case activityorderstatsdelta.FieldClaimMemberCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddClaimMemberCount(v)
+		return nil
+	case activityorderstatsdelta.FieldExpiredAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddExpiredAmount(v)
+		return nil
+	case activityorderstatsdelta.FieldRiskBlockedAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRiskBlockedAmount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityOrderStatsDelta numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityOrderStatsDeltaMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityOrderStatsDeltaMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ActivityOrderStatsDelta nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityOrderStatsDeltaMutation) ResetField(name string) error {
+	switch name {
+	case activityorderstatsdelta.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case activityorderstatsdelta.FieldActivityID:
+		m.ResetActivityID()
+		return nil
+	case activityorderstatsdelta.FieldUnclaimedAmount:
+		m.ResetUnclaimedAmount()
+		return nil
+	case activityorderstatsdelta.FieldPendingAuditAmount:
+		m.ResetPendingAuditAmount()
+		return nil
+	case activityorderstatsdelta.FieldRejectedAmount:
+		m.ResetRejectedAmount()
+		return nil
+	case activityorderstatsdelta.FieldClaimedAmount:
+		m.ResetClaimedAmount()
+		return nil
+	case activityorderstatsdelta.FieldClaimedOrderCount:
+		m.ResetClaimedOrderCount()
+		return nil
+	case activityorderstatsdelta.FieldClaimMemberCount:
+		m.ResetClaimMemberCount()
+		return nil
+	case activityorderstatsdelta.FieldExpiredAmount:
+		m.ResetExpiredAmount()
+		return nil
+	case activityorderstatsdelta.FieldRiskBlockedAmount:
+		m.ResetRiskBlockedAmount()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityOrderStatsDelta field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityOrderStatsDeltaMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityOrderStatsDeltaMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ActivityOrderStatsDelta unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityOrderStatsDeltaMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ActivityOrderStatsDelta edge %s", name)
+}
+
+// ActivityOrderStatsIdempotentMutation represents an operation that mutates the ActivityOrderStatsIdempotent nodes in the graph.
+type ActivityOrderStatsIdempotentMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int
+	operator_code    *string
+	order_no         *string
+	from_status      *int8
+	addfrom_status   *int8
+	to_status        *int8
+	addto_status     *int8
+	order_id         *int64
+	addorder_id      *int64
+	member_code      *string
+	activity_id      *int64
+	addactivity_id   *int64
+	rewards_total    *int64
+	addrewards_total *int64
+	processed_at     *time.Time
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*ActivityOrderStatsIdempotent, error)
+	predicates       []predicate.ActivityOrderStatsIdempotent
+}
+
+var _ ent.Mutation = (*ActivityOrderStatsIdempotentMutation)(nil)
+
+// activityorderstatsidempotentOption allows management of the mutation configuration using functional options.
+type activityorderstatsidempotentOption func(*ActivityOrderStatsIdempotentMutation)
+
+// newActivityOrderStatsIdempotentMutation creates new mutation for the ActivityOrderStatsIdempotent entity.
+func newActivityOrderStatsIdempotentMutation(c config, op Op, opts ...activityorderstatsidempotentOption) *ActivityOrderStatsIdempotentMutation {
+	m := &ActivityOrderStatsIdempotentMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivityOrderStatsIdempotent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityOrderStatsIdempotentID sets the ID field of the mutation.
+func withActivityOrderStatsIdempotentID(id int) activityorderstatsidempotentOption {
+	return func(m *ActivityOrderStatsIdempotentMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActivityOrderStatsIdempotent
+		)
+		m.oldValue = func(ctx context.Context) (*ActivityOrderStatsIdempotent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActivityOrderStatsIdempotent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivityOrderStatsIdempotent sets the old ActivityOrderStatsIdempotent of the mutation.
+func withActivityOrderStatsIdempotent(node *ActivityOrderStatsIdempotent) activityorderstatsidempotentOption {
+	return func(m *ActivityOrderStatsIdempotentMutation) {
+		m.oldValue = func(context.Context) (*ActivityOrderStatsIdempotent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityOrderStatsIdempotentMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityOrderStatsIdempotentMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityOrderStatsIdempotentMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActivityOrderStatsIdempotent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetOrderNo sets the "order_no" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetOrderNo(s string) {
+	m.order_no = &s
+}
+
+// OrderNo returns the value of the "order_no" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) OrderNo() (r string, exists bool) {
+	v := m.order_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderNo returns the old "order_no" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldOrderNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderNo: %w", err)
+	}
+	return oldValue.OrderNo, nil
+}
+
+// ResetOrderNo resets all changes to the "order_no" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetOrderNo() {
+	m.order_no = nil
+}
+
+// SetFromStatus sets the "from_status" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetFromStatus(i int8) {
+	m.from_status = &i
+	m.addfrom_status = nil
+}
+
+// FromStatus returns the value of the "from_status" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) FromStatus() (r int8, exists bool) {
+	v := m.from_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFromStatus returns the old "from_status" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldFromStatus(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFromStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFromStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFromStatus: %w", err)
+	}
+	return oldValue.FromStatus, nil
+}
+
+// AddFromStatus adds i to the "from_status" field.
+func (m *ActivityOrderStatsIdempotentMutation) AddFromStatus(i int8) {
+	if m.addfrom_status != nil {
+		*m.addfrom_status += i
+	} else {
+		m.addfrom_status = &i
+	}
+}
+
+// AddedFromStatus returns the value that was added to the "from_status" field in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedFromStatus() (r int8, exists bool) {
+	v := m.addfrom_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFromStatus resets all changes to the "from_status" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetFromStatus() {
+	m.from_status = nil
+	m.addfrom_status = nil
+}
+
+// SetToStatus sets the "to_status" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetToStatus(i int8) {
+	m.to_status = &i
+	m.addto_status = nil
+}
+
+// ToStatus returns the value of the "to_status" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) ToStatus() (r int8, exists bool) {
+	v := m.to_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToStatus returns the old "to_status" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldToStatus(ctx context.Context) (v int8, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToStatus: %w", err)
+	}
+	return oldValue.ToStatus, nil
+}
+
+// AddToStatus adds i to the "to_status" field.
+func (m *ActivityOrderStatsIdempotentMutation) AddToStatus(i int8) {
+	if m.addto_status != nil {
+		*m.addto_status += i
+	} else {
+		m.addto_status = &i
+	}
+}
+
+// AddedToStatus returns the value that was added to the "to_status" field in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedToStatus() (r int8, exists bool) {
+	v := m.addto_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetToStatus resets all changes to the "to_status" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetToStatus() {
+	m.to_status = nil
+	m.addto_status = nil
+}
+
+// SetOrderID sets the "order_id" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetOrderID(i int64) {
+	m.order_id = &i
+	m.addorder_id = nil
+}
+
+// OrderID returns the value of the "order_id" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) OrderID() (r int64, exists bool) {
+	v := m.order_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrderID returns the old "order_id" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldOrderID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderID: %w", err)
+	}
+	return oldValue.OrderID, nil
+}
+
+// AddOrderID adds i to the "order_id" field.
+func (m *ActivityOrderStatsIdempotentMutation) AddOrderID(i int64) {
+	if m.addorder_id != nil {
+		*m.addorder_id += i
+	} else {
+		m.addorder_id = &i
+	}
+}
+
+// AddedOrderID returns the value that was added to the "order_id" field in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedOrderID() (r int64, exists bool) {
+	v := m.addorder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOrderID resets all changes to the "order_id" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetOrderID() {
+	m.order_id = nil
+	m.addorder_id = nil
+}
+
+// SetMemberCode sets the "member_code" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetMemberCode(s string) {
+	m.member_code = &s
+}
+
+// MemberCode returns the value of the "member_code" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) MemberCode() (r string, exists bool) {
+	v := m.member_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemberCode returns the old "member_code" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldMemberCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemberCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemberCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemberCode: %w", err)
+	}
+	return oldValue.MemberCode, nil
+}
+
+// ResetMemberCode resets all changes to the "member_code" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetMemberCode() {
+	m.member_code = nil
+}
+
+// SetActivityID sets the "activity_id" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetActivityID(i int64) {
+	m.activity_id = &i
+	m.addactivity_id = nil
+}
+
+// ActivityID returns the value of the "activity_id" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) ActivityID() (r int64, exists bool) {
+	v := m.activity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityID returns the old "activity_id" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldActivityID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityID: %w", err)
+	}
+	return oldValue.ActivityID, nil
+}
+
+// AddActivityID adds i to the "activity_id" field.
+func (m *ActivityOrderStatsIdempotentMutation) AddActivityID(i int64) {
+	if m.addactivity_id != nil {
+		*m.addactivity_id += i
+	} else {
+		m.addactivity_id = &i
+	}
+}
+
+// AddedActivityID returns the value that was added to the "activity_id" field in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedActivityID() (r int64, exists bool) {
+	v := m.addactivity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActivityID resets all changes to the "activity_id" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetActivityID() {
+	m.activity_id = nil
+	m.addactivity_id = nil
+}
+
+// SetRewardsTotal sets the "rewards_total" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetRewardsTotal(i int64) {
+	m.rewards_total = &i
+	m.addrewards_total = nil
+}
+
+// RewardsTotal returns the value of the "rewards_total" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) RewardsTotal() (r int64, exists bool) {
+	v := m.rewards_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRewardsTotal returns the old "rewards_total" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldRewardsTotal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRewardsTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRewardsTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRewardsTotal: %w", err)
+	}
+	return oldValue.RewardsTotal, nil
+}
+
+// AddRewardsTotal adds i to the "rewards_total" field.
+func (m *ActivityOrderStatsIdempotentMutation) AddRewardsTotal(i int64) {
+	if m.addrewards_total != nil {
+		*m.addrewards_total += i
+	} else {
+		m.addrewards_total = &i
+	}
+}
+
+// AddedRewardsTotal returns the value that was added to the "rewards_total" field in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedRewardsTotal() (r int64, exists bool) {
+	v := m.addrewards_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRewardsTotal resets all changes to the "rewards_total" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetRewardsTotal() {
+	m.rewards_total = nil
+	m.addrewards_total = nil
+}
+
+// SetProcessedAt sets the "processed_at" field.
+func (m *ActivityOrderStatsIdempotentMutation) SetProcessedAt(t time.Time) {
+	m.processed_at = &t
+}
+
+// ProcessedAt returns the value of the "processed_at" field in the mutation.
+func (m *ActivityOrderStatsIdempotentMutation) ProcessedAt() (r time.Time, exists bool) {
+	v := m.processed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProcessedAt returns the old "processed_at" field's value of the ActivityOrderStatsIdempotent entity.
+// If the ActivityOrderStatsIdempotent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityOrderStatsIdempotentMutation) OldProcessedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProcessedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProcessedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProcessedAt: %w", err)
+	}
+	return oldValue.ProcessedAt, nil
+}
+
+// ResetProcessedAt resets all changes to the "processed_at" field.
+func (m *ActivityOrderStatsIdempotentMutation) ResetProcessedAt() {
+	m.processed_at = nil
+}
+
+// Where appends a list predicates to the ActivityOrderStatsIdempotentMutation builder.
+func (m *ActivityOrderStatsIdempotentMutation) Where(ps ...predicate.ActivityOrderStatsIdempotent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityOrderStatsIdempotentMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityOrderStatsIdempotentMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActivityOrderStatsIdempotent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityOrderStatsIdempotentMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityOrderStatsIdempotentMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActivityOrderStatsIdempotent).
+func (m *ActivityOrderStatsIdempotentMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityOrderStatsIdempotentMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.operator_code != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldOperatorCode)
+	}
+	if m.order_no != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldOrderNo)
+	}
+	if m.from_status != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldFromStatus)
+	}
+	if m.to_status != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldToStatus)
+	}
+	if m.order_id != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldOrderID)
+	}
+	if m.member_code != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldMemberCode)
+	}
+	if m.activity_id != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldActivityID)
+	}
+	if m.rewards_total != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldRewardsTotal)
+	}
+	if m.processed_at != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldProcessedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityOrderStatsIdempotentMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activityorderstatsidempotent.FieldOperatorCode:
+		return m.OperatorCode()
+	case activityorderstatsidempotent.FieldOrderNo:
+		return m.OrderNo()
+	case activityorderstatsidempotent.FieldFromStatus:
+		return m.FromStatus()
+	case activityorderstatsidempotent.FieldToStatus:
+		return m.ToStatus()
+	case activityorderstatsidempotent.FieldOrderID:
+		return m.OrderID()
+	case activityorderstatsidempotent.FieldMemberCode:
+		return m.MemberCode()
+	case activityorderstatsidempotent.FieldActivityID:
+		return m.ActivityID()
+	case activityorderstatsidempotent.FieldRewardsTotal:
+		return m.RewardsTotal()
+	case activityorderstatsidempotent.FieldProcessedAt:
+		return m.ProcessedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityOrderStatsIdempotentMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activityorderstatsidempotent.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case activityorderstatsidempotent.FieldOrderNo:
+		return m.OldOrderNo(ctx)
+	case activityorderstatsidempotent.FieldFromStatus:
+		return m.OldFromStatus(ctx)
+	case activityorderstatsidempotent.FieldToStatus:
+		return m.OldToStatus(ctx)
+	case activityorderstatsidempotent.FieldOrderID:
+		return m.OldOrderID(ctx)
+	case activityorderstatsidempotent.FieldMemberCode:
+		return m.OldMemberCode(ctx)
+	case activityorderstatsidempotent.FieldActivityID:
+		return m.OldActivityID(ctx)
+	case activityorderstatsidempotent.FieldRewardsTotal:
+		return m.OldRewardsTotal(ctx)
+	case activityorderstatsidempotent.FieldProcessedAt:
+		return m.OldProcessedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActivityOrderStatsIdempotent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityOrderStatsIdempotentMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activityorderstatsidempotent.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case activityorderstatsidempotent.FieldOrderNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderNo(v)
+		return nil
+	case activityorderstatsidempotent.FieldFromStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFromStatus(v)
+		return nil
+	case activityorderstatsidempotent.FieldToStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToStatus(v)
+		return nil
+	case activityorderstatsidempotent.FieldOrderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrderID(v)
+		return nil
+	case activityorderstatsidempotent.FieldMemberCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemberCode(v)
+		return nil
+	case activityorderstatsidempotent.FieldActivityID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityID(v)
+		return nil
+	case activityorderstatsidempotent.FieldRewardsTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRewardsTotal(v)
+		return nil
+	case activityorderstatsidempotent.FieldProcessedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProcessedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityOrderStatsIdempotent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedFields() []string {
+	var fields []string
+	if m.addfrom_status != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldFromStatus)
+	}
+	if m.addto_status != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldToStatus)
+	}
+	if m.addorder_id != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldOrderID)
+	}
+	if m.addactivity_id != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldActivityID)
+	}
+	if m.addrewards_total != nil {
+		fields = append(fields, activityorderstatsidempotent.FieldRewardsTotal)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityOrderStatsIdempotentMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case activityorderstatsidempotent.FieldFromStatus:
+		return m.AddedFromStatus()
+	case activityorderstatsidempotent.FieldToStatus:
+		return m.AddedToStatus()
+	case activityorderstatsidempotent.FieldOrderID:
+		return m.AddedOrderID()
+	case activityorderstatsidempotent.FieldActivityID:
+		return m.AddedActivityID()
+	case activityorderstatsidempotent.FieldRewardsTotal:
+		return m.AddedRewardsTotal()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityOrderStatsIdempotentMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case activityorderstatsidempotent.FieldFromStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFromStatus(v)
+		return nil
+	case activityorderstatsidempotent.FieldToStatus:
+		v, ok := value.(int8)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddToStatus(v)
+		return nil
+	case activityorderstatsidempotent.FieldOrderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOrderID(v)
+		return nil
+	case activityorderstatsidempotent.FieldActivityID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActivityID(v)
+		return nil
+	case activityorderstatsidempotent.FieldRewardsTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRewardsTotal(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityOrderStatsIdempotent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityOrderStatsIdempotentMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityOrderStatsIdempotentMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ActivityOrderStatsIdempotent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityOrderStatsIdempotentMutation) ResetField(name string) error {
+	switch name {
+	case activityorderstatsidempotent.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case activityorderstatsidempotent.FieldOrderNo:
+		m.ResetOrderNo()
+		return nil
+	case activityorderstatsidempotent.FieldFromStatus:
+		m.ResetFromStatus()
+		return nil
+	case activityorderstatsidempotent.FieldToStatus:
+		m.ResetToStatus()
+		return nil
+	case activityorderstatsidempotent.FieldOrderID:
+		m.ResetOrderID()
+		return nil
+	case activityorderstatsidempotent.FieldMemberCode:
+		m.ResetMemberCode()
+		return nil
+	case activityorderstatsidempotent.FieldActivityID:
+		m.ResetActivityID()
+		return nil
+	case activityorderstatsidempotent.FieldRewardsTotal:
+		m.ResetRewardsTotal()
+		return nil
+	case activityorderstatsidempotent.FieldProcessedAt:
+		m.ResetProcessedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityOrderStatsIdempotent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityOrderStatsIdempotentMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityOrderStatsIdempotentMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ActivityOrderStatsIdempotent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityOrderStatsIdempotentMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ActivityOrderStatsIdempotent edge %s", name)
+}
 
 // DwdMemberLoginEventMutation represents an operation that mutates the DwdMemberLoginEvent nodes in the graph.
 type DwdMemberLoginEventMutation struct {

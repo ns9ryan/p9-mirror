@@ -5,10 +5,13 @@ package ent
 import (
 	"time"
 
+	"oa.98ent.com/p9/operator-base/rpc/ent/maintenancecommand"
+	"oa.98ent.com/p9/operator-base/rpc/ent/maintenanceevent"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operator"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatoragentline"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatordomain"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorlanguage"
+	"oa.98ent.com/p9/operator-base/rpc/ent/operatormaintenance"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorregion"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorsitesetting"
 	"oa.98ent.com/p9/operator-base/rpc/ent/schema"
@@ -18,6 +21,118 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	maintenancecommandFields := schema.MaintenanceCommand{}.Fields()
+	_ = maintenancecommandFields
+	// maintenancecommandDescDeliveryNo is the schema descriptor for delivery_no field.
+	maintenancecommandDescDeliveryNo := maintenancecommandFields[1].Descriptor()
+	// maintenancecommand.DeliveryNoValidator is a validator for the "delivery_no" field. It is called by the builders before save.
+	maintenancecommand.DeliveryNoValidator = func() func(string) error {
+		validators := maintenancecommandDescDeliveryNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(delivery_no string) error {
+			for _, fn := range fns {
+				if err := fn(delivery_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// maintenancecommandDescRequestHash is the schema descriptor for request_hash field.
+	maintenancecommandDescRequestHash := maintenancecommandFields[2].Descriptor()
+	// maintenancecommand.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
+	maintenancecommand.RequestHashValidator = func() func(string) error {
+		validators := maintenancecommandDescRequestHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(request_hash string) error {
+			for _, fn := range fns {
+				if err := fn(request_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// maintenancecommandDescOperatorCode is the schema descriptor for operator_code field.
+	maintenancecommandDescOperatorCode := maintenancecommandFields[3].Descriptor()
+	// maintenancecommand.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	maintenancecommand.OperatorCodeValidator = func() func(string) error {
+		validators := maintenancecommandDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// maintenancecommandDescCreatedAt is the schema descriptor for created_at field.
+	maintenancecommandDescCreatedAt := maintenancecommandFields[5].Descriptor()
+	// maintenancecommand.DefaultCreatedAt holds the default value on creation for the created_at field.
+	maintenancecommand.DefaultCreatedAt = maintenancecommandDescCreatedAt.Default.(func() time.Time)
+	maintenanceeventFields := schema.MaintenanceEvent{}.Fields()
+	_ = maintenanceeventFields
+	// maintenanceeventDescRotationCursor is the schema descriptor for rotation_cursor field.
+	maintenanceeventDescRotationCursor := maintenanceeventFields[2].Descriptor()
+	// maintenanceevent.DefaultRotationCursor holds the default value on creation for the rotation_cursor field.
+	maintenanceevent.DefaultRotationCursor = maintenanceeventDescRotationCursor.Default.(int64)
+	// maintenanceeventDescRotationLastPage is the schema descriptor for rotation_last_page field.
+	maintenanceeventDescRotationLastPage := maintenanceeventFields[4].Descriptor()
+	// maintenanceevent.DefaultRotationLastPage holds the default value on creation for the rotation_last_page field.
+	maintenanceevent.DefaultRotationLastPage = maintenanceeventDescRotationLastPage.Default.(bool)
+	// maintenanceeventDescRotationReady is the schema descriptor for rotation_ready field.
+	maintenanceeventDescRotationReady := maintenanceeventFields[5].Descriptor()
+	// maintenanceevent.DefaultRotationReady holds the default value on creation for the rotation_ready field.
+	maintenanceevent.DefaultRotationReady = maintenanceeventDescRotationReady.Default.(bool)
+	// maintenanceeventDescLogoutCompleted is the schema descriptor for logout_completed field.
+	maintenanceeventDescLogoutCompleted := maintenanceeventFields[6].Descriptor()
+	// maintenanceevent.DefaultLogoutCompleted holds the default value on creation for the logout_completed field.
+	maintenanceevent.DefaultLogoutCompleted = maintenanceeventDescLogoutCompleted.Default.(bool)
+	// maintenanceeventDescOperatorCode is the schema descriptor for operator_code field.
+	maintenanceeventDescOperatorCode := maintenanceeventFields[7].Descriptor()
+	// maintenanceevent.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	maintenanceevent.OperatorCodeValidator = func() func(string) error {
+		validators := maintenanceeventDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// maintenanceeventDescRevision is the schema descriptor for revision field.
+	maintenanceeventDescRevision := maintenanceeventFields[8].Descriptor()
+	// maintenanceevent.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	maintenanceevent.RevisionValidator = maintenanceeventDescRevision.Validators[0].(func(int64) error)
+	// maintenanceeventDescKind is the schema descriptor for kind field.
+	maintenanceeventDescKind := maintenanceeventFields[9].Descriptor()
+	// maintenanceevent.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	maintenanceevent.KindValidator = maintenanceeventDescKind.Validators[0].(func(string) error)
+	// maintenanceeventDescCreatedAt is the schema descriptor for created_at field.
+	maintenanceeventDescCreatedAt := maintenanceeventFields[12].Descriptor()
+	// maintenanceevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	maintenanceevent.DefaultCreatedAt = maintenanceeventDescCreatedAt.Default.(func() time.Time)
+	// maintenanceeventDescAcknowledged is the schema descriptor for acknowledged field.
+	maintenanceeventDescAcknowledged := maintenanceeventFields[13].Descriptor()
+	// maintenanceevent.DefaultAcknowledged holds the default value on creation for the acknowledged field.
+	maintenanceevent.DefaultAcknowledged = maintenanceeventDescAcknowledged.Default.(bool)
 	operatorMixin := schema.Operator{}.Mixin()
 	operatorMixinFields1 := operatorMixin[1].Fields()
 	_ = operatorMixinFields1
@@ -206,6 +321,76 @@ func init() {
 	operatorlanguageDescCreatedAt := operatorlanguageFields[2].Descriptor()
 	// operatorlanguage.DefaultCreatedAt holds the default value on creation for the created_at field.
 	operatorlanguage.DefaultCreatedAt = operatorlanguageDescCreatedAt.Default.(func() time.Time)
+	operatormaintenanceFields := schema.OperatorMaintenance{}.Fields()
+	_ = operatormaintenanceFields
+	// operatormaintenanceDescOperatorCode is the schema descriptor for operator_code field.
+	operatormaintenanceDescOperatorCode := operatormaintenanceFields[2].Descriptor()
+	// operatormaintenance.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	operatormaintenance.OperatorCodeValidator = func() func(string) error {
+		validators := operatormaintenanceDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// operatormaintenanceDescRevision is the schema descriptor for revision field.
+	operatormaintenanceDescRevision := operatormaintenanceFields[3].Descriptor()
+	// operatormaintenance.DefaultRevision holds the default value on creation for the revision field.
+	operatormaintenance.DefaultRevision = operatormaintenanceDescRevision.Default.(int64)
+	// operatormaintenance.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	operatormaintenance.RevisionValidator = operatormaintenanceDescRevision.Validators[0].(func(int64) error)
+	// operatormaintenanceDescAction is the schema descriptor for action field.
+	operatormaintenanceDescAction := operatormaintenanceFields[4].Descriptor()
+	// operatormaintenance.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	operatormaintenance.ActionValidator = operatormaintenanceDescAction.Validators[0].(func(string) error)
+	// operatormaintenanceDescStartsAt is the schema descriptor for starts_at field.
+	operatormaintenanceDescStartsAt := operatormaintenanceFields[5].Descriptor()
+	// operatormaintenance.DefaultStartsAt holds the default value on creation for the starts_at field.
+	operatormaintenance.DefaultStartsAt = operatormaintenanceDescStartsAt.Default.(func() time.Time)
+	// operatormaintenanceDescEndsAt is the schema descriptor for ends_at field.
+	operatormaintenanceDescEndsAt := operatormaintenanceFields[6].Descriptor()
+	// operatormaintenance.DefaultEndsAt holds the default value on creation for the ends_at field.
+	operatormaintenance.DefaultEndsAt = operatormaintenanceDescEndsAt.Default.(func() time.Time)
+	// operatormaintenanceDescIsActive is the schema descriptor for is_active field.
+	operatormaintenanceDescIsActive := operatormaintenanceFields[7].Descriptor()
+	// operatormaintenance.DefaultIsActive holds the default value on creation for the is_active field.
+	operatormaintenance.DefaultIsActive = operatormaintenanceDescIsActive.Default.(bool)
+	// operatormaintenanceDescAutoOpen is the schema descriptor for auto_open field.
+	operatormaintenanceDescAutoOpen := operatormaintenanceFields[8].Descriptor()
+	// operatormaintenance.DefaultAutoOpen holds the default value on creation for the auto_open field.
+	operatormaintenance.DefaultAutoOpen = operatormaintenanceDescAutoOpen.Default.(bool)
+	// operatormaintenanceDescNotifyBefore is the schema descriptor for notify_before field.
+	operatormaintenanceDescNotifyBefore := operatormaintenanceFields[9].Descriptor()
+	// operatormaintenance.DefaultNotifyBefore holds the default value on creation for the notify_before field.
+	operatormaintenance.DefaultNotifyBefore = operatormaintenanceDescNotifyBefore.Default.(bool)
+	// operatormaintenanceDescStarted is the schema descriptor for started field.
+	operatormaintenanceDescStarted := operatormaintenanceFields[10].Descriptor()
+	// operatormaintenance.DefaultStarted holds the default value on creation for the started field.
+	operatormaintenance.DefaultStarted = operatormaintenanceDescStarted.Default.(bool)
+	// operatormaintenanceDescNotified is the schema descriptor for notified field.
+	operatormaintenanceDescNotified := operatormaintenanceFields[11].Descriptor()
+	// operatormaintenance.DefaultNotified holds the default value on creation for the notified field.
+	operatormaintenance.DefaultNotified = operatormaintenanceDescNotified.Default.(bool)
+	// operatormaintenanceDescEnded is the schema descriptor for ended field.
+	operatormaintenanceDescEnded := operatormaintenanceFields[12].Descriptor()
+	// operatormaintenance.DefaultEnded holds the default value on creation for the ended field.
+	operatormaintenance.DefaultEnded = operatormaintenanceDescEnded.Default.(bool)
+	// operatormaintenanceDescSenderID is the schema descriptor for sender_id field.
+	operatormaintenanceDescSenderID := operatormaintenanceFields[13].Descriptor()
+	// operatormaintenance.SenderIDValidator is a validator for the "sender_id" field. It is called by the builders before save.
+	operatormaintenance.SenderIDValidator = operatormaintenanceDescSenderID.Validators[0].(func(int64) error)
+	// operatormaintenanceDescUpdatedAt is the schema descriptor for updated_at field.
+	operatormaintenanceDescUpdatedAt := operatormaintenanceFields[14].Descriptor()
+	// operatormaintenance.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	operatormaintenance.DefaultUpdatedAt = operatormaintenanceDescUpdatedAt.Default.(func() time.Time)
 	operatorregionMixin := schema.OperatorRegion{}.Mixin()
 	operatorregionMixinFields1 := operatorregionMixin[1].Fields()
 	_ = operatorregionMixinFields1
@@ -304,20 +489,24 @@ func init() {
 	operatorsitesetting.DefaultIPMemberRegisterLimit = operatorsitesettingDescIPMemberRegisterLimit.Default.(int64)
 	// operatorsitesetting.IPMemberRegisterLimitValidator is a validator for the "ip_member_register_limit" field. It is called by the builders before save.
 	operatorsitesetting.IPMemberRegisterLimitValidator = operatorsitesettingDescIPMemberRegisterLimit.Validators[0].(func(int64) error)
+	// operatorsitesettingDescAgentMemberLimit is the schema descriptor for agent_member_limit field.
+	operatorsitesettingDescAgentMemberLimit := operatorsitesettingFields[7].Descriptor()
+	// operatorsitesetting.DefaultAgentMemberLimit holds the default value on creation for the agent_member_limit field.
+	operatorsitesetting.DefaultAgentMemberLimit = operatorsitesettingDescAgentMemberLimit.Default.(int64)
 	// operatorsitesettingDescRegisterCaptchaMode is the schema descriptor for register_captcha_mode field.
-	operatorsitesettingDescRegisterCaptchaMode := operatorsitesettingFields[7].Descriptor()
+	operatorsitesettingDescRegisterCaptchaMode := operatorsitesettingFields[8].Descriptor()
 	// operatorsitesetting.DefaultRegisterCaptchaMode holds the default value on creation for the register_captcha_mode field.
 	operatorsitesetting.DefaultRegisterCaptchaMode = operatorsitesettingDescRegisterCaptchaMode.Default.(int64)
 	// operatorsitesetting.RegisterCaptchaModeValidator is a validator for the "register_captcha_mode" field. It is called by the builders before save.
 	operatorsitesetting.RegisterCaptchaModeValidator = operatorsitesettingDescRegisterCaptchaMode.Validators[0].(func(int64) error)
 	// operatorsitesettingDescLoginCaptchaMode is the schema descriptor for login_captcha_mode field.
-	operatorsitesettingDescLoginCaptchaMode := operatorsitesettingFields[8].Descriptor()
+	operatorsitesettingDescLoginCaptchaMode := operatorsitesettingFields[9].Descriptor()
 	// operatorsitesetting.DefaultLoginCaptchaMode holds the default value on creation for the login_captcha_mode field.
 	operatorsitesetting.DefaultLoginCaptchaMode = operatorsitesettingDescLoginCaptchaMode.Default.(int64)
 	// operatorsitesetting.LoginCaptchaModeValidator is a validator for the "login_captcha_mode" field. It is called by the builders before save.
 	operatorsitesetting.LoginCaptchaModeValidator = operatorsitesettingDescLoginCaptchaMode.Validators[0].(func(int64) error)
 	// operatorsitesettingDescUpdatedBy is the schema descriptor for updated_by field.
-	operatorsitesettingDescUpdatedBy := operatorsitesettingFields[9].Descriptor()
+	operatorsitesettingDescUpdatedBy := operatorsitesettingFields[10].Descriptor()
 	// operatorsitesetting.DefaultUpdatedBy holds the default value on creation for the updated_by field.
 	operatorsitesetting.DefaultUpdatedBy = operatorsitesettingDescUpdatedBy.Default.(int64)
 	// operatorsitesetting.UpdatedByValidator is a validator for the "updated_by" field. It is called by the builders before save.

@@ -51,11 +51,11 @@ func (AgentApply) Fields() []ent.Field {
 			Comment("注册来源：1 PC 2 app 3 管理员 4 代理"),
 
 		field.Int64("apply_share_rate").
-			Range(0, 100).
+			Range(0, 1000000).
 			SchemaType(map[string]string{
 				dialect.Postgres: "integer",
 			}).
-			Comment("申请占成比例，百分比，0~100"),
+			Comment("申请占成比例，百分比，0~100放大10000倍（1000000=100%）"),
 
 		field.String("member_account").
 			NotEmpty().

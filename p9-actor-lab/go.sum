@@ -1,7 +1,11 @@
 dario.cat/mergo v1.0.2 h1:85+piFYR1tMbRrLcDwR18y4UKJ3aH1Tbzi24VRW1TK8=
 dario.cat/mergo v1.0.2/go.mod h1:E/hbnu0NxMFBjpMIE34DRGLWqDy0g5FuKDhCb31ngxA=
+ergo.services/application/observer v0.3.1 h1:xEXqFjw11x6umeBd+2s9rGrn/s7Uo/hJG4oXypTnyqw=
+ergo.services/application/observer v0.3.1/go.mod h1:SV9VqcCskfy3sxU3jvCqfu7pe4ThgYRXFuZ56C3Yct0=
 ergo.services/ergo v1.999.330 h1:9reLfSUoaAmg1ITcdTGGhJ9UXawQW+xR9yeqHbjsddE=
 ergo.services/ergo v1.999.330/go.mod h1:2WcCdXUIZvCfy9Kkac3Sx6V/tB23Mx3yK6xz77hRfbM=
+ergo.services/meta/sse v0.3.1 h1:k6JXMUqI+piRW4qhAhoY7yYumRdfw3sqw8hpBElTkSE=
+ergo.services/meta/sse v0.3.1/go.mod h1:I8m5eokhSEZLq6Q16R3zTq/d2ydim2G/xx5FNPPfTn8=
 github.com/Azure/go-ansiterm v0.0.0-20261013165250-51075c6ea6bc h1:58s5YzGPNAP7+e1uemaL0ax/NPSeJOHdRpRIowd+JDk=
 github.com/Azure/go-ansiterm v0.0.0-20261013165250-51075c6ea6bc/go.mod h1:DMNF6Kxv+EcuUvVuNkvC3f+BjEEmc/Fn9aU+qiD8zpU=
 github.com/DataDog/gostackparse v0.7.0 h1:i7dLkXHvYzHV308hnkvVGDL3BR4FWl7IsXNPz/IGQh4=

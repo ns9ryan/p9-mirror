@@ -46,3 +46,9 @@ func (s *GameCategoryServiceServer) GetPublishedGameCategoryList(ctx context.Con
 	l := gamecategoryservicelogic.NewGetPublishedGameCategoryListLogic(ctx, s.svcCtx)
 	return l.GetPublishedGameCategoryList(in)
 }
+
+// 游戏分类置顶
+func (s *GameCategoryServiceServer) PinTopGameCategory(ctx context.Context, in *platform_game.PinTopGameCategoryRequest) (*platform_game.PinTopGameCategoryResp, error) {
+	l := gamecategoryservicelogic.NewPinTopGameCategoryLogic(ctx, s.svcCtx)
+	return l.PinTopGameCategory(in)
+}

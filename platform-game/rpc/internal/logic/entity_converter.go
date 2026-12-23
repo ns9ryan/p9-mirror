@@ -1,27 +1,32 @@
 package logic
 
 import (
-	"fmt"
+	"context"
+	"sort"
 	"time"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
-	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
+	"oa.98ent.com/p9/platform-game/rpc/internal/dao"
+	"oa.98ent.com/p9/platform-game/rpc/internal/svc"
+	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
+	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
 	platformgame "oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
 )
 
 func GameCategoryModelToProto(category *ent.GameCategory) *platformgame.GameCategoryInfo {
 	return &platformgame.GameCategoryInfo{
-		Id:                 category.ID,
-		SourceId:           category.SourceID,
-		NameKey:            fmt.Sprintf("%s.%s.name", constant.CategoryBiz, category.SourceCategoryCode),
-		CategoryCode:       category.CategoryCode,
-		SourceCategoryCode: category.SourceCategoryCode,
-		SortNo:             int32(category.SortNo),
-		Status:             int32(category.Status),
-		SourceStatus:       int32(category.SourceStatus),
-		IsDeleted:          IsDel(category.DeletedAt),
-		CreatedAt:          category.CreatedAt.Unix(),
-		UpdatedAt:          category.UpdatedAt.Unix(),
+		Id:           category.ID,
+		CategoryCode: category.CategoryCode,
+		Name:         category.Name,
+		SortNo:       int32(category.SortNo),
+		Status:       int32(category.Status),
+		NameI18N:     category.NameI18n,
+		IsDeleted:    IsDel(category.DeletedAt),
+		CreatedAt:    category.CreatedAt.Unix(),
+		UpdatedAt:    category.UpdatedAt.Unix(),
+		UserCode:     category.UserCode,
+		UserName:     category.UserName,
 	}
 }
 
@@ -36,109 +41,102 @@ func GameCategoryModelToProtoList(categories []*ent.GameCategory) []*platformgam
 	return categoriesProto
 }
 
-func ChannelModelToProto(channel *ent.GameChannel) *platformgame.GameChannelInfo {
+func ChannelModelToProto(ctx context.Context, channelDAO *dao.GameChannelDAO, categoryDAO *dao.GameCategoryDAO, channel *ent.GameChannel) *platformgame.GameChannelInfo {
+	// 根据channel.CategoryList查询category表中对应source字段，生成CategoryCodeInfoList
+	categoryCodeInfoList := categoryDAO.GetCategoryCodeInfoList(ctx, channel.CategoryList)
+
+	// 获取分类code集合、游戏厂商数量、游戏数量
+	providerCount, gameCount, _ := channelDAO.GetProviderCountAndGameCountByChannelCode(ctx, channel.ChannelCode)
+
 	return &platformgame.GameChannelInfo{
-		Id:                channel.ID,
-		SourceId:          channel.SourceID,
-		NameKey:           fmt.Sprintf("%s.%s.name", constant.ChannelBiz, channel.SourceChannelCode),
-		ChannelCode:       channel.ChannelCode,
-		SourceChannelCode: channel.SourceChannelCode,
-		SortNo:            int32(channel.SortNo),
-		SourceSortNo:      int32(channel.SourceSortNo),
-		Status:            int32(channel.Status),
-		SourceStatus:      int32(channel.SourceStatus),
-		IsDeleted:         IsDel(channel.DeletedAt),
-		CreatedAt:         channel.CreatedAt.Unix(),
-		UpdatedAt:         channel.UpdatedAt.Unix(),
+		Id:                   channel.ID,
+		ChannelCode:          channel.ChannelCode,
+		Name:                 channel.Name,
+		CategoryCodeInfoList: categoryCodeInfoList,
+		LoadType:             int32(channel.LoadType),
+		ProviderCount:        int32(providerCount),
+		GameCount:            int32(gameCount),
+		SortNo:               int32(channel.SortNo),
+		Status:               int32(channel.Status),
+		IsDeleted:            IsDel(channel.DeletedAt),
+		CreatedAt:            channel.CreatedAt.Unix(),
+		UpdatedAt:            channel.UpdatedAt.Unix(),
+		UserCode:             channel.UserCode,
+		UserName:             channel.UserName,
 	}
 }
 
-func ChannelModelToProtoList(channels []*ent.GameChannel) []*platformgame.GameChannelInfo {
+func ChannelModelToProtoList(ctx context.Context, channelDAO *dao.GameChannelDAO, categoryDAO *dao.GameCategoryDAO, channels []*ent.GameChannel) []*platformgame.GameChannelInfo {
 	channelsProto := make([]*platformgame.GameChannelInfo, 0, len(channels))
 	for _, channel := range channels {
 		if channel == nil {
 			continue
 		}
-		channelsProto = append(channelsProto, ChannelModelToProto(channel))
+		channelsProto = append(channelsProto, ChannelModelToProto(ctx, channelDAO, categoryDAO, channel))
 	}
 	return channelsProto
 }
 
-func CurrencyModelToProto(currency *ent.GameCurrency) *platformgame.GameCurrencyInfo {
-	return &platformgame.GameCurrencyInfo{
-		Id:           currency.ID,
-		GameCode:     currency.GameCode,
-		GameName:     currency.GameCode,
-		CurrencyCode: currency.CurrencyCode,
-		Status:       int32(currency.Status),
-		SourceStatus: int32(currency.SourceStatus),
-		IsDeleted:    IsDel(currency.DeletedAt),
-		CreatedAt:    currency.CreatedAt.Unix(),
-		UpdatedAt:    currency.UpdatedAt.Unix(),
-	}
-}
-
-func ProviderModelToProto(provider *ent.GameProvider) *platformgame.ProviderInfo {
-	return &platformgame.ProviderInfo{
-		Id:                 provider.ID,
-		SourceId:           provider.SourceID,
-		NameKey:            fmt.Sprintf("%s.%s.name", constant.ProviderBiz, provider.SourceProviderCode),
-		ProviderCode:       provider.ProviderCode,
-		SourceProviderCode: provider.SourceProviderCode,
-		LogoUrl:            provider.LogoURL,
-		SourceLogoUrl:      provider.SourceLogoURL,
-		SortNo:             int32(provider.SortNo),
-		Status:             int32(provider.Status),
-		SourceStatus:       int32(provider.SourceStatus),
-		IsDeleted:          IsDel(provider.DeletedAt),
-		CreatedAt:          provider.CreatedAt.Unix(),
-		UpdatedAt:          provider.UpdatedAt.Unix(),
-	}
-}
-
-func ProviderModelToProtoList(providers []*ent.GameProvider) []*platformgame.ProviderInfo {
-	providersProto := make([]*platformgame.ProviderInfo, 0, len(providers))
-	for _, provider := range providers {
-		if provider == nil {
-			continue
+func ProviderModelToProto(provider *ent.GameProvider, channelName string) *platformgame.ProviderInfo {
+	// 转换settings
+	var settings *platformgame.GameProviderSettings
+	if provider.Settings != nil {
+		settings = &platformgame.GameProviderSettings{
+			AllowedCountries: provider.Settings.AllowedCountries,
+			BlockedCountries: provider.Settings.BlockedCountries,
 		}
-		providersProto = append(providersProto, ProviderModelToProto(provider))
 	}
-	return providersProto
+
+	return &platformgame.ProviderInfo{
+		Id:           provider.ID,
+		ProviderCode: provider.ProviderCode,
+		ChannelCode:  provider.ChannelCode,
+		ProviderName: provider.Name,
+		ChannelName:  channelName,
+		Abbreviation: provider.Abbreviation,
+		LogoUrl:      provider.LogoURL,
+		SortNo:       int32(provider.SortNo),
+		Status:       int32(provider.Status),
+		IsDeleted:    IsDel(provider.DeletedAt),
+		CreatedAt:    provider.CreatedAt.Unix(),
+		UpdatedAt:    provider.UpdatedAt.Unix(),
+		Settings:     settings,
+		UserCode:     provider.UserCode,
+		UserName:     provider.UserName,
+	}
 }
 
 type GameInfoExt struct {
-	CategoryCode     string
-	ProviderCode     string
-	ChannelCode      string
-	GameCurrencyInfo string
+	CategoryCodeInfo *platform_game.GameCategoryCodeInfo
+	ProviderName     string
+	ChannelName      string
+	TagList          []*platform_game.GameTag
 }
 
 func GameModelToProto(gameRecord *ent.Game, ext *GameInfoExt) *platformgame.GameInfo {
 	return &platformgame.GameInfo{
 		Id:               gameRecord.ID,
-		SourceId:         gameRecord.SourceID,
 		GameCode:         gameRecord.GameCode,
-		SourceGameCode:   gameRecord.SourceGameCode,
 		Name:             gameRecord.Name,
 		Status:           int32(gameRecord.Status),
-		SourceStatus:     int32(gameRecord.SourceStatus),
-		CatId:            gameRecord.CategoryID,
-		VenId:            gameRecord.ProviderID,
-		ChanId:           gameRecord.ChannelID,
-		CategoryNameKey:  fmt.Sprintf("%s.%s.name", constant.CategoryBiz, ext.CategoryCode),
-		ProviderNameKey:  fmt.Sprintf("%s.%s.name", constant.ProviderBiz, ext.ProviderCode),
-		ChannelNameKey:   fmt.Sprintf("%s.%s.name", constant.ChannelBiz, ext.ChannelCode),
-		GameCurrencyInfo: ext.GameCurrencyInfo,
+		CategoryCode:     gameRecord.CategoryCode,
+		ProviderCode:     gameRecord.ProviderCode,
+		ChannelCode:      gameRecord.ChannelCode,
+		CategoryCodeInfo: ext.CategoryCodeInfo,
+		ProviderName:     ext.ProviderName,
+		ChannelName:      ext.ChannelName,
+		CurrencyCodeList: gameRecord.CurrencyList,
 		ProviderKey:      gameRecord.ProviderKey,
 		ImageUrl:         gameRecord.ImageURL,
-		SourceImageUrl:   gameRecord.SourceImageURL,
 		SortNo:           gameRecord.SortNo,
 		SupportsEmbed:    gameRecord.SupportsEmbed,
 		SupportsRedirect: gameRecord.SupportsRedirect,
+		TagList:          ext.TagList,
 		IsDeleted:        IsDel(gameRecord.DeletedAt),
 		CreatedAt:        gameRecord.CreatedAt.Unix(),
 		UpdatedAt:        gameRecord.UpdatedAt.Unix(),
+		UserCode:         gameRecord.UserCode,
+		UserName:         gameRecord.UserName,
 	}
 }
 
@@ -183,212 +181,79 @@ func IsDel(deletedAt time.Time) int32 {
 	return 0
 }
 
-// OperatorGameModelToProtoList 将 OperatorGame 模型列表转换为 proto 列表
-func OperatorGameModelToProtoList(opCode string, mapCategoryToRecord map[string]*ent.OperatorGame, records []*ent.Game) []*platformgame.OperatorGameInfo {
-	result := make([]*platformgame.OperatorGameInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		// 设置 check_status 字段
-		if r, ok := mapCategoryToRecord[record.SourceGameCode]; ok {
-			result = append(result, &platformgame.OperatorGameInfo{
-				Id:          r.ID,
-				Name:        record.Name,
-				OpCode:      opCode,
-				GameCode:    r.GameCode,
-				Status:      int32(r.Status),
-				CheckStatus: 1,
-				CreatedAt:   r.CreatedAt.Unix(),
-				UpdatedAt:   r.UpdatedAt.Unix(),
-			})
-		} else {
-			result = append(result, &platformgame.OperatorGameInfo{
-				Id:          0,
-				Name:        record.Name,
-				OpCode:      opCode,
-				GameCode:    record.SourceGameCode,
-				Status:      0,
-				CheckStatus: 2,
-				CreatedAt:   0,
-				UpdatedAt:   0,
-			})
+// GameTagModelToProto 将游戏标签模型转换为 proto（从 game_tag_relation 表聚合游戏数量）
+func GameTagModelToProtoList(svcCtx *svc.ServiceContext, ctx context.Context, tags []*ent.GameTag) []*platformgame.GameTagInfo {
+	// 批量查询关联关系
+	tagIDs := make([]int64, 0, len(tags))
+	for _, tag := range tags {
+		if tag != nil {
+			tagIDs = append(tagIDs, tag.ID)
 		}
 	}
-	return result
-}
+	gameCountMap := make(map[int64]int)
+	if len(tagIDs) > 0 {
+		var err error
+		gameCountMap, err = svcCtx.DAOManager.GameTag.CountGamesByTagIDs(ctx, tagIDs)
+		if err != nil {
+			// 这里不返回 RPC 响应，而是记录错误并继续
+			logx.Errorf("[GameTagModelToProtoList] build game relations failed: %v", err)
+		}
+	}
 
-func OperatorGameModelToProtoListWithoutMap(records []*ent.OperatorGame) []*platformgame.OperatorGameInfo {
-	result := make([]*platformgame.OperatorGameInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
+	tagsProto := make([]*platformgame.GameTagInfo, 0, len(tags))
+	for _, tag := range tags {
+		if tag == nil {
 			continue
 		}
-		result = append(result, &platformgame.OperatorGameInfo{
-			Id:          record.ID,
-			Name:        record.Name,
-			OpCode:      record.OpCode,
-			GameCode:    record.GameCode,
-			Status:      int32(record.Status),
-			CheckStatus: 1,
-			CreatedAt:   record.CreatedAt.Unix(),
-			UpdatedAt:   record.UpdatedAt.Unix(),
+		tagsProto = append(tagsProto, &platformgame.GameTagInfo{
+			Id:            tag.ID,
+			Name:          tag.Name,
+			NameI18N:      utils.JSON(tag.NameI18n),
+			MatchKeywords: tag.MatchKeywords,
+			SortNo:        int64(tag.SortNo),
+			Status:        int64(tag.Status),
+			GameCount:     int64(gameCountMap[tag.ID]),
+			Source:        utils.JSON(tag.Source),
+			DeletedAt:     IsDel(tag.DeletedAt),
+			UserCode:      tag.UserCode,
+			UserName:      tag.UserName,
+			CreatedAt:     int64(tag.CreatedAt.Unix()),
+			UpdatedAt:     int64(tag.UpdatedAt.Unix()),
 		})
 	}
-	return result
+	return tagsProto
 }
 
-// OperatorGameCategoryModelToProtoList 将 OperatorGameCategory 模型列表转换为 proto 列表
-func OperatorGameCategoryModelToProtoList(opCode string, mapCategoryCodeToRecord map[string]*ent.OperatorGameCategory, records []*ent.GameCategory) []*platformgame.OperatorGameCategoryInfo {
-	result := make([]*platformgame.OperatorGameCategoryInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		// 设置 check_status 字段
-		if r, ok := mapCategoryCodeToRecord[record.SourceCategoryCode]; ok {
-			result = append(result, &platformgame.OperatorGameCategoryInfo{
-				Id:           r.ID,
-				OpCode:       opCode,
-				CategoryCode: r.CategoryCode,
-				Status:       int32(r.Status),
-				CheckStatus:  1,
-				CreatedAt:    r.CreatedAt.Unix(),
-				UpdatedAt:    r.UpdatedAt.Unix(),
-			})
-		} else {
-			result = append(result, &platformgame.OperatorGameCategoryInfo{
-				Id:           0,
-				OpCode:       opCode,
-				CategoryCode: record.SourceCategoryCode,
-				Status:       0,
-				CheckStatus:  2,
-				CreatedAt:    0,
-				UpdatedAt:    0,
-			})
-		}
+// GameHomepageLayoutModelToProto 将 GameHomepageLayout 模型转换为 proto
+func GameHomepageLayoutModelToProto(layout *ent.GameHomepageLayout) *platformgame.GameHomepageLayoutInfo {
+	sections := []*platformgame.Section{}
+	for _, s := range layout.Sections {
+		sections = append(sections, &s)
 	}
-	return result
+	// 按 Sort 字段升序排序
+	sort.Slice(sections, func(i, j int) bool {
+		return sections[i].SortNo < sections[j].SortNo
+	})
+	return &platformgame.GameHomepageLayoutInfo{
+		Id:        layout.ID,
+		Code:      layout.Code,
+		Status:    int32(layout.Status),
+		Sections:  sections,
+		UserCode:  layout.UserCode,
+		UserName:  layout.UserName,
+		CreatedAt: layout.CreatedAt.Unix(),
+		UpdatedAt: layout.UpdatedAt.Unix(),
+	}
 }
 
-func OperatorGameCategoryModelToProtoListWithoutMap(records []*ent.OperatorGameCategory) []*platformgame.OperatorGameCategoryInfo {
-	result := make([]*platformgame.OperatorGameCategoryInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
+// GameHomepageLayoutModelToProtoList 将 GameHomepageLayout 模型列表转换为 proto 列表
+func GameHomepageLayoutModelToProtoList(layouts []*ent.GameHomepageLayout) []*platformgame.GameHomepageLayoutInfo {
+	layoutsProto := make([]*platformgame.GameHomepageLayoutInfo, 0, len(layouts))
+	for _, layout := range layouts {
+		if layout == nil {
 			continue
 		}
-		result = append(result, &platformgame.OperatorGameCategoryInfo{
-			Id:           record.ID,
-			OpCode:       record.OpCode,
-			CategoryCode: record.CategoryCode,
-			Status:       int32(record.Status),
-			CheckStatus:  1,
-			CreatedAt:    record.CreatedAt.Unix(),
-			UpdatedAt:    record.UpdatedAt.Unix(),
-		})
+		layoutsProto = append(layoutsProto, GameHomepageLayoutModelToProto(layout))
 	}
-	return result
-}
-
-// OperatorGameChannelModelToProtoList 将 OperatorGameChannel 模型列表转换为 proto 列表
-func OperatorGameChannelModelToProtoList(opCode string, mapChannelCodeToRecord map[string]*ent.OperatorGameChannel, records []*ent.GameChannel) []*platformgame.OperatorGameChannelInfo {
-	result := make([]*platformgame.OperatorGameChannelInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		// 设置 check_status 字段
-		if r, ok := mapChannelCodeToRecord[record.SourceChannelCode]; ok {
-			result = append(result, &platformgame.OperatorGameChannelInfo{
-				Id:          r.ID,
-				OpCode:      opCode,
-				ChannelCode: r.ChannelCode,
-				Status:      int32(r.Status),
-				CheckStatus: 1,
-				CreatedAt:   r.CreatedAt.Unix(),
-				UpdatedAt:   r.UpdatedAt.Unix(),
-			})
-		} else {
-			result = append(result, &platformgame.OperatorGameChannelInfo{
-				Id:          0,
-				OpCode:      opCode,
-				ChannelCode: record.SourceChannelCode,
-				Status:      0,
-				CheckStatus: 2,
-				CreatedAt:   0,
-				UpdatedAt:   0,
-			})
-		}
-	}
-	return result
-}
-
-func OperatorGameChannelModelToProtoListWithoutMap(records []*ent.OperatorGameChannel) []*platformgame.OperatorGameChannelInfo {
-	result := make([]*platformgame.OperatorGameChannelInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		result = append(result, &platformgame.OperatorGameChannelInfo{
-			Id:          record.ID,
-			OpCode:      record.OpCode,
-			ChannelCode: record.ChannelCode,
-			Status:      int32(record.Status),
-			CheckStatus: 1,
-			CreatedAt:   record.CreatedAt.Unix(),
-			UpdatedAt:   record.UpdatedAt.Unix(),
-		})
-	}
-	return result
-}
-
-// OperatorGameProviderModelToProtoList 将 OperatorGameProvider 模型列表转换为 proto 列表
-func OperatorGameProviderModelToProtoList(opCode string, mapProviderCodeToRecord map[string]*ent.OperatorGameProvider, records []*ent.GameProvider) []*platformgame.OperatorGameProviderInfo {
-	result := make([]*platformgame.OperatorGameProviderInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		if r, ok := mapProviderCodeToRecord[record.SourceProviderCode]; ok {
-			result = append(result, &platformgame.OperatorGameProviderInfo{
-				Id:           r.ID,
-				OpCode:       opCode,
-				ProviderCode: r.ProviderCode,
-				Status:       int32(r.Status),
-				CheckStatus:  1,
-				CreatedAt:    r.CreatedAt.Unix(),
-				UpdatedAt:    r.UpdatedAt.Unix(),
-			})
-		} else {
-			result = append(result, &platformgame.OperatorGameProviderInfo{
-				Id:           0,
-				OpCode:       opCode,
-				ProviderCode: record.SourceProviderCode,
-				Status:       0,
-				CheckStatus:  2,
-				CreatedAt:    0,
-				UpdatedAt:    0,
-			})
-		}
-	}
-	return result
-}
-
-func OperatorGameProviderModelToProtoListWithoutMap(records []*ent.OperatorGameProvider) []*platformgame.OperatorGameProviderInfo {
-	result := make([]*platformgame.OperatorGameProviderInfo, 0, len(records))
-	for _, record := range records {
-		if record == nil {
-			continue
-		}
-		result = append(result, &platformgame.OperatorGameProviderInfo{
-			Id:           record.ID,
-			OpCode:       record.OpCode,
-			ProviderCode: record.ProviderCode,
-			Status:       int32(record.Status),
-			CheckStatus:  1,
-			CreatedAt:    record.CreatedAt.Unix(),
-			UpdatedAt:    record.UpdatedAt.Unix(),
-		})
-	}
-	return result
+	return layoutsProto
 }

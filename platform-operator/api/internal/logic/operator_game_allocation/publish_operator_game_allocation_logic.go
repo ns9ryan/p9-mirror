@@ -5,6 +5,7 @@ package operator_game_allocation
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
@@ -33,12 +34,12 @@ func (l *PublishOperatorGameAllocationLogic) PublishOperatorGameAllocation(req *
 	// 校验请求参数
 	opCode := strings.TrimSpace(req.OpCode)
 	if opCode == "" {
-		return nil, err
+		return nil, errors.New("operator code is required")
 	}
 
 	// 调用 platform-game RPC 服务发布游戏资源分配
 	_, err = l.svcCtx.GameGrpcClient.GetOperatorGameAllocationServiceClient().PublishOperatorGameAllocation(l.ctx, &platform_game.PublishOperatorGameAllocationRequest{
-		OpCode: opCode,
+		OperatorCode: opCode,
 	})
 	if err != nil {
 		return nil, err

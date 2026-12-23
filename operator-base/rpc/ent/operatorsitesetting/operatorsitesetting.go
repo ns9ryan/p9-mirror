@@ -32,6 +32,8 @@ const (
 	FieldMemberPasswordErrorLimit = "member_password_error_limit"
 	// FieldIPMemberRegisterLimit holds the string denoting the ip_member_register_limit field in the database.
 	FieldIPMemberRegisterLimit = "ip_member_register_limit"
+	// FieldAgentMemberLimit holds the string denoting the agent_member_limit field in the database.
+	FieldAgentMemberLimit = "agent_member_limit"
 	// FieldRegisterCaptchaMode holds the string denoting the register_captcha_mode field in the database.
 	FieldRegisterCaptchaMode = "register_captcha_mode"
 	// FieldLoginCaptchaMode holds the string denoting the login_captcha_mode field in the database.
@@ -63,6 +65,7 @@ var Columns = []string{
 	FieldSmsLoginLimit,
 	FieldMemberPasswordErrorLimit,
 	FieldIPMemberRegisterLimit,
+	FieldAgentMemberLimit,
 	FieldRegisterCaptchaMode,
 	FieldLoginCaptchaMode,
 	FieldUpdatedBy,
@@ -107,6 +110,8 @@ var (
 	DefaultIPMemberRegisterLimit int64
 	// IPMemberRegisterLimitValidator is a validator for the "ip_member_register_limit" field. It is called by the builders before save.
 	IPMemberRegisterLimitValidator func(int64) error
+	// DefaultAgentMemberLimit holds the default value on creation for the "agent_member_limit" field.
+	DefaultAgentMemberLimit int64
 	// DefaultRegisterCaptchaMode holds the default value on creation for the "register_captcha_mode" field.
 	DefaultRegisterCaptchaMode int64
 	// RegisterCaptchaModeValidator is a validator for the "register_captcha_mode" field. It is called by the builders before save.
@@ -172,6 +177,11 @@ func ByMemberPasswordErrorLimit(opts ...sql.OrderTermOption) OrderOption {
 // ByIPMemberRegisterLimit orders the results by the ip_member_register_limit field.
 func ByIPMemberRegisterLimit(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIPMemberRegisterLimit, opts...).ToFunc()
+}
+
+// ByAgentMemberLimit orders the results by the agent_member_limit field.
+func ByAgentMemberLimit(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgentMemberLimit, opts...).ToFunc()
 }
 
 // ByRegisterCaptchaMode orders the results by the register_captcha_mode field.

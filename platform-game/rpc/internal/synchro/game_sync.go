@@ -2,20 +2,19 @@ package game_sync
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/game-connector/rpc/client/vendorgameservice"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamecategory"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gameprovider"
 	"oa.98ent.com/p9/platform-game/rpc/internal/config"
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/dao"
-	"oa.98ent.com/p9/platform-game/rpc/internal/locales"
+	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-	"oa.98ent.com/p9/platform-game/rpc/pb/vendors"
 )
 
 // ===== 游戏同步服务 =====
@@ -39,22 +38,30 @@ func NewGameSyncService(ctx context.Context, config config.Config, daoManager *d
 }
 
 // Preview 预检查游戏同步
-func (s *GameSyncService) Preview(ctx context.Context, client vendors.VendorGameServiceClient, req *platform_game.SyncPreviewRequest, isGetRemoteClient bool) (*platform_game.SyncPreviewResp, *RemoteGameResponse, error) {
+func (s *GameSyncService) Preview(ctx context.Context, client vendorgameservice.VendorGameService, req *platform_game.SyncPreviewRequest) (*platform_game.SyncPreviewResp, *RemoteGameResponse, error) {
+	startTime := time.Now()
+	s.Infof("[游戏预检查] ===== 开始预检查 =====")
+
 	// 获取远程游戏数据
-	remoteResp, err := s.getRemoteGame(ctx, client, isGetRemoteClient)
+	step1Start := time.Now()
+	remoteResp, err := s.getRemoteGame(ctx, client)
 	if err != nil {
 		s.Errorf("[游戏预检查] 获取远程数据失败: %v", err)
 		return nil, nil, err
 	}
+	s.Infof("[游戏预检查] 步骤1-获取远程数据 耗时: %v", time.Since(step1Start))
 
 	// 获取本地游戏数据
+	step2Start := time.Now()
 	local, localIndex, err := s.fetchLocal(ctx)
 	if err != nil {
 		s.Errorf("[游戏预检查] 获取本地数据失败: %v", err)
 		return nil, nil, err
 	}
+	s.Infof("[游戏预检查] 步骤2-获取本地数据 耗时: %v", time.Since(step2Start))
 
 	// 转换为接口切片
+	step3Start := time.Now()
 	remoteItems := make([]interface{}, len(remoteResp.Data))
 	for i, v := range remoteResp.Data {
 		remoteItems[i] = v
@@ -65,6 +72,7 @@ func (s *GameSyncService) Preview(ctx context.Context, client vendors.VendorGame
 	for k, v := range localIndex {
 		localIndexInterface[k] = v
 	}
+	s.Infof("[游戏预检查] 步骤3-数据转换 耗时: %v", time.Since(step3Start))
 
 	pageSize := int64(0)
 	page := int64(0)
@@ -76,11 +84,12 @@ func (s *GameSyncService) Preview(ctx context.Context, client vendors.VendorGame
 	}
 
 	// 创建分页处理器
+	step4Start := time.Now()
 	handler := &SyncPageHandler{
 		RemoteData: remoteItems,
 		LocalIndex: localIndexInterface,
 		CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-			remoteGame := item.(*vendors.GameInfo)
+			remoteGame := item.(*vendorgameservice.GameInfo)
 			localIdx := make(map[string]*ent.Game)
 			for k, v := range localIndex {
 				localIdx[k] = v.(*ent.Game)
@@ -91,9 +100,14 @@ func (s *GameSyncService) Preview(ctx context.Context, client vendors.VendorGame
 		Page:     page,
 		SkipNoop: skipNoop,
 	}
+	s.Infof("[游戏预检查] 步骤4-创建处理器 耗时: %v", time.Since(step4Start))
 
 	// 处理分页逻辑
+	step5Start := time.Now()
 	result := handler.Handle(int64(len(remoteResp.Data)), int64(len(local)))
+	s.Infof("[游戏预检查] 步骤5-分页处理 耗时: %v", time.Since(step5Start))
+
+	s.Infof("[游戏预检查] ===== 预检查完成，总耗时: %v =====", time.Since(startTime))
 
 	return result, remoteResp, nil
 }
@@ -131,168 +145,191 @@ func (s *GameSyncService) validateRequiredTables(ctx context.Context) error {
 	return nil
 }
 
-func (s *GameSyncService) validateForeignKeys(ctx context.Context, tx *ent.Client, remoteGame *vendors.GameInfo, depIndex *DependencyIndex) (categoryID, providerID, channelID int64, err error) {
-	// 验证分类是否存在
-	if remoteGame.CatId == 0 {
-		s.Errorf("[游戏同步-外键验证] 游戏 %s 分类ID为0（无效）", remoteGame.Code)
-		return 0, 0, 0, fmt.Errorf("分类ID为0")
-	}
-	category, err := tx.GameCategory.Query().
-		Where(gamecategory.SourceIDEQ(remoteGame.CatId)).
-		Only(ctx)
-	if err != nil {
-		s.Errorf("[游戏同步-外键验证] 游戏 %s 分类不存在: source_id=%d, 错误: %v", remoteGame.Code, remoteGame.CatId, err)
-		return 0, 0, 0, fmt.Errorf("分类不存在: source_id=%d", remoteGame.CatId)
-	}
-	categoryID = category.SourceID
-
-	// 验证厂商是否存在
-	if remoteGame.VenId == 0 {
-		s.Errorf("[游戏同步-外键验证] 游戏 %s 厂商ID为0（无效）", remoteGame.Code)
-		return 0, 0, 0, fmt.Errorf("厂商ID为0")
-	}
-	provider, err := tx.GameProvider.Query().
-		Where(gameprovider.SourceIDEQ(remoteGame.VenId)).
-		Only(ctx)
-	if err != nil {
-		s.Errorf("[游戏同步-外键验证] 游戏 %s 厂商不存在: source_id=%d, 错误: %v", remoteGame.Code, remoteGame.VenId, err)
-		return 0, 0, 0, fmt.Errorf("厂商不存在: source_id=%d", remoteGame.VenId)
-	}
-	providerID = provider.SourceID
-
-	// 验证渠道是否存在（渠道可以为0，表示厂商直连）
-	if remoteGame.ChanId == 0 {
-		s.Debugf("[游戏同步-外键验证] 游戏 %s 渠道ID为0（厂商直连）", remoteGame.Code)
-		channelID = 0
-	} else {
-		channel, err := tx.GameChannel.Query().
-			Where(gamechannel.SourceIDEQ(remoteGame.ChanId)).
-			Only(ctx)
-		if err != nil {
-			s.Errorf("[游戏同步-外键验证] 游戏 %s 渠道不存在: source_id=%d, 错误: %v", remoteGame.Code, remoteGame.ChanId, err)
-			return 0, 0, 0, fmt.Errorf("渠道不存在: source_id=%d", remoteGame.ChanId)
-		}
-		channelID = channel.SourceID
-	}
-
-	return categoryID, providerID, channelID, nil
-}
-
 // 处理游戏数据的创建和更新（从 Run 提取的业务逻辑）
-func (s *GameSyncService) processGameDataWithProgress(ctx context.Context, remoteData []*vendors.GameInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
-	i := 0
+func (s *GameSyncService) processGameDataWithProgress(ctx context.Context, remoteData []*vendorgameservice.GameInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
+	// 使用信号量控制并发数为10
+	sem := make(chan struct{}, 10)
+	var wg sync.WaitGroup
+	var mu sync.Mutex // 保护共享数据：counterMap、createList、applyResult
+
 	counterMap := make(map[int64]int) // 用于记录每个 source_id 的计数，确保唯一性
 	createList := make([]*ent.GameCreate, 0, len(remoteData))
-	for _, remoteGame := range remoteData {
-		if counterMap[remoteGame.Id] > 0 {
-			s.Errorf("[游戏同步] 检测到重复的远程游戏ID: %d, 计数器: %d, 跳过处理", remoteGame.Id, counterMap[remoteGame.Id])
-			applyResult.Failed++
-			continue
-		}
-		// 更新计数器
-		counterMap[remoteGame.Id]++
-		i++
 
-		// 添加日志记录远程数据
-		s.Infof("[游戏同步] 处理游戏: Code=%s, Id=%d, CatId=%d, VenId=%d, ChanId=%d",
-			remoteGame.Code, remoteGame.Id, remoteGame.CatId, remoteGame.VenId, remoteGame.ChanId)
-		// 新增游戏前验证外键
-		categoryID, providerID, channelID, err := s.validateForeignKeys(ctx, s.DAOManager.DB, remoteGame, nil)
-		if err != nil {
-			s.Errorf("[游戏同步] 游戏 %s 外键验证失败: %v", remoteGame.Code, err)
-			applyResult.Failed++
-			continue
-		}
-		// 检查本地是否存在该游戏（使用上游游戏ID）
-		GameRecord, err := s.DAOManager.Game.GetGameBySourceId(ctx, remoteGame.Id)
+	// 为每个游戏创建一个处理任务
+	for idx, remoteGame := range remoteData {
+		wg.Add(1)
+		go func(remoteGame *vendorgameservice.GameInfo, index int) {
+			defer wg.Done()
 
-		gameCode := remoteGame.Code + "_" + fmt.Sprintf("%d", i)
-		if err != nil || GameRecord == nil {
-			s.Infof("[游戏新增] 即将创建: Code=%s, ChannelID=%d, CategoryID=%d, ProviderID=%d",
-				gameCode, channelID, categoryID, providerID)
+			// 获取信号量
+			sem <- struct{}{}
+			defer func() { <-sem }()
 
-			createList = append(createList, s.DAOManager.DB.Game.Create().
-				SetSourceID(remoteGame.Id).
-				SetCategoryID(categoryID).
-				SetProviderID(providerID).
-				SetChannelID(channelID).
-				SetGameCode(gameCode).
-				SetSourceGameCode(remoteGame.Code).
-				SetName(remoteGame.Name).
-				SetImageURL(remoteGame.Image).
-				SetSourceImageURL(remoteGame.Image).
-				SetProviderKey(remoteGame.VenKey).
-				SetSourceProviderKey(remoteGame.VenKey).
-				SetSortNo(remoteGame.Id).
-				SetSourceSortNo(0).
-				SetSourceStatus(1).
-				SetStatus(1).
-				SetCreatedAt(time.Now()).
-				SetUpdatedAt(time.Now()).
-				SetSupportsEmbed(false).
-				SetSupportsRedirect(false))
-		} else {
-			if s.compare(&platform_game.SyncDiff{}, remoteGame, GameRecord) || len(syncCols) > 0 {
-				s.Infof("[游戏同步] 游戏 %s 需要更新", remoteGame.Code)
-				update := s.DAOManager.DB.Game.
-					UpdateOneID(GameRecord.ID).
-					SetUpdatedAt(time.Now())
-				if len(syncCols) == 0 {
-					syncCols = append(syncCols, "category_id")
-					syncCols = append(syncCols, "provider_id")
-					syncCols = append(syncCols, "channel_id")
-					syncCols = append(syncCols, "provider_key")
-					syncCols = append(syncCols, "source_provider_key")
-					syncCols = append(syncCols, "source_image_url")
-					syncCols = append(syncCols, "source_sort_no")
-					syncCols = append(syncCols, "source_status")
-				}
-				for _, col := range syncCols {
-					switch col {
-					case "category_id":
-						update.SetCategoryID(categoryID)
-					case "provider_id":
-						update.SetProviderID(providerID)
-					case "channel_id":
-						update.SetChannelID(channelID)
-					case "game_code":
-						update.SetGameCode(gameCode)
-					case "source_game_code":
-						update.SetSourceGameCode(remoteGame.Code)
-					case "name":
-						update.SetName(remoteGame.Name)
-					case "image_url":
-						update.SetImageURL(remoteGame.Image)
-					case "source_image_url":
-						update.SetSourceImageURL(remoteGame.Image)
-					case "provider_key":
-						update.SetProviderKey(remoteGame.VenKey)
-					case "source_provider_key":
-						update.SetSourceProviderKey(remoteGame.VenKey)
-					case "sort_no":
-						update.SetSortNo(remoteGame.Id)
-					case "source_sort_no":
-						update.SetSourceSortNo(0)
-					case "status":
-						update.SetStatus(1)
-					case "source_status":
-						update.SetSourceStatus(1)
-					case "supports_embed":
-						update.SetSupportsEmbed(false)
-					case "supports_redirect":
-						update.SetSupportsRedirect(false)
-					}
-				}
-				if _, err := update.Save(ctx); err != nil {
-					s.Errorf("[游戏更新] 失败: %v", err)
+			// 检查重复ID
+			mu.Lock()
+			if counterMap[remoteGame.Id] > 0 {
+				s.Errorf("[游戏同步] 检测到重复的远程游戏ID: %d, 计数器: %d, 跳过处理", remoteGame.Id, counterMap[remoteGame.Id])
+				applyResult.Failed++
+				mu.Unlock()
+				return
+			}
+			// 更新计数器
+			counterMap[remoteGame.Id]++
+			mu.Unlock()
+
+			// 添加日志记录远程数据
+			s.Infof("[游戏同步] 处理游戏: Code=%s, Id=%d, CatId=%d, VenId=%d, ChanId=%d (索引: %d)",
+				remoteGame.Code, remoteGame.Id, remoteGame.CatId, remoteGame.VenId, remoteGame.ChanId, index)
+			// 检查本地是否存在该游戏（使用上游游戏ID）
+			GameRecord, GameRecordErr := s.DAOManager.Game.GetGameByCode(ctx, remoteGame.Code)
+
+			categoryID := remoteGame.CatId
+			providerID := remoteGame.VenId
+			channelID := remoteGame.ChanId
+
+			// 从数据库查询对应的code
+			categoryData, err := s.DAOManager.GameCategory.GetGameCategoryByID(ctx, categoryID)
+			if err != nil {
+				s.Errorf("[游戏同步] 获取分类信息失败: category ID: %d, err: %v", categoryID, err)
+				mu.Lock()
+				applyResult.Failed++
+				mu.Unlock()
+				return
+			}
+			categoryCode := categoryData.CategoryCode
+			if categoryCode == "" {
+				s.Errorf("[游戏同步] 分类编码为空: category ID: %d", categoryID)
+				mu.Lock()
+				applyResult.Failed++
+				mu.Unlock()
+				return
+			}
+			providerData, err := s.DAOManager.GameProvider.GetGameProviderByID(ctx, providerID)
+			if err != nil {
+				s.Errorf("[游戏同步] 获取厂商信息失败: provider ID: %d, err: %v", providerID, err)
+				mu.Lock()
+				applyResult.Failed++
+				mu.Unlock()
+				return
+			}
+			providerCode := providerData.ProviderCode
+			if providerCode == "" {
+				s.Errorf("[游戏同步] 厂商编码为空: provider ID: %d", providerID)
+				mu.Lock()
+				applyResult.Failed++
+				mu.Unlock()
+				return
+			}
+			channelCode := ""
+			channelData, err := s.DAOManager.GameChannel.GetGameChannelByID(ctx, channelID)
+			if err != nil {
+				s.Errorf("[游戏同步] 获取渠道信息失败: channel ID: %d, err: %v", channelID, err)
+			} else {
+				channelCode = channelData.ChannelCode
+			}
+			if channelCode == "" {
+				s.Errorf("[游戏同步] 渠道编码为空: channel ID: %d", channelID)
+			} else {
+				// 更新 channel 中的categoryList
+				channelCategoryList := append(channelData.CategoryList, categoryCode)
+				// 去重 categoryList
+				channelCategoryList = utils.UniqueStringList(channelCategoryList)
+				err = s.DAOManager.GameChannel.UpdateCategoryList(ctx, channelID, channelCategoryList)
+				if err != nil {
+					s.Errorf("[游戏同步] 更新渠道分类列表失败: channel ID: %d, err: %v", channelID, err)
+					mu.Lock()
 					applyResult.Failed++
-					continue
+					mu.Unlock()
+					return
 				}
-				applyResult.Updated++
 			}
 
-		}
+			gameCode := remoteGame.Code
+			supportsEmbed := remoteGame.LoadType == 1
+			supportsRedirect := remoteGame.LoadType == 2
+			sourceData := map[string]interface{}{}
+			jsonData, _ := json.Marshal(remoteGame)
+			_ = json.Unmarshal(jsonData, &sourceData)
+			sortNo := remoteGame.Id + 10000
+			if GameRecordErr != nil || GameRecord == nil {
+				s.Infof("[游戏新增] 即将创建: Code=%s, ChannelID=%d, CategoryID=%d, ProviderID=%d",
+					gameCode, remoteGame.ChanId, remoteGame.CatId, remoteGame.VenId)
+
+				mu.Lock()
+				createList = append(createList, s.DAOManager.DB.Game.Create().
+					SetCategoryCode(categoryCode).
+					SetProviderCode(providerCode).
+					SetChannelCode(channelCode).
+					SetGameCode(gameCode).
+					SetName(remoteGame.Name).
+					SetImageURL(remoteGame.Image).
+					SetProviderKey(remoteGame.VenKey).
+					SetSortNo(sortNo).
+					SetStatus(1).
+					SetCreatedAt(time.Now()).
+					SetUpdatedAt(time.Now()).
+					SetSupportsEmbed(supportsEmbed).
+					SetSource(sourceData).
+					SetSupportsRedirect(supportsRedirect))
+				mu.Unlock()
+
+			} else {
+				if s.compare(&platform_game.SyncDiff{}, remoteGame, GameRecord) || len(syncCols) > 0 {
+					s.Infof("[游戏同步] 游戏 %s 需要更新", remoteGame.Code)
+					update := s.DAOManager.DB.Game.
+						UpdateOneID(GameRecord.ID).
+						SetUpdatedAt(time.Now()).
+						SetSource(sourceData)
+					if len(syncCols) == 0 {
+						syncCols = append(syncCols, "category_code")
+						syncCols = append(syncCols, "provider_code")
+						syncCols = append(syncCols, "channel_code")
+						syncCols = append(syncCols, "provider_key")
+					}
+					for _, col := range syncCols {
+						switch col {
+						case "category_code":
+							update.SetCategoryCode(categoryCode)
+						case "provider_code":
+							update.SetProviderCode(providerCode)
+						case "channel_code":
+							update.SetChannelCode(channelCode)
+						case "game_code":
+							update.SetGameCode(gameCode)
+						case "name":
+							update.SetName(remoteGame.Name)
+						case "image_url":
+							update.SetImageURL(remoteGame.Image)
+						case "provider_key":
+							update.SetProviderKey(remoteGame.VenKey)
+						case "sort_no":
+							update.SetSortNo(sortNo)
+						case "status":
+							update.SetStatus(1)
+						case "supports_embed":
+							update.SetSupportsEmbed(supportsEmbed)
+						case "supports_redirect":
+							update.SetSupportsRedirect(supportsRedirect)
+						}
+					}
+					if _, err := update.Save(ctx); err != nil {
+						s.Errorf("[游戏更新] 失败: %v", err)
+						mu.Lock()
+						applyResult.Failed++
+						mu.Unlock()
+						return
+					}
+					mu.Lock()
+					applyResult.Updated++
+					mu.Unlock()
+				}
+
+			}
+		}(remoteGame, idx)
 	}
+
+	// 等待所有 goroutine 完成
+	wg.Wait()
 	if len(createList) > 0 {
 		s.Infof("[游戏新增] 批量创建 %d 条游戏记录", len(createList))
 		records, err := s.DAOManager.Game.BatchCreateGame(ctx, createList)
@@ -308,12 +345,12 @@ func (s *GameSyncService) processGameDataWithProgress(ctx context.Context, remot
 }
 
 // Run 执行游戏同步
-func (s *GameSyncService) Run(ctx context.Context, client vendors.VendorGameServiceClient, syncCols []string, checkpointID int64, isGetRemoteClient bool) error {
+func (s *GameSyncService) Run(ctx context.Context, client vendorgameservice.VendorGameService, syncCols []string, checkpointID int64) error {
 	s.Infof("[游戏同步] ===== 开始执行同步 =====")
 
 	// 先执行预检查
 	s.Infof("[游戏同步] 执行预检查")
-	previewResp, remoteResp, err := s.Preview(ctx, client, nil, isGetRemoteClient)
+	previewResp, remoteResp, err := s.Preview(ctx, client, nil)
 	if err != nil {
 		s.Errorf("[游戏同步] 预检查失败: %v", err)
 		return err
@@ -354,10 +391,6 @@ func (s *GameSyncService) Run(ctx context.Context, client vendors.VendorGameServ
 		}
 		batch := remoteResp.Data[i:end]
 		s.Infof("[游戏同步] 处理批次: start=%d, end=%d", i, end)
-		// 模拟等待
-		s.Debugf("[进度队列] 模拟处理延迟: 表=game, checkpointID=%d", checkpointID)
-		time.Sleep(1000 * time.Millisecond)
-		s.Debugf("[进度队列] 开始处理消息: 表=game, checkpointID=%d", checkpointID)
 		err = s.processGameDataWithProgress(ctx, batch, apply, syncCols, checkpointID)
 		if err != nil {
 			s.Errorf("[游戏同步] 处理游戏数据失败: %v", err)
@@ -425,7 +458,7 @@ func (s *GameSyncService) fetchLocal(ctx context.Context) ([]*ent.Game, map[stri
 	// 构建本地游戏索引（使用SourceGameCode作为键）
 	index := make(map[string]*ent.Game)
 	for _, game := range games {
-		index[game.SourceGameCode] = game
+		index[game.GameCode] = game
 	}
 
 	return games, index, nil
@@ -440,7 +473,7 @@ type DependencyIndex struct {
 }
 
 // 比较游戏的本地和远程数据
-func (s *GameSyncService) compareAll(remote *vendors.GameInfo, localIndex map[string]*ent.Game, depIndex *DependencyIndex) *platform_game.SyncDiff {
+func (s *GameSyncService) compareAll(remote *vendorgameservice.GameInfo, localIndex map[string]*ent.Game, depIndex *DependencyIndex) *platform_game.SyncDiff {
 	local, exists := localIndex[remote.Code]
 
 	// 初始化差异记录
@@ -463,47 +496,12 @@ func (s *GameSyncService) compareAll(remote *vendors.GameInfo, localIndex map[st
 	return diff
 }
 
-func (s *GameSyncService) compare(diff *platform_game.SyncDiff, remote *vendors.GameInfo, local *ent.Game) bool {
-	if local.CategoryID != remote.CatId {
+func (s *GameSyncService) compare(diff *platform_game.SyncDiff, remote *vendorgameservice.GameInfo, local *ent.Game) bool {
+	if !utils.ObjectEqual(local.Source, remote) {
 		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("分类变更: %d -> %d", local.CategoryID, remote.CatId)
-		diff.ConflictType = "category_changed"
-		return true
-	}
-	if local.ProviderID != remote.VenId {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("提供商变更: %d -> %d", local.ProviderID, remote.VenId)
-		diff.ConflictType = "vendor_changed"
-		return true
-	}
-	if local.ChannelID != remote.ChanId {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("渠道变更: %d -> %d", local.ChannelID, remote.ChanId)
-		diff.ConflictType = "channel_changed"
-		return true
-	}
-	if local.ProviderKey != remote.VenKey {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("提供商Key变更: %s -> %s", local.ProviderKey, remote.VenKey)
-		diff.ConflictType = "vendor_key_changed"
-		return true
-	}
-	if local.SourceProviderKey != remote.VenKey {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("提供商Key变更: %s -> %s", local.SourceProviderKey, remote.VenKey)
-		diff.ConflictType = "vendor_key_changed"
-		return true
-	}
-	if local.Name != remote.Name {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("游戏名称变更: %s -> %s", local.Name, remote.Name)
-		diff.ConflictType = "name_changed"
-		return true
-	}
-	if local.ImageURL != remote.Image {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("游戏图片变更: %s -> %s", local.ImageURL, remote.Image)
-		diff.ConflictType = "image_changed"
+		diff.Reason = fmt.Sprintf("游戏变更")
+		diff.ConflictType = "source_changed"
+		s.Infof("[游戏同步] 检测到游戏设置变更")
 		return true
 	}
 	diff.Action = constant.SyncActionNoop
@@ -512,7 +510,7 @@ func (s *GameSyncService) compare(diff *platform_game.SyncDiff, remote *vendors.
 }
 
 // 逆向同步：检查本地数据在远程是否存在，不存在则软删除
-func (s *GameSyncService) ReverseSync(ctx context.Context, client vendors.VendorGameServiceClient, remoteResp *RemoteGameResponse, apply *Apply) error {
+func (s *GameSyncService) ReverseSync(ctx context.Context, client vendorgameservice.VendorGameService, remoteResp *RemoteGameResponse, apply *Apply) error {
 	// 构建远程游戏编码索引
 	remoteIndex := make(map[string]bool)
 	for _, remoteGame := range remoteResp.Data {
@@ -527,49 +525,59 @@ func (s *GameSyncService) ReverseSync(ctx context.Context, client vendors.Vendor
 	}
 	s.Infof("[游戏逆向同步] ✓ 获取本地数据成功, 共 %d 条\n", len(localGames))
 
-	for _, localGame := range localGames {
-		// 如果本地游戏在远程不存在，则软删除
-		if !remoteIndex[localGame.SourceGameCode] {
-			_, err := s.DAOManager.Game.UpdateGame(ctx, localGame.ID, map[string]interface{}{
-				"deleted_at": time.Now(),
-			})
+	// 使用信号量控制并发数为10
+	sem := make(chan struct{}, 10)
+	var wg sync.WaitGroup
+	var mu sync.Mutex // 保护 apply 的访问
 
-			if err != nil {
-				s.Errorf("[游戏逆向同步] 软删除失败: %v", err)
-				apply.Failed++
-				continue
+	for idx, localGame := range localGames {
+		wg.Add(1)
+		go func(localGame *ent.Game, index int) {
+			defer wg.Done()
+
+			// 获取信号量
+			sem <- struct{}{}
+			defer func() { <-sem }()
+
+			// 如果本地游戏在远程不存在，则软删除
+			if !remoteIndex[localGame.GameCode] {
+				_, err := s.DAOManager.Game.UpdateGame(ctx, localGame.ID, map[string]interface{}{
+					"deleted_at": time.Now(),
+				})
+
+				if err != nil {
+					s.Errorf("[游戏逆向同步] 软删除失败: %v", err)
+					mu.Lock()
+					apply.Failed++
+					mu.Unlock()
+					return
+				}
+				mu.Lock()
+				apply.Deleted++
+				mu.Unlock()
+				s.Infof("[游戏逆向同步] ✓ 已软删除游戏: %s (ID: %d)", localGame.GameCode, localGame.ID)
 			}
-			apply.Deleted++
-			s.Infof("[游戏逆向同步] ✓ 已软删除游戏: %s (ID: %d)", localGame.SourceGameCode, localGame.ID)
-		}
+		}(localGame, idx)
 	}
+
+	// 等待所有 goroutine 完成
+	wg.Wait()
 
 	s.Infof("[游戏逆向同步] ✓ 完成，删除: %d", apply.Deleted)
 	return nil
 }
 
-func (s *GameSyncService) getRemoteGame(ctx context.Context, client vendors.VendorGameServiceClient, isGetRemoteClient bool) (*RemoteGameResponse, error) {
-	if isGetRemoteClient {
-		s.Infof("[同步数据源] 使用远程客户端获取游戏信息")
-		remoteResp, err := client.GetGame(ctx, &vendors.GetGameRequest{})
-		if err != nil {
-			s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] 获取到远程数据: count=%d", len(remoteResp.GameList))
-		return &RemoteGameResponse{Data: remoteResp.GameList}, nil
-	} else {
-		s.Infof("[同步数据源] 使用本地 JSON 数据获取游戏信息")
-		var list []*vendors.GameInfo
-		if err := locales.LoadLocalVendorRemoteJSON("game.json", &list); err != nil {
-			s.Errorf("[同步数据源] 读取 game.json 失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] ✓ 读取本地 JSON 数据成功, 共 %d 条", len(list))
-		return &RemoteGameResponse{Data: list}, nil
+func (s *GameSyncService) getRemoteGame(ctx context.Context, client vendorgameservice.VendorGameService) (*RemoteGameResponse, error) {
+	s.Infof("[同步数据源] 使用远程客户端获取游戏信息")
+	remoteResp, err := client.GetGame(ctx, &vendorgameservice.GetGameRequest{})
+	if err != nil {
+		s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
+		return nil, err
 	}
+	s.Infof("[同步数据源] 获取到远程数据: count=%d", len(remoteResp.GameList))
+	return &RemoteGameResponse{Data: remoteResp.GameList}, nil
 }
 
 type RemoteGameResponse struct {
-	Data []*vendors.GameInfo `json:"data"`
+	Data []*vendorgameservice.GameInfo `json:"data"`
 }

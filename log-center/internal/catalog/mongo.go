@@ -1,3 +1,4 @@
+// 本文件负责MongoDB 审计目录、默认条目和计数器持久化。
 package catalog
 
 import (
@@ -5,8 +6,9 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
-	"fmt"
 
+	"github.com/xpwu/go-mongodb/fields"
+	"github.com/xpwu/go-mongodb/filter"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
@@ -34,28 +36,40 @@ type Document struct {
 	Enabled      bool            `bson:"enabled" json:"enabled"`
 }
 
+// 目录先按来源和动作键查找，首次写入时才分配目录 ID。
+var (
+	catalogID     = fields.NewBaseField[int64]("_id")
+	catalogSource = fields.NewBaseField[string]("source")
+	catalogAction = fields.NewBaseField[string]("action_key")
+	counterID     = fields.NewBaseField[string]("_id")
+	counterNext   = fields.NewBaseField[int64]("next")
+)
+
+// NewMongoRepository 绑定审计目录和计数器集合。
 func NewMongoRepository(db *mongo.Database) *MongoRepository {
 	return &MongoRepository{
 		entries: db.Collection("api_event_catalog"), counters: db.Collection("catalog_counters"),
 	}
 }
 
+// EnsureIndexes 在审计目录中建立来源与动作键的唯一索引。
 func (r *MongoRepository) EnsureIndexes(ctx context.Context) error {
 	_, err := r.entries.Indexes().CreateOne(ctx, mongo.IndexModel{
-		Keys:    bson.D{{Key: "source", Value: 1}, {Key: "action_key", Value: 1}},
+		Keys:    bson.D{{Key: catalogSource.FullName(), Value: 1}, {Key: catalogAction.FullName(), Value: 1}},
 		Options: options.Index().SetName("source_action").SetUnique(true),
 	})
 	return err
 }
 
+// SeedDefaults 为缺失的默认目录项分配 ID 并写入。
 func (r *MongoRepository) SeedDefaults(ctx context.Context) error {
 	var docs []Document
 	if err := json.Unmarshal(defaultEntries, &docs); err != nil {
 		return err
 	}
 	for _, doc := range docs {
-		key := actionFilter(doc.Source, doc.ActionKey)
-		err := r.entries.FindOne(ctx, key, options.FindOne().SetProjection(bson.M{"_id": 1})).Err()
+		key := actionFilter(doc.Source, doc.ActionKey).ToBsonD()
+		err := r.entries.FindOne(ctx, key, options.FindOne().SetProjection(bson.M{catalogID.FullName(): 1})).Err()
 		if err == nil {
 			continue
 		}
@@ -63,7 +77,7 @@ func (r *MongoRepository) SeedDefaults(ctx context.Context) error {
 			return err
 		}
 		var counter struct{ Next int64 }
-		err = r.counters.FindOneAndUpdate(ctx, bson.M{"_id": "api_event_catalog"}, bson.M{"$inc": bson.M{"next": int64(1)}},
+		err = r.counters.FindOneAndUpdate(ctx, counterID.Eq("api_event_catalog").ToBsonD(), counterNext.Inc(1).ToBsonM(),
 			options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)).Decode(&counter)
 		if err != nil {
 			return err
@@ -80,64 +94,43 @@ func (r *MongoRepository) SeedDefaults(ctx context.Context) error {
 	return nil
 }
 
-// ImportSnapshot keeps existing catalog IDs and detects conflicting target data.
-func (r *MongoRepository) ImportSnapshot(ctx context.Context, docs []Document) error {
-	var maxID int64
-	for _, doc := range docs {
-		if doc.ID <= 0 || doc.Source == "" || doc.ActionKey == "" {
-			return fmt.Errorf("invalid catalog snapshot entry %d", doc.ID)
-		}
-		maxID = max(maxID, doc.ID)
-	}
-	if maxID > 0 {
-		if _, err := r.counters.UpdateOne(ctx, bson.M{"_id": "api_event_catalog"}, bson.M{"$max": bson.M{"next": maxID}},
-			options.UpdateOne().SetUpsert(true)); err != nil {
-			return err
-		}
-	}
-	for _, doc := range docs {
-		key := actionFilter(doc.Source, doc.ActionKey)
-		key["_id"] = doc.ID
-		if _, err := r.entries.UpdateOne(ctx, key, bson.M{"$setOnInsert": doc}, options.UpdateOne().SetUpsert(true)); err != nil {
-			return fmt.Errorf("import catalog ID %d: %w", doc.ID, err)
-		}
-	}
-	return nil
+// actionFilter 构造来源和动作键的组合查询条件。
+func actionFilter(source, action string) filter.Filter {
+	return filter.And(catalogSource.Eq(source), catalogAction.Eq(action))
 }
 
-func actionFilter(source, action string) bson.M {
-	return bson.M{"source": source, "action_key": action}
-}
-
+// Lookup 按目录 ID 批量查找审计目录项。
 func (r *MongoRepository) Lookup(ctx context.Context, ids []int64) (map[int64]Entry, error) {
 	entries := make(map[int64]Entry, len(ids))
 	if len(ids) == 0 {
 		return entries, nil
 	}
-	docs, err := r.find(ctx, bson.M{"_id": bson.M{"$in": ids}})
+	docs, err := r.find(ctx, catalogID.In(ids).ToBsonD())
 	for _, doc := range docs {
 		entries[doc.ID] = doc.entry()
 	}
 	return entries, err
 }
 
+// LookupActions 按来源和动作键批量查找审计目录项。
 func (r *MongoRepository) LookupActions(ctx context.Context, refs []ActionRef) (map[ActionRef]Entry, error) {
 	entries := make(map[ActionRef]Entry, len(refs))
 	if len(refs) == 0 {
 		return entries, nil
 	}
-	filters := make([]bson.M, len(refs))
+	filters := make([]filter.Filter, len(refs))
 	for i, ref := range refs {
 		filters[i] = actionFilter(ref.Source, ref.ActionKey)
 	}
-	docs, err := r.find(ctx, bson.M{"$or": filters})
+	docs, err := r.find(ctx, filter.Or(filters...).ToBsonD())
 	for _, doc := range docs {
 		entries[ActionRef{Source: doc.Source, ActionKey: doc.ActionKey}] = doc.entry()
 	}
 	return entries, err
 }
 
-func (r *MongoRepository) find(ctx context.Context, filter bson.M) ([]Document, error) {
+// find 执行目录查询并解码匹配的文档。
+func (r *MongoRepository) find(ctx context.Context, filter bson.D) ([]Document, error) {
 	cursor, err := r.entries.Find(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -147,6 +140,7 @@ func (r *MongoRepository) find(ctx context.Context, filter bson.M) ([]Document, 
 	return docs, err
 }
 
+// entry 把目录文档转换为摄取流程使用的分类信息。
 func (d Document) entry() Entry {
 	return Entry{Source: d.Source, EventType: d.EventType, Enabled: d.Enabled, Classification: Classification{
 		ID: d.ID, ModuleCode: d.ModuleCode, MenuCode: d.MenuCode, ActionKey: d.ActionKey, ActionName: d.ActionName,

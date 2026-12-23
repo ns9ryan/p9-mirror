@@ -29,7 +29,8 @@ func ResolveHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			raw = strings.TrimSpace(req.URL)
 		}
 		l := ulogic.NewLogic(r.Context(), svcCtx)
-		resp, err := l.Resolve(raw)
+		// 指定scene时由OSS额外核对登录站点和素材类型，不在Handler解析图片目录。
+		resp, err := l.Resolve(raw, req.Scene)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

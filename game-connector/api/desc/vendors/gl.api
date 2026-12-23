@@ -1,0 +1,37 @@
+syntax = "v1"
+
+// GL (Global Lottery) wallet callbacks. GL posts JSON to ONE url, /gl/transfer, and picks the operation with
+// "method": accountBalance, betPlace, betReject, betWin, roundEnd. Every call carries "token", the md5 (hex) of the
+// upper-cased merchant_code + secret_key from the GL vendor config; it is compared without regard to case.
+// A bet is identified by reference_id + sub_id. In betPlace the game is named by its display name (data.round_game)
+// and the round by data.round_reference. Amounts are decimal strings.
+// Answers are always HTTP 200 {"status":"success","username":"..","balance":"..","timestamp":".."} on success,
+// {"status":"INVALID_REFERENCE","timestamp":".."} for any failure (bad token, unknown bet or game, wallet error) and
+// {"status":"INCOMPLETE_REQUEST","timestamp":".."} for an unreadable amount.
+type (
+	GlReq {
+		Token       string `json:"token,optional"`
+		Method      string `json:"method,optional"`
+		Username    string `json:"username,optional"`
+		Amount      string `json:"amount,optional"`
+		ReferenceId string `json:"reference_id,optional"`
+		SubId       string `json:"sub_id,optional"`
+		// betPlace and roundEnd: the round. The rest of GL's data (results, bets) is not needed.
+		Data GlData `json:"data,optional"`
+	}
+	GlData {
+		RoundReference string `json:"round_reference,optional"`
+		RoundGame      string `json:"round_game,optional"`
+	}
+)
+
+@server (
+	prefix:     /gl
+	group:      gl
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Transfer
+	post /transfer (GlReq)
+}

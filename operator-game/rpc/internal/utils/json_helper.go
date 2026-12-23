@@ -2,6 +2,7 @@ package utils
 
 import (
 	"encoding/json"
+	"reflect"
 	"time"
 )
 
@@ -42,4 +43,13 @@ func JSON(data interface{}) string {
 
 func GetI18nNameKey(biz string, key string) string {
 	return biz + "." + key + ".name"
+}
+
+func EqualJSON(a, b interface{}) bool {
+	var objA, objB interface{}
+	bytesA, _ := json.Marshal(a)
+	bytesB, _ := json.Marshal(b)
+	_ = json.Unmarshal(bytesA, &objA)
+	_ = json.Unmarshal(bytesB, &objB)
+	return objA != nil && objB != nil && reflect.DeepEqual(objA, objB)
 }

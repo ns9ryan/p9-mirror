@@ -48,10 +48,14 @@ func (l *GetGameCategoryLogic) GetGameCategory(in *operator_game.GetGameCategory
 		Data: &operator_game.GameCategoryInfo{
 			Id:           gc.ID,
 			CategoryCode: gc.CategoryCode,
+			Name:         gc.Name,
+			NameI18N:     gc.NameI18n,
 			SortNo:       int32(gc.SortNo),
 			Status:       int32(gc.Status),
 			CreatedAt:    gc.CreatedAt.UnixMilli(),
 			UpdatedAt:    gc.UpdatedAt.UnixMilli(),
+			UserCode:     gc.UserCode,
+			UserName:     gc.UserName,
 		},
 	}, nil
 }

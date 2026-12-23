@@ -23,6 +23,8 @@ const (
 	GameService_GetGame_FullMethodName              = "/platform_game.GameService/GetGame"
 	GameService_UpdateGame_FullMethodName           = "/platform_game.GameService/UpdateGame"
 	GameService_GetPublishedGameList_FullMethodName = "/platform_game.GameService/GetPublishedGameList"
+	GameService_GetFilterOptions_FullMethodName     = "/platform_game.GameService/GetFilterOptions"
+	GameService_PinTopGame_FullMethodName           = "/platform_game.GameService/PinTopGame"
 )
 
 // GameServiceClient is the client API for GameService service.
@@ -39,6 +41,10 @@ type GameServiceClient interface {
 	UpdateGame(ctx context.Context, in *UpdateGameRequest, opts ...grpc.CallOption) (*UpdateGameResp, error)
 	// 获取已发布的游戏列表（供分站同步）
 	GetPublishedGameList(ctx context.Context, in *GetPublishedGameListRequest, opts ...grpc.CallOption) (*GetPublishedGameListResp, error)
+	// 获取筛选选项（分类、厂商、渠道的code列表）
+	GetFilterOptions(ctx context.Context, in *GetFilterOptionsRequest, opts ...grpc.CallOption) (*GetFilterOptionsResp, error)
+	// 游戏置顶
+	PinTopGame(ctx context.Context, in *PinTopGameRequest, opts ...grpc.CallOption) (*PinTopGameResp, error)
 }
 
 type gameServiceClient struct {
@@ -89,6 +95,26 @@ func (c *gameServiceClient) GetPublishedGameList(ctx context.Context, in *GetPub
 	return out, nil
 }
 
+func (c *gameServiceClient) GetFilterOptions(ctx context.Context, in *GetFilterOptionsRequest, opts ...grpc.CallOption) (*GetFilterOptionsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetFilterOptionsResp)
+	err := c.cc.Invoke(ctx, GameService_GetFilterOptions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameServiceClient) PinTopGame(ctx context.Context, in *PinTopGameRequest, opts ...grpc.CallOption) (*PinTopGameResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinTopGameResp)
+	err := c.cc.Invoke(ctx, GameService_PinTopGame_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GameServiceServer is the server API for GameService service.
 // All implementations must embed UnimplementedGameServiceServer
 // for forward compatibility.
@@ -103,6 +129,10 @@ type GameServiceServer interface {
 	UpdateGame(context.Context, *UpdateGameRequest) (*UpdateGameResp, error)
 	// 获取已发布的游戏列表（供分站同步）
 	GetPublishedGameList(context.Context, *GetPublishedGameListRequest) (*GetPublishedGameListResp, error)
+	// 获取筛选选项（分类、厂商、渠道的code列表）
+	GetFilterOptions(context.Context, *GetFilterOptionsRequest) (*GetFilterOptionsResp, error)
+	// 游戏置顶
+	PinTopGame(context.Context, *PinTopGameRequest) (*PinTopGameResp, error)
 	mustEmbedUnimplementedGameServiceServer()
 }
 
@@ -124,6 +154,12 @@ func (UnimplementedGameServiceServer) UpdateGame(context.Context, *UpdateGameReq
 }
 func (UnimplementedGameServiceServer) GetPublishedGameList(context.Context, *GetPublishedGameListRequest) (*GetPublishedGameListResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPublishedGameList not implemented")
+}
+func (UnimplementedGameServiceServer) GetFilterOptions(context.Context, *GetFilterOptionsRequest) (*GetFilterOptionsResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFilterOptions not implemented")
+}
+func (UnimplementedGameServiceServer) PinTopGame(context.Context, *PinTopGameRequest) (*PinTopGameResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinTopGame not implemented")
 }
 func (UnimplementedGameServiceServer) mustEmbedUnimplementedGameServiceServer() {}
 func (UnimplementedGameServiceServer) testEmbeddedByValue()                     {}
@@ -218,6 +254,42 @@ func _GameService_GetPublishedGameList_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GameService_GetFilterOptions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFilterOptionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameServiceServer).GetFilterOptions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameService_GetFilterOptions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameServiceServer).GetFilterOptions(ctx, req.(*GetFilterOptionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameService_PinTopGame_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinTopGameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameServiceServer).PinTopGame(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameService_PinTopGame_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameServiceServer).PinTopGame(ctx, req.(*PinTopGameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GameService_ServiceDesc is the grpc.ServiceDesc for GameService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -241,6 +313,14 @@ var GameService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetPublishedGameList",
 			Handler:    _GameService_GetPublishedGameList_Handler,
 		},
+		{
+			MethodName: "GetFilterOptions",
+			Handler:    _GameService_GetFilterOptions_Handler,
+		},
+		{
+			MethodName: "PinTopGame",
+			Handler:    _GameService_PinTopGame_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "platform_game.proto",
@@ -251,6 +331,7 @@ const (
 	GameCategoryService_GetGameCategory_FullMethodName              = "/platform_game.GameCategoryService/GetGameCategory"
 	GameCategoryService_UpdateGameCategory_FullMethodName           = "/platform_game.GameCategoryService/UpdateGameCategory"
 	GameCategoryService_GetPublishedGameCategoryList_FullMethodName = "/platform_game.GameCategoryService/GetPublishedGameCategoryList"
+	GameCategoryService_PinTopGameCategory_FullMethodName           = "/platform_game.GameCategoryService/PinTopGameCategory"
 )
 
 // GameCategoryServiceClient is the client API for GameCategoryService service.
@@ -267,6 +348,8 @@ type GameCategoryServiceClient interface {
 	UpdateGameCategory(ctx context.Context, in *UpdateGameCategoryRequest, opts ...grpc.CallOption) (*UpdateGameCategoryResp, error)
 	// 获取已发布的游戏分类列表（供分站同步）
 	GetPublishedGameCategoryList(ctx context.Context, in *GetPublishedGameCategoryListRequest, opts ...grpc.CallOption) (*GetPublishedGameCategoryListResp, error)
+	// 游戏分类置顶
+	PinTopGameCategory(ctx context.Context, in *PinTopGameCategoryRequest, opts ...grpc.CallOption) (*PinTopGameCategoryResp, error)
 }
 
 type gameCategoryServiceClient struct {
@@ -317,6 +400,16 @@ func (c *gameCategoryServiceClient) GetPublishedGameCategoryList(ctx context.Con
 	return out, nil
 }
 
+func (c *gameCategoryServiceClient) PinTopGameCategory(ctx context.Context, in *PinTopGameCategoryRequest, opts ...grpc.CallOption) (*PinTopGameCategoryResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinTopGameCategoryResp)
+	err := c.cc.Invoke(ctx, GameCategoryService_PinTopGameCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GameCategoryServiceServer is the server API for GameCategoryService service.
 // All implementations must embed UnimplementedGameCategoryServiceServer
 // for forward compatibility.
@@ -331,6 +424,8 @@ type GameCategoryServiceServer interface {
 	UpdateGameCategory(context.Context, *UpdateGameCategoryRequest) (*UpdateGameCategoryResp, error)
 	// 获取已发布的游戏分类列表（供分站同步）
 	GetPublishedGameCategoryList(context.Context, *GetPublishedGameCategoryListRequest) (*GetPublishedGameCategoryListResp, error)
+	// 游戏分类置顶
+	PinTopGameCategory(context.Context, *PinTopGameCategoryRequest) (*PinTopGameCategoryResp, error)
 	mustEmbedUnimplementedGameCategoryServiceServer()
 }
 
@@ -352,6 +447,9 @@ func (UnimplementedGameCategoryServiceServer) UpdateGameCategory(context.Context
 }
 func (UnimplementedGameCategoryServiceServer) GetPublishedGameCategoryList(context.Context, *GetPublishedGameCategoryListRequest) (*GetPublishedGameCategoryListResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPublishedGameCategoryList not implemented")
+}
+func (UnimplementedGameCategoryServiceServer) PinTopGameCategory(context.Context, *PinTopGameCategoryRequest) (*PinTopGameCategoryResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinTopGameCategory not implemented")
 }
 func (UnimplementedGameCategoryServiceServer) mustEmbedUnimplementedGameCategoryServiceServer() {}
 func (UnimplementedGameCategoryServiceServer) testEmbeddedByValue()                             {}
@@ -446,6 +544,24 @@ func _GameCategoryService_GetPublishedGameCategoryList_Handler(srv interface{}, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GameCategoryService_PinTopGameCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinTopGameCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameCategoryServiceServer).PinTopGameCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameCategoryService_PinTopGameCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameCategoryServiceServer).PinTopGameCategory(ctx, req.(*PinTopGameCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GameCategoryService_ServiceDesc is the grpc.ServiceDesc for GameCategoryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -469,6 +585,10 @@ var GameCategoryService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetPublishedGameCategoryList",
 			Handler:    _GameCategoryService_GetPublishedGameCategoryList_Handler,
 		},
+		{
+			MethodName: "PinTopGameCategory",
+			Handler:    _GameCategoryService_PinTopGameCategory_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "platform_game.proto",
@@ -479,6 +599,7 @@ const (
 	GameProviderService_GetGameProvider_FullMethodName              = "/platform_game.GameProviderService/GetGameProvider"
 	GameProviderService_UpdateGameProvider_FullMethodName           = "/platform_game.GameProviderService/UpdateGameProvider"
 	GameProviderService_GetPublishedGameProviderList_FullMethodName = "/platform_game.GameProviderService/GetPublishedGameProviderList"
+	GameProviderService_PinTopGameProvider_FullMethodName           = "/platform_game.GameProviderService/PinTopGameProvider"
 )
 
 // GameProviderServiceClient is the client API for GameProviderService service.
@@ -495,6 +616,8 @@ type GameProviderServiceClient interface {
 	UpdateGameProvider(ctx context.Context, in *UpdateGameProviderRequest, opts ...grpc.CallOption) (*UpdateGameProviderResp, error)
 	// 获取已发布的游戏供应商列表（供分站同步）
 	GetPublishedGameProviderList(ctx context.Context, in *GetPublishedGameProviderListRequest, opts ...grpc.CallOption) (*GetPublishedGameProviderListResp, error)
+	// 游戏供应商置顶
+	PinTopGameProvider(ctx context.Context, in *PinTopGameProviderRequest, opts ...grpc.CallOption) (*PinTopGameProviderResp, error)
 }
 
 type gameProviderServiceClient struct {
@@ -545,6 +668,16 @@ func (c *gameProviderServiceClient) GetPublishedGameProviderList(ctx context.Con
 	return out, nil
 }
 
+func (c *gameProviderServiceClient) PinTopGameProvider(ctx context.Context, in *PinTopGameProviderRequest, opts ...grpc.CallOption) (*PinTopGameProviderResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinTopGameProviderResp)
+	err := c.cc.Invoke(ctx, GameProviderService_PinTopGameProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GameProviderServiceServer is the server API for GameProviderService service.
 // All implementations must embed UnimplementedGameProviderServiceServer
 // for forward compatibility.
@@ -559,6 +692,8 @@ type GameProviderServiceServer interface {
 	UpdateGameProvider(context.Context, *UpdateGameProviderRequest) (*UpdateGameProviderResp, error)
 	// 获取已发布的游戏供应商列表（供分站同步）
 	GetPublishedGameProviderList(context.Context, *GetPublishedGameProviderListRequest) (*GetPublishedGameProviderListResp, error)
+	// 游戏供应商置顶
+	PinTopGameProvider(context.Context, *PinTopGameProviderRequest) (*PinTopGameProviderResp, error)
 	mustEmbedUnimplementedGameProviderServiceServer()
 }
 
@@ -580,6 +715,9 @@ func (UnimplementedGameProviderServiceServer) UpdateGameProvider(context.Context
 }
 func (UnimplementedGameProviderServiceServer) GetPublishedGameProviderList(context.Context, *GetPublishedGameProviderListRequest) (*GetPublishedGameProviderListResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPublishedGameProviderList not implemented")
+}
+func (UnimplementedGameProviderServiceServer) PinTopGameProvider(context.Context, *PinTopGameProviderRequest) (*PinTopGameProviderResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinTopGameProvider not implemented")
 }
 func (UnimplementedGameProviderServiceServer) mustEmbedUnimplementedGameProviderServiceServer() {}
 func (UnimplementedGameProviderServiceServer) testEmbeddedByValue()                             {}
@@ -674,6 +812,24 @@ func _GameProviderService_GetPublishedGameProviderList_Handler(srv interface{}, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GameProviderService_PinTopGameProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinTopGameProviderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameProviderServiceServer).PinTopGameProvider(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameProviderService_PinTopGameProvider_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameProviderServiceServer).PinTopGameProvider(ctx, req.(*PinTopGameProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GameProviderService_ServiceDesc is the grpc.ServiceDesc for GameProviderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -697,6 +853,10 @@ var GameProviderService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetPublishedGameProviderList",
 			Handler:    _GameProviderService_GetPublishedGameProviderList_Handler,
 		},
+		{
+			MethodName: "PinTopGameProvider",
+			Handler:    _GameProviderService_PinTopGameProvider_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "platform_game.proto",
@@ -707,6 +867,7 @@ const (
 	GameChannelService_GetGameChannelList_FullMethodName          = "/platform_game.GameChannelService/GetGameChannelList"
 	GameChannelService_UpdateGameChannel_FullMethodName           = "/platform_game.GameChannelService/UpdateGameChannel"
 	GameChannelService_GetPublishedGameChannelList_FullMethodName = "/platform_game.GameChannelService/GetPublishedGameChannelList"
+	GameChannelService_PinTopGameChannel_FullMethodName           = "/platform_game.GameChannelService/PinTopGameChannel"
 )
 
 // GameChannelServiceClient is the client API for GameChannelService service.
@@ -723,6 +884,8 @@ type GameChannelServiceClient interface {
 	UpdateGameChannel(ctx context.Context, in *UpdateGameChannelRequest, opts ...grpc.CallOption) (*UpdateGameChannelResp, error)
 	// 获取已发布的游戏渠道列表（供分站同步）
 	GetPublishedGameChannelList(ctx context.Context, in *GetPublishedGameChannelListRequest, opts ...grpc.CallOption) (*GetPublishedGameChannelListResp, error)
+	// 游戏渠道置顶
+	PinTopGameChannel(ctx context.Context, in *PinTopGameChannelRequest, opts ...grpc.CallOption) (*PinTopGameChannelResp, error)
 }
 
 type gameChannelServiceClient struct {
@@ -773,6 +936,16 @@ func (c *gameChannelServiceClient) GetPublishedGameChannelList(ctx context.Conte
 	return out, nil
 }
 
+func (c *gameChannelServiceClient) PinTopGameChannel(ctx context.Context, in *PinTopGameChannelRequest, opts ...grpc.CallOption) (*PinTopGameChannelResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinTopGameChannelResp)
+	err := c.cc.Invoke(ctx, GameChannelService_PinTopGameChannel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GameChannelServiceServer is the server API for GameChannelService service.
 // All implementations must embed UnimplementedGameChannelServiceServer
 // for forward compatibility.
@@ -787,6 +960,8 @@ type GameChannelServiceServer interface {
 	UpdateGameChannel(context.Context, *UpdateGameChannelRequest) (*UpdateGameChannelResp, error)
 	// 获取已发布的游戏渠道列表（供分站同步）
 	GetPublishedGameChannelList(context.Context, *GetPublishedGameChannelListRequest) (*GetPublishedGameChannelListResp, error)
+	// 游戏渠道置顶
+	PinTopGameChannel(context.Context, *PinTopGameChannelRequest) (*PinTopGameChannelResp, error)
 	mustEmbedUnimplementedGameChannelServiceServer()
 }
 
@@ -808,6 +983,9 @@ func (UnimplementedGameChannelServiceServer) UpdateGameChannel(context.Context, 
 }
 func (UnimplementedGameChannelServiceServer) GetPublishedGameChannelList(context.Context, *GetPublishedGameChannelListRequest) (*GetPublishedGameChannelListResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPublishedGameChannelList not implemented")
+}
+func (UnimplementedGameChannelServiceServer) PinTopGameChannel(context.Context, *PinTopGameChannelRequest) (*PinTopGameChannelResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinTopGameChannel not implemented")
 }
 func (UnimplementedGameChannelServiceServer) mustEmbedUnimplementedGameChannelServiceServer() {}
 func (UnimplementedGameChannelServiceServer) testEmbeddedByValue()                            {}
@@ -902,6 +1080,24 @@ func _GameChannelService_GetPublishedGameChannelList_Handler(srv interface{}, ct
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GameChannelService_PinTopGameChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinTopGameChannelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameChannelServiceServer).PinTopGameChannel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameChannelService_PinTopGameChannel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameChannelServiceServer).PinTopGameChannel(ctx, req.(*PinTopGameChannelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GameChannelService_ServiceDesc is the grpc.ServiceDesc for GameChannelService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -925,193 +1121,9 @@ var GameChannelService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetPublishedGameChannelList",
 			Handler:    _GameChannelService_GetPublishedGameChannelList_Handler,
 		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "platform_game.proto",
-}
-
-const (
-	GameCurrencyService_GetGameCurrencyList_FullMethodName = "/platform_game.GameCurrencyService/GetGameCurrencyList"
-	GameCurrencyService_GetGameCurrency_FullMethodName     = "/platform_game.GameCurrencyService/GetGameCurrency"
-	GameCurrencyService_UpdateGameCurrency_FullMethodName  = "/platform_game.GameCurrencyService/UpdateGameCurrency"
-)
-
-// GameCurrencyServiceClient is the client API for GameCurrencyService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// GameCurrencyService - 游戏货币服务
-type GameCurrencyServiceClient interface {
-	// 获取游戏货币列表
-	GetGameCurrencyList(ctx context.Context, in *GetGameCurrencyListRequest, opts ...grpc.CallOption) (*GetGameCurrencyListResp, error)
-	// 获取单个游戏货币
-	GetGameCurrency(ctx context.Context, in *GetGameCurrencyRequest, opts ...grpc.CallOption) (*GetGameCurrencyResp, error)
-	// 更新游戏货币
-	UpdateGameCurrency(ctx context.Context, in *UpdateGameCurrencyRequest, opts ...grpc.CallOption) (*UpdateGameCurrencyResp, error)
-}
-
-type gameCurrencyServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewGameCurrencyServiceClient(cc grpc.ClientConnInterface) GameCurrencyServiceClient {
-	return &gameCurrencyServiceClient{cc}
-}
-
-func (c *gameCurrencyServiceClient) GetGameCurrencyList(ctx context.Context, in *GetGameCurrencyListRequest, opts ...grpc.CallOption) (*GetGameCurrencyListResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetGameCurrencyListResp)
-	err := c.cc.Invoke(ctx, GameCurrencyService_GetGameCurrencyList_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameCurrencyServiceClient) GetGameCurrency(ctx context.Context, in *GetGameCurrencyRequest, opts ...grpc.CallOption) (*GetGameCurrencyResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetGameCurrencyResp)
-	err := c.cc.Invoke(ctx, GameCurrencyService_GetGameCurrency_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameCurrencyServiceClient) UpdateGameCurrency(ctx context.Context, in *UpdateGameCurrencyRequest, opts ...grpc.CallOption) (*UpdateGameCurrencyResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateGameCurrencyResp)
-	err := c.cc.Invoke(ctx, GameCurrencyService_UpdateGameCurrency_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// GameCurrencyServiceServer is the server API for GameCurrencyService service.
-// All implementations must embed UnimplementedGameCurrencyServiceServer
-// for forward compatibility.
-//
-// GameCurrencyService - 游戏货币服务
-type GameCurrencyServiceServer interface {
-	// 获取游戏货币列表
-	GetGameCurrencyList(context.Context, *GetGameCurrencyListRequest) (*GetGameCurrencyListResp, error)
-	// 获取单个游戏货币
-	GetGameCurrency(context.Context, *GetGameCurrencyRequest) (*GetGameCurrencyResp, error)
-	// 更新游戏货币
-	UpdateGameCurrency(context.Context, *UpdateGameCurrencyRequest) (*UpdateGameCurrencyResp, error)
-	mustEmbedUnimplementedGameCurrencyServiceServer()
-}
-
-// UnimplementedGameCurrencyServiceServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedGameCurrencyServiceServer struct{}
-
-func (UnimplementedGameCurrencyServiceServer) GetGameCurrencyList(context.Context, *GetGameCurrencyListRequest) (*GetGameCurrencyListResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetGameCurrencyList not implemented")
-}
-func (UnimplementedGameCurrencyServiceServer) GetGameCurrency(context.Context, *GetGameCurrencyRequest) (*GetGameCurrencyResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetGameCurrency not implemented")
-}
-func (UnimplementedGameCurrencyServiceServer) UpdateGameCurrency(context.Context, *UpdateGameCurrencyRequest) (*UpdateGameCurrencyResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateGameCurrency not implemented")
-}
-func (UnimplementedGameCurrencyServiceServer) mustEmbedUnimplementedGameCurrencyServiceServer() {}
-func (UnimplementedGameCurrencyServiceServer) testEmbeddedByValue()                             {}
-
-// UnsafeGameCurrencyServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to GameCurrencyServiceServer will
-// result in compilation errors.
-type UnsafeGameCurrencyServiceServer interface {
-	mustEmbedUnimplementedGameCurrencyServiceServer()
-}
-
-func RegisterGameCurrencyServiceServer(s grpc.ServiceRegistrar, srv GameCurrencyServiceServer) {
-	// If the following call panics, it indicates UnimplementedGameCurrencyServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&GameCurrencyService_ServiceDesc, srv)
-}
-
-func _GameCurrencyService_GetGameCurrencyList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetGameCurrencyListRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameCurrencyServiceServer).GetGameCurrencyList(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameCurrencyService_GetGameCurrencyList_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameCurrencyServiceServer).GetGameCurrencyList(ctx, req.(*GetGameCurrencyListRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameCurrencyService_GetGameCurrency_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetGameCurrencyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameCurrencyServiceServer).GetGameCurrency(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameCurrencyService_GetGameCurrency_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameCurrencyServiceServer).GetGameCurrency(ctx, req.(*GetGameCurrencyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameCurrencyService_UpdateGameCurrency_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateGameCurrencyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameCurrencyServiceServer).UpdateGameCurrency(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameCurrencyService_UpdateGameCurrency_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameCurrencyServiceServer).UpdateGameCurrency(ctx, req.(*UpdateGameCurrencyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// GameCurrencyService_ServiceDesc is the grpc.ServiceDesc for GameCurrencyService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var GameCurrencyService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "platform_game.GameCurrencyService",
-	HandlerType: (*GameCurrencyServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetGameCurrencyList",
-			Handler:    _GameCurrencyService_GetGameCurrencyList_Handler,
-		},
-		{
-			MethodName: "GetGameCurrency",
-			Handler:    _GameCurrencyService_GetGameCurrency_Handler,
-		},
-		{
-			MethodName: "UpdateGameCurrency",
-			Handler:    _GameCurrencyService_UpdateGameCurrency_Handler,
+			MethodName: "PinTopGameChannel",
+			Handler:    _GameChannelService_PinTopGameChannel_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -1121,7 +1133,6 @@ var GameCurrencyService_ServiceDesc = grpc.ServiceDesc{
 const (
 	GameSyncCheckpointService_GetGameSyncCheckpoint_FullMethodName     = "/platform_game.GameSyncCheckpointService/GetGameSyncCheckpoint"
 	GameSyncCheckpointService_GetGameSyncCheckpointList_FullMethodName = "/platform_game.GameSyncCheckpointService/GetGameSyncCheckpointList"
-	GameSyncCheckpointService_GetI18NNameMap_FullMethodName            = "/platform_game.GameSyncCheckpointService/GetI18nNameMap"
 )
 
 // GameSyncCheckpointServiceClient is the client API for GameSyncCheckpointService service.
@@ -1134,8 +1145,6 @@ type GameSyncCheckpointServiceClient interface {
 	GetGameSyncCheckpoint(ctx context.Context, in *GetGameSyncCheckpointRequest, opts ...grpc.CallOption) (*GetGameSyncCheckpointResp, error)
 	// 获取同步检查点列表
 	GetGameSyncCheckpointList(ctx context.Context, in *GetGameSyncCheckpointListRequest, opts ...grpc.CallOption) (*GetGameSyncCheckpointListResp, error)
-	// 获取多语言映射文件name_map
-	GetI18NNameMap(ctx context.Context, in *GetI18NNameMapRequest, opts ...grpc.CallOption) (*GetI18NNameMapResp, error)
 }
 
 type gameSyncCheckpointServiceClient struct {
@@ -1166,16 +1175,6 @@ func (c *gameSyncCheckpointServiceClient) GetGameSyncCheckpointList(ctx context.
 	return out, nil
 }
 
-func (c *gameSyncCheckpointServiceClient) GetI18NNameMap(ctx context.Context, in *GetI18NNameMapRequest, opts ...grpc.CallOption) (*GetI18NNameMapResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetI18NNameMapResp)
-	err := c.cc.Invoke(ctx, GameSyncCheckpointService_GetI18NNameMap_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // GameSyncCheckpointServiceServer is the server API for GameSyncCheckpointService service.
 // All implementations must embed UnimplementedGameSyncCheckpointServiceServer
 // for forward compatibility.
@@ -1186,8 +1185,6 @@ type GameSyncCheckpointServiceServer interface {
 	GetGameSyncCheckpoint(context.Context, *GetGameSyncCheckpointRequest) (*GetGameSyncCheckpointResp, error)
 	// 获取同步检查点列表
 	GetGameSyncCheckpointList(context.Context, *GetGameSyncCheckpointListRequest) (*GetGameSyncCheckpointListResp, error)
-	// 获取多语言映射文件name_map
-	GetI18NNameMap(context.Context, *GetI18NNameMapRequest) (*GetI18NNameMapResp, error)
 	mustEmbedUnimplementedGameSyncCheckpointServiceServer()
 }
 
@@ -1203,9 +1200,6 @@ func (UnimplementedGameSyncCheckpointServiceServer) GetGameSyncCheckpoint(contex
 }
 func (UnimplementedGameSyncCheckpointServiceServer) GetGameSyncCheckpointList(context.Context, *GetGameSyncCheckpointListRequest) (*GetGameSyncCheckpointListResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetGameSyncCheckpointList not implemented")
-}
-func (UnimplementedGameSyncCheckpointServiceServer) GetI18NNameMap(context.Context, *GetI18NNameMapRequest) (*GetI18NNameMapResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetI18NNameMap not implemented")
 }
 func (UnimplementedGameSyncCheckpointServiceServer) mustEmbedUnimplementedGameSyncCheckpointServiceServer() {
 }
@@ -1265,24 +1259,6 @@ func _GameSyncCheckpointService_GetGameSyncCheckpointList_Handler(srv interface{
 	return interceptor(ctx, in, info, handler)
 }
 
-func _GameSyncCheckpointService_GetI18NNameMap_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetI18NNameMapRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameSyncCheckpointServiceServer).GetI18NNameMap(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameSyncCheckpointService_GetI18NNameMap_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameSyncCheckpointServiceServer).GetI18NNameMap(ctx, req.(*GetI18NNameMapRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // GameSyncCheckpointService_ServiceDesc is the grpc.ServiceDesc for GameSyncCheckpointService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1298,19 +1274,14 @@ var GameSyncCheckpointService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "GetGameSyncCheckpointList",
 			Handler:    _GameSyncCheckpointService_GetGameSyncCheckpointList_Handler,
 		},
-		{
-			MethodName: "GetI18nNameMap",
-			Handler:    _GameSyncCheckpointService_GetI18NNameMap_Handler,
-		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "platform_game.proto",
 }
 
 const (
-	SyncService_SyncPreview_FullMethodName  = "/platform_game.SyncService/SyncPreview"
-	SyncService_SyncRun_FullMethodName      = "/platform_game.SyncService/SyncRun"
-	SyncService_ExecuteV2Sql_FullMethodName = "/platform_game.SyncService/ExecuteV2Sql"
+	SyncService_SyncPreview_FullMethodName = "/platform_game.SyncService/SyncPreview"
+	SyncService_SyncRun_FullMethodName     = "/platform_game.SyncService/SyncRun"
 )
 
 // SyncServiceClient is the client API for SyncService service.
@@ -1323,8 +1294,6 @@ type SyncServiceClient interface {
 	SyncPreview(ctx context.Context, in *SyncPreviewRequest, opts ...grpc.CallOption) (*SyncPreviewResp, error)
 	// 同步执行（执行同步操作）
 	SyncRun(ctx context.Context, in *SyncRunRequest, opts ...grpc.CallOption) (*SyncRunResp, error)
-	// 执行 v2sql 下的 SQL 初始化脚本（供运维/初始化使用）
-	ExecuteV2Sql(ctx context.Context, in *ExecuteV2SqlRequest, opts ...grpc.CallOption) (*ExecuteV2SqlResp, error)
 }
 
 type syncServiceClient struct {
@@ -1355,16 +1324,6 @@ func (c *syncServiceClient) SyncRun(ctx context.Context, in *SyncRunRequest, opt
 	return out, nil
 }
 
-func (c *syncServiceClient) ExecuteV2Sql(ctx context.Context, in *ExecuteV2SqlRequest, opts ...grpc.CallOption) (*ExecuteV2SqlResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExecuteV2SqlResp)
-	err := c.cc.Invoke(ctx, SyncService_ExecuteV2Sql_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // SyncServiceServer is the server API for SyncService service.
 // All implementations must embed UnimplementedSyncServiceServer
 // for forward compatibility.
@@ -1375,8 +1334,6 @@ type SyncServiceServer interface {
 	SyncPreview(context.Context, *SyncPreviewRequest) (*SyncPreviewResp, error)
 	// 同步执行（执行同步操作）
 	SyncRun(context.Context, *SyncRunRequest) (*SyncRunResp, error)
-	// 执行 v2sql 下的 SQL 初始化脚本（供运维/初始化使用）
-	ExecuteV2Sql(context.Context, *ExecuteV2SqlRequest) (*ExecuteV2SqlResp, error)
 	mustEmbedUnimplementedSyncServiceServer()
 }
 
@@ -1392,9 +1349,6 @@ func (UnimplementedSyncServiceServer) SyncPreview(context.Context, *SyncPreviewR
 }
 func (UnimplementedSyncServiceServer) SyncRun(context.Context, *SyncRunRequest) (*SyncRunResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncRun not implemented")
-}
-func (UnimplementedSyncServiceServer) ExecuteV2Sql(context.Context, *ExecuteV2SqlRequest) (*ExecuteV2SqlResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExecuteV2Sql not implemented")
 }
 func (UnimplementedSyncServiceServer) mustEmbedUnimplementedSyncServiceServer() {}
 func (UnimplementedSyncServiceServer) testEmbeddedByValue()                     {}
@@ -1453,24 +1407,6 @@ func _SyncService_SyncRun_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SyncService_ExecuteV2Sql_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExecuteV2SqlRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SyncServiceServer).ExecuteV2Sql(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SyncService_ExecuteV2Sql_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SyncServiceServer).ExecuteV2Sql(ctx, req.(*ExecuteV2SqlRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // SyncService_ServiceDesc is the grpc.ServiceDesc for SyncService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1486,758 +1422,19 @@ var SyncService_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "SyncRun",
 			Handler:    _SyncService_SyncRun_Handler,
 		},
-		{
-			MethodName: "ExecuteV2Sql",
-			Handler:    _SyncService_ExecuteV2Sql_Handler,
-		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "platform_game.proto",
 }
 
 const (
-	OperatorGameCategoryService_GetOperatorGameCategoryList_FullMethodName           = "/platform_game.OperatorGameCategoryService/GetOperatorGameCategoryList"
-	OperatorGameCategoryService_BatchUpdateOperatorGameCategoryStatus_FullMethodName = "/platform_game.OperatorGameCategoryService/BatchUpdateOperatorGameCategoryStatus"
-	OperatorGameCategoryService_SaveOperatorGameCategoryAllocation_FullMethodName    = "/platform_game.OperatorGameCategoryService/SaveOperatorGameCategoryAllocation"
-)
-
-// OperatorGameCategoryServiceClient is the client API for OperatorGameCategoryService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type OperatorGameCategoryServiceClient interface {
-	// 获取分站游戏分类列表
-	GetOperatorGameCategoryList(ctx context.Context, in *GetOperatorGameCategoryListRequest, opts ...grpc.CallOption) (*GetOperatorGameCategoryListResp, error)
-	// 批量修改分站游戏分类状态
-	BatchUpdateOperatorGameCategoryStatus(ctx context.Context, in *BatchUpdateOperatorGameCategoryStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameCategoryStatusResp, error)
-	// 保存分站游戏分类分配
-	SaveOperatorGameCategoryAllocation(ctx context.Context, in *SaveOperatorGameCategoryAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameCategoryAllocationResp, error)
-}
-
-type operatorGameCategoryServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewOperatorGameCategoryServiceClient(cc grpc.ClientConnInterface) OperatorGameCategoryServiceClient {
-	return &operatorGameCategoryServiceClient{cc}
-}
-
-func (c *operatorGameCategoryServiceClient) GetOperatorGameCategoryList(ctx context.Context, in *GetOperatorGameCategoryListRequest, opts ...grpc.CallOption) (*GetOperatorGameCategoryListResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetOperatorGameCategoryListResp)
-	err := c.cc.Invoke(ctx, OperatorGameCategoryService_GetOperatorGameCategoryList_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameCategoryServiceClient) BatchUpdateOperatorGameCategoryStatus(ctx context.Context, in *BatchUpdateOperatorGameCategoryStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameCategoryStatusResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchUpdateOperatorGameCategoryStatusResp)
-	err := c.cc.Invoke(ctx, OperatorGameCategoryService_BatchUpdateOperatorGameCategoryStatus_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameCategoryServiceClient) SaveOperatorGameCategoryAllocation(ctx context.Context, in *SaveOperatorGameCategoryAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameCategoryAllocationResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SaveOperatorGameCategoryAllocationResp)
-	err := c.cc.Invoke(ctx, OperatorGameCategoryService_SaveOperatorGameCategoryAllocation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// OperatorGameCategoryServiceServer is the server API for OperatorGameCategoryService service.
-// All implementations must embed UnimplementedOperatorGameCategoryServiceServer
-// for forward compatibility.
-type OperatorGameCategoryServiceServer interface {
-	// 获取分站游戏分类列表
-	GetOperatorGameCategoryList(context.Context, *GetOperatorGameCategoryListRequest) (*GetOperatorGameCategoryListResp, error)
-	// 批量修改分站游戏分类状态
-	BatchUpdateOperatorGameCategoryStatus(context.Context, *BatchUpdateOperatorGameCategoryStatusRequest) (*BatchUpdateOperatorGameCategoryStatusResp, error)
-	// 保存分站游戏分类分配
-	SaveOperatorGameCategoryAllocation(context.Context, *SaveOperatorGameCategoryAllocationRequest) (*SaveOperatorGameCategoryAllocationResp, error)
-	mustEmbedUnimplementedOperatorGameCategoryServiceServer()
-}
-
-// UnimplementedOperatorGameCategoryServiceServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedOperatorGameCategoryServiceServer struct{}
-
-func (UnimplementedOperatorGameCategoryServiceServer) GetOperatorGameCategoryList(context.Context, *GetOperatorGameCategoryListRequest) (*GetOperatorGameCategoryListResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOperatorGameCategoryList not implemented")
-}
-func (UnimplementedOperatorGameCategoryServiceServer) BatchUpdateOperatorGameCategoryStatus(context.Context, *BatchUpdateOperatorGameCategoryStatusRequest) (*BatchUpdateOperatorGameCategoryStatusResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchUpdateOperatorGameCategoryStatus not implemented")
-}
-func (UnimplementedOperatorGameCategoryServiceServer) SaveOperatorGameCategoryAllocation(context.Context, *SaveOperatorGameCategoryAllocationRequest) (*SaveOperatorGameCategoryAllocationResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method SaveOperatorGameCategoryAllocation not implemented")
-}
-func (UnimplementedOperatorGameCategoryServiceServer) mustEmbedUnimplementedOperatorGameCategoryServiceServer() {
-}
-func (UnimplementedOperatorGameCategoryServiceServer) testEmbeddedByValue() {}
-
-// UnsafeOperatorGameCategoryServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to OperatorGameCategoryServiceServer will
-// result in compilation errors.
-type UnsafeOperatorGameCategoryServiceServer interface {
-	mustEmbedUnimplementedOperatorGameCategoryServiceServer()
-}
-
-func RegisterOperatorGameCategoryServiceServer(s grpc.ServiceRegistrar, srv OperatorGameCategoryServiceServer) {
-	// If the following call panics, it indicates UnimplementedOperatorGameCategoryServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&OperatorGameCategoryService_ServiceDesc, srv)
-}
-
-func _OperatorGameCategoryService_GetOperatorGameCategoryList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetOperatorGameCategoryListRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameCategoryServiceServer).GetOperatorGameCategoryList(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameCategoryService_GetOperatorGameCategoryList_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameCategoryServiceServer).GetOperatorGameCategoryList(ctx, req.(*GetOperatorGameCategoryListRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameCategoryService_BatchUpdateOperatorGameCategoryStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchUpdateOperatorGameCategoryStatusRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameCategoryServiceServer).BatchUpdateOperatorGameCategoryStatus(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameCategoryService_BatchUpdateOperatorGameCategoryStatus_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameCategoryServiceServer).BatchUpdateOperatorGameCategoryStatus(ctx, req.(*BatchUpdateOperatorGameCategoryStatusRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameCategoryService_SaveOperatorGameCategoryAllocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SaveOperatorGameCategoryAllocationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameCategoryServiceServer).SaveOperatorGameCategoryAllocation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameCategoryService_SaveOperatorGameCategoryAllocation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameCategoryServiceServer).SaveOperatorGameCategoryAllocation(ctx, req.(*SaveOperatorGameCategoryAllocationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// OperatorGameCategoryService_ServiceDesc is the grpc.ServiceDesc for OperatorGameCategoryService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var OperatorGameCategoryService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "platform_game.OperatorGameCategoryService",
-	HandlerType: (*OperatorGameCategoryServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "GetOperatorGameCategoryList",
-			Handler:    _OperatorGameCategoryService_GetOperatorGameCategoryList_Handler,
-		},
-		{
-			MethodName: "BatchUpdateOperatorGameCategoryStatus",
-			Handler:    _OperatorGameCategoryService_BatchUpdateOperatorGameCategoryStatus_Handler,
-		},
-		{
-			MethodName: "SaveOperatorGameCategoryAllocation",
-			Handler:    _OperatorGameCategoryService_SaveOperatorGameCategoryAllocation_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "platform_game.proto",
-}
-
-const (
-	OperatorGameChannelService_GetOperatorGameChannelList_FullMethodName           = "/platform_game.OperatorGameChannelService/GetOperatorGameChannelList"
-	OperatorGameChannelService_BatchUpdateOperatorGameChannelStatus_FullMethodName = "/platform_game.OperatorGameChannelService/BatchUpdateOperatorGameChannelStatus"
-	OperatorGameChannelService_SaveOperatorGameChannelAllocation_FullMethodName    = "/platform_game.OperatorGameChannelService/SaveOperatorGameChannelAllocation"
-)
-
-// OperatorGameChannelServiceClient is the client API for OperatorGameChannelService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type OperatorGameChannelServiceClient interface {
-	// 获取分站游戏渠道列表
-	GetOperatorGameChannelList(ctx context.Context, in *GetOperatorGameChannelListRequest, opts ...grpc.CallOption) (*GetOperatorGameChannelListResp, error)
-	// 批量修改分站游戏渠道状态
-	BatchUpdateOperatorGameChannelStatus(ctx context.Context, in *BatchUpdateOperatorGameChannelStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameChannelStatusResp, error)
-	// 保存分站游戏渠道分配
-	SaveOperatorGameChannelAllocation(ctx context.Context, in *SaveOperatorGameChannelAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameChannelAllocationResp, error)
-}
-
-type operatorGameChannelServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewOperatorGameChannelServiceClient(cc grpc.ClientConnInterface) OperatorGameChannelServiceClient {
-	return &operatorGameChannelServiceClient{cc}
-}
-
-func (c *operatorGameChannelServiceClient) GetOperatorGameChannelList(ctx context.Context, in *GetOperatorGameChannelListRequest, opts ...grpc.CallOption) (*GetOperatorGameChannelListResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetOperatorGameChannelListResp)
-	err := c.cc.Invoke(ctx, OperatorGameChannelService_GetOperatorGameChannelList_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameChannelServiceClient) BatchUpdateOperatorGameChannelStatus(ctx context.Context, in *BatchUpdateOperatorGameChannelStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameChannelStatusResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchUpdateOperatorGameChannelStatusResp)
-	err := c.cc.Invoke(ctx, OperatorGameChannelService_BatchUpdateOperatorGameChannelStatus_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameChannelServiceClient) SaveOperatorGameChannelAllocation(ctx context.Context, in *SaveOperatorGameChannelAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameChannelAllocationResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SaveOperatorGameChannelAllocationResp)
-	err := c.cc.Invoke(ctx, OperatorGameChannelService_SaveOperatorGameChannelAllocation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// OperatorGameChannelServiceServer is the server API for OperatorGameChannelService service.
-// All implementations must embed UnimplementedOperatorGameChannelServiceServer
-// for forward compatibility.
-type OperatorGameChannelServiceServer interface {
-	// 获取分站游戏渠道列表
-	GetOperatorGameChannelList(context.Context, *GetOperatorGameChannelListRequest) (*GetOperatorGameChannelListResp, error)
-	// 批量修改分站游戏渠道状态
-	BatchUpdateOperatorGameChannelStatus(context.Context, *BatchUpdateOperatorGameChannelStatusRequest) (*BatchUpdateOperatorGameChannelStatusResp, error)
-	// 保存分站游戏渠道分配
-	SaveOperatorGameChannelAllocation(context.Context, *SaveOperatorGameChannelAllocationRequest) (*SaveOperatorGameChannelAllocationResp, error)
-	mustEmbedUnimplementedOperatorGameChannelServiceServer()
-}
-
-// UnimplementedOperatorGameChannelServiceServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedOperatorGameChannelServiceServer struct{}
-
-func (UnimplementedOperatorGameChannelServiceServer) GetOperatorGameChannelList(context.Context, *GetOperatorGameChannelListRequest) (*GetOperatorGameChannelListResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOperatorGameChannelList not implemented")
-}
-func (UnimplementedOperatorGameChannelServiceServer) BatchUpdateOperatorGameChannelStatus(context.Context, *BatchUpdateOperatorGameChannelStatusRequest) (*BatchUpdateOperatorGameChannelStatusResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchUpdateOperatorGameChannelStatus not implemented")
-}
-func (UnimplementedOperatorGameChannelServiceServer) SaveOperatorGameChannelAllocation(context.Context, *SaveOperatorGameChannelAllocationRequest) (*SaveOperatorGameChannelAllocationResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method SaveOperatorGameChannelAllocation not implemented")
-}
-func (UnimplementedOperatorGameChannelServiceServer) mustEmbedUnimplementedOperatorGameChannelServiceServer() {
-}
-func (UnimplementedOperatorGameChannelServiceServer) testEmbeddedByValue() {}
-
-// UnsafeOperatorGameChannelServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to OperatorGameChannelServiceServer will
-// result in compilation errors.
-type UnsafeOperatorGameChannelServiceServer interface {
-	mustEmbedUnimplementedOperatorGameChannelServiceServer()
-}
-
-func RegisterOperatorGameChannelServiceServer(s grpc.ServiceRegistrar, srv OperatorGameChannelServiceServer) {
-	// If the following call panics, it indicates UnimplementedOperatorGameChannelServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&OperatorGameChannelService_ServiceDesc, srv)
-}
-
-func _OperatorGameChannelService_GetOperatorGameChannelList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetOperatorGameChannelListRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameChannelServiceServer).GetOperatorGameChannelList(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameChannelService_GetOperatorGameChannelList_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameChannelServiceServer).GetOperatorGameChannelList(ctx, req.(*GetOperatorGameChannelListRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameChannelService_BatchUpdateOperatorGameChannelStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchUpdateOperatorGameChannelStatusRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameChannelServiceServer).BatchUpdateOperatorGameChannelStatus(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameChannelService_BatchUpdateOperatorGameChannelStatus_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameChannelServiceServer).BatchUpdateOperatorGameChannelStatus(ctx, req.(*BatchUpdateOperatorGameChannelStatusRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameChannelService_SaveOperatorGameChannelAllocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SaveOperatorGameChannelAllocationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameChannelServiceServer).SaveOperatorGameChannelAllocation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameChannelService_SaveOperatorGameChannelAllocation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameChannelServiceServer).SaveOperatorGameChannelAllocation(ctx, req.(*SaveOperatorGameChannelAllocationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// OperatorGameChannelService_ServiceDesc is the grpc.ServiceDesc for OperatorGameChannelService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var OperatorGameChannelService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "platform_game.OperatorGameChannelService",
-	HandlerType: (*OperatorGameChannelServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "GetOperatorGameChannelList",
-			Handler:    _OperatorGameChannelService_GetOperatorGameChannelList_Handler,
-		},
-		{
-			MethodName: "BatchUpdateOperatorGameChannelStatus",
-			Handler:    _OperatorGameChannelService_BatchUpdateOperatorGameChannelStatus_Handler,
-		},
-		{
-			MethodName: "SaveOperatorGameChannelAllocation",
-			Handler:    _OperatorGameChannelService_SaveOperatorGameChannelAllocation_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "platform_game.proto",
-}
-
-const (
-	OperatorGameProviderService_GetOperatorGameProviderList_FullMethodName           = "/platform_game.OperatorGameProviderService/GetOperatorGameProviderList"
-	OperatorGameProviderService_BatchUpdateOperatorGameProviderStatus_FullMethodName = "/platform_game.OperatorGameProviderService/BatchUpdateOperatorGameProviderStatus"
-	OperatorGameProviderService_SaveOperatorGameProviderAllocation_FullMethodName    = "/platform_game.OperatorGameProviderService/SaveOperatorGameProviderAllocation"
-)
-
-// OperatorGameProviderServiceClient is the client API for OperatorGameProviderService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type OperatorGameProviderServiceClient interface {
-	// 获取分站游戏提供商列表
-	GetOperatorGameProviderList(ctx context.Context, in *GetOperatorGameProviderListRequest, opts ...grpc.CallOption) (*GetOperatorGameProviderListResp, error)
-	// 批量修改分站游戏提供商状态
-	BatchUpdateOperatorGameProviderStatus(ctx context.Context, in *BatchUpdateOperatorGameProviderStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameProviderStatusResp, error)
-	// 保存分站游戏提供商分配
-	SaveOperatorGameProviderAllocation(ctx context.Context, in *SaveOperatorGameProviderAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameProviderAllocationResp, error)
-}
-
-type operatorGameProviderServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewOperatorGameProviderServiceClient(cc grpc.ClientConnInterface) OperatorGameProviderServiceClient {
-	return &operatorGameProviderServiceClient{cc}
-}
-
-func (c *operatorGameProviderServiceClient) GetOperatorGameProviderList(ctx context.Context, in *GetOperatorGameProviderListRequest, opts ...grpc.CallOption) (*GetOperatorGameProviderListResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetOperatorGameProviderListResp)
-	err := c.cc.Invoke(ctx, OperatorGameProviderService_GetOperatorGameProviderList_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameProviderServiceClient) BatchUpdateOperatorGameProviderStatus(ctx context.Context, in *BatchUpdateOperatorGameProviderStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameProviderStatusResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchUpdateOperatorGameProviderStatusResp)
-	err := c.cc.Invoke(ctx, OperatorGameProviderService_BatchUpdateOperatorGameProviderStatus_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameProviderServiceClient) SaveOperatorGameProviderAllocation(ctx context.Context, in *SaveOperatorGameProviderAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameProviderAllocationResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SaveOperatorGameProviderAllocationResp)
-	err := c.cc.Invoke(ctx, OperatorGameProviderService_SaveOperatorGameProviderAllocation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// OperatorGameProviderServiceServer is the server API for OperatorGameProviderService service.
-// All implementations must embed UnimplementedOperatorGameProviderServiceServer
-// for forward compatibility.
-type OperatorGameProviderServiceServer interface {
-	// 获取分站游戏提供商列表
-	GetOperatorGameProviderList(context.Context, *GetOperatorGameProviderListRequest) (*GetOperatorGameProviderListResp, error)
-	// 批量修改分站游戏提供商状态
-	BatchUpdateOperatorGameProviderStatus(context.Context, *BatchUpdateOperatorGameProviderStatusRequest) (*BatchUpdateOperatorGameProviderStatusResp, error)
-	// 保存分站游戏提供商分配
-	SaveOperatorGameProviderAllocation(context.Context, *SaveOperatorGameProviderAllocationRequest) (*SaveOperatorGameProviderAllocationResp, error)
-	mustEmbedUnimplementedOperatorGameProviderServiceServer()
-}
-
-// UnimplementedOperatorGameProviderServiceServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedOperatorGameProviderServiceServer struct{}
-
-func (UnimplementedOperatorGameProviderServiceServer) GetOperatorGameProviderList(context.Context, *GetOperatorGameProviderListRequest) (*GetOperatorGameProviderListResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOperatorGameProviderList not implemented")
-}
-func (UnimplementedOperatorGameProviderServiceServer) BatchUpdateOperatorGameProviderStatus(context.Context, *BatchUpdateOperatorGameProviderStatusRequest) (*BatchUpdateOperatorGameProviderStatusResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchUpdateOperatorGameProviderStatus not implemented")
-}
-func (UnimplementedOperatorGameProviderServiceServer) SaveOperatorGameProviderAllocation(context.Context, *SaveOperatorGameProviderAllocationRequest) (*SaveOperatorGameProviderAllocationResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method SaveOperatorGameProviderAllocation not implemented")
-}
-func (UnimplementedOperatorGameProviderServiceServer) mustEmbedUnimplementedOperatorGameProviderServiceServer() {
-}
-func (UnimplementedOperatorGameProviderServiceServer) testEmbeddedByValue() {}
-
-// UnsafeOperatorGameProviderServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to OperatorGameProviderServiceServer will
-// result in compilation errors.
-type UnsafeOperatorGameProviderServiceServer interface {
-	mustEmbedUnimplementedOperatorGameProviderServiceServer()
-}
-
-func RegisterOperatorGameProviderServiceServer(s grpc.ServiceRegistrar, srv OperatorGameProviderServiceServer) {
-	// If the following call panics, it indicates UnimplementedOperatorGameProviderServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&OperatorGameProviderService_ServiceDesc, srv)
-}
-
-func _OperatorGameProviderService_GetOperatorGameProviderList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetOperatorGameProviderListRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameProviderServiceServer).GetOperatorGameProviderList(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameProviderService_GetOperatorGameProviderList_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameProviderServiceServer).GetOperatorGameProviderList(ctx, req.(*GetOperatorGameProviderListRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameProviderService_BatchUpdateOperatorGameProviderStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchUpdateOperatorGameProviderStatusRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameProviderServiceServer).BatchUpdateOperatorGameProviderStatus(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameProviderService_BatchUpdateOperatorGameProviderStatus_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameProviderServiceServer).BatchUpdateOperatorGameProviderStatus(ctx, req.(*BatchUpdateOperatorGameProviderStatusRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameProviderService_SaveOperatorGameProviderAllocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SaveOperatorGameProviderAllocationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameProviderServiceServer).SaveOperatorGameProviderAllocation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameProviderService_SaveOperatorGameProviderAllocation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameProviderServiceServer).SaveOperatorGameProviderAllocation(ctx, req.(*SaveOperatorGameProviderAllocationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// OperatorGameProviderService_ServiceDesc is the grpc.ServiceDesc for OperatorGameProviderService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var OperatorGameProviderService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "platform_game.OperatorGameProviderService",
-	HandlerType: (*OperatorGameProviderServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "GetOperatorGameProviderList",
-			Handler:    _OperatorGameProviderService_GetOperatorGameProviderList_Handler,
-		},
-		{
-			MethodName: "BatchUpdateOperatorGameProviderStatus",
-			Handler:    _OperatorGameProviderService_BatchUpdateOperatorGameProviderStatus_Handler,
-		},
-		{
-			MethodName: "SaveOperatorGameProviderAllocation",
-			Handler:    _OperatorGameProviderService_SaveOperatorGameProviderAllocation_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "platform_game.proto",
-}
-
-const (
-	OperatorGameService_GetOperatorGameList_FullMethodName           = "/platform_game.OperatorGameService/GetOperatorGameList"
-	OperatorGameService_BatchUpdateOperatorGameStatus_FullMethodName = "/platform_game.OperatorGameService/BatchUpdateOperatorGameStatus"
-	OperatorGameService_SaveOperatorGameAllocation_FullMethodName    = "/platform_game.OperatorGameService/SaveOperatorGameAllocation"
-)
-
-// OperatorGameServiceClient is the client API for OperatorGameService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type OperatorGameServiceClient interface {
-	// 获取分站游戏列表
-	GetOperatorGameList(ctx context.Context, in *GetOperatorGameListRequest, opts ...grpc.CallOption) (*GetOperatorGameListResp, error)
-	// 批量修改分站游戏状态
-	BatchUpdateOperatorGameStatus(ctx context.Context, in *BatchUpdateOperatorGameStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameStatusResp, error)
-	// 保存分站游戏分配
-	SaveOperatorGameAllocation(ctx context.Context, in *SaveOperatorGameAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameAllocationResp, error)
-}
-
-type operatorGameServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewOperatorGameServiceClient(cc grpc.ClientConnInterface) OperatorGameServiceClient {
-	return &operatorGameServiceClient{cc}
-}
-
-func (c *operatorGameServiceClient) GetOperatorGameList(ctx context.Context, in *GetOperatorGameListRequest, opts ...grpc.CallOption) (*GetOperatorGameListResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetOperatorGameListResp)
-	err := c.cc.Invoke(ctx, OperatorGameService_GetOperatorGameList_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameServiceClient) BatchUpdateOperatorGameStatus(ctx context.Context, in *BatchUpdateOperatorGameStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorGameStatusResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BatchUpdateOperatorGameStatusResp)
-	err := c.cc.Invoke(ctx, OperatorGameService_BatchUpdateOperatorGameStatus_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *operatorGameServiceClient) SaveOperatorGameAllocation(ctx context.Context, in *SaveOperatorGameAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorGameAllocationResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SaveOperatorGameAllocationResp)
-	err := c.cc.Invoke(ctx, OperatorGameService_SaveOperatorGameAllocation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// OperatorGameServiceServer is the server API for OperatorGameService service.
-// All implementations must embed UnimplementedOperatorGameServiceServer
-// for forward compatibility.
-type OperatorGameServiceServer interface {
-	// 获取分站游戏列表
-	GetOperatorGameList(context.Context, *GetOperatorGameListRequest) (*GetOperatorGameListResp, error)
-	// 批量修改分站游戏状态
-	BatchUpdateOperatorGameStatus(context.Context, *BatchUpdateOperatorGameStatusRequest) (*BatchUpdateOperatorGameStatusResp, error)
-	// 保存分站游戏分配
-	SaveOperatorGameAllocation(context.Context, *SaveOperatorGameAllocationRequest) (*SaveOperatorGameAllocationResp, error)
-	mustEmbedUnimplementedOperatorGameServiceServer()
-}
-
-// UnimplementedOperatorGameServiceServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedOperatorGameServiceServer struct{}
-
-func (UnimplementedOperatorGameServiceServer) GetOperatorGameList(context.Context, *GetOperatorGameListRequest) (*GetOperatorGameListResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOperatorGameList not implemented")
-}
-func (UnimplementedOperatorGameServiceServer) BatchUpdateOperatorGameStatus(context.Context, *BatchUpdateOperatorGameStatusRequest) (*BatchUpdateOperatorGameStatusResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchUpdateOperatorGameStatus not implemented")
-}
-func (UnimplementedOperatorGameServiceServer) SaveOperatorGameAllocation(context.Context, *SaveOperatorGameAllocationRequest) (*SaveOperatorGameAllocationResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method SaveOperatorGameAllocation not implemented")
-}
-func (UnimplementedOperatorGameServiceServer) mustEmbedUnimplementedOperatorGameServiceServer() {}
-func (UnimplementedOperatorGameServiceServer) testEmbeddedByValue()                             {}
-
-// UnsafeOperatorGameServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to OperatorGameServiceServer will
-// result in compilation errors.
-type UnsafeOperatorGameServiceServer interface {
-	mustEmbedUnimplementedOperatorGameServiceServer()
-}
-
-func RegisterOperatorGameServiceServer(s grpc.ServiceRegistrar, srv OperatorGameServiceServer) {
-	// If the following call panics, it indicates UnimplementedOperatorGameServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&OperatorGameService_ServiceDesc, srv)
-}
-
-func _OperatorGameService_GetOperatorGameList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetOperatorGameListRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameServiceServer).GetOperatorGameList(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameService_GetOperatorGameList_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameServiceServer).GetOperatorGameList(ctx, req.(*GetOperatorGameListRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameService_BatchUpdateOperatorGameStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BatchUpdateOperatorGameStatusRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameServiceServer).BatchUpdateOperatorGameStatus(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameService_BatchUpdateOperatorGameStatus_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameServiceServer).BatchUpdateOperatorGameStatus(ctx, req.(*BatchUpdateOperatorGameStatusRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OperatorGameService_SaveOperatorGameAllocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SaveOperatorGameAllocationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorGameServiceServer).SaveOperatorGameAllocation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorGameService_SaveOperatorGameAllocation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorGameServiceServer).SaveOperatorGameAllocation(ctx, req.(*SaveOperatorGameAllocationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// OperatorGameService_ServiceDesc is the grpc.ServiceDesc for OperatorGameService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var OperatorGameService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "platform_game.OperatorGameService",
-	HandlerType: (*OperatorGameServiceServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "GetOperatorGameList",
-			Handler:    _OperatorGameService_GetOperatorGameList_Handler,
-		},
-		{
-			MethodName: "BatchUpdateOperatorGameStatus",
-			Handler:    _OperatorGameService_BatchUpdateOperatorGameStatus_Handler,
-		},
-		{
-			MethodName: "SaveOperatorGameAllocation",
-			Handler:    _OperatorGameService_SaveOperatorGameAllocation_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "platform_game.proto",
-}
-
-const (
-	OperatorGameAllocationService_GetOperatorGameAllocationList_FullMethodName = "/platform_game.OperatorGameAllocationService/GetOperatorGameAllocationList"
-	OperatorGameAllocationService_PublishOperatorGameAllocation_FullMethodName = "/platform_game.OperatorGameAllocationService/PublishOperatorGameAllocation"
-	OperatorGameAllocationService_DeleteOperatorGame_FullMethodName            = "/platform_game.OperatorGameAllocationService/DeleteOperatorGame"
+	OperatorGameAllocationService_GetOperatorGameAllocationList_FullMethodName               = "/platform_game.OperatorGameAllocationService/GetOperatorGameAllocationList"
+	OperatorGameAllocationService_PublishOperatorGameAllocation_FullMethodName               = "/platform_game.OperatorGameAllocationService/PublishOperatorGameAllocation"
+	OperatorGameAllocationService_DeleteOperatorGame_FullMethodName                          = "/platform_game.OperatorGameAllocationService/DeleteOperatorGame"
+	OperatorGameAllocationService_GetOperatorResourceAllocationList_FullMethodName           = "/platform_game.OperatorGameAllocationService/GetOperatorResourceAllocationList"
+	OperatorGameAllocationService_BatchUpdateOperatorResourceAllocationStatus_FullMethodName = "/platform_game.OperatorGameAllocationService/BatchUpdateOperatorResourceAllocationStatus"
+	OperatorGameAllocationService_SaveOperatorResourceAllocation_FullMethodName              = "/platform_game.OperatorGameAllocationService/SaveOperatorResourceAllocation"
+	OperatorGameAllocationService_InitializeGameResourceAllocation_FullMethodName            = "/platform_game.OperatorGameAllocationService/InitializeGameResourceAllocation"
 )
 
 // OperatorGameAllocationServiceClient is the client API for OperatorGameAllocationService service.
@@ -2250,6 +1447,14 @@ type OperatorGameAllocationServiceClient interface {
 	PublishOperatorGameAllocation(ctx context.Context, in *PublishOperatorGameAllocationRequest, opts ...grpc.CallOption) (*PublishOperatorGameAllocationResponse, error)
 	// 根据opcode删除分站游戏分配
 	DeleteOperatorGame(ctx context.Context, in *DeleteOperatorGameRequest, opts ...grpc.CallOption) (*DeleteOperatorGameResp, error)
+	// 获取分站资源分配列表（通用，支持所有资源类型）
+	GetOperatorResourceAllocationList(ctx context.Context, in *GetOperatorResourceListRequest, opts ...grpc.CallOption) (*GetOperatorResourceListResp, error)
+	// 批量修改分站资源分配状态（通用，支持所有资源类型）
+	BatchUpdateOperatorResourceAllocationStatus(ctx context.Context, in *BatchUpdateOperatorResourceStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorResourceStatusResp, error)
+	// 保存分站资源分配（通用，支持所有资源类型）
+	SaveOperatorResourceAllocation(ctx context.Context, in *SaveOperatorResourceAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorResourceAllocationResp, error)
+	// 初始化分站游戏资源分配（查出所有游戏及其关联资源）
+	InitializeGameResourceAllocation(ctx context.Context, in *InitializeGameResourceAllocationRequest, opts ...grpc.CallOption) (*InitializeGameResourceAllocationResp, error)
 }
 
 type operatorGameAllocationServiceClient struct {
@@ -2290,6 +1495,46 @@ func (c *operatorGameAllocationServiceClient) DeleteOperatorGame(ctx context.Con
 	return out, nil
 }
 
+func (c *operatorGameAllocationServiceClient) GetOperatorResourceAllocationList(ctx context.Context, in *GetOperatorResourceListRequest, opts ...grpc.CallOption) (*GetOperatorResourceListResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOperatorResourceListResp)
+	err := c.cc.Invoke(ctx, OperatorGameAllocationService_GetOperatorResourceAllocationList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *operatorGameAllocationServiceClient) BatchUpdateOperatorResourceAllocationStatus(ctx context.Context, in *BatchUpdateOperatorResourceStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorResourceStatusResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchUpdateOperatorResourceStatusResp)
+	err := c.cc.Invoke(ctx, OperatorGameAllocationService_BatchUpdateOperatorResourceAllocationStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *operatorGameAllocationServiceClient) SaveOperatorResourceAllocation(ctx context.Context, in *SaveOperatorResourceAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorResourceAllocationResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveOperatorResourceAllocationResp)
+	err := c.cc.Invoke(ctx, OperatorGameAllocationService_SaveOperatorResourceAllocation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *operatorGameAllocationServiceClient) InitializeGameResourceAllocation(ctx context.Context, in *InitializeGameResourceAllocationRequest, opts ...grpc.CallOption) (*InitializeGameResourceAllocationResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InitializeGameResourceAllocationResp)
+	err := c.cc.Invoke(ctx, OperatorGameAllocationService_InitializeGameResourceAllocation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OperatorGameAllocationServiceServer is the server API for OperatorGameAllocationService service.
 // All implementations must embed UnimplementedOperatorGameAllocationServiceServer
 // for forward compatibility.
@@ -2300,6 +1545,14 @@ type OperatorGameAllocationServiceServer interface {
 	PublishOperatorGameAllocation(context.Context, *PublishOperatorGameAllocationRequest) (*PublishOperatorGameAllocationResponse, error)
 	// 根据opcode删除分站游戏分配
 	DeleteOperatorGame(context.Context, *DeleteOperatorGameRequest) (*DeleteOperatorGameResp, error)
+	// 获取分站资源分配列表（通用，支持所有资源类型）
+	GetOperatorResourceAllocationList(context.Context, *GetOperatorResourceListRequest) (*GetOperatorResourceListResp, error)
+	// 批量修改分站资源分配状态（通用，支持所有资源类型）
+	BatchUpdateOperatorResourceAllocationStatus(context.Context, *BatchUpdateOperatorResourceStatusRequest) (*BatchUpdateOperatorResourceStatusResp, error)
+	// 保存分站资源分配（通用，支持所有资源类型）
+	SaveOperatorResourceAllocation(context.Context, *SaveOperatorResourceAllocationRequest) (*SaveOperatorResourceAllocationResp, error)
+	// 初始化分站游戏资源分配（查出所有游戏及其关联资源）
+	InitializeGameResourceAllocation(context.Context, *InitializeGameResourceAllocationRequest) (*InitializeGameResourceAllocationResp, error)
 	mustEmbedUnimplementedOperatorGameAllocationServiceServer()
 }
 
@@ -2318,6 +1571,18 @@ func (UnimplementedOperatorGameAllocationServiceServer) PublishOperatorGameAlloc
 }
 func (UnimplementedOperatorGameAllocationServiceServer) DeleteOperatorGame(context.Context, *DeleteOperatorGameRequest) (*DeleteOperatorGameResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteOperatorGame not implemented")
+}
+func (UnimplementedOperatorGameAllocationServiceServer) GetOperatorResourceAllocationList(context.Context, *GetOperatorResourceListRequest) (*GetOperatorResourceListResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOperatorResourceAllocationList not implemented")
+}
+func (UnimplementedOperatorGameAllocationServiceServer) BatchUpdateOperatorResourceAllocationStatus(context.Context, *BatchUpdateOperatorResourceStatusRequest) (*BatchUpdateOperatorResourceStatusResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchUpdateOperatorResourceAllocationStatus not implemented")
+}
+func (UnimplementedOperatorGameAllocationServiceServer) SaveOperatorResourceAllocation(context.Context, *SaveOperatorResourceAllocationRequest) (*SaveOperatorResourceAllocationResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveOperatorResourceAllocation not implemented")
+}
+func (UnimplementedOperatorGameAllocationServiceServer) InitializeGameResourceAllocation(context.Context, *InitializeGameResourceAllocationRequest) (*InitializeGameResourceAllocationResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method InitializeGameResourceAllocation not implemented")
 }
 func (UnimplementedOperatorGameAllocationServiceServer) mustEmbedUnimplementedOperatorGameAllocationServiceServer() {
 }
@@ -2395,6 +1660,78 @@ func _OperatorGameAllocationService_DeleteOperatorGame_Handler(srv interface{}, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OperatorGameAllocationService_GetOperatorResourceAllocationList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOperatorResourceListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OperatorGameAllocationServiceServer).GetOperatorResourceAllocationList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OperatorGameAllocationService_GetOperatorResourceAllocationList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OperatorGameAllocationServiceServer).GetOperatorResourceAllocationList(ctx, req.(*GetOperatorResourceListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OperatorGameAllocationService_BatchUpdateOperatorResourceAllocationStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchUpdateOperatorResourceStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OperatorGameAllocationServiceServer).BatchUpdateOperatorResourceAllocationStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OperatorGameAllocationService_BatchUpdateOperatorResourceAllocationStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OperatorGameAllocationServiceServer).BatchUpdateOperatorResourceAllocationStatus(ctx, req.(*BatchUpdateOperatorResourceStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OperatorGameAllocationService_SaveOperatorResourceAllocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveOperatorResourceAllocationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OperatorGameAllocationServiceServer).SaveOperatorResourceAllocation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OperatorGameAllocationService_SaveOperatorResourceAllocation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OperatorGameAllocationServiceServer).SaveOperatorResourceAllocation(ctx, req.(*SaveOperatorResourceAllocationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OperatorGameAllocationService_InitializeGameResourceAllocation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InitializeGameResourceAllocationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OperatorGameAllocationServiceServer).InitializeGameResourceAllocation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OperatorGameAllocationService_InitializeGameResourceAllocation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OperatorGameAllocationServiceServer).InitializeGameResourceAllocation(ctx, req.(*InitializeGameResourceAllocationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OperatorGameAllocationService_ServiceDesc is the grpc.ServiceDesc for OperatorGameAllocationService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2413,6 +1750,679 @@ var OperatorGameAllocationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteOperatorGame",
 			Handler:    _OperatorGameAllocationService_DeleteOperatorGame_Handler,
+		},
+		{
+			MethodName: "GetOperatorResourceAllocationList",
+			Handler:    _OperatorGameAllocationService_GetOperatorResourceAllocationList_Handler,
+		},
+		{
+			MethodName: "BatchUpdateOperatorResourceAllocationStatus",
+			Handler:    _OperatorGameAllocationService_BatchUpdateOperatorResourceAllocationStatus_Handler,
+		},
+		{
+			MethodName: "SaveOperatorResourceAllocation",
+			Handler:    _OperatorGameAllocationService_SaveOperatorResourceAllocation_Handler,
+		},
+		{
+			MethodName: "InitializeGameResourceAllocation",
+			Handler:    _OperatorGameAllocationService_InitializeGameResourceAllocation_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "platform_game.proto",
+}
+
+const (
+	GameHomepageLayoutService_GetGameHomepageLayoutList_FullMethodName          = "/platform_game.GameHomepageLayoutService/GetGameHomepageLayoutList"
+	GameHomepageLayoutService_GetGameHomepageLayout_FullMethodName              = "/platform_game.GameHomepageLayoutService/GetGameHomepageLayout"
+	GameHomepageLayoutService_UpdateGameHomepageLayout_FullMethodName           = "/platform_game.GameHomepageLayoutService/UpdateGameHomepageLayout"
+	GameHomepageLayoutService_GetPublishedGameHomepageLayoutList_FullMethodName = "/platform_game.GameHomepageLayoutService/GetPublishedGameHomepageLayoutList"
+)
+
+// GameHomepageLayoutServiceClient is the client API for GameHomepageLayoutService service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// GameHomepageLayoutService - 游戏首页版面服务
+type GameHomepageLayoutServiceClient interface {
+	// 获取游戏首页版面列表
+	GetGameHomepageLayoutList(ctx context.Context, in *GetGameHomepageLayoutListRequest, opts ...grpc.CallOption) (*GetGameHomepageLayoutListResp, error)
+	// 获取单个游戏首页版面
+	GetGameHomepageLayout(ctx context.Context, in *GetGameHomepageLayoutRequest, opts ...grpc.CallOption) (*GetGameHomepageLayoutResp, error)
+	// 更新游戏首页版面
+	UpdateGameHomepageLayout(ctx context.Context, in *UpdateGameHomepageLayoutRequest, opts ...grpc.CallOption) (*UpdateGameHomepageLayoutResp, error)
+	// 获取已发布的游戏首页版面列表（供分站同步）
+	GetPublishedGameHomepageLayoutList(ctx context.Context, in *GetPublishedGameHomepageLayoutListRequest, opts ...grpc.CallOption) (*GetPublishedGameHomepageLayoutListResp, error)
+}
+
+type gameHomepageLayoutServiceClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewGameHomepageLayoutServiceClient(cc grpc.ClientConnInterface) GameHomepageLayoutServiceClient {
+	return &gameHomepageLayoutServiceClient{cc}
+}
+
+func (c *gameHomepageLayoutServiceClient) GetGameHomepageLayoutList(ctx context.Context, in *GetGameHomepageLayoutListRequest, opts ...grpc.CallOption) (*GetGameHomepageLayoutListResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGameHomepageLayoutListResp)
+	err := c.cc.Invoke(ctx, GameHomepageLayoutService_GetGameHomepageLayoutList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameHomepageLayoutServiceClient) GetGameHomepageLayout(ctx context.Context, in *GetGameHomepageLayoutRequest, opts ...grpc.CallOption) (*GetGameHomepageLayoutResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGameHomepageLayoutResp)
+	err := c.cc.Invoke(ctx, GameHomepageLayoutService_GetGameHomepageLayout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameHomepageLayoutServiceClient) UpdateGameHomepageLayout(ctx context.Context, in *UpdateGameHomepageLayoutRequest, opts ...grpc.CallOption) (*UpdateGameHomepageLayoutResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateGameHomepageLayoutResp)
+	err := c.cc.Invoke(ctx, GameHomepageLayoutService_UpdateGameHomepageLayout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameHomepageLayoutServiceClient) GetPublishedGameHomepageLayoutList(ctx context.Context, in *GetPublishedGameHomepageLayoutListRequest, opts ...grpc.CallOption) (*GetPublishedGameHomepageLayoutListResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPublishedGameHomepageLayoutListResp)
+	err := c.cc.Invoke(ctx, GameHomepageLayoutService_GetPublishedGameHomepageLayoutList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GameHomepageLayoutServiceServer is the server API for GameHomepageLayoutService service.
+// All implementations must embed UnimplementedGameHomepageLayoutServiceServer
+// for forward compatibility.
+//
+// GameHomepageLayoutService - 游戏首页版面服务
+type GameHomepageLayoutServiceServer interface {
+	// 获取游戏首页版面列表
+	GetGameHomepageLayoutList(context.Context, *GetGameHomepageLayoutListRequest) (*GetGameHomepageLayoutListResp, error)
+	// 获取单个游戏首页版面
+	GetGameHomepageLayout(context.Context, *GetGameHomepageLayoutRequest) (*GetGameHomepageLayoutResp, error)
+	// 更新游戏首页版面
+	UpdateGameHomepageLayout(context.Context, *UpdateGameHomepageLayoutRequest) (*UpdateGameHomepageLayoutResp, error)
+	// 获取已发布的游戏首页版面列表（供分站同步）
+	GetPublishedGameHomepageLayoutList(context.Context, *GetPublishedGameHomepageLayoutListRequest) (*GetPublishedGameHomepageLayoutListResp, error)
+	mustEmbedUnimplementedGameHomepageLayoutServiceServer()
+}
+
+// UnimplementedGameHomepageLayoutServiceServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedGameHomepageLayoutServiceServer struct{}
+
+func (UnimplementedGameHomepageLayoutServiceServer) GetGameHomepageLayoutList(context.Context, *GetGameHomepageLayoutListRequest) (*GetGameHomepageLayoutListResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGameHomepageLayoutList not implemented")
+}
+func (UnimplementedGameHomepageLayoutServiceServer) GetGameHomepageLayout(context.Context, *GetGameHomepageLayoutRequest) (*GetGameHomepageLayoutResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGameHomepageLayout not implemented")
+}
+func (UnimplementedGameHomepageLayoutServiceServer) UpdateGameHomepageLayout(context.Context, *UpdateGameHomepageLayoutRequest) (*UpdateGameHomepageLayoutResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGameHomepageLayout not implemented")
+}
+func (UnimplementedGameHomepageLayoutServiceServer) GetPublishedGameHomepageLayoutList(context.Context, *GetPublishedGameHomepageLayoutListRequest) (*GetPublishedGameHomepageLayoutListResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPublishedGameHomepageLayoutList not implemented")
+}
+func (UnimplementedGameHomepageLayoutServiceServer) mustEmbedUnimplementedGameHomepageLayoutServiceServer() {
+}
+func (UnimplementedGameHomepageLayoutServiceServer) testEmbeddedByValue() {}
+
+// UnsafeGameHomepageLayoutServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to GameHomepageLayoutServiceServer will
+// result in compilation errors.
+type UnsafeGameHomepageLayoutServiceServer interface {
+	mustEmbedUnimplementedGameHomepageLayoutServiceServer()
+}
+
+func RegisterGameHomepageLayoutServiceServer(s grpc.ServiceRegistrar, srv GameHomepageLayoutServiceServer) {
+	// If the following call panics, it indicates UnimplementedGameHomepageLayoutServiceServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&GameHomepageLayoutService_ServiceDesc, srv)
+}
+
+func _GameHomepageLayoutService_GetGameHomepageLayoutList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGameHomepageLayoutListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameHomepageLayoutServiceServer).GetGameHomepageLayoutList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameHomepageLayoutService_GetGameHomepageLayoutList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameHomepageLayoutServiceServer).GetGameHomepageLayoutList(ctx, req.(*GetGameHomepageLayoutListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameHomepageLayoutService_GetGameHomepageLayout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGameHomepageLayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameHomepageLayoutServiceServer).GetGameHomepageLayout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameHomepageLayoutService_GetGameHomepageLayout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameHomepageLayoutServiceServer).GetGameHomepageLayout(ctx, req.(*GetGameHomepageLayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameHomepageLayoutService_UpdateGameHomepageLayout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGameHomepageLayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameHomepageLayoutServiceServer).UpdateGameHomepageLayout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameHomepageLayoutService_UpdateGameHomepageLayout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameHomepageLayoutServiceServer).UpdateGameHomepageLayout(ctx, req.(*UpdateGameHomepageLayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameHomepageLayoutService_GetPublishedGameHomepageLayoutList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPublishedGameHomepageLayoutListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameHomepageLayoutServiceServer).GetPublishedGameHomepageLayoutList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameHomepageLayoutService_GetPublishedGameHomepageLayoutList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameHomepageLayoutServiceServer).GetPublishedGameHomepageLayoutList(ctx, req.(*GetPublishedGameHomepageLayoutListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// GameHomepageLayoutService_ServiceDesc is the grpc.ServiceDesc for GameHomepageLayoutService service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var GameHomepageLayoutService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "platform_game.GameHomepageLayoutService",
+	HandlerType: (*GameHomepageLayoutServiceServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetGameHomepageLayoutList",
+			Handler:    _GameHomepageLayoutService_GetGameHomepageLayoutList_Handler,
+		},
+		{
+			MethodName: "GetGameHomepageLayout",
+			Handler:    _GameHomepageLayoutService_GetGameHomepageLayout_Handler,
+		},
+		{
+			MethodName: "UpdateGameHomepageLayout",
+			Handler:    _GameHomepageLayoutService_UpdateGameHomepageLayout_Handler,
+		},
+		{
+			MethodName: "GetPublishedGameHomepageLayoutList",
+			Handler:    _GameHomepageLayoutService_GetPublishedGameHomepageLayoutList_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "platform_game.proto",
+}
+
+const (
+	GameTagService_GetGameTagList_FullMethodName           = "/platform_game.GameTagService/GetGameTagList"
+	GameTagService_GetGameTag_FullMethodName               = "/platform_game.GameTagService/GetGameTag"
+	GameTagService_CreateGameTag_FullMethodName            = "/platform_game.GameTagService/CreateGameTag"
+	GameTagService_UpdateGameTag_FullMethodName            = "/platform_game.GameTagService/UpdateGameTag"
+	GameTagService_DeleteGameTag_FullMethodName            = "/platform_game.GameTagService/DeleteGameTag"
+	GameTagService_GetGameTagRelationDetail_FullMethodName = "/platform_game.GameTagService/GetGameTagRelationDetail"
+	GameTagService_GetPublishedGameTagList_FullMethodName  = "/platform_game.GameTagService/GetPublishedGameTagList"
+	GameTagService_AutoMatchGameTag_FullMethodName         = "/platform_game.GameTagService/AutoMatchGameTag"
+	GameTagService_PinTopGameTag_FullMethodName            = "/platform_game.GameTagService/PinTopGameTag"
+)
+
+// GameTagServiceClient is the client API for GameTagService service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// GameTagService - 游戏标签服务
+type GameTagServiceClient interface {
+	// 获取游戏标签列表
+	GetGameTagList(ctx context.Context, in *GetGameTagListRequest, opts ...grpc.CallOption) (*GetGameTagListResp, error)
+	// 获取游戏标签
+	GetGameTag(ctx context.Context, in *GetGameTagRequest, opts ...grpc.CallOption) (*GetGameTagResp, error)
+	// 新增游戏标签
+	CreateGameTag(ctx context.Context, in *CreateGameTagRequest, opts ...grpc.CallOption) (*CreateGameTagResp, error)
+	// 修改游戏标签
+	UpdateGameTag(ctx context.Context, in *UpdateGameTagRequest, opts ...grpc.CallOption) (*UpdateGameTagResp, error)
+	// 软删除游戏标签
+	DeleteGameTag(ctx context.Context, in *DeleteGameTagRequest, opts ...grpc.CallOption) (*DeleteGameTagResp, error)
+	// 获取游戏标签关联关系详情（包含 provider settings 和 game_codes）
+	GetGameTagRelationDetail(ctx context.Context, in *GetGameTagRelationDetailRequest, opts ...grpc.CallOption) (*GetGameTagRelationDetailResp, error)
+	// 获取已发布的游戏标签列表（供分站同步）
+	GetPublishedGameTagList(ctx context.Context, in *GetPublishedGameTagListRequest, opts ...grpc.CallOption) (*GetPublishedGameTagListResp, error)
+	// 游戏标签自动匹配（从游戏厂商网关获取原始数据，清洗后与标签库匹配）
+	AutoMatchGameTag(ctx context.Context, in *AutoMatchGameTagRequest, opts ...grpc.CallOption) (*AutoMatchGameTagResponse, error)
+	// 游戏标签置顶
+	PinTopGameTag(ctx context.Context, in *PinTopGameTagRequest, opts ...grpc.CallOption) (*PinTopGameTagResp, error)
+}
+
+type gameTagServiceClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewGameTagServiceClient(cc grpc.ClientConnInterface) GameTagServiceClient {
+	return &gameTagServiceClient{cc}
+}
+
+func (c *gameTagServiceClient) GetGameTagList(ctx context.Context, in *GetGameTagListRequest, opts ...grpc.CallOption) (*GetGameTagListResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGameTagListResp)
+	err := c.cc.Invoke(ctx, GameTagService_GetGameTagList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) GetGameTag(ctx context.Context, in *GetGameTagRequest, opts ...grpc.CallOption) (*GetGameTagResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGameTagResp)
+	err := c.cc.Invoke(ctx, GameTagService_GetGameTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) CreateGameTag(ctx context.Context, in *CreateGameTagRequest, opts ...grpc.CallOption) (*CreateGameTagResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateGameTagResp)
+	err := c.cc.Invoke(ctx, GameTagService_CreateGameTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) UpdateGameTag(ctx context.Context, in *UpdateGameTagRequest, opts ...grpc.CallOption) (*UpdateGameTagResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateGameTagResp)
+	err := c.cc.Invoke(ctx, GameTagService_UpdateGameTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) DeleteGameTag(ctx context.Context, in *DeleteGameTagRequest, opts ...grpc.CallOption) (*DeleteGameTagResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteGameTagResp)
+	err := c.cc.Invoke(ctx, GameTagService_DeleteGameTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) GetGameTagRelationDetail(ctx context.Context, in *GetGameTagRelationDetailRequest, opts ...grpc.CallOption) (*GetGameTagRelationDetailResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGameTagRelationDetailResp)
+	err := c.cc.Invoke(ctx, GameTagService_GetGameTagRelationDetail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) GetPublishedGameTagList(ctx context.Context, in *GetPublishedGameTagListRequest, opts ...grpc.CallOption) (*GetPublishedGameTagListResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPublishedGameTagListResp)
+	err := c.cc.Invoke(ctx, GameTagService_GetPublishedGameTagList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) AutoMatchGameTag(ctx context.Context, in *AutoMatchGameTagRequest, opts ...grpc.CallOption) (*AutoMatchGameTagResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AutoMatchGameTagResponse)
+	err := c.cc.Invoke(ctx, GameTagService_AutoMatchGameTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameTagServiceClient) PinTopGameTag(ctx context.Context, in *PinTopGameTagRequest, opts ...grpc.CallOption) (*PinTopGameTagResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PinTopGameTagResp)
+	err := c.cc.Invoke(ctx, GameTagService_PinTopGameTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GameTagServiceServer is the server API for GameTagService service.
+// All implementations must embed UnimplementedGameTagServiceServer
+// for forward compatibility.
+//
+// GameTagService - 游戏标签服务
+type GameTagServiceServer interface {
+	// 获取游戏标签列表
+	GetGameTagList(context.Context, *GetGameTagListRequest) (*GetGameTagListResp, error)
+	// 获取游戏标签
+	GetGameTag(context.Context, *GetGameTagRequest) (*GetGameTagResp, error)
+	// 新增游戏标签
+	CreateGameTag(context.Context, *CreateGameTagRequest) (*CreateGameTagResp, error)
+	// 修改游戏标签
+	UpdateGameTag(context.Context, *UpdateGameTagRequest) (*UpdateGameTagResp, error)
+	// 软删除游戏标签
+	DeleteGameTag(context.Context, *DeleteGameTagRequest) (*DeleteGameTagResp, error)
+	// 获取游戏标签关联关系详情（包含 provider settings 和 game_codes）
+	GetGameTagRelationDetail(context.Context, *GetGameTagRelationDetailRequest) (*GetGameTagRelationDetailResp, error)
+	// 获取已发布的游戏标签列表（供分站同步）
+	GetPublishedGameTagList(context.Context, *GetPublishedGameTagListRequest) (*GetPublishedGameTagListResp, error)
+	// 游戏标签自动匹配（从游戏厂商网关获取原始数据，清洗后与标签库匹配）
+	AutoMatchGameTag(context.Context, *AutoMatchGameTagRequest) (*AutoMatchGameTagResponse, error)
+	// 游戏标签置顶
+	PinTopGameTag(context.Context, *PinTopGameTagRequest) (*PinTopGameTagResp, error)
+	mustEmbedUnimplementedGameTagServiceServer()
+}
+
+// UnimplementedGameTagServiceServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedGameTagServiceServer struct{}
+
+func (UnimplementedGameTagServiceServer) GetGameTagList(context.Context, *GetGameTagListRequest) (*GetGameTagListResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGameTagList not implemented")
+}
+func (UnimplementedGameTagServiceServer) GetGameTag(context.Context, *GetGameTagRequest) (*GetGameTagResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGameTag not implemented")
+}
+func (UnimplementedGameTagServiceServer) CreateGameTag(context.Context, *CreateGameTagRequest) (*CreateGameTagResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGameTag not implemented")
+}
+func (UnimplementedGameTagServiceServer) UpdateGameTag(context.Context, *UpdateGameTagRequest) (*UpdateGameTagResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGameTag not implemented")
+}
+func (UnimplementedGameTagServiceServer) DeleteGameTag(context.Context, *DeleteGameTagRequest) (*DeleteGameTagResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGameTag not implemented")
+}
+func (UnimplementedGameTagServiceServer) GetGameTagRelationDetail(context.Context, *GetGameTagRelationDetailRequest) (*GetGameTagRelationDetailResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGameTagRelationDetail not implemented")
+}
+func (UnimplementedGameTagServiceServer) GetPublishedGameTagList(context.Context, *GetPublishedGameTagListRequest) (*GetPublishedGameTagListResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPublishedGameTagList not implemented")
+}
+func (UnimplementedGameTagServiceServer) AutoMatchGameTag(context.Context, *AutoMatchGameTagRequest) (*AutoMatchGameTagResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AutoMatchGameTag not implemented")
+}
+func (UnimplementedGameTagServiceServer) PinTopGameTag(context.Context, *PinTopGameTagRequest) (*PinTopGameTagResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinTopGameTag not implemented")
+}
+func (UnimplementedGameTagServiceServer) mustEmbedUnimplementedGameTagServiceServer() {}
+func (UnimplementedGameTagServiceServer) testEmbeddedByValue()                        {}
+
+// UnsafeGameTagServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to GameTagServiceServer will
+// result in compilation errors.
+type UnsafeGameTagServiceServer interface {
+	mustEmbedUnimplementedGameTagServiceServer()
+}
+
+func RegisterGameTagServiceServer(s grpc.ServiceRegistrar, srv GameTagServiceServer) {
+	// If the following call panics, it indicates UnimplementedGameTagServiceServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&GameTagService_ServiceDesc, srv)
+}
+
+func _GameTagService_GetGameTagList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGameTagListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).GetGameTagList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_GetGameTagList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).GetGameTagList(ctx, req.(*GetGameTagListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_GetGameTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGameTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).GetGameTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_GetGameTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).GetGameTag(ctx, req.(*GetGameTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_CreateGameTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGameTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).CreateGameTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_CreateGameTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).CreateGameTag(ctx, req.(*CreateGameTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_UpdateGameTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGameTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).UpdateGameTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_UpdateGameTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).UpdateGameTag(ctx, req.(*UpdateGameTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_DeleteGameTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGameTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).DeleteGameTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_DeleteGameTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).DeleteGameTag(ctx, req.(*DeleteGameTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_GetGameTagRelationDetail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGameTagRelationDetailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).GetGameTagRelationDetail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_GetGameTagRelationDetail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).GetGameTagRelationDetail(ctx, req.(*GetGameTagRelationDetailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_GetPublishedGameTagList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPublishedGameTagListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).GetPublishedGameTagList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_GetPublishedGameTagList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).GetPublishedGameTagList(ctx, req.(*GetPublishedGameTagListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_AutoMatchGameTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AutoMatchGameTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).AutoMatchGameTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_AutoMatchGameTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).AutoMatchGameTag(ctx, req.(*AutoMatchGameTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameTagService_PinTopGameTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinTopGameTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameTagServiceServer).PinTopGameTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameTagService_PinTopGameTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameTagServiceServer).PinTopGameTag(ctx, req.(*PinTopGameTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// GameTagService_ServiceDesc is the grpc.ServiceDesc for GameTagService service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var GameTagService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "platform_game.GameTagService",
+	HandlerType: (*GameTagServiceServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetGameTagList",
+			Handler:    _GameTagService_GetGameTagList_Handler,
+		},
+		{
+			MethodName: "GetGameTag",
+			Handler:    _GameTagService_GetGameTag_Handler,
+		},
+		{
+			MethodName: "CreateGameTag",
+			Handler:    _GameTagService_CreateGameTag_Handler,
+		},
+		{
+			MethodName: "UpdateGameTag",
+			Handler:    _GameTagService_UpdateGameTag_Handler,
+		},
+		{
+			MethodName: "DeleteGameTag",
+			Handler:    _GameTagService_DeleteGameTag_Handler,
+		},
+		{
+			MethodName: "GetGameTagRelationDetail",
+			Handler:    _GameTagService_GetGameTagRelationDetail_Handler,
+		},
+		{
+			MethodName: "GetPublishedGameTagList",
+			Handler:    _GameTagService_GetPublishedGameTagList_Handler,
+		},
+		{
+			MethodName: "AutoMatchGameTag",
+			Handler:    _GameTagService_AutoMatchGameTag_Handler,
+		},
+		{
+			MethodName: "PinTopGameTag",
+			Handler:    _GameTagService_PinTopGameTag_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

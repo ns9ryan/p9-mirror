@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package operator_message;
+
+option go_package = "oa.98ent.com/p9/operator-message/rpc/pb/operatormessagerpc";
+
+import "types/operator_message_ping.proto";
+import "types/operator_message_notice.proto";
+import "types/operator_message_inbox.proto";
+import "types/operator_message_member_notice.proto";
+
+// 分站消息服务探活接口。
+service PingService {
+  // 检查 RPC 是否可响应，不检查数据库或通知保存结果。
+  rpc Ping(operator_message_ping.PingRequest) returns (operator_message_ping.PingResponse);
+}
+
+// 分站通知接收服务，仅允许已配置分站身份的节点代理调用。
+service NoticeService {
+  // agent转发operator-base已保存的维护事件，复用通知凭据，Redis失败返回可重试错误。
+  rpc PublishMaintenance(operator_message_notice.MaintenanceEventRequest) returns (operator_message_notice.MaintenanceEventResponse);
+  // 去重保存总站官方通知；返回成功表示已落库或确认已存在，不代表已读或总站已收到回执。
+  rpc Receive(operator_message_notice.ReceiveNoticeRequest) returns (operator_message_notice.ReceiveNoticeResponse);
+}
+
+// 分站后台通知服务，须API传递已认证管理员上下文，权限由API校验。
+service InboxService {
+  // 分页查询本站未过期通知，不写库。
+  rpc List(operator_message_inbox.ListNoticesRequest) returns (operator_message_inbox.ListNoticesResponse);
+  // 查询本站通知详情，不隐式标记已读。
+  rpc Detail(operator_message_inbox.NoticeDetailRequest) returns (operator_message_inbox.NoticeDetailResponse);
+  // 查询当前管理员未读数量，不写库。
+  rpc Unread(operator_message_inbox.UnreadCountRequest) returns (operator_message_inbox.UnreadCountResponse);
+  // 幂等保存当前管理员首次阅读时间。
+  rpc Read(operator_message_inbox.ReadNoticeRequest) returns (operator_message_inbox.ReadNoticeResponse);
+  // 批量保存当前管理员全部有效未读通知的首次阅读时间，失败整次回滚。
+  rpc ReadAll(operator_message_inbox.ReadAllNoticesRequest) returns (operator_message_inbox.NoticeActionResponse);
+  // 只清空当前管理员已有的有效通知，不删正文、不影响其他管理员及新接收通知。
+  rpc Clear(operator_message_inbox.ClearNoticesRequest) returns (operator_message_inbox.NoticeActionResponse);
+}
+
+// 会员通知服务：手动创建使用管理员上下文，自动事件使用独立服务凭据；会员收件不承担登录认证。
+service MemberNoticeService {
+  // 统一校验独立业务凭据并按模板去重保存；成功只表示数据库已提交，不代表MQTT或会员收到。
+  // 参数、认证、权限、内容冲突分别返回InvalidArgument、Unauthenticated、PermissionDenied、AlreadyExists。
+  // 超时、取消或内部保存错误时结果可能未知，调用方保留待发送任务，沿用原编号及参数核对重试。
+  rpc SubmitEvent(operator_message_member_notice.SubmitNoticeEventRequest) returns (operator_message_member_notice.SubmitNoticeEventResponse);
+  // 只读核对原请求，内容冲突返回错误，不修改通知或接收关系。
+  rpc CheckCreate(operator_message_member_notice.CreateMemberNoticeRequest) returns (operator_message_member_notice.CheckMemberNoticeResponse);
+  // 同一事务保存正文和全部接收会员，失败全部回滚；提醒由独立后台按发送时间处理。
+  rpc Create(operator_message_member_notice.CreateMemberNoticeRequest) returns (operator_message_member_notice.CreateMemberNoticeResponse);
+  // 按后端提供的会员及分站分页查询有效收件，不写库；暂不开放会员HTTP入口。
+  rpc ListForMember(operator_message_member_notice.ListMemberNoticesRequest) returns (operator_message_member_notice.ListMemberNoticesResponse);
+  // 查询认证分站的会员通知投递汇总，不修改发送或已读状态。
+  rpc ListForOperator(operator_message_member_notice.ListMemberNoticeRecordsRequest) returns (operator_message_member_notice.ListMemberNoticeRecordsResponse);
+  // 查询认证分站的原通知完整正文及投递汇总，不改变个人已读状态。
+  rpc DetailForOperator(operator_message_member_notice.MemberNoticeRecordDetailRequest) returns (operator_message_member_notice.MemberNoticeRecordDetailResponse);
+  // 分页查询认证分站指定通知的原接收会员及投递明细，不改变发送或阅读状态。
+  rpc ReceiversForOperator(operator_message_member_notice.ListMemberNoticeReceiversRequest) returns (operator_message_member_notice.ListMemberNoticeReceiversResponse);
+  // 本站管理员软删除通知并在同一事务终止待发送提醒；重复删除返回首次结果，不恢复正文或去重编号。
+  rpc DeleteForOperator(operator_message_member_notice.DeleteMemberNoticeRequest) returns (operator_message_member_notice.DeleteMemberNoticeResponse);
+  // 按通知ID查询该会员的有效收件详情，不自动标记已读。
+  rpc DetailForMember(operator_message_member_notice.MemberNoticeDetailRequest) returns (operator_message_member_notice.MemberNoticeDetailResponse);
+  // 统计该会员已到发送时间、未过期、未清空的未读通知，不依赖MQTT提醒状态。
+  rpc UnreadForMember(operator_message_member_notice.MemberUnreadCountRequest) returns (operator_message_member_notice.MemberUnreadCountResponse);
+  // 幂等保存该会员单条有效收件的首次阅读时间，不改变其他会员状态。
+  rpc ReadForMember(operator_message_member_notice.ReadMemberNoticeRequest) returns (operator_message_member_notice.ReadMemberNoticeResponse);
+  // 原子标记该会员已有的有效未读收件，保留首次阅读时间，不恢复已清空通知。
+  rpc ReadAllForMember(operator_message_member_notice.ReadAllMemberNoticesRequest) returns (operator_message_member_notice.MemberNoticeActionResponse);
+  // 原子清空该会员已有的有效收件，只写个人删除时间，不删除正文或伪造已读。
+  rpc ClearForMember(operator_message_member_notice.ClearMemberNoticesRequest) returns (operator_message_member_notice.MemberNoticeActionResponse);
+}

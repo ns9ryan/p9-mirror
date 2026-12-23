@@ -8,7 +8,6 @@ import (
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/logic"
 	"oa.98ent.com/p9/platform-game/rpc/internal/svc"
-	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
 	platformgame "oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -72,49 +71,34 @@ func GetGameExtInfo(ctx context.Context, svcCtx *svc.ServiceContext, gameRecord 
 		return nil, fmt.Errorf("DAO Manager not available")
 	}
 
-	// 查询分类信息
-	categoryRecord, err := svcCtx.DAOManager.GameCategory.GetGameCategoryBySourceId(ctx, gameRecord.CategoryID)
+	// 获取游戏分类信息
+	categoryCodeInfo := svcCtx.DAOManager.GameCategory.GetCategoryCodeInfo(ctx, gameRecord.CategoryCode)
+	ext.CategoryCodeInfo = categoryCodeInfo
+
+	// 获取游戏供应商信息
+	provider, _ := svcCtx.DAOManager.GameProvider.GetGameProviderByCode(ctx, gameRecord.ProviderCode)
+	providerName := ""
+	if provider != nil {
+		providerName = provider.Name
+	}
+	ext.ProviderName = providerName
+
+	// 获取游戏渠道信息
+	channel, _ := svcCtx.DAOManager.GameChannel.GetGameChannelByCode(ctx, gameRecord.ChannelCode)
+	channelName := ""
+	if channel != nil {
+		channelName = channel.Name
+	}
+	ext.ChannelName = channelName
+
+	// 获取游戏标签
+	tagList, err := svcCtx.DAOManager.GameTag.GetTagNamesByGameCode(ctx, gameRecord.GameCode)
 	if err != nil {
-		return nil, fmt.Errorf("query category failed: categoryID=%d: %w", gameRecord.CategoryID, err)
+		// 记录错误但继续，不影响游戏信息的返回
+		logx.Errorf("[GetGameExtInfo] get tag names failed: %v", err)
+		tagList = []*platformgame.GameTag{}
 	}
-	ext.CategoryCode = categoryRecord.SourceCategoryCode
+	ext.TagList = tagList
 
-	// 查询供应商信息
-	providerRecord, err := svcCtx.DAOManager.GameProvider.GetGameProviderBySourceId(ctx, gameRecord.ProviderID)
-	if err != nil {
-		return nil, fmt.Errorf("query provider failed: providerID=%d: %w", gameRecord.ProviderID, err)
-	}
-	ext.ProviderCode = providerRecord.SourceProviderCode
-
-	// 查询渠道信息（如果存在）
-	if gameRecord.ChannelID != 0 {
-		channelRecord, err := svcCtx.DAOManager.GameChannel.GetGameChannelBySourceId(ctx, gameRecord.ChannelID)
-		if err != nil {
-			return nil, fmt.Errorf("query channel failed: channelID=%d: %w", gameRecord.ChannelID, err)
-		}
-		ext.ChannelCode = channelRecord.SourceChannelCode
-	}
-
-	// 查询游戏货币信息 - 需要通过GameCurrencyDAO
-	gameCurrencyRecords, err := svcCtx.DAOManager.GameCurrency.GetAllGameCurrency(ctx, gameRecord.GameCode, "")
-	if err != nil {
-		return nil, fmt.Errorf("query game currency failed: %w", err)
-	}
-
-	gameCurrencyInfo := []GameCurrencyInfo{}
-	for _, gameCurrencyRecord := range gameCurrencyRecords {
-		// 直接使用 CurrencyCode，不需要再查询 Currency 表
-		gameCurrencyInfo = append(gameCurrencyInfo, GameCurrencyInfo{
-			CurrencyCode:    gameCurrencyRecord.CurrencyCode,
-			CurrencyNameKey: fmt.Sprintf("%s.%s.name", "game.currency", gameCurrencyRecord.CurrencyCode),
-		})
-	}
-
-	ext.GameCurrencyInfo = utils.JSON(gameCurrencyInfo)
 	return ext, nil
-}
-
-type GameCurrencyInfo struct {
-	CurrencyCode    string `json:"currency_code" comment:"币种编码"`
-	CurrencyNameKey string `json:"currency_name_key" comment:"币种名称Key"`
 }

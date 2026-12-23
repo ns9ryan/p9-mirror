@@ -9,6 +9,30 @@ import (
 	"oa.98ent.com/p9/operator-base/rpc/ent"
 )
 
+// The MaintenanceCommandFunc type is an adapter to allow the use of ordinary
+// function as MaintenanceCommand mutator.
+type MaintenanceCommandFunc func(context.Context, *ent.MaintenanceCommandMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MaintenanceCommandFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MaintenanceCommandMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MaintenanceCommandMutation", m)
+}
+
+// The MaintenanceEventFunc type is an adapter to allow the use of ordinary
+// function as MaintenanceEvent mutator.
+type MaintenanceEventFunc func(context.Context, *ent.MaintenanceEventMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MaintenanceEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MaintenanceEventMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MaintenanceEventMutation", m)
+}
+
 // The OperatorFunc type is an adapter to allow the use of ordinary
 // function as Operator mutator.
 type OperatorFunc func(context.Context, *ent.OperatorMutation) (ent.Value, error)
@@ -55,6 +79,18 @@ func (f OperatorLanguageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorLanguageMutation", m)
+}
+
+// The OperatorMaintenanceFunc type is an adapter to allow the use of ordinary
+// function as OperatorMaintenance mutator.
+type OperatorMaintenanceFunc func(context.Context, *ent.OperatorMaintenanceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OperatorMaintenanceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OperatorMaintenanceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorMaintenanceMutation", m)
 }
 
 // The OperatorRegionFunc type is an adapter to allow the use of ordinary

@@ -13,6 +13,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/operator-base/rpc/ent"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorregion"
@@ -40,8 +41,13 @@ func NewUpdateSiteRegionsLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 
 // UpdateSiteRegions 保存本站经营地区完整勾选结果，不改变总网资源分配。
 func (l *UpdateSiteRegionsLogic) UpdateSiteRegions(in *operatorpb.UpdateSiteRegionsRequest) (
-	*operatorpb.UpdateSiteRegionsResponse, error,
+	_ *operatorpb.UpdateSiteRegionsResponse, err error,
 ) {
+
+	snapshots := audit.Snapshots{TargetID: ctxdata.OperatorCodeFromCtx(l.ctx)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "site.regions.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation("site", err)
+	})()
 	// 站点身份来自认证上下文，不接受请求自行指定 operator_code。
 	operatorCode := ctxdata.OperatorCodeFromCtx(l.ctx)
 	if operatorCode == "" {
@@ -79,6 +85,17 @@ func (l *UpdateSiteRegionsLogic) UpdateSiteRegions(in *operatorpb.UpdateSiteRegi
 		return nil, err
 	}
 	// 事务提交成功后返回规范化的完整勾选列表，不返回总网全部地区。
+	if l.svcCtx.LogCenterRpc != nil {
+		previous := make([]string, 0, len(before.rows))
+		for _, row := range before.rows {
+			if row.Status == 1 {
+				previous = append(previous, row.RegionCode)
+			}
+		}
+		sort.Strings(previous)
+		snapshots.Before = map[string]any{"codes": previous}
+		snapshots.After = map[string]any{"codes": regionCodes}
+	}
 	return &operatorpb.UpdateSiteRegionsResponse{RegionCodes: regionCodes}, nil
 }
 

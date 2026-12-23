@@ -38,3 +38,10 @@ Jwt:
 PartnerMode: "off"
 APIPrefix: /core
 InitToken: change-me-init-token
+
+LogCenterRpc:
+  Endpoints:
+    - 127.0.0.1:19089
+  NonBlock: true
+
+MaintenanceSecretHash: "b3225cd03311100e13904f43722b88fb60e28837b08f3a545acc16740839d6ba" # agent独立维护密钥的SHA-256；缺失仅拒绝维护写请求，不影响原启动。

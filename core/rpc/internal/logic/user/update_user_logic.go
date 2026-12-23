@@ -2,7 +2,9 @@ package user
 
 import (
 	"context"
+	"strconv"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/logic"
@@ -27,10 +29,14 @@ func NewUpdateUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Update
 	}
 }
 
-func (l *UpdateUserLogic) UpdateUser(in *core.UpdateUserReq) (*core.Empty, error) {
-	err := l.svcCtx.Deps.UpdateUser(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.UpdateUserReq{
+func (l *UpdateUserLogic) UpdateUser(in *core.UpdateUserReq) (_ *core.Empty, err error) {
+	snapshots := audit.Snapshots{TargetID: strconv.FormatInt(in.GetId(), 10)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "user.update", &err, func(businessErr error) audit.Operation {
+		return snapshots.Operation(audit.TargetAdminUser, businessErr)
+	})()
+	err = l.svcCtx.Deps.UpdateUserWithAudit(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.UpdateUserReq{
 		ID: in.Id, DisplayName: in.DisplayName, Mobile: in.Mobile, Email: in.Email, Status: logic.ToInt16Ptr(in.Status),
-	})
+	}, &snapshots)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

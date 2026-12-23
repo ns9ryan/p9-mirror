@@ -1,3 +1,4 @@
+// 本文件负责Doris 连接、表结构检查和批量 SQL 写入。
 package ingest
 
 import (
@@ -29,15 +30,36 @@ type Doris struct {
 	Version string
 }
 
+// OpenDoris 使用默认连接池参数打开 Doris 连接。
 func OpenDoris(ctx context.Context, dsn string) (*Doris, error) {
 	return OpenDorisWithPool(ctx, dsn, dbpool.Config{MaxOpenConns: 2, MaxIdleConns: 2})
 }
 
+// OpenDorisWithPool 按指定连接池配置连接 Doris 并检查版本。
 func OpenDorisWithPool(ctx context.Context, dsn string, pool dbpool.Config) (*Doris, error) {
+	d, err := NewDorisWithPool(dsn, pool)
+	if err != nil {
+		return nil, err
+	}
+	if err := d.loadVersion(ctx); err != nil {
+		d.Close()
+		return nil, err
+	}
+	return d, nil
+}
+
+// NewDorisWithPool 校验 DSN 并初始化连接池，延后实际数据库探测。
+func NewDorisWithPool(dsn string, pool dbpool.Config) (*Doris, error) {
 	cfg, err := mysql.ParseDSN(dsn)
 	if err != nil {
 		return nil, errors.New("invalid Doris DSN")
 	}
+	return NewDorisWithConfig(cfg, pool)
+}
+
+// NewDorisWithConfig 使用已解析的驱动配置建池，避免将密码重新拼入 DSN。
+func NewDorisWithConfig(cfg *mysql.Config, pool dbpool.Config) (*Doris, error) {
+	cfg = cfg.Clone()
 	if cfg.DBName != "ns9_statistics" {
 		return nil, errors.New("Doris consumer requires database ns9_statistics")
 	}
@@ -50,18 +72,31 @@ func OpenDorisWithPool(ctx context.Context, dsn string, pool dbpool.Config) (*Do
 	}
 	db := sql.OpenDB(connector)
 	pool.Apply(db)
-	var version string
-	if err := db.QueryRowContext(ctx, "SELECT @@version_comment").Scan(&version); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("read Doris version: %w", err)
-	}
-	if err := checkDorisVersion(version); err != nil {
-		db.Close()
-		return nil, err
-	}
-	return &Doris{db: db, Version: version}, nil
+	return &Doris{db: db}, nil
 }
 
+// loadVersion 读取 Doris 的版本标识并验证兼容性。
+func (d *Doris) loadVersion(ctx context.Context) error {
+	var version string
+	if err := d.db.QueryRowContext(ctx, "SELECT @@version_comment").Scan(&version); err != nil {
+		return fmt.Errorf("read Doris version: %w", err)
+	}
+	if err := checkDorisVersion(version); err != nil {
+		return err
+	}
+	d.Version = version
+	return nil
+}
+
+// checkIngest 检查 Doris 版本和审计表能否用于补写。
+func (d *Doris) checkIngest(ctx context.Context) error {
+	if err := d.loadVersion(ctx); err != nil {
+		return err
+	}
+	return d.Probe(ctx)
+}
+
+// checkDorisVersion 验证数据库返回的版本标识属于受支持的 Doris 服务。
 func checkDorisVersion(version string) error {
 	match := dorisVersion.FindStringSubmatch(version)
 	if match != nil {
@@ -75,8 +110,10 @@ func checkDorisVersion(version string) error {
 	return fmt.Errorf("unsupported Doris build %q; this schema requires Doris 2.1.8+, 3.x or 4.x", version)
 }
 
+// Close 关闭 Doris 的 SQL 连接池。
 func (d *Doris) Close() error { return d.db.Close() }
 
+// Probe 验证 Doris 两张审计表中补写依赖的列可以查询。
 func (d *Doris) Probe(ctx context.Context) error {
 	for _, statement := range []string{
 		"SELECT event_id, operator_code, menu_code, module_code, action_key, payload, before_snapshot, after_snapshot FROM audit_events LIMIT 0",
@@ -93,18 +130,17 @@ func (d *Doris) Probe(ctx context.Context) error {
 	return nil
 }
 
-func (d *Doris) QueryContext(ctx context.Context, statement string, args ...any) (*sql.Rows, error) {
-	return d.db.QueryContext(ctx, statement, args...)
-}
-
+// DDL 按给定桶数和副本数生成 Doris 审计主表 DDL。
 func (d *Doris) DDL(buckets, replicas int) (string, error) {
 	return renderDDL(dorisDDL, buckets, replicas)
 }
 
+// DetailsDDL 按给定桶数和副本数生成 Doris 明细表 DDL。
 func (d *Doris) DetailsDDL(buckets, replicas int) (string, error) {
 	return renderDDL(dorisDetailsDDL, buckets, replicas)
 }
 
+// renderDDL 校验 Doris 表参数并替换建表脚本中的默认值。
 func renderDDL(ddl string, buckets, replicas int) (string, error) {
 	if buckets < 1 || buckets > 128 || replicas < 1 || replicas > 9 {
 		return "", errors.New("Doris buckets must be 1–128 and replicas must be 1–9")
@@ -120,6 +156,7 @@ func renderDDL(ddl string, buckets, replicas int) (string, error) {
 	).Replace(ddl), nil
 }
 
+// writeBatch 在同一个 Doris 连接上设置会话变量并批量写入两张审计表。
 func (d *Doris) writeBatch(ctx context.Context, rows []row) error {
 	conn, err := d.db.Conn(ctx)
 	if err != nil {
@@ -127,7 +164,7 @@ func (d *Doris) writeBatch(ctx context.Context, rows []row) error {
 	}
 	defer conn.Close()
 	// 在执行 INSERT 的同一连接上关闭异步 Group Commit，并启用严格写入。
-	// 消费者拿到写入成功回执后，才提交该批 Kafka Offset。
+	// 两张表成功后，补写 worker 才会更新 MongoDB 的补写状态。
 	for _, statement := range []string{"SET group_commit = 'off_mode'", "SET enable_insert_strict = true"} {
 		if _, err := conn.ExecContext(ctx, statement); err != nil {
 			return err
@@ -153,6 +190,12 @@ func (d *Doris) writeBatch(ctx context.Context, rows []row) error {
 	return writeDorisDetails(ctx, conn, rows)
 }
 
+// detailColumns is the Doris api_events column order used by the batch writer.
+const detailColumns = "event_type, trace_id, outcome, actor_id, actor_account, actor_type, " +
+	"action_key, description_key, menu_code, module_code, target_type, target_id, " +
+	"account, subject_type, login_type, client_ip, location, device_type, udid, session_id, catalog_id, action_name, fail_reason"
+
+// writeDorisDetails 按 api_events 列顺序组装并执行批量插入。
 func writeDorisDetails(ctx context.Context, conn *sql.Conn, rows []row) error {
 	const prefix = "INSERT INTO api_events (event_id, operator_code, event_time, " + detailColumns + ") VALUES "
 	var query strings.Builder
@@ -173,6 +216,7 @@ func writeDorisDetails(ctx context.Context, conn *sql.Conn, rows []row) error {
 	return err
 }
 
+// jsonText 将已有 JSON 转成 Doris 写入参数，空值使用 SQL NULL。
 func jsonText(raw json.RawMessage) any {
 	if len(raw) == 0 {
 		return nil

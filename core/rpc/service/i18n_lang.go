@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
 	"strings"
 
 	"oa.98ent.com/p9/common/ctxdata"
@@ -109,6 +110,10 @@ func (d *Deps) CreateI18nLang(ctx context.Context, req CreateI18nLangReq) (*mode
 }
 
 func (d *Deps) UpdateI18nLang(ctx context.Context, req UpdateI18nLangReq) error {
+	return d.UpdateI18nLangWithAudit(ctx, req, nil)
+}
+
+func (d *Deps) UpdateI18nLangWithAudit(ctx context.Context, req UpdateI18nLangReq, snapshots *audit.Snapshots) error {
 	row, err := d.i18nLangByID(ctx, req.ID)
 	if err != nil {
 		return err
@@ -156,30 +161,48 @@ func (d *Deps) UpdateI18nLang(ctx context.Context, req UpdateI18nLangReq) error 
 	if taken {
 		return xerr.BadRequest(coreI18n.I18nLangExists)
 	}
-	return d.Client.I18nLang.UpdateOneID(row.ID).
+	upd := d.Client.I18nLang.UpdateOneID(row.ID).
 		SetLang(next.Lang).SetName(next.Name).SetI18nKey(next.I18nKey).
-		SetDisabled(next.Disabled).SetSortNo(next.SortNo).
-		Exec(ctx)
+		SetDisabled(next.Disabled).SetSortNo(next.SortNo)
+	if snapshots == nil {
+		return upd.Exec(ctx)
+	}
+	updated, err := upd.Save(ctx)
+	if err != nil {
+		return err
+	}
+	snapshots.Before = languageAuditFields(row)
+	snapshots.After = languageAuditFields(i18nLangFromEnt(updated))
+	return nil
 }
 
 func (d *Deps) DeleteI18nLangs(ctx context.Context, ids []int64) error {
+	_, err := d.DeleteI18nLangsWithName(ctx, ids)
+	return err
+}
+
+func (d *Deps) DeleteI18nLangsWithName(ctx context.Context, ids []int64) (string, error) {
+	var deletedName string
 	for _, id := range ids {
 		row, err := d.i18nLangByID(ctx, id)
 		if err != nil {
-			return err
+			return "", err
 		}
 		used, err := d.i18nHasEntries(ctx, row.Lang)
 		if err != nil {
-			return err
+			return "", err
 		}
 		if used {
-			return xerr.BadRequest(coreI18n.I18nCannotDeleteLangWithEntries)
+			return "", xerr.BadRequest(coreI18n.I18nCannotDeleteLangWithEntries)
 		}
 		if err := d.Client.I18nLang.DeleteOneID(id).Exec(ctx); err != nil {
-			return err
+			return "", err
+		}
+		if len(ids) == 1 {
+			deletedName = row.Name
 		}
 	}
-	return nil
+	return deletedName, nil
 }
 
 func (d *Deps) ListI18nLangs(ctx context.Context, req I18nLangListReq) ([]model.I18nLang, int64, error) {
@@ -273,6 +296,10 @@ func (d *Deps) withTx(ctx context.Context, fn func(*Deps) error) error {
 }
 
 func (d *Deps) ReorderI18nLang(ctx context.Context, id, targetID int64) error {
+	return d.ReorderI18nLangWithAudit(ctx, id, targetID, nil)
+}
+
+func (d *Deps) ReorderI18nLangWithAudit(ctx context.Context, id, targetID int64, snapshots *audit.Snapshots) error {
 	if id <= 0 || targetID <= 0 {
 		return xerr.BadRequest(coreI18n.InvalidParam)
 	}
@@ -305,6 +332,12 @@ func (d *Deps) ReorderI18nLang(ctx context.Context, id, targetID int64) error {
 			return xerr.NotFound(coreI18n.I18nLangNotFound)
 		}
 		item := list[from]
+		if snapshots != nil {
+			before := i18nLangFromEnt(item)
+			after := before
+			after.SortNo = to + 1
+			snapshots.Before, snapshots.After = languageAuditFields(before), languageAuditFields(after)
+		}
 		list = append(list[:from], list[from+1:]...)
 		list = append(list[:to], append([]*ent.I18nLang{item}, list[to:]...)...)
 		for i, row := range list {

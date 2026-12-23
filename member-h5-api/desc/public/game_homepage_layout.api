@@ -1,0 +1,63 @@
+syntax = "v1"
+
+@server (
+	group: homepage_layout
+	prefix: /public/homepage-layout
+)
+service member_h5_api {
+	// ===== Homepage Layout APIs =====
+	@handler GameHomepageLayoutGet
+	get /get (GameHomepageLayoutGetReq) returns (GameHomepageLayoutResp)
+}
+
+// ========== Homepage Layout ==========
+type SectionGameResp {
+	GameCode string `json:"game_code" comment:"游戏编码"`
+	SortNo   int64  `json:"sort_no" comment:"排序号"`
+	Image    string `json:"image" comment:"游戏图片"`
+	Name     string `json:"name" comment:"游戏名称"`
+}
+
+type SectionActivityResp {
+	ActivityId string `json:"activity_id" comment:"活动ID"`
+	SortNo     int64  `json:"sort_no" comment:"排序号"`
+}
+
+type ExclusiveProviderSettingResp {
+	Image        string `json:"image" comment:"图片URL"`
+	CategoryCode string `json:"category_code" comment:"分类编码"`
+	ProviderCode string `json:"provider_code" comment:"厂商编码"`
+	ChannelCode  string `json:"channel_code" comment:"渠道编码"`
+	GameCode     string `json:"game_code" comment:"游戏编码"`
+	Status       bool   `json:"status" comment:"状态"`
+}
+
+type SectionConfigResp {
+	DoubleDisplay      bool                           `json:"double_display" comment:"双列展示设置"`
+	ExclusiveProvider  *ExclusiveProviderSettingResp `json:"exclusive_provider" comment:"独享厂商设置"`
+}
+
+type SectionResp {
+	SectionCode   string               `json:"section_code" comment:"版面编码"`
+	ComponentType string               `json:"component_type" comment:"组件类型"`
+	Name          string               `json:"name" comment:"名称"`
+	NameI18n      map[string]string    `json:"name_i18n" comment:"多语言名称"`
+	SortNo        int64                `json:"sort_no" comment:"排序号"`
+	Status        int32                `json:"status" comment:"状态"`
+	Config        []SectionConfigResp  `json:"config" comment:"版面配置"`
+	Games         []SectionGameResp    `json:"games" comment:"版面游戏"`
+	Activities    []SectionActivityResp `json:"activities" comment:"版面活动"`
+}
+
+type GameHomepageLayoutResp {
+	ID        int64         `json:"id" comment:"版面ID"`
+	Code      string        `json:"code" comment:"版面编码"`
+	Status    int32         `json:"status" comment:"状态：1启用/2禁用"`
+	Sections  []SectionResp `json:"sections" comment:"版面组件"`
+	CountryCode  string        `json:"country_code" comment:"国家代码"`
+	CountryName  string        `json:"country_name" comment:"国家名称"`
+}
+
+type GameHomepageLayoutGetReq {
+	Code string `form:"code" binding:"required" comment:"版面编码"`
+}

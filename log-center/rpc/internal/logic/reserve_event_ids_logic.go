@@ -1,3 +1,4 @@
+// 本文件负责事件 ID 预分配的 RPC 业务逻辑。
 package logic
 
 import (
@@ -15,6 +16,7 @@ type ReserveEventIdsLogic struct {
 	logx.Logger
 }
 
+// NewReserveEventIdsLogic 创建绑定当前请求的 ID 预分配逻辑。
 func NewReserveEventIdsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ReserveEventIdsLogic {
 	return &ReserveEventIdsLogic{
 		ctx:    ctx,
@@ -23,6 +25,7 @@ func NewReserveEventIdsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *R
 	}
 }
 
+// ReserveEventIds 为客户端预分配事件 ID 和对应凭证。
 func (l *ReserveEventIdsLogic) ReserveEventIds(in *logcenter.ReserveEventIdsRequest) (*logcenter.ReserveEventIdsResponse, error) {
 	reporting, err := l.svcCtx.Reporting()
 	if err != nil {

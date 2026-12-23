@@ -22,5 +22,19 @@ DatabaseConf:
   Port:     15432               # 数据库端口
   DBName:   p9_platform         # 数据库名称
   Username: root                # 数据库用户名
-  Password: root                # 数据库密码
+  Password: "REPLACE_WITH_DB_PASSWORD" #  数据库密码
   SSLMode:  disable             # SSL模式
+
+DispatchWS: # 本RPC连接node-dispatch的/ws/service，用于提交分站发布等节点任务并接收调度应答。
+  Enabled: true # 是否启用独立WS连接，true开启，false关闭；原gRPC及结果回调保留。
+  MaxAttempts: 5 # 连接node-dispatch连续失败的最大尝试次数；认证成功后清零，耗尽后停止连接，重启再尝试；非正值使用5。
+  RetryInterval: 5000 # 连接断开或失败后，等待多少毫秒再连接node-dispatch；非正值使用5000。
+  URL: ws://127.0.0.1:28002/ws/service # node-dispatch的WS监听地址，路径固定为/ws/service；TLS使用wss。
+  ServiceCode: platform-operator # 服务身份，与调度端ServiceAccounts中对应账号的ServiceCode一致。
+  Username: "platform-operator" # 独立连接账号，对应调度端ServiceAccounts.Username。
+  Password: "7c538b5f5dbbebc39643839c9f6f2efd1e9382b954c155ba242b84fa79a991a2" # 账号密码原文，其bcrypt哈希对应调度端PasswordHash。
+
+# 数据库配置
+
+MaintenanceDispatch: # 总站维护任务经已有DispatchWS交给di，不另建连接。
+  Enabled: true # 开启下发；WS不可用时任务保留待重试，不阻止RPC监听。

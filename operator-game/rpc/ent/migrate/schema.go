@@ -11,23 +11,25 @@ import (
 var (
 	// GameColumns holds the columns for the "game" table.
 	GameColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "op_code", Type: field.TypeString},
-		{Name: "game_code", Type: field.TypeString},
-		{Name: "source_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "category_code", Type: field.TypeString, Nullable: true},
-		{Name: "provider_code", Type: field.TypeString, Nullable: true},
-		{Name: "channel_code", Type: field.TypeString, Nullable: true},
-		{Name: "currency_list", Type: field.TypeJSON, Nullable: true},
-		{Name: "provider_key", Type: field.TypeString, Nullable: true},
-		{Name: "name", Type: field.TypeString, Nullable: true},
-		{Name: "image_url", Type: field.TypeString, Nullable: true},
-		{Name: "sort_no", Type: field.TypeInt64},
-		{Name: "supports_embed", Type: field.TypeBool},
-		{Name: "supports_redirect", Type: field.TypeBool},
-		{Name: "status", Type: field.TypeInt64, Comment: "Status | 状态"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
+		{Name: "game_code", Type: field.TypeString, Size: 64, Comment: "游戏唯一编码"},
+		{Name: "category_code", Type: field.TypeString, Nullable: true, Size: 64, Comment: "游戏分类编码"},
+		{Name: "provider_code", Type: field.TypeString, Nullable: true, Size: 64, Comment: "游戏提供商编码"},
+		{Name: "channel_code", Type: field.TypeString, Nullable: true, Size: 64, Comment: "渠道编码"},
+		{Name: "currency_list", Type: field.TypeJSON, Nullable: true, Comment: "游戏支持的货币列表"},
+		{Name: "tag_list", Type: field.TypeJSON, Nullable: true, Comment: "游戏标签列表"},
+		{Name: "provider_key", Type: field.TypeString, Nullable: true, Size: 64, Comment: "游戏提供商Key"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Size: 128, Comment: "游戏名称"},
+		{Name: "image_url", Type: field.TypeString, Nullable: true, Size: 256, Comment: "游戏图片URL"},
+		{Name: "sort_no", Type: field.TypeInt64, Comment: "排序号"},
+		{Name: "supports_embed", Type: field.TypeBool, Comment: "是否支持嵌入"},
+		{Name: "supports_redirect", Type: field.TypeBool, Comment: "是否支持重定向"},
+		{Name: "status", Type: field.TypeInt64, Comment: "状态 1-启用，2-禁用", Default: 1},
 	}
 	// GameTable holds the schema information for the "game" table.
 	GameTable = &schema.Table{
@@ -37,21 +39,25 @@ var (
 		PrimaryKey: []*schema.Column{GameColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "game_op_code_game_code",
+				Name:    "game_operator_code_game_code",
 				Unique:  true,
-				Columns: []*schema.Column{GameColumns[1], GameColumns[2]},
+				Columns: []*schema.Column{GameColumns[1], GameColumns[6]},
 			},
 		},
 	}
 	// GameCategoryColumns holds the columns for the "game_category" table.
 	GameCategoryColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "op_code", Type: field.TypeString},
-		{Name: "category_code", Type: field.TypeString},
-		{Name: "sort_no", Type: field.TypeInt64},
-		{Name: "status", Type: field.TypeInt64, Comment: "Status | 状态"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Size: 128, Comment: "游戏分类名称"},
+		{Name: "name_i18n", Type: field.TypeJSON, Nullable: true, Comment: "名称多语言"},
+		{Name: "category_code", Type: field.TypeString, Size: 64, Comment: "游戏分类编码"},
+		{Name: "sort_no", Type: field.TypeInt64, Comment: "排序号"},
+		{Name: "status", Type: field.TypeInt64, Comment: "状态 1-启用，2-禁用", Default: 1},
 	}
 	// GameCategoryTable holds the schema information for the "game_category" table.
 	GameCategoryTable = &schema.Table{
@@ -61,22 +67,26 @@ var (
 		PrimaryKey: []*schema.Column{GameCategoryColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "gamecategory_op_code_category_code",
+				Name:    "gamecategory_operator_code_category_code",
 				Unique:  true,
-				Columns: []*schema.Column{GameCategoryColumns[1], GameCategoryColumns[2]},
+				Columns: []*schema.Column{GameCategoryColumns[1], GameCategoryColumns[8]},
 			},
 		},
 	}
 	// GameChannelColumns holds the columns for the "game_channel" table.
 	GameChannelColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "op_code", Type: field.TypeString},
-		{Name: "channel_code", Type: field.TypeString},
-		{Name: "sort_no", Type: field.TypeInt64},
-		{Name: "load_type", Type: field.TypeInt64},
-		{Name: "status", Type: field.TypeInt64},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
+		{Name: "channel_code", Type: field.TypeString, Size: 64, Comment: "渠道编码"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Size: 128, Comment: "游戏渠道名称"},
+		{Name: "sort_no", Type: field.TypeInt64, Comment: "排序号"},
+		{Name: "load_type", Type: field.TypeInt64, Comment: "加载类型"},
+		{Name: "category_list", Type: field.TypeJSON, Nullable: true, Comment: "分类列表"},
+		{Name: "status", Type: field.TypeInt64, Comment: "状态 1-启用，2-禁用", Default: 1},
 	}
 	// GameChannelTable holds the schema information for the "game_channel" table.
 	GameChannelTable = &schema.Table{
@@ -86,108 +96,54 @@ var (
 		PrimaryKey: []*schema.Column{GameChannelColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "gamechannel_op_code_channel_code",
+				Name:    "gamechannel_operator_code_channel_code",
 				Unique:  true,
-				Columns: []*schema.Column{GameChannelColumns[1], GameChannelColumns[2]},
+				Columns: []*schema.Column{GameChannelColumns[1], GameChannelColumns[6]},
 			},
 		},
 	}
-	// GameChatLogColumns holds the columns for the "game_chat_log" table.
-	GameChatLogColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID"},
-		{Name: "operator_code", Type: field.TypeString, Comment: "分站编码"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员ID"},
-		{Name: "message", Type: field.TypeString, Comment: "聊天消息内容"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+	// GameHomepageLayoutColumns holds the columns for the "game_homepage_layout" table.
+	GameHomepageLayoutColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
+		{Name: "code", Type: field.TypeString, Size: 64, Comment: "版面编码：LOBBY大厅、ELECTRONIC电子版、SPORTS体育"},
+		{Name: "status", Type: field.TypeInt64, Comment: "版面状态：1启用、2禁用"},
+		{Name: "sections", Type: field.TypeJSON, Comment: "首页组件配置JSON"},
 	}
-	// GameChatLogTable holds the schema information for the "game_chat_log" table.
-	GameChatLogTable = &schema.Table{
-		Name:       "game_chat_log",
-		Comment:    "聊天日志表",
-		Columns:    GameChatLogColumns,
-		PrimaryKey: []*schema.Column{GameChatLogColumns[0]},
+	// GameHomepageLayoutTable holds the schema information for the "game_homepage_layout" table.
+	GameHomepageLayoutTable = &schema.Table{
+		Name:       "game_homepage_layout",
+		Comment:    "分站首页版面配置表",
+		Columns:    GameHomepageLayoutColumns,
+		PrimaryKey: []*schema.Column{GameHomepageLayoutColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "gamechatlog_operator_code_updated_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameChatLogColumns[1], GameChatLogColumns[4]},
-			},
-			{
-				Name:    "gamechatlog_operator_code_member_id",
-				Unique:  false,
-				Columns: []*schema.Column{GameChatLogColumns[1], GameChatLogColumns[2]},
-			},
-			{
-				Name:    "gamechatlog_operator_code_member_id_updated_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameChatLogColumns[1], GameChatLogColumns[2], GameChatLogColumns[4]},
-			},
-		},
-	}
-	// GameDepositColumns holds the columns for the "game_deposit" table.
-	GameDepositColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID"},
-		{Name: "operator_code", Type: field.TypeString, Comment: "分站编码"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员ID"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
-	}
-	// GameDepositTable holds the schema information for the "game_deposit" table.
-	GameDepositTable = &schema.Table{
-		Name:       "game_deposit",
-		Comment:    "充值记录表",
-		Columns:    GameDepositColumns,
-		PrimaryKey: []*schema.Column{GameDepositColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gamedeposit_operator_code_updated_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameDepositColumns[1], GameDepositColumns[3]},
-			},
-			{
-				Name:    "gamedeposit_operator_code_member_id",
-				Unique:  false,
-				Columns: []*schema.Column{GameDepositColumns[1], GameDepositColumns[2]},
-			},
-		},
-	}
-	// GameOrderColumns holds the columns for the "game_order" table.
-	GameOrderColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID"},
-		{Name: "operator_code", Type: field.TypeString, Comment: "分站编码"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员ID"},
-		{Name: "amount", Type: field.TypeInt64, Comment: "订单金额"},
-		{Name: "settle_at", Type: field.TypeInt64, Comment: "结算时间(毫秒时间戳)"},
-	}
-	// GameOrderTable holds the schema information for the "game_order" table.
-	GameOrderTable = &schema.Table{
-		Name:       "game_order",
-		Comment:    "游戏订单表",
-		Columns:    GameOrderColumns,
-		PrimaryKey: []*schema.Column{GameOrderColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gameorder_operator_code_settle_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameOrderColumns[1], GameOrderColumns[4]},
-			},
-			{
-				Name:    "gameorder_operator_code_member_id",
-				Unique:  false,
-				Columns: []*schema.Column{GameOrderColumns[1], GameOrderColumns[2]},
+				Name:    "gamehomepagelayout_operator_code_code",
+				Unique:  true,
+				Columns: []*schema.Column{GameHomepageLayoutColumns[1], GameHomepageLayoutColumns[6]},
 			},
 		},
 	}
 	// GameProviderColumns holds the columns for the "game_provider" table.
 	GameProviderColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "op_code", Type: field.TypeString},
-		{Name: "provider_code", Type: field.TypeString},
-		{Name: "channel_code", Type: field.TypeString, Nullable: true},
-		{Name: "logo_url", Type: field.TypeString, Nullable: true},
-		{Name: "sort_no", Type: field.TypeInt64},
-		{Name: "status", Type: field.TypeInt64},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
+		{Name: "provider_code", Type: field.TypeString, Size: 64, Comment: "游戏提供商编码"},
+		{Name: "name", Type: field.TypeString, Nullable: true, Size: 128, Comment: "游戏提供商名称"},
+		{Name: "channel_code", Type: field.TypeString, Nullable: true, Size: 64, Comment: "渠道编码"},
+		{Name: "abbreviation", Type: field.TypeString, Nullable: true, Size: 64, Comment: "缩写"},
+		{Name: "logo_url", Type: field.TypeString, Nullable: true, Size: 256, Comment: "游戏提供商Logo URL"},
+		{Name: "settings", Type: field.TypeJSON, Nullable: true, Comment: "区域限制"},
+		{Name: "sort_no", Type: field.TypeInt64, Comment: "排序号"},
+		{Name: "status", Type: field.TypeInt64, Comment: "状态 1-启用，2-禁用", Default: 1},
 	}
 	// GameProviderTable holds the schema information for the "game_provider" table.
 	GameProviderTable = &schema.Table{
@@ -197,35 +153,38 @@ var (
 		PrimaryKey: []*schema.Column{GameProviderColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "gameprovider_op_code_provider_code",
+				Name:    "gameprovider_operator_code_provider_code",
 				Unique:  true,
-				Columns: []*schema.Column{GameProviderColumns[1], GameProviderColumns[2]},
+				Columns: []*schema.Column{GameProviderColumns[1], GameProviderColumns[6]},
 			},
 		},
 	}
-	// GameWithdrawColumns holds the columns for the "game_withdraw" table.
-	GameWithdrawColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID"},
-		{Name: "operator_code", Type: field.TypeString, Comment: "分站编码"},
-		{Name: "member_id", Type: field.TypeInt64, Comment: "会员ID"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+	// GameTagColumns holds the columns for the "game_tag" table.
+	GameTagColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "Operator Code | 分站编码"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "user_code", Type: field.TypeString, Size: 64, Comment: "操作员代码", Default: ""},
+		{Name: "user_name", Type: field.TypeString, Size: 64, Comment: "操作员名称", Default: "-"},
+		{Name: "tag_id", Type: field.TypeInt64, Comment: "总网标签ID"},
+		{Name: "name", Type: field.TypeString, Size: 255, Comment: "标签名称"},
+		{Name: "name_i18n", Type: field.TypeJSON, Comment: "标签名称多语言"},
+		{Name: "match_keywords", Type: field.TypeJSON, Comment: "匹配关键字"},
+		{Name: "status", Type: field.TypeInt64, Comment: "1.正常,2.暂停（暂停不参与匹配）"},
+		{Name: "sort_no", Type: field.TypeInt64, Comment: "排序号"},
 	}
-	// GameWithdrawTable holds the schema information for the "game_withdraw" table.
-	GameWithdrawTable = &schema.Table{
-		Name:       "game_withdraw",
-		Comment:    "提现记录表",
-		Columns:    GameWithdrawColumns,
-		PrimaryKey: []*schema.Column{GameWithdrawColumns[0]},
+	// GameTagTable holds the schema information for the "game_tag" table.
+	GameTagTable = &schema.Table{
+		Name:       "game_tag",
+		Comment:    "分站游戏标签表",
+		Columns:    GameTagColumns,
+		PrimaryKey: []*schema.Column{GameTagColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "gamewithdraw_operator_code_updated_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameWithdrawColumns[1], GameWithdrawColumns[3]},
-			},
-			{
-				Name:    "gamewithdraw_operator_code_member_id",
-				Unique:  false,
-				Columns: []*schema.Column{GameWithdrawColumns[1], GameWithdrawColumns[2]},
+				Name:    "gametag_operator_code_tag_id",
+				Unique:  true,
+				Columns: []*schema.Column{GameTagColumns[1], GameTagColumns[6]},
 			},
 		},
 	}
@@ -234,11 +193,9 @@ var (
 		GameTable,
 		GameCategoryTable,
 		GameChannelTable,
-		GameChatLogTable,
-		GameDepositTable,
-		GameOrderTable,
+		GameHomepageLayoutTable,
 		GameProviderTable,
-		GameWithdrawTable,
+		GameTagTable,
 	}
 )
 
@@ -252,19 +209,13 @@ func init() {
 	GameChannelTable.Annotation = &entsql.Annotation{
 		Table: "game_channel",
 	}
-	GameChatLogTable.Annotation = &entsql.Annotation{
-		Table: "game_chat_log",
-	}
-	GameDepositTable.Annotation = &entsql.Annotation{
-		Table: "game_deposit",
-	}
-	GameOrderTable.Annotation = &entsql.Annotation{
-		Table: "game_order",
+	GameHomepageLayoutTable.Annotation = &entsql.Annotation{
+		Table: "game_homepage_layout",
 	}
 	GameProviderTable.Annotation = &entsql.Annotation{
 		Table: "game_provider",
 	}
-	GameWithdrawTable.Annotation = &entsql.Annotation{
-		Table: "game_withdraw",
+	GameTagTable.Annotation = &entsql.Annotation{
+		Table: "game_tag",
 	}
 }

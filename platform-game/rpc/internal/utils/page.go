@@ -7,8 +7,8 @@ func HandlePage(page, pageSize int64) (int64, int64) {
 	if pageSize <= 0 {
 		pageSize = 15
 	}
-	if pageSize > 100 {
-		pageSize = 100
+	if pageSize > 1000 {
+		pageSize = 1000
 	}
 	return page, pageSize
 }

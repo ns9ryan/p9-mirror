@@ -40,3 +40,9 @@ func (s *GameCategoryServiceServer) UpdateGameCategory(ctx context.Context, in *
 	l := gamecategoryservicelogic.NewUpdateGameCategoryLogic(ctx, s.svcCtx)
 	return l.UpdateGameCategory(in)
 }
+
+// 游戏分类置顶
+func (s *GameCategoryServiceServer) PinTopGameCategory(ctx context.Context, in *operator_game.PinTopGameCategoryRequest) (*operator_game.PinTopGameCategoryResp, error) {
+	l := gamecategoryservicelogic.NewPinTopGameCategoryLogic(ctx, s.svcCtx)
+	return l.PinTopGameCategory(in)
+}

@@ -19,6 +19,7 @@ import (
 	agenttree "oa.98ent.com/p9/operator-admin-api/internal/handler/agent/tree"
 	financedeposit_order "oa.98ent.com/p9/operator-admin-api/internal/handler/finance/deposit_order"
 	financeturnover "oa.98ent.com/p9/operator-admin-api/internal/handler/finance/turnover"
+	maintenance "oa.98ent.com/p9/operator-admin-api/internal/handler/maintenance"
 	memberauto_level "oa.98ent.com/p9/operator-admin-api/internal/handler/member/auto_level"
 	memberfixed_level "oa.98ent.com/p9/operator-admin-api/internal/handler/member/fixed_level"
 	membermanage "oa.98ent.com/p9/operator-admin-api/internal/handler/member/manage"
@@ -454,6 +455,24 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	)
 
 	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 公开按分站编码和维护事件ID查询历史文案，只读，不要求Token
+				Method:  http.MethodGet,
+				Path:    "/detail",
+				Handler: maintenance.MaintenanceDetailHandler(serverCtx),
+			},
+			{
+				// 登录页公开查询分站后台维护状态，不写库，不执行计划，不要求登录
+				Method:  http.MethodGet,
+				Path:    "/status",
+				Handler: maintenance.MaintenanceStatusHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/maintenance"),
+	)
+
+	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{serverCtx.Jwt, serverCtx.ActionLog, serverCtx.Authority},
 			[]rest.Route{
@@ -559,6 +578,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Method:  http.MethodGet,
 					Path:    "/list",
 					Handler: membermanage.ListHandler(serverCtx),
+				},
+				{
+					// 重置会员登录密码
+					Method:  http.MethodPost,
+					Path:    "/password/reset",
+					Handler: membermanage.ResetLoginPasswordHandler(serverCtx),
 				},
 				{
 					Method:  http.MethodPost,

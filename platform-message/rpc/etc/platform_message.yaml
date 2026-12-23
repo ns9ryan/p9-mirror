@@ -1,7 +1,31 @@
-Name: platform-message.rpc
-ListenOn: 0.0.0.0:19004
+Name: platform-message.rpc # 总站消息RPC服务名称。
+ListenOn: 0.0.0.0:19004 # RPC监听地址和端口。
+
+Log: # platform-message RPC的运行日志，包括连接node-dispatch和发送通知的结果。
+  Mode: console # 日志输出到控制台，容器部署时由容器日志收集。
+  Level: info # 记录普通运行信息及错误；不记录连接密码和服务密钥。
 
 Etcd:
-  Hosts:
-    - 127.0.0.1:12379
-  Key: platform-message.rpc
+  Hosts: # Etcd注册中心地址列表。
+    - 127.0.0.1:12379 # Etcd服务地址和端口。
+  Key: platform-message.rpc # RPC服务注册Key，与API的PlatformMessageRpc对应。
+
+DispatchWS: # 本RPC连接node-dispatch的/ws/service，用于提交通知投递任务及查询投递结果。
+  Enabled: true # 是否启用后台连接，true开启，false关闭。
+  MaxAttempts: 5 # 连接node-dispatch连续失败的最大尝试次数；认证成功后清零，耗尽后停止连接，重启再尝试；非正值使用5。
+  RetryInterval: 5000 # 连接断开或失败后，等待多少毫秒再连接node-dispatch；非正值使用5000。
+  URL: ws://127.0.0.1:28002/ws/service # node-dispatch的WS监听地址，路径固定为/ws/service；TLS使用wss。
+  ServiceCode: platform-message # 服务身份，与调度端ServiceAccounts中对应账号的ServiceCode一致。
+  Username: "platform-message" # 独立连接账号，对应调度端ServiceAccounts.Username。
+  Password: "3bf76676cf46c27ce1eee916c363ed684bfc175a401b16d1aa74ef4b143539b4" # 账号密码原文，其bcrypt哈希对应调度端ServiceAccounts.PasswordHash。
+
+NoticeSender: # 保存后唤醒，经DispatchWS投递；按库中期限重试与查回执，空闲30秒补漏。
+  Enabled: true # 是否启用发送任务；true时须同时开启DispatchWS，false时通知保存为待发送。
+
+DatabaseConf: # 总站消息数据库；RPC启动时检查连接并迁移通知表及分站投递记录表。
+  Host: 127.0.0.1 # PostgreSQL地址。
+  Port: 5432 # PostgreSQL端口。
+  DBName: n9zong # 总站数据库名称。
+  Username: postgres # 数据库连接账号。
+  Password: "REPLACE_WITH_PLATFORM_DATABASE_PASSWORD" # 数据库连接账号的密码。
+  SSLMode: disable # 数据库TLS模式，disable表示关闭TLS。

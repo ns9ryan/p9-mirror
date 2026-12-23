@@ -7,6 +7,7 @@ import (
 
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/dispatchtask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/node"
+	"oa.98ent.com/p9/node-dispatch/rpc/ent/noticetask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/operatornode"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/schema"
 )
@@ -193,6 +194,127 @@ func init() {
 	nodeDescRemark := nodeFields[4].Descriptor()
 	// node.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
 	node.RemarkValidator = nodeDescRemark.Validators[0].(func(string) error)
+	noticetaskMixin := schema.NoticeTask{}.Mixin()
+	noticetaskMixinFields1 := noticetaskMixin[1].Fields()
+	_ = noticetaskMixinFields1
+	noticetaskFields := schema.NoticeTask{}.Fields()
+	_ = noticetaskFields
+	// noticetaskDescCreatedAt is the schema descriptor for created_at field.
+	noticetaskDescCreatedAt := noticetaskMixinFields1[0].Descriptor()
+	// noticetask.DefaultCreatedAt holds the default value on creation for the created_at field.
+	noticetask.DefaultCreatedAt = noticetaskDescCreatedAt.Default.(func() time.Time)
+	// noticetaskDescUpdatedAt is the schema descriptor for updated_at field.
+	noticetaskDescUpdatedAt := noticetaskMixinFields1[1].Descriptor()
+	// noticetask.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	noticetask.DefaultUpdatedAt = noticetaskDescUpdatedAt.Default.(func() time.Time)
+	// noticetask.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	noticetask.UpdateDefaultUpdatedAt = noticetaskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// noticetaskDescTaskNo is the schema descriptor for task_no field.
+	noticetaskDescTaskNo := noticetaskFields[0].Descriptor()
+	// noticetask.TaskNoValidator is a validator for the "task_no" field. It is called by the builders before save.
+	noticetask.TaskNoValidator = func() func(string) error {
+		validators := noticetaskDescTaskNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(task_no string) error {
+			for _, fn := range fns {
+				if err := fn(task_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// noticetaskDescDeliveryNo is the schema descriptor for delivery_no field.
+	noticetaskDescDeliveryNo := noticetaskFields[1].Descriptor()
+	// noticetask.DeliveryNoValidator is a validator for the "delivery_no" field. It is called by the builders before save.
+	noticetask.DeliveryNoValidator = func() func(string) error {
+		validators := noticetaskDescDeliveryNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(delivery_no string) error {
+			for _, fn := range fns {
+				if err := fn(delivery_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// noticetaskDescMessageID is the schema descriptor for message_id field.
+	noticetaskDescMessageID := noticetaskFields[2].Descriptor()
+	// noticetask.MessageIDValidator is a validator for the "message_id" field. It is called by the builders before save.
+	noticetask.MessageIDValidator = noticetaskDescMessageID.Validators[0].(func(int64) error)
+	// noticetaskDescOperatorCode is the schema descriptor for operator_code field.
+	noticetaskDescOperatorCode := noticetaskFields[3].Descriptor()
+	// noticetask.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	noticetask.OperatorCodeValidator = func() func(string) error {
+		validators := noticetaskDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// noticetaskDescStatus is the schema descriptor for status field.
+	noticetaskDescStatus := noticetaskFields[5].Descriptor()
+	// noticetask.DefaultStatus holds the default value on creation for the status field.
+	noticetask.DefaultStatus = noticetaskDescStatus.Default.(int64)
+	// noticetask.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	noticetask.StatusValidator = noticetaskDescStatus.Validators[0].(func(int64) error)
+	// noticetaskDescAttemptCount is the schema descriptor for attempt_count field.
+	noticetaskDescAttemptCount := noticetaskFields[6].Descriptor()
+	// noticetask.DefaultAttemptCount holds the default value on creation for the attempt_count field.
+	noticetask.DefaultAttemptCount = noticetaskDescAttemptCount.Default.(int64)
+	// noticetask.AttemptCountValidator is a validator for the "attempt_count" field. It is called by the builders before save.
+	noticetask.AttemptCountValidator = noticetaskDescAttemptCount.Validators[0].(func(int64) error)
+	// noticetaskDescNextAttemptAt is the schema descriptor for next_attempt_at field.
+	noticetaskDescNextAttemptAt := noticetaskFields[7].Descriptor()
+	// noticetask.DefaultNextAttemptAt holds the default value on creation for the next_attempt_at field.
+	noticetask.DefaultNextAttemptAt = noticetaskDescNextAttemptAt.Default.(func() time.Time)
+	// noticetaskDescLastError is the schema descriptor for last_error field.
+	noticetaskDescLastError := noticetaskFields[10].Descriptor()
+	// noticetask.DefaultLastError holds the default value on creation for the last_error field.
+	noticetask.DefaultLastError = noticetaskDescLastError.Default.(string)
+	// noticetask.LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
+	noticetask.LastErrorValidator = noticetaskDescLastError.Validators[0].(func(string) error)
+	// noticetaskDescLeaseToken is the schema descriptor for lease_token field.
+	noticetaskDescLeaseToken := noticetaskFields[11].Descriptor()
+	// noticetask.LeaseTokenValidator is a validator for the "lease_token" field. It is called by the builders before save.
+	noticetask.LeaseTokenValidator = func() func(string) error {
+		validators := noticetaskDescLeaseToken.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(lease_token string) error {
+			for _, fn := range fns {
+				if err := fn(lease_token); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// noticetaskDescAttemptID is the schema descriptor for attempt_id field.
+	noticetaskDescAttemptID := noticetaskFields[13].Descriptor()
+	// noticetask.AttemptIDValidator is a validator for the "attempt_id" field. It is called by the builders before save.
+	noticetask.AttemptIDValidator = noticetaskDescAttemptID.Validators[0].(func(string) error)
+	// noticetaskDescInstanceID is the schema descriptor for instance_id field.
+	noticetaskDescInstanceID := noticetaskFields[14].Descriptor()
+	// noticetask.InstanceIDValidator is a validator for the "instance_id" field. It is called by the builders before save.
+	noticetask.InstanceIDValidator = noticetaskDescInstanceID.Validators[0].(func(string) error)
 	operatornodeMixin := schema.OperatorNode{}.Mixin()
 	operatornodeMixinFields1 := operatornodeMixin[1].Fields()
 	_ = operatornodeMixinFields1

@@ -8,9 +8,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
 	"oa.98ent.com/p9/platform-game/rpc/ent/game"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamecategory"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gameprovider"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametagrelation"
 )
 
 type GameDAO struct {
@@ -32,9 +30,9 @@ func (d *GameDAO) GetGameByID(ctx context.Context, id int64) (*ent.Game, error) 
 }
 
 // GetGameList 获取游戏列表
-func (d *GameDAO) GetGameList(ctx context.Context, isDeleted int32, name string, status int32, gameCode string, providerId, categoryId, channelId int64, offset, limit int64) ([]*ent.Game, int, error) {
-	logx.Infof("[DAO GameList] params: isDeleted=%d, name=%s, status=%d, gameCode=%s, providerId=%d, categoryId=%d, channelId=%d, offset=%d, limit=%d",
-		isDeleted, name, status, gameCode, providerId, categoryId, channelId, offset, limit)
+func (d *GameDAO) GetGameList(ctx context.Context, isDeleted int32, name string, status int32, gameCode string, providerCode, categoryCode, channelCode string, tagIDList []int64, offset, limit int64) ([]*ent.Game, int, error) {
+	logx.Infof("[DAO GameList] params: isDeleted=%d, name=%s, status=%d, gameCode=%s, providerCode=%s, categoryCode=%s, channelCode=%s, tagIDList=%v, offset=%d, limit=%d",
+		isDeleted, name, status, gameCode, providerCode, categoryCode, channelCode, tagIDList, offset, limit)
 
 	query := d.db.Game.Query()
 
@@ -49,17 +47,17 @@ func (d *GameDAO) GetGameList(ctx context.Context, isDeleted int32, name string,
 		logx.Infof("[DAO GameList] no soft delete filter (isDeleted=%d)", isDeleted)
 	}
 
-	if providerId > 0 {
-		query = query.Where(game.ProviderIDEQ(providerId))
-		logx.Infof("[DAO GameList] apply filter: providerId=%d", providerId)
+	if providerCode != "" {
+		query = query.Where(game.ProviderCodeEQ(providerCode))
+		logx.Infof("[DAO GameList] apply filter: providerCode=%s", providerCode)
 	}
-	if categoryId > 0 {
-		query = query.Where(game.CategoryIDEQ(categoryId))
-		logx.Infof("[DAO GameList] apply filter: categoryId=%d", categoryId)
+	if categoryCode != "" {
+		query = query.Where(game.CategoryCodeEQ(categoryCode))
+		logx.Infof("[DAO GameList] apply filter: categoryCode=%s", categoryCode)
 	}
-	if channelId > 0 {
-		query = query.Where(game.ChannelIDEQ(channelId))
-		logx.Infof("[DAO GameList] apply filter: channelId=%d", channelId)
+	if channelCode != "" {
+		query = query.Where(game.ChannelCodeEQ(channelCode))
+		logx.Infof("[DAO GameList] apply filter: channelCode=%s", channelCode)
 	}
 	if name != "" {
 		query = query.Where(game.NameContains(name))
@@ -73,6 +71,21 @@ func (d *GameDAO) GetGameList(ctx context.Context, isDeleted int32, name string,
 	if gameCode != "" {
 		query = query.Where(game.GameCodeContains(gameCode))
 		logx.Infof("[DAO GameList] apply filter: gameCode contains %s", gameCode)
+	}
+
+	// 处理标签筛选（AND逻辑：游戏必须关联所有指定标签）
+	if len(tagIDList) > 0 {
+		gameCodes, err := d.getGameCodesByTagIDs(ctx, tagIDList)
+		if err != nil {
+			logx.Errorf("[DAO GameList] get game codes by tag IDs failed: %v", err)
+			return nil, 0, fmt.Errorf("get game codes by tag IDs failed: %w", err)
+		}
+		if len(gameCodes) == 0 {
+			logx.Infof("[DAO GameList] no games found for tag IDs: %v", tagIDList)
+			return []*ent.Game{}, 0, nil
+		}
+		query = query.Where(game.GameCodeIn(gameCodes...))
+		logx.Infof("[DAO GameList] apply filter: tags=%v, filtered game count=%d", tagIDList, len(gameCodes))
 	}
 
 	// 获取总数
@@ -102,17 +115,17 @@ func (d *GameDAO) GetGameList(ctx context.Context, isDeleted int32, name string,
 	return games, total, nil
 }
 
-func (d *GameDAO) GetAllGame(ctx context.Context, providerId, categoryId, channelId int64) ([]*ent.Game, error) {
+func (d *GameDAO) GetAllGame(ctx context.Context, providerCode, categoryCode, channelCode string) ([]*ent.Game, error) {
 	query := d.db.Game.Query()
 
-	if providerId > 0 {
-		query = query.Where(game.ProviderIDEQ(providerId))
+	if providerCode != "" {
+		query = query.Where(game.ProviderCodeEQ(providerCode))
 	}
-	if categoryId > 0 {
-		query = query.Where(game.CategoryIDEQ(categoryId))
+	if categoryCode != "" {
+		query = query.Where(game.CategoryCodeEQ(categoryCode))
 	}
-	if channelId > 0 {
-		query = query.Where(game.ChannelIDEQ(channelId))
+	if channelCode != "" {
+		query = query.Where(game.ChannelCodeEQ(channelCode))
 	}
 
 	// 获取分页数据
@@ -125,7 +138,13 @@ func (d *GameDAO) GetAllGame(ctx context.Context, providerId, categoryId, channe
 }
 
 func (d *GameDAO) GetAllGames(ctx context.Context) ([]*ent.Game, error) {
-	games, err := d.db.Game.Query().Where(game.DeletedAtIsNil()).All(ctx)
+	games, err := d.db.Game.Query().
+		Where(game.DeletedAtIsNil()).
+		Order(
+			game.BySortNo(),
+			game.ByID(),
+		).
+		All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query failed: %w", err)
 	}
@@ -179,51 +198,15 @@ type GameExtInfo struct {
 // GetGameExtInfo 获取游戏的扩展信息
 func (d *GameDAO) GetGameExtraInfo(ctx context.Context, gameRecord *ent.Game) (*GameExtInfo, error) {
 	ext := &GameExtInfo{}
-
-	// 查询分类信息
-	if gameRecord.CategoryID > 0 {
-		categoryRecord, err := d.db.GameCategory.Query().
-			Select(gamecategory.FieldSourceCategoryCode).
-			Where(gamecategory.SourceIDEQ(gameRecord.CategoryID)).
-			Where(gamecategory.DeletedAtIsNil()).
-			Only(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("query category failed: %w", err)
-		}
-		ext.CategoryCode = categoryRecord.SourceCategoryCode
-	}
-
-	// 查询提供商信息
-	if gameRecord.ProviderID > 0 {
-		providerRecord, err := d.db.GameProvider.Query().
-			Select(gameprovider.FieldSourceProviderCode).
-			Where(gameprovider.SourceIDEQ(gameRecord.ProviderID)).
-			Where(gameprovider.DeletedAtIsNil()).
-			Only(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("query provider failed: %w", err)
-		}
-		ext.ProviderCode = providerRecord.SourceProviderCode
-	}
-
-	// 查询渠道信息（如果存在）
-	if gameRecord.ChannelID > 0 {
-		channelRecord, err := d.db.GameChannel.Query().
-			Select(gamechannel.FieldSourceChannelCode).
-			Where(gamechannel.SourceIDEQ(gameRecord.ChannelID)).
-			Where(gamechannel.DeletedAtIsNil()).
-			Only(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("query channel failed: %w", err)
-		}
-		ext.ChannelCode = channelRecord.SourceChannelCode
-	}
+	ext.CategoryCode = gameRecord.CategoryCode
+	ext.ProviderCode = gameRecord.ProviderCode
+	ext.ChannelCode = gameRecord.ChannelCode
 	return ext, nil
 }
 
 func (d *GameDAO) ExistByCode(ctx context.Context, code string) (bool, error) {
 	count, err := d.db.Game.Query().
-		Where(game.SourceGameCodeEQ(code)).
+		Where(game.GameCodeEQ(code)).
 		Where(game.DeletedAtIsNil()).
 		Count(ctx)
 	if err != nil {
@@ -232,18 +215,28 @@ func (d *GameDAO) ExistByCode(ctx context.Context, code string) (bool, error) {
 	return count > 0, nil
 }
 
-func (d *GameDAO) GetGameBySourceId(ctx context.Context, SourceId int64) (*ent.Game, error) {
+func (d *GameDAO) GetGameByCode(ctx context.Context, code string) (*ent.Game, error) {
 	return d.db.Game.Query().
-		Where(game.SourceIDEQ(SourceId)).
+		Where(game.GameCodeEQ(code)).
 		Where(game.DeletedAtIsNil()).
 		Only(ctx)
 }
 
-func (d *GameDAO) GetGameByCode(ctx context.Context, code string) (*ent.Game, error) {
-	return d.db.Game.Query().
-		Where(game.SourceGameCodeEQ(code)).
+// GetGamesByCodes 批量根据 game_code 获取游戏（仅未删除）
+func (d *GameDAO) GetGamesByCodes(ctx context.Context, gameCodes []string) ([]*ent.Game, error) {
+	if len(gameCodes) == 0 {
+		return []*ent.Game{}, nil
+	}
+
+	games, err := d.db.Game.Query().
+		Where(game.GameCodeIn(gameCodes...)).
 		Where(game.DeletedAtIsNil()).
-		Only(ctx)
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("query games by codes failed: %w", err)
+	}
+
+	return games, nil
 }
 
 // GetPublishedGameList 获取已发布的游戏列表（供分站同步）
@@ -253,7 +246,7 @@ func (d *GameDAO) GetPublishedGameList(ctx context.Context, gameCodes []string, 
 	}
 
 	query := d.db.Game.Query().
-		Where(game.SourceGameCodeIn(gameCodes...)).
+		Where(game.GameCodeIn(gameCodes...)).
 		Where(game.DeletedAtIsNil()).
 		Where(game.StatusEQ(1))
 
@@ -274,4 +267,76 @@ func (d *GameDAO) GetPublishedGameList(ctx context.Context, gameCodes []string, 
 	}
 
 	return games, total, nil
+}
+
+// getGameCodesByTagIDs 根据标签ID列表获取游戏代码（Or逻辑：游戏只需关联任意指定标签）
+func (d *GameDAO) getGameCodesByTagIDs(ctx context.Context, tagIDs []int64) ([]string, error) {
+	if len(tagIDs) == 0 {
+		return []string{}, nil
+	}
+
+	// 查询所有指定标签的游戏关联关系
+	relations, err := d.db.GameTagRelation.Query().
+		Where(gametagrelation.TagIDIn(tagIDs...)).
+		All(ctx)
+	if err != nil {
+		logx.Errorf("[DAO getGameCodesByTagIDs] query game tag relations failed: %v", err)
+		return nil, fmt.Errorf("query game tag relations failed: %w", err)
+	}
+
+	if len(relations) == 0 {
+		logx.Infof("[DAO getGameCodesByTagIDs] no relations found for tag IDs: %v", tagIDs)
+		return []string{}, nil
+	}
+
+	// 使用 map 统计每个游戏代码出现的次数
+	gameCodeCount := make(map[string]int)
+	for _, relation := range relations {
+		gameCodeCount[relation.GameCode]++
+	}
+
+	// 将所有出现过的游戏代码加入结果列表（即关联任意指定标签的游戏代码）
+	var result []string
+	for gameCode := range gameCodeCount {
+		result = append(result, gameCode)
+	}
+
+	logx.Infof("[DAO getGameCodesByTagIDs] found %d games for %d tags", len(result), len(tagIDs))
+	return result, nil
+}
+
+// GetGameByMinSortNo 获取sort_no最小的游戏
+func (d *GameDAO) GetGameByMinSortNo(ctx context.Context) (*ent.Game, error) {
+	return d.db.Game.Query().
+		Where(game.DeletedAtIsNil()).
+		Order(ent.Asc(game.FieldSortNo)).
+		First(ctx)
+}
+
+// GetGamesBySortNoRange 根据排序号区间获取未删除的游戏。
+func (d *GameDAO) GetGamesBySortNoRange(ctx context.Context, minSortNo, maxSortNo int64) ([]*ent.Game, error) {
+	games, err := d.db.Game.Query().
+		Where(
+			game.SortNoGTE(minSortNo),
+			game.SortNoLTE(maxSortNo),
+			game.DeletedAtIsNil(),
+		).
+		Order(game.BySortNo()).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("query games by sort no range failed: %w", err)
+	}
+	return games, nil
+}
+
+// UpdateGameSortNo 更新指定游戏的排序号及更新时间。
+func (d *GameDAO) UpdateGameSortNo(ctx context.Context, id int64, sortNo int64) (*ent.Game, error) {
+	updated, err := d.db.Game.UpdateOneID(id).
+		SetSortNo(sortNo).
+		SetUpdatedAt(time.Now()).
+		Save(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("update game sort no failed: id=%d, sort_no=%d: %w", id, sortNo, err)
+	}
+	return updated, nil
 }

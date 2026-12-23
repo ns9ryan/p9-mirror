@@ -29,11 +29,18 @@ func NewRegisterCatalogLogic(ctx context.Context, svcCtx *svc.ServiceContext) *R
 func (l *RegisterCatalogLogic) RegisterCatalog(in *core.RegisterCatalogReq) (*core.Empty, error) {
 	menus := make([]service.RegisterMenuReq, 0, len(in.Menus))
 	for _, m := range in.Menus {
+		refs := make([]service.APIRef, 0, len(m.GetApis()))
+		for _, a := range m.GetApis() {
+			if a == nil {
+				continue
+			}
+			refs = append(refs, service.APIRef{Path: a.Path, Method: a.Method})
+		}
 		menus = append(menus, service.RegisterMenuReq{
 			Name: m.Name, Title: m.Title, MenuType: int16(m.MenuType), Path: m.Path,
 			Component: m.Component, Redirect: m.Redirect, Icon: m.Icon, Permission: m.Permission,
 			HideMenu: int16(m.HideMenu), Sort: int(m.Sort), Disabled: int16(m.Disabled),
-			ParentName: m.ParentName,
+			ParentName: m.ParentName, APIs: refs,
 		})
 	}
 	apis := make([]service.CreateAPIReq, 0, len(in.Apis))

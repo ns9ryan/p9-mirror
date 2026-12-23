@@ -105,6 +105,10 @@ func (s *Service) ListAgentOpLogs(ctx context.Context, in *agentpb.ListAgentOpLo
 	if in.Result == opResultSuccess || in.Result == opResultFail {
 		preds = append(preds, agentoplog.ResultEQ(in.Result))
 	}
+	// 数据范围限制：代理身份调用时只能查自己操作的日志（admin_id = callerID）
+	if scopeID := agentScopeFromCtx(ctx); scopeID > 0 {
+		preds = append(preds, agentoplog.AdminIDEQ(scopeID))
+	}
 
 	q := s.DB.AgentOpLog.Query().Where(preds...)
 	total, err := q.Clone().Count(ctx)

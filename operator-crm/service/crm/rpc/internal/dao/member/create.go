@@ -61,6 +61,13 @@ func (*Service) UsernameExistsTx(ctx context.Context, tx *ent.Tx, account string
 		Exist(ctx)
 }
 
+// UsernameExists 检查当前厅的会员登录账号是否存在
+func (s *Service) UsernameExists(ctx context.Context, account string) (bool, error) {
+	return s.db.MemberAuth.Query().
+		Where(memberauth.UsernameEQ(account)).
+		Exist(ctx)
+}
+
 // EmailExistsTx 检查当前厅的会员邮箱是否存在
 func (*Service) EmailExistsTx(ctx context.Context, tx *ent.Tx, emailLookupHash string) (bool, error) {
 	return tx.MemberAuth.Query().

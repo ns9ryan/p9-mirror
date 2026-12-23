@@ -1,0 +1,81 @@
+syntax = "v1"
+
+// Predix seamless wallet callbacks under /wallet, JSON in and out. Every call is signed: x-signature = hex(HMAC-SHA256(
+// security_key, METHOD + request path + x-timestamp + x-nonce + body)), x-timestamp within 300 seconds of our clock and x-nonce
+// not used before in that window; a failure answers {code:99,message:"signature verification failed"}. Every answer is HTTP 200
+// {code, message, ...}: 0 success, 1 member not found, 3 insufficient balance, 4 duplicate transaction, 5 invalid transaction,
+// 99 failure. Amounts are decimal strings with 4 places; account is "<prefix><our account>".
+// /wallet/balance and /wallet/bet are shared with other vendors on the OneAPI wallet protocol and told apart by the request
+// host ("predix.vendor"); they are the walletroot routes below. cancel, cashout, settle, batch_settle and batch_void are
+// Predix alone. A bet is an order under transaction_id; cancel / cashout / settle name it by original_transaction_id, and a
+// settle on a bet that is settled already is a re-settle (the earlier payout is taken back, the order settled with the total).
+type (
+	PredixBalanceReq {
+		Account  string `json:"account,optional"`
+		Currency string `json:"currency,optional"`
+	}
+	PredixSingleReq {
+		Account               string `json:"account,optional"`
+		Currency              string `json:"currency,optional"`
+		Amount                string `json:"amount,optional"`
+		GameId                string `json:"game_id,optional"`
+		RoundId               string `json:"round_id,optional"`
+		TransactionId         string `json:"transaction_id,optional"`
+		OriginalTransactionId string `json:"original_transaction_id,optional"`
+		TransactionType       string `json:"transaction_type,optional"`
+	}
+	PredixBatchItem {
+		Account               string `json:"account,optional"`
+		Currency              string `json:"currency,optional"`
+		Amount                string `json:"amount,optional"`
+		GameId                string `json:"game_id,optional"`
+		RoundId               string `json:"round_id,optional"`
+		TransactionId         string `json:"transaction_id,optional"`
+		OriginalTransactionId string `json:"original_transaction_id,optional"`
+	}
+	PredixBatchVoidItem {
+		Account               string `json:"account,optional"`
+		Currency              string `json:"currency,optional"`
+		Amount                string `json:"amount,optional"`
+		GameId                string `json:"game_id,optional"`
+		RoundId               string `json:"round_id,optional"`
+		TransactionId         string `json:"transaction_id,optional"`
+		OriginalTransactionId string `json:"original_transaction_id,optional"`
+		TransactionType       string `json:"transaction_type,optional"` // void refunds an unsettled bet, void_resettle reverses a settled one
+	}
+	PredixBatchSettleReq {
+		BatchId string            `json:"batch_id,optional"`
+		Items   []PredixBatchItem `json:"items,optional"`
+	}
+	PredixBatchVoidReq {
+		BatchId string                `json:"batch_id,optional"`
+		Items   []PredixBatchVoidItem `json:"items,optional"`
+	}
+)
+
+@server (
+	prefix:     /wallet
+	group:      predix
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Refund a cancelled bet"
+	@handler Cancel
+	post /cancel (PredixSingleReq)
+
+	@doc "Early settlement payout"
+	@handler Cashout
+	post /cashout (PredixSingleReq)
+
+	@doc "Final settlement; amount 0.0000 is a loss"
+	@handler Settle
+	post /settle (PredixSingleReq)
+
+	@handler BatchSettle
+	post /batch_settle (PredixBatchSettleReq)
+
+	@doc "Void a batch of bets: transaction_type void or void_resettle"
+	@handler BatchVoid
+	post /batch_void (PredixBatchVoidReq)
+}

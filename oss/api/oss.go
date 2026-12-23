@@ -46,7 +46,7 @@ func main() {
 	if ctx.Core != nil {
 		logx.Must(catalog.Register(ctx.Core))
 	}
-	// 分站只注册本入口实际支持的上传权限，不改变原有总站目录。
+	// 分站只注册上传和图片引用校验权限；登记失败仍按原流程退出，不改变总站目录。
 	if ctx.OperatorCore != nil {
 		logx.Must(catalog.RegisterOperatorUpload(ctx.OperatorCore))
 	}

@@ -1,3 +1,4 @@
+// 本文件负责审计目录及其缓存查询。
 package catalog
 
 import (
@@ -54,14 +55,17 @@ type Cache struct {
 	actions map[ActionRef]cachedEntry
 }
 
+// NewCache 为审计目录查询创建带过期时间的缓存。
 func NewCache(loader Loader, ttl time.Duration) *Cache {
 	return &Cache{loader: loader, ttl: ttl, entries: make(map[int64]cachedEntry), actions: make(map[ActionRef]cachedEntry)}
 }
 
+// Lookup 按目录 ID 批量查找审计目录项。
 func (c *Cache) Lookup(ctx context.Context, ids []int64) (map[int64]Entry, error) {
 	return lookupCached(ctx, &c.mu, c.ttl, c.entries, ids, c.loader.Lookup)
 }
 
+// LookupActions 按来源和动作键批量查找审计目录项。
 func (c *Cache) LookupActions(ctx context.Context, refs []ActionRef) (map[ActionRef]Entry, error) {
 	loader, ok := c.loader.(ActionLoader)
 	if !ok {
@@ -70,6 +74,7 @@ func (c *Cache) LookupActions(ctx context.Context, refs []ActionRef) (map[Action
 	return lookupCached(ctx, &c.mu, c.ttl, c.actions, refs, loader.LookupActions)
 }
 
+// lookupCached 从缓存取已知条目，并将未命中的键交给底层加载器。
 func lookupCached[K comparable](ctx context.Context, mu *sync.Mutex, ttl time.Duration, cache map[K]cachedEntry,
 	keys []K, load func(context.Context, []K) (map[K]Entry, error)) (map[K]Entry, error) {
 	now := time.Now()

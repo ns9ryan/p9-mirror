@@ -3,6 +3,7 @@ package i18n
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
 	"oa.98ent.com/p9/core/rpc/service"
@@ -25,7 +26,18 @@ func NewImportI18nLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Import
 	}
 }
 
-func (l *ImportI18nLogic) ImportI18N(in *core.ImportI18NReq) (*core.ImportI18NResp, error) {
+func (l *ImportI18nLogic) ImportI18N(in *core.ImportI18NReq) (result *core.ImportI18NResp, err error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "i18n.import", &err, func(error) audit.Operation {
+		if result == nil {
+			return audit.Operation{}
+		}
+		return audit.Operation{After: map[string]any{
+			"affectedCount": int64(result.GetCreated()) + int64(result.GetUpdated()),
+			"createdCount":  result.GetCreated(),
+			"updatedCount":  result.GetUpdated(),
+			"skippedCount":  result.GetSkipped(),
+		}}
+	})()
 	items := make([]service.I18nFileItem, 0, len(in.GetI18NItems()))
 	for _, row := range in.GetI18NItems() {
 		if row == nil {

@@ -2,7 +2,9 @@ package authority
 
 import (
 	"context"
+	"strconv"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
@@ -26,8 +28,12 @@ func NewUpdateMenuAuthorityLogic(ctx context.Context, svcCtx *svc.ServiceContext
 	}
 }
 
-func (l *UpdateMenuAuthorityLogic) UpdateMenuAuthority(in *core.MenuAuthReq) (*core.Empty, error) {
-	err := l.svcCtx.Deps.UpdateMenuAuthority(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.MenuAuthReq{RoleID: in.RoleId, MenuIDs: in.MenuIds})
+func (l *UpdateMenuAuthorityLogic) UpdateMenuAuthority(in *core.MenuAuthReq) (_ *core.Empty, err error) {
+	snapshots := audit.Snapshots{TargetID: strconv.FormatInt(in.GetRoleId(), 10)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "authority.menu.update", &err, func(businessErr error) audit.Operation {
+		return snapshots.Operation(audit.TargetRole, businessErr)
+	})()
+	err = l.svcCtx.Deps.UpdateMenuAuthorityWithAudit(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.MenuAuthReq{RoleID: in.RoleId, MenuIDs: in.MenuIds}, &snapshots)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

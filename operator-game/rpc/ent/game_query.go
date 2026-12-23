@@ -262,12 +262,12 @@ func (_q *GameQuery) Clone() *GameQuery {
 // Example:
 //
 //	var v []struct {
-//		OpCode string `json:"op_code,omitempty"`
+//		OperatorCode string `json:"operator_code,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Game.Query().
-//		GroupBy(game.FieldOpCode).
+//		GroupBy(game.FieldOperatorCode).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *GameQuery) GroupBy(field string, fields ...string) *GameGroupBy {
@@ -285,11 +285,11 @@ func (_q *GameQuery) GroupBy(field string, fields ...string) *GameGroupBy {
 // Example:
 //
 //	var v []struct {
-//		OpCode string `json:"op_code,omitempty"`
+//		OperatorCode string `json:"operator_code,omitempty"`
 //	}
 //
 //	client.Game.Query().
-//		Select(game.FieldOpCode).
+//		Select(game.FieldOperatorCode).
 //		Scan(ctx, &v)
 func (_q *GameQuery) Select(fields ...string) *GameSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -262,12 +262,12 @@ func (_q *GameSyncCheckpointQuery) Clone() *GameSyncCheckpointQuery {
 // Example:
 //
 //	var v []struct {
-//		SyncScope string `json:"sync_scope,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.GameSyncCheckpoint.Query().
-//		GroupBy(gamesynccheckpoint.FieldSyncScope).
+//		GroupBy(gamesynccheckpoint.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *GameSyncCheckpointQuery) GroupBy(field string, fields ...string) *GameSyncCheckpointGroupBy {
@@ -285,11 +285,11 @@ func (_q *GameSyncCheckpointQuery) GroupBy(field string, fields ...string) *Game
 // Example:
 //
 //	var v []struct {
-//		SyncScope string `json:"sync_scope,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.GameSyncCheckpoint.Query().
-//		Select(gamesynccheckpoint.FieldSyncScope).
+//		Select(gamesynccheckpoint.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *GameSyncCheckpointQuery) Select(fields ...string) *GameSyncCheckpointSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

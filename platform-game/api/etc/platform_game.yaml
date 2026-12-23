@@ -3,18 +3,14 @@ Name: platform-game-api
 Host: 0.0.0.0
 Port: 18003
 Mode: dev
-Timeout: 10000
+Timeout: 30000     # 全局超时 30 秒
 
 # 国际化配置
 I18n:
   DefaultLanguage: zh-CN
 
-# Swagger 配置
-Swagger:
-  Protocol: http
-
 CoreRpc:
-  Target: 192.168.0.15:19000
+  Target: 192.168.10.220:19000
   Timeout: 10000
 
 PlatformGameRpc:
@@ -22,3 +18,11 @@ PlatformGameRpc:
     Hosts:
       - 127.0.0.1:2379
     Key: platform-game-rpc
+  Timeout: 30000
+
+
+PlatformBaseRpc:
+  Etcd:
+    Hosts:
+      - 192.168.10.220:2379
+    Key: platform-base-rpc

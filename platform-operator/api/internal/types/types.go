@@ -62,6 +62,19 @@ type BatchUpdateOperatorGameStatusResponse struct {
 	Failed  int64 `json:"failed"`
 }
 
+type BatchUpdateOperatorResourceAllocationStatusReq struct {
+	OperatorCode string   `json:"operator_code" binding:"required" comment:"分站代码"`
+	ResourceType string   `json:"resource_type" binding:"required" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+	Codes        []string `json:"codes" binding:"required" comment:"资源编码列表"`
+	Status       int32    `json:"status" binding:"required" comment:"状态：1启用/2禁用"`
+}
+
+type BatchUpdateOperatorResourceAllocationStatusResp struct {
+	Total   int64 `json:"total" comment:"总数"`
+	Success int64 `json:"success" comment:"成功数"`
+	Failed  int64 `json:"failed" comment:"失败数"`
+}
+
 type CompleteOperatorRequest struct {
 	Id int64 `json:"id" validate:"required,gt=0"`
 }
@@ -220,6 +233,16 @@ type GetOperatorRequest struct {
 	Id int64 `form:"id" validate:"required,gt=0"`
 }
 
+type GetOperatorResourceAllocationListReq struct {
+	OpCode       string `form:"op_code" binding:"required" comment:"分站代码"`
+	ResourceType string `form:"resource_type" binding:"required" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+	Code         string `form:"code,optional" comment:"资源编码（用于筛选）"`
+}
+
+type GetOperatorResourceAllocationListResp struct {
+	Items []OperatorResourceInfo `json:"items" comment:"资源分配列表"`
+}
+
 type GetOperatorResponse struct {
 	OperatorInfo
 }
@@ -278,6 +301,29 @@ type ListLanguageAllocationsResponse struct {
 	List []LanguageAllocationInfo `json:"list"`
 }
 
+type ListMaintenanceLogsRequest struct {
+	OperatorID int64 `json:"operator_id,optional"` // 0全部，否则按分站ID。
+	Page       int64 `json:"page,optional"`        // 默认1。
+	PageSize   int64 `json:"page_size,optional"`   // 默认20，最大100。
+}
+
+type ListMaintenanceLogsResponse struct {
+	List  []MaintenanceLog `json:"list"`  // 操作时间、ID倒序，空结果[]。
+	Total int64            `json:"total"` // 筛选后的操作日志数。
+}
+
+type ListMaintenanceRequest struct {
+	Page        int64  `json:"page,optional"`         // 默认1。
+	PageSize    int64  `json:"page_size,optional"`    // 默认20，最大100。
+	SearchField string `json:"search_field,optional"` // name分站名称、code分站编码；空按name。
+	Keyword     string `json:"keyword,optional"`      // 最多100字，匹配指定字段。
+}
+
+type ListMaintenanceResponse struct {
+	List  []MaintenanceSite `json:"list"`  // 分站ID倒序，空结果[]。
+	Total int64             `json:"total"` // 指定名称或编码筛选后的分站总数。
+}
+
 type ListOperatorAdminsRequest struct {
 	PageRequest
 	OperatorId *int64  `form:"operator_id,optional" validate:"omitempty,gt=0"`
@@ -322,6 +368,49 @@ type ListRegionAllocationsRequest struct {
 
 type ListRegionAllocationsResponse struct {
 	List []RegionAllocationInfo `json:"list"`
+}
+
+type MaintenanceLog struct {
+	Id        int64               `json:"id"`         // 操作日志ID。
+	RequestNo string              `json:"request_no"` // 原幂等编号。
+	Action    string              `json:"action"`     // apply、open或kick。
+	SenderID  int64               `json:"sender_id"`  // 原总站管理员ID。
+	CreatedAt int64               `json:"created_at"` // 设置保存Unix毫秒。
+	Results   []MaintenanceResult `json:"results"`    // 原分站版本及投递ID。
+	Messages  []MaintenanceText   `json:"messages"`   // 当次请求文案快照，不被后续修改覆盖。
+}
+
+type MaintenanceResult struct {
+	OperatorID int64 `json:"operator_id"` // 本次目标ID。
+	Revision   int64 `json:"revision"`    // 已保存新版本。
+	NoticeID   int64 `json:"notice_id"`   // 投递指令ID，不代表已执行。
+}
+
+type MaintenanceSite struct {
+	Id                   int64             `json:"id"`                    // 分站ID。
+	Name                 string            `json:"name"`                  // 当前分站名称。
+	Code                 string            `json:"code"`                  // 当前分站编码。
+	Revision             int64             `json:"revision"`              // 当前计划版本，无设置0。
+	StartsAt             int64             `json:"starts_at"`             // 计划开始Unix毫秒，无设置0。
+	EndsAt               int64             `json:"ends_at"`               // 计划结束Unix毫秒，无设置0。
+	NotifyBefore         bool              `json:"notify_before"`         // 是否提前提醒管理员。
+	AutoOpen             bool              `json:"auto_open"`             // 有效计划是否到期自动开放，无计划为false。
+	HasPlan              bool              `json:"has_plan"`              // 总站是否仍保留维护计划，不代替分站实际状态。
+	Messages             []MaintenanceText `json:"messages"`              // 当前多语言文案，未填写为空数组。
+	ScheduledMaintenance bool              `json:"scheduled_maintenance"` // 总站时钟计算应处于维护，不作为分站执行回执。
+	DeliveryStatus       int64             `json:"delivery_status"`       // -1无设置；0待发、1待回执、2重试、3分站保存、4失败、5过期。
+	OnlineCount          int64             `json:"online_count"`          // 未接真实在线统计时0，须结合online_count_known展示。
+	OnlineCountKnown     bool              `json:"online_count_known"`    // 当前false，前端显示未知，不能把0当实际在线人数。
+}
+
+type MaintenanceTargetRequest struct {
+	OperatorID       int64 `json:"operator_id"`       // 资料服务分站ID。
+	ExpectedRevision int64 `json:"expected_revision"` // 当前计划版本，无设置填0。
+}
+
+type MaintenanceText struct {
+	LanguageCode string `json:"language_code"` // 语言编码，同次计划不重复。
+	Text         string `json:"text"`          // 纯文本通知，最多20000字。
 }
 
 type OperatorAdminInfo struct {
@@ -436,6 +525,18 @@ type OperatorProfileInfo struct {
 	UpdatedAt    int64   `json:"updated_at"`
 }
 
+type OperatorResourceInfo struct {
+	Id           int64  `json:"id" comment:"资源分配ID"`
+	OpCode       string `json:"op_code" comment:"分站代码"`
+	ResourceType string `json:"resource_type" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+	Code         string `json:"code" comment:"资源编码"`
+	Name         string `json:"name" comment:"资源名称"`
+	Status       int32  `json:"status" comment:"状态：1启用/2禁用"`
+	CheckStatus  int32  `json:"check_status" comment:"分配状态：1已分配/2未分配"`
+	CreatedAt    int64  `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt    int64  `json:"updated_at" comment:"更新时间戳"`
+}
+
 type PageRequest struct {
 	Page     int64 `form:"page" validate:"required,gte=1"`
 	PageSize int64 `form:"page_size" validate:"required,gte=1,lte=100"`
@@ -499,6 +600,22 @@ type SaveLanguageAllocationsRequest struct {
 }
 
 type SaveLanguageAllocationsResponse struct {
+}
+
+type SaveMaintenanceRequest struct {
+	RequestNo    string                     `json:"request_no"`         // 同管理员幂等编号，1～64位字母数字下划线或短横线。
+	Action       string                     `json:"action"`             // apply设置、open开放、kick只踢管理员。
+	Targets      []MaintenanceTargetRequest `json:"targets"`            // 1～100个分站，单条和批量使用同一接口。
+	StartsAt     int64                      `json:"starts_at"`          // apply时0立即；其他动作填0。
+	EndsAt       int64                      `json:"ends_at"`            // apply的结束Unix毫秒，必须晚于开始时间；其他动作0。
+	NotifyBefore bool                       `json:"notify_before"`      // 是否提前2分钟提醒管理员，本期不踢会员。
+	AutoOpen     bool                       `json:"auto_open,optional"` // 仅apply设置，true到期自动开放，缺省或false手动开放；结束时间仍必填。
+	Messages     []MaintenanceText          `json:"messages,optional"`  // 最多20种语言；apply完整保存，kick不传沿用，open不传。
+}
+
+type SaveMaintenanceResponse struct {
+	Results     []MaintenanceResult `json:"results"`      // 全批事务提交结果。
+	IsDuplicate bool                `json:"is_duplicate"` // 重试返回原结果。
 }
 
 type SaveOperatorGameAllocationItem struct {
@@ -579,6 +696,25 @@ type SaveOperatorNodeRequest struct {
 }
 
 type SaveOperatorNodeResponse struct {
+}
+
+type SaveOperatorResourceAllocationInfo struct {
+	Code        string `json:"code" binding:"required" comment:"资源编码"`
+	CheckStatus int32  `json:"check_status" binding:"required" comment:"分配状态：1分配/2不分配"`
+}
+
+type SaveOperatorResourceAllocationReq struct {
+	OpCode       string                               `json:"op_code" binding:"required" comment:"分站代码"`
+	ResourceType string                               `json:"resource_type" binding:"required" comment:"资源类型（game/category/channel/provider/homepage_layout）"`
+	Items        []SaveOperatorResourceAllocationInfo `json:"items" binding:"required" comment:"资源列表"`
+}
+
+type SaveOperatorResourceAllocationResp struct {
+	Total   int64 `json:"total" comment:"总数"`
+	Created int64 `json:"created" comment:"新建数"`
+	Deleted int64 `json:"deleted" comment:"删除数"`
+	Exist   int64 `json:"exist" comment:"已存在数"`
+	Failed  int64 `json:"failed" comment:"失败数"`
 }
 
 type SaveRegionAllocationsRequest struct {

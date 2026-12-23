@@ -530,6 +530,85 @@
         }
       }
     },
+    "/core/authority/menu/apis": {
+      "post": {
+        "description": "预览勾选菜单将开通的接口",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "authority"
+        ],
+        "summary": "预览勾选菜单将开通的接口",
+        "operationId": "authorityGetMenuAPIs",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "menu_ids": {
+                  "description": "Menu IDs | 菜单ID",
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "method",
+                  "description"
+                ],
+                "properties": {
+                  "description": {
+                    "description": "Description | 描述词条",
+                    "type": "string"
+                  },
+                  "method": {
+                    "description": "Method | HTTP 方法",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Path | 路径",
+                    "type": "string"
+                  }
+                }
+              },
+              "properties": {
+                "description": {
+                  "description": "Description | 描述词条",
+                  "type": "string"
+                },
+                "method": {
+                  "description": "Method | HTTP 方法",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Path | 路径",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/core/authority/menu/role": {
       "post": {
         "description": "查询角色菜单权限",
@@ -5197,7 +5276,7 @@
       "Token": []
     }
   ],
-  "x-date": "2026-09-30 13:37:52",
+  "x-date": "2026-12-16 18:26:37",
   "x-description": "This is a goctls generated swagger file.",
   "x-github": "https://github.com/suyuan32/simple-admin-core",
   "x-goctl-version": "v1.14.8",

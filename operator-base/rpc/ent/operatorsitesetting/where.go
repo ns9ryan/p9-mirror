@@ -100,6 +100,11 @@ func IPMemberRegisterLimit(v int64) predicate.OperatorSiteSetting {
 	return predicate.OperatorSiteSetting(sql.FieldEQ(FieldIPMemberRegisterLimit, v))
 }
 
+// AgentMemberLimit applies equality check predicate on the "agent_member_limit" field. It's identical to AgentMemberLimitEQ.
+func AgentMemberLimit(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldEQ(FieldAgentMemberLimit, v))
+}
+
 // RegisterCaptchaMode applies equality check predicate on the "register_captcha_mode" field. It's identical to RegisterCaptchaModeEQ.
 func RegisterCaptchaMode(v int64) predicate.OperatorSiteSetting {
 	return predicate.OperatorSiteSetting(sql.FieldEQ(FieldRegisterCaptchaMode, v))
@@ -503,6 +508,46 @@ func IPMemberRegisterLimitLT(v int64) predicate.OperatorSiteSetting {
 // IPMemberRegisterLimitLTE applies the LTE predicate on the "ip_member_register_limit" field.
 func IPMemberRegisterLimitLTE(v int64) predicate.OperatorSiteSetting {
 	return predicate.OperatorSiteSetting(sql.FieldLTE(FieldIPMemberRegisterLimit, v))
+}
+
+// AgentMemberLimitEQ applies the EQ predicate on the "agent_member_limit" field.
+func AgentMemberLimitEQ(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldEQ(FieldAgentMemberLimit, v))
+}
+
+// AgentMemberLimitNEQ applies the NEQ predicate on the "agent_member_limit" field.
+func AgentMemberLimitNEQ(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldNEQ(FieldAgentMemberLimit, v))
+}
+
+// AgentMemberLimitIn applies the In predicate on the "agent_member_limit" field.
+func AgentMemberLimitIn(vs ...int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldIn(FieldAgentMemberLimit, vs...))
+}
+
+// AgentMemberLimitNotIn applies the NotIn predicate on the "agent_member_limit" field.
+func AgentMemberLimitNotIn(vs ...int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldNotIn(FieldAgentMemberLimit, vs...))
+}
+
+// AgentMemberLimitGT applies the GT predicate on the "agent_member_limit" field.
+func AgentMemberLimitGT(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldGT(FieldAgentMemberLimit, v))
+}
+
+// AgentMemberLimitGTE applies the GTE predicate on the "agent_member_limit" field.
+func AgentMemberLimitGTE(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldGTE(FieldAgentMemberLimit, v))
+}
+
+// AgentMemberLimitLT applies the LT predicate on the "agent_member_limit" field.
+func AgentMemberLimitLT(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldLT(FieldAgentMemberLimit, v))
+}
+
+// AgentMemberLimitLTE applies the LTE predicate on the "agent_member_limit" field.
+func AgentMemberLimitLTE(v int64) predicate.OperatorSiteSetting {
+	return predicate.OperatorSiteSetting(sql.FieldLTE(FieldAgentMemberLimit, v))
 }
 
 // RegisterCaptchaModeEQ applies the EQ predicate on the "register_captcha_mode" field.

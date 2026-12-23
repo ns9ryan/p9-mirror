@@ -1,6 +1,10 @@
-# operator-base API 文档
+# 分站站点设置 API 文档
 
 用于对接分站后台的站点配置页，以及登录前的域名识别。
+
+五个站点业务接口已从 `operator-base API` 迁入 `operator-admin-api`，HTTP 方法、`/operator/*` 路径、JSON 字段和登录权限保持兼容。数据库及业务 RPC 仍由 `operator-base` 提供；`operator-base API` 只保留原探活。
+
+直连请使用管理员 API 的实际监听地址（node01 为 `38010`）。前端现有 `/admin/site/*` 可继续使用，但部署时须把原 Nginx `/admin/site/` 规则的上游由 `38001` 改为管理员 API 的 `38010`，继续保留 `/admin/site/*` → `/operator/*` 的改写；不要把这批请求改写成 `/site/*`。仅更新代码不会自动修改服务器 Nginx。已有 `/admin/operator-admin/` 网关也可使用 `/admin/operator-admin/operator/*` 调用相同接口。
 
 ---
 
@@ -8,8 +12,8 @@
 
 | 项目 | 当前开发环境示例 | 怎么用 |
 | --- | --- | --- |
-| 服务地址 | `http://192.168.0.15:38001` | 各接口地址前面的公共部分 |
-| 查询配置的完整地址 | `http://192.168.0.15:38001/operator/info` | Apipost 选择 GET，填入这个地址 |
+| 服务地址 | `http://192.168.10.220:38010` | 分站管理员 API，各接口地址前面的公共部分 |
+| 查询配置的完整地址 | `http://192.168.10.220:38010/operator/info` | Apipost 选择 GET，填入这个地址 |
 | 测试站点后台域名 | `ceshi3.back.com` | 登录前查询站点编码时，填入 Query 参数 `domain_name` |
 | 测试站点编码 | `OP_57BE18` | 登录时使用；保存配置时不放进 Body |
 | 登录 Token | `<access_token>` | 使用上述站点登录得到的 Token，替换示例占位符 |
@@ -40,7 +44,7 @@
 | --- | --- | --- | --- |
 | GET | `/operator/code` | 登录前：用后台域名查询站点编码 | 不需要 |
 | GET | `/operator/info` | 页面回显：查询语言、地区、货币、时区、标题、Logo 等配置 | 需要 |
-| PUT | `/operator/settings` | 保存标题、Logo、四个阈值、两个验证码模式，共八项 | 需要 |
+| PUT | `/operator/settings` | 完整保存九项设置，包含原八项和代理会员上限 | 需要 |
 | PUT | `/operator/regions` | 开关本站地区：传入要开启的地区，未传的已分配地区关闭 | 需要 |
 | PUT | `/operator/languages` | 开关本站语言：传入要开启的语言，未传的已分配语言关闭 | 需要 |
 | POST | 分站 operator-admin `/resource/upload` | `scene=logo`，上传后仍需保存设置 | 需要 |
@@ -56,7 +60,7 @@
 请求示例：
 
 ```http
-GET http://192.168.0.15:38001/operator/code?domain_name=ceshi3.back.com
+GET http://192.168.10.220:38010/operator/code?domain_name=ceshi3.back.com
 ```
 
 **请求头：** 不需要 Authorization，也不需要手动把 Host 改成站点域名。
@@ -113,7 +117,7 @@ GET http://192.168.0.15:38001/operator/code?domain_name=ceshi3.back.com
 **请求地址与请求头：**
 
 ```http
-GET http://192.168.0.15:38001/operator/info
+GET http://192.168.10.220:38010/operator/info
 Authorization: Bearer <access_token>
 X-Lang: zh-CN
 ```
@@ -360,7 +364,7 @@ X-Lang: zh-CN
 | `updated_at` | int64 | `0` | 设置记录最后修改时间，Unix 秒；无记录时为 `0` |
 | `configured` | bool | `false` | 是否已有设置记录；`false` 为尚未保存、使用默认值，`true` 为已有记录 |
 
-货币和时区在此接口中只查询，下面的地区、语言和八项设置保存接口均不修改结算货币或时区。
+货币和时区在此接口中只查询，下面的地区、语言和九项设置保存接口均不修改结算货币或时区。
 
 ### 错误响应
 
@@ -392,12 +396,12 @@ X-Lang: zh-CN
 
 ### PUT /operator/settings
 
-**用途：保存站点标题、Logo、四个阈值和两个验证码模式。只修改其中一项时，也要把其他七项的当前值一起提交。**
+**用途：完整保存站点标题、Logo、四个阈值、代理会员上限和两个验证码模式。只修改其中一项时，也要把其他八项的当前值一起提交。**
 
 **请求地址与请求头：**
 
 ```http
-PUT http://192.168.0.15:38001/operator/settings
+PUT http://192.168.10.220:38010/operator/settings
 Authorization: Bearer <access_token>
 Content-Type: application/json
 ```
@@ -411,7 +415,7 @@ Content-Type: application/json
 
 **Query：** 不传。
 
-**Body：** 只传下面八个字段，未修改的字段取自 `/operator/info` 返回的 `data.site_settings`。
+**Body：** 完整提交下面九个字段，未修改的字段取自 `/operator/info` 返回的 `data.site_settings`。兼容现有解析方式，额外字段被忽略，不会作为站点或修改人身份，也不会自动保存。
 
 ```json
 {
@@ -444,7 +448,7 @@ Body 参数：
 校验规则：
 
 - 任一字段省略或传 `null` 返回 `400`；数值必须是整数，不能使用字符串、布尔值或小数。
-- 不允许额外字段，包括 `operator_id`、`operator_code`、`domain_name`、`updated_by`；归属及修改人由后端确定。
+- 额外字段沿用当前接口行为忽略，包括 `operator_id`、`operator_code`、`domain_name`、`updated_by`；归属及修改人仍由后端登录身份确定。
 - Body 只能有一个 JSON 对象，最大 `16 KiB`。
 - Logo 不能使用以 `//` 开头的地址或包含用户名、密码的 URL。
 
@@ -497,11 +501,11 @@ Body 参数：
 ```json
 {
   "code": 400,
-  "msg": "all eight site settings fields are required"
+  "msg": "all nine site settings fields are required"
 }
 ```
 
-表示八个字段未全部提供，或有字段为 `null`。标题为空、数值越界等也返回 `400`，具体原因看 `msg`；并发修改冲突返回 `409`，重新查询后再保存。
+表示九个字段未全部提供，或有字段为 `null`。标题为空、数值越界等也返回 `400`，具体原因看 `msg`；并发修改冲突返回 `409`，重新查询后再保存。
 
 无记录时新增，已有记录时更新并保留原 `created_at`。同一站点的不同后台域名共用设置。
 
@@ -518,7 +522,7 @@ Body 参数：
 **请求地址与请求头：**
 
 ```http
-PUT http://192.168.0.15:38001/operator/regions
+PUT http://192.168.10.220:38010/operator/regions
 Authorization: Bearer <access_token>
 Content-Type: application/json
 ```
@@ -610,7 +614,7 @@ Body 参数：
 **请求地址与请求头：**
 
 ```http
-PUT http://192.168.0.15:38001/operator/languages
+PUT http://192.168.10.220:38010/operator/languages
 Authorization: Bearer <access_token>
 Content-Type: application/json
 ```
@@ -721,7 +725,7 @@ Authorization: Bearer <access_token>
 - 只允许一个 `file` 和一个必填文本字段 `scene=logo`；不传 `min_level`、站点编码、站点 ID 或其他参数。
 - 支持 `.jpg`、`.png`，后缀比较不区分大小写；当前不接受 `.jpeg`。
 - 单文件最大 `32 MiB`，宽、高分别不超过 `4096` 像素；后端会校验格式、后缀和完整图片内容。
-- 上传成功只返回文件地址，尚未保存为站点 Logo；需继续调用 `PUT /operator/settings` 提交完整八项设置。
+- 上传成功只返回文件地址，尚未保存为站点 Logo；需继续调用 `PUT /operator/settings` 提交完整九项设置。
 
 **成功响应：HTTP 200。**
 
@@ -797,7 +801,7 @@ OSS 返回有效 JSON 的 `4xx` 错误时，上传接口会保留相应 HTTP 状
 1. 登录页通过当前后台域名调用 `GET /operator/code`，取得 `operator_code` 后按原流程登录。
 2. 进入站点配置页，携带 Token 调用 `GET /operator/info`，回显站点设置和地区、语言选项。
 3. 地区或语言变更分别调用对应 PUT 接口，提交完整选择列表，成功后重新查询确认。
-4. 更换 Logo 时先调用分站 operator-admin 的 `POST /resource/upload`（`scene=logo`），使用返回的 `url` 预览；保存时将其放入完整八项设置提交。
+4. 更换 Logo 时先调用分站 operator-admin 的 `POST /resource/upload`（`scene=logo`），使用返回的 `url` 预览；保存时将其放入完整九项设置提交。
 5. 调用 `PUT /operator/settings` 后使用响应更新页面；历史站点首次保存也应携带查询返回的默认标题和其他设置。
 
-不要将整个 `/operator/info` 响应或带 `operator_code`、时间、`configured` 等只读字段的 `site_settings` 对象原样提交给设置保存接口，应只取允许的八个字段。
+不要将整个 `/operator/info` 响应或带 `operator_code`、时间、`configured` 等只读字段的 `site_settings` 对象原样提交给设置保存接口，应只取允许的九个字段。

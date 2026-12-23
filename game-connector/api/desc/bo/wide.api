@@ -1,0 +1,213 @@
+syntax = "v1"
+
+import "common.api"
+
+// Wide catalog tables with one lifecycle (see internal/logic/bowide). Update changes only the fields
+// sent with a non-zero value; delete copies the row into the table's *_deleted twin first.
+
+type (
+	GameCategoryParam {
+		Id      int64                    `json:"id,optional"`
+		Code    string                   `json:"code,optional"`
+		Name    string                   `json:"name,optional"`
+		Names   []map[string]interface{} `json:"names,optional"`
+		Weight  int64                    `json:"weight,optional"`
+		Status  int64                    `json:"status,optional"`
+		Channel int64                    `json:"channel,optional"`
+		UpdateUtype int64 `json:"update_utype,optional"`
+		UpdateUid   int64 `json:"update_uid,optional"`
+		Updates     int64 `json:"updates,optional"`
+		UpdateAt    int64 `json:"update_at,optional"`
+		CreateUtype int64 `json:"create_utype,optional"`
+		CreateUid   int64 `json:"create_uid,optional"`
+		CreateAt    int64 `json:"create_at,optional"`
+	}
+	GameCategoryReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      GameCategoryParam  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/category
+	group:      bogamecategory
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Create a category (only code and name are stored; status starts at 1)"
+	@handler Create
+	post /create (GameCategoryReq) returns (BoResp)
+
+	@doc "Delete game categorys by id; each is archived first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the non-zero fields of a category, found by id or code"
+	@handler Update
+	post /update (GameCategoryReq) returns (BoResp)
+
+	@doc "Page through game categorys, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+
+type (
+	GameGroupParam {
+		Id         int64                  `json:"id,optional"`
+		CatId      int64                  `json:"cat_id,optional"`
+		VenId      int64                  `json:"ven_id,optional"`
+		Code       string                 `json:"code,optional"`
+		Name       string                 `json:"name,optional"`
+		Currencies []string               `json:"currencies,optional"`
+		LoadType   int64                  `json:"load_type,optional"`
+		Status     int64                  `json:"status,optional"`
+		Notes      string                 `json:"notes,optional"`
+		Extra      map[string]interface{} `json:"extra,optional"`
+		GameCount  int64                  `json:"game_count,optional"`
+		Weight     int64                  `json:"weight,optional"`
+		UpdateUtype int64 `json:"update_utype,optional"`
+		UpdateUid   int64 `json:"update_uid,optional"`
+		Updates     int64 `json:"updates,optional"`
+		UpdateAt    int64 `json:"update_at,optional"`
+		CreateUtype int64 `json:"create_utype,optional"`
+		CreateUid   int64 `json:"create_uid,optional"`
+		CreateAt    int64 `json:"create_at,optional"`
+	}
+	GameGroupReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      GameGroupParam  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/group
+	group:      bogamegroup
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Create a game group (cat_id, ven_id, code and name required; status starts at 1)"
+	@handler Create
+	post /create (GameGroupReq) returns (BoResp)
+
+	@doc "Delete game groups by id; each is archived first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the non-zero fields of a game group, found by id or code"
+	@handler Update
+	post /update (GameGroupReq) returns (BoResp)
+
+	@doc "Page through game groups, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+
+type (
+	GameChannelParam {
+		Id       int64                  `json:"id,optional"`
+		Code     string                 `json:"code,optional"`
+		Name     string                 `json:"name,optional"`
+		Currency string                 `json:"currency,optional"`
+		LoadType int64                  `json:"load_type,optional"`
+		Weight   int64                  `json:"weight,optional"`
+		Status   int64                  `json:"status,optional"`
+		Extra    map[string]interface{} `json:"extra,optional"`
+		UpdateUtype int64 `json:"update_utype,optional"`
+		UpdateUid   int64 `json:"update_uid,optional"`
+		Updates     int64 `json:"updates,optional"`
+		UpdateAt    int64 `json:"update_at,optional"`
+		CreateUtype int64 `json:"create_utype,optional"`
+		CreateUid   int64 `json:"create_uid,optional"`
+		CreateAt    int64 `json:"create_at,optional"`
+	}
+	GameChannelReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      GameChannelParam  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/channel
+	group:      bogamechannel
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Create a channel (code unique, status defaults to 1)"
+	@handler Create
+	post /create (GameChannelReq) returns (BoResp)
+
+	@doc "Delete game channels by id; each is archived first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the non-zero fields of a channel; update_at is set by the server and a code owned by another channel is refused"
+	@handler Update
+	post /update (GameChannelReq) returns (BoResp)
+
+	@doc "Page through game channels, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+
+type (
+	VendorParam {
+		Id       int64                  `json:"id,optional"`
+		ChanId   int64                  `json:"chan_id,optional"`
+		Code     string                 `json:"code,optional"`
+		Abbr     string                 `json:"abbr,optional"`
+		Name     string                 `json:"name,optional"`
+		Status   int64                  `json:"status,optional"`
+		Notes    string                 `json:"notes,optional"`
+		Weight   int64                  `json:"weight,optional"`
+		Settings map[string]interface{} `json:"settings,optional"`
+		Extra    map[string]interface{} `json:"extra,optional"`
+		Ips      []string               `json:"ips,optional"`
+		Logo     string                 `json:"logo,optional"`
+		UpdateUtype int64 `json:"update_utype,optional"`
+		UpdateUid   int64 `json:"update_uid,optional"`
+		Updates     int64 `json:"updates,optional"`
+		UpdateAt    int64 `json:"update_at,optional"`
+		CreateUtype int64 `json:"create_utype,optional"`
+		CreateUid   int64 `json:"create_uid,optional"`
+		CreateAt    int64 `json:"create_at,optional"`
+	}
+	VendorReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      VendorParam  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/vendor
+	group:      bovendor
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Create a vendor (code, abbr, name and notes required; the request id is used when given)"
+	@handler Create
+	post /create (VendorReq) returns (BoResp)
+
+	@doc "Delete vendors by id; each is archived first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the non-zero fields of a vendor, found by id or code; clears the vendor cache"
+	@handler Update
+	post /update (VendorReq) returns (BoResp)
+
+	@doc "Page through vendors, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}

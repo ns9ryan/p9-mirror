@@ -63,7 +63,7 @@ func (l *SyncPreviewLogic) SyncPreview(in *platform_game.SyncPreviewRequest) (*p
 	}
 
 	// 创建同步服务实例
-	syncService := gs.NewSyncServiceImpl(l.ctx, l.svcCtx.Config, l.svcCtx.DAOManager)
+	syncService := gs.NewSyncServiceImpl(l.ctx, l.svcCtx.Config, l.svcCtx.DAOManager, l.svcCtx.GameVendorGatewayRpc)
 
 	// 检查 syncService 是否正确初始化
 	if syncService == nil {

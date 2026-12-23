@@ -56,6 +56,7 @@ func main() {
 	logx.Must(catalog.Register(ctx))
 	// 注册API路由
 	handler.RegisterHandlers(server, ctx)
+	handler.RegisterAuditRoutes(server, ctx)
 	// 调试模式下注册swagger接口文档路由
 	if c.IsDebug() {
 		registerSwagger(server)

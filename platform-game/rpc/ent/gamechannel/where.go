@@ -54,56 +54,6 @@ func IDLTE(id int64) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldLTE(FieldID, id))
 }
 
-// SourceID applies equality check predicate on the "source_id" field. It's identical to SourceIDEQ.
-func SourceID(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceID, v))
-}
-
-// ChannelCode applies equality check predicate on the "channel_code" field. It's identical to ChannelCodeEQ.
-func ChannelCode(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldChannelCode, v))
-}
-
-// SourceChannelCode applies equality check predicate on the "source_channel_code" field. It's identical to SourceChannelCodeEQ.
-func SourceChannelCode(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceChannelCode, v))
-}
-
-// SourceSortNo applies equality check predicate on the "source_sort_no" field. It's identical to SourceSortNoEQ.
-func SourceSortNo(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceSortNo, v))
-}
-
-// SortNo applies equality check predicate on the "sort_no" field. It's identical to SortNoEQ.
-func SortNo(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSortNo, v))
-}
-
-// SourceLoadType applies equality check predicate on the "source_load_type" field. It's identical to SourceLoadTypeEQ.
-func SourceLoadType(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceLoadType, v))
-}
-
-// LoadType applies equality check predicate on the "load_type" field. It's identical to LoadTypeEQ.
-func LoadType(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldLoadType, v))
-}
-
-// SourceStatus applies equality check predicate on the "source_status" field. It's identical to SourceStatusEQ.
-func SourceStatus(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceStatus, v))
-}
-
-// Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
-func Status(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldStatus, v))
-}
-
-// DeletedAt applies equality check predicate on the "deleted_at" field. It's identical to DeletedAtEQ.
-func DeletedAt(v time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldDeletedAt, v))
-}
-
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldCreatedAt, v))
@@ -114,464 +64,44 @@ func UpdatedAt(v time.Time) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// SourceIDEQ applies the EQ predicate on the "source_id" field.
-func SourceIDEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceID, v))
+// UserCode applies equality check predicate on the "user_code" field. It's identical to UserCodeEQ.
+func UserCode(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldUserCode, v))
 }
 
-// SourceIDNEQ applies the NEQ predicate on the "source_id" field.
-func SourceIDNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldSourceID, v))
+// UserName applies equality check predicate on the "user_name" field. It's identical to UserNameEQ.
+func UserName(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldUserName, v))
 }
 
-// SourceIDIn applies the In predicate on the "source_id" field.
-func SourceIDIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldSourceID, vs...))
-}
-
-// SourceIDNotIn applies the NotIn predicate on the "source_id" field.
-func SourceIDNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldSourceID, vs...))
-}
-
-// SourceIDGT applies the GT predicate on the "source_id" field.
-func SourceIDGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldSourceID, v))
-}
-
-// SourceIDGTE applies the GTE predicate on the "source_id" field.
-func SourceIDGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldSourceID, v))
-}
-
-// SourceIDLT applies the LT predicate on the "source_id" field.
-func SourceIDLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldSourceID, v))
-}
-
-// SourceIDLTE applies the LTE predicate on the "source_id" field.
-func SourceIDLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldSourceID, v))
-}
-
-// ChannelCodeEQ applies the EQ predicate on the "channel_code" field.
-func ChannelCodeEQ(v string) predicate.GameChannel {
+// ChannelCode applies equality check predicate on the "channel_code" field. It's identical to ChannelCodeEQ.
+func ChannelCode(v string) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldChannelCode, v))
 }
 
-// ChannelCodeNEQ applies the NEQ predicate on the "channel_code" field.
-func ChannelCodeNEQ(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldChannelCode, v))
+// Name applies equality check predicate on the "name" field. It's identical to NameEQ.
+func Name(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldName, v))
 }
 
-// ChannelCodeIn applies the In predicate on the "channel_code" field.
-func ChannelCodeIn(vs ...string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldChannelCode, vs...))
-}
-
-// ChannelCodeNotIn applies the NotIn predicate on the "channel_code" field.
-func ChannelCodeNotIn(vs ...string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldChannelCode, vs...))
-}
-
-// ChannelCodeGT applies the GT predicate on the "channel_code" field.
-func ChannelCodeGT(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldChannelCode, v))
-}
-
-// ChannelCodeGTE applies the GTE predicate on the "channel_code" field.
-func ChannelCodeGTE(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldChannelCode, v))
-}
-
-// ChannelCodeLT applies the LT predicate on the "channel_code" field.
-func ChannelCodeLT(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldChannelCode, v))
-}
-
-// ChannelCodeLTE applies the LTE predicate on the "channel_code" field.
-func ChannelCodeLTE(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldChannelCode, v))
-}
-
-// ChannelCodeContains applies the Contains predicate on the "channel_code" field.
-func ChannelCodeContains(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldContains(FieldChannelCode, v))
-}
-
-// ChannelCodeHasPrefix applies the HasPrefix predicate on the "channel_code" field.
-func ChannelCodeHasPrefix(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldHasPrefix(FieldChannelCode, v))
-}
-
-// ChannelCodeHasSuffix applies the HasSuffix predicate on the "channel_code" field.
-func ChannelCodeHasSuffix(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldHasSuffix(FieldChannelCode, v))
-}
-
-// ChannelCodeEqualFold applies the EqualFold predicate on the "channel_code" field.
-func ChannelCodeEqualFold(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEqualFold(FieldChannelCode, v))
-}
-
-// ChannelCodeContainsFold applies the ContainsFold predicate on the "channel_code" field.
-func ChannelCodeContainsFold(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldContainsFold(FieldChannelCode, v))
-}
-
-// SourceChannelCodeEQ applies the EQ predicate on the "source_channel_code" field.
-func SourceChannelCodeEQ(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeNEQ applies the NEQ predicate on the "source_channel_code" field.
-func SourceChannelCodeNEQ(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeIn applies the In predicate on the "source_channel_code" field.
-func SourceChannelCodeIn(vs ...string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldSourceChannelCode, vs...))
-}
-
-// SourceChannelCodeNotIn applies the NotIn predicate on the "source_channel_code" field.
-func SourceChannelCodeNotIn(vs ...string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldSourceChannelCode, vs...))
-}
-
-// SourceChannelCodeGT applies the GT predicate on the "source_channel_code" field.
-func SourceChannelCodeGT(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeGTE applies the GTE predicate on the "source_channel_code" field.
-func SourceChannelCodeGTE(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeLT applies the LT predicate on the "source_channel_code" field.
-func SourceChannelCodeLT(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeLTE applies the LTE predicate on the "source_channel_code" field.
-func SourceChannelCodeLTE(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeContains applies the Contains predicate on the "source_channel_code" field.
-func SourceChannelCodeContains(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldContains(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeHasPrefix applies the HasPrefix predicate on the "source_channel_code" field.
-func SourceChannelCodeHasPrefix(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldHasPrefix(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeHasSuffix applies the HasSuffix predicate on the "source_channel_code" field.
-func SourceChannelCodeHasSuffix(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldHasSuffix(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeEqualFold applies the EqualFold predicate on the "source_channel_code" field.
-func SourceChannelCodeEqualFold(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEqualFold(FieldSourceChannelCode, v))
-}
-
-// SourceChannelCodeContainsFold applies the ContainsFold predicate on the "source_channel_code" field.
-func SourceChannelCodeContainsFold(v string) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldContainsFold(FieldSourceChannelCode, v))
-}
-
-// SourceSortNoEQ applies the EQ predicate on the "source_sort_no" field.
-func SourceSortNoEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceSortNo, v))
-}
-
-// SourceSortNoNEQ applies the NEQ predicate on the "source_sort_no" field.
-func SourceSortNoNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldSourceSortNo, v))
-}
-
-// SourceSortNoIn applies the In predicate on the "source_sort_no" field.
-func SourceSortNoIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldSourceSortNo, vs...))
-}
-
-// SourceSortNoNotIn applies the NotIn predicate on the "source_sort_no" field.
-func SourceSortNoNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldSourceSortNo, vs...))
-}
-
-// SourceSortNoGT applies the GT predicate on the "source_sort_no" field.
-func SourceSortNoGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldSourceSortNo, v))
-}
-
-// SourceSortNoGTE applies the GTE predicate on the "source_sort_no" field.
-func SourceSortNoGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldSourceSortNo, v))
-}
-
-// SourceSortNoLT applies the LT predicate on the "source_sort_no" field.
-func SourceSortNoLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldSourceSortNo, v))
-}
-
-// SourceSortNoLTE applies the LTE predicate on the "source_sort_no" field.
-func SourceSortNoLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldSourceSortNo, v))
-}
-
-// SortNoEQ applies the EQ predicate on the "sort_no" field.
-func SortNoEQ(v int64) predicate.GameChannel {
+// SortNo applies equality check predicate on the "sort_no" field. It's identical to SortNoEQ.
+func SortNo(v int64) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldSortNo, v))
 }
 
-// SortNoNEQ applies the NEQ predicate on the "sort_no" field.
-func SortNoNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldSortNo, v))
-}
-
-// SortNoIn applies the In predicate on the "sort_no" field.
-func SortNoIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldSortNo, vs...))
-}
-
-// SortNoNotIn applies the NotIn predicate on the "sort_no" field.
-func SortNoNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldSortNo, vs...))
-}
-
-// SortNoGT applies the GT predicate on the "sort_no" field.
-func SortNoGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldSortNo, v))
-}
-
-// SortNoGTE applies the GTE predicate on the "sort_no" field.
-func SortNoGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldSortNo, v))
-}
-
-// SortNoLT applies the LT predicate on the "sort_no" field.
-func SortNoLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldSortNo, v))
-}
-
-// SortNoLTE applies the LTE predicate on the "sort_no" field.
-func SortNoLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldSortNo, v))
-}
-
-// SourceLoadTypeEQ applies the EQ predicate on the "source_load_type" field.
-func SourceLoadTypeEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceLoadType, v))
-}
-
-// SourceLoadTypeNEQ applies the NEQ predicate on the "source_load_type" field.
-func SourceLoadTypeNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldSourceLoadType, v))
-}
-
-// SourceLoadTypeIn applies the In predicate on the "source_load_type" field.
-func SourceLoadTypeIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldSourceLoadType, vs...))
-}
-
-// SourceLoadTypeNotIn applies the NotIn predicate on the "source_load_type" field.
-func SourceLoadTypeNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldSourceLoadType, vs...))
-}
-
-// SourceLoadTypeGT applies the GT predicate on the "source_load_type" field.
-func SourceLoadTypeGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldSourceLoadType, v))
-}
-
-// SourceLoadTypeGTE applies the GTE predicate on the "source_load_type" field.
-func SourceLoadTypeGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldSourceLoadType, v))
-}
-
-// SourceLoadTypeLT applies the LT predicate on the "source_load_type" field.
-func SourceLoadTypeLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldSourceLoadType, v))
-}
-
-// SourceLoadTypeLTE applies the LTE predicate on the "source_load_type" field.
-func SourceLoadTypeLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldSourceLoadType, v))
-}
-
-// LoadTypeEQ applies the EQ predicate on the "load_type" field.
-func LoadTypeEQ(v int64) predicate.GameChannel {
+// LoadType applies equality check predicate on the "load_type" field. It's identical to LoadTypeEQ.
+func LoadType(v int64) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldLoadType, v))
 }
 
-// LoadTypeNEQ applies the NEQ predicate on the "load_type" field.
-func LoadTypeNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldLoadType, v))
-}
-
-// LoadTypeIn applies the In predicate on the "load_type" field.
-func LoadTypeIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldLoadType, vs...))
-}
-
-// LoadTypeNotIn applies the NotIn predicate on the "load_type" field.
-func LoadTypeNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldLoadType, vs...))
-}
-
-// LoadTypeGT applies the GT predicate on the "load_type" field.
-func LoadTypeGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldLoadType, v))
-}
-
-// LoadTypeGTE applies the GTE predicate on the "load_type" field.
-func LoadTypeGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldLoadType, v))
-}
-
-// LoadTypeLT applies the LT predicate on the "load_type" field.
-func LoadTypeLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldLoadType, v))
-}
-
-// LoadTypeLTE applies the LTE predicate on the "load_type" field.
-func LoadTypeLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldLoadType, v))
-}
-
-// SourceStatusEQ applies the EQ predicate on the "source_status" field.
-func SourceStatusEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldEQ(FieldSourceStatus, v))
-}
-
-// SourceStatusNEQ applies the NEQ predicate on the "source_status" field.
-func SourceStatusNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldSourceStatus, v))
-}
-
-// SourceStatusIn applies the In predicate on the "source_status" field.
-func SourceStatusIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldSourceStatus, vs...))
-}
-
-// SourceStatusNotIn applies the NotIn predicate on the "source_status" field.
-func SourceStatusNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldSourceStatus, vs...))
-}
-
-// SourceStatusGT applies the GT predicate on the "source_status" field.
-func SourceStatusGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldSourceStatus, v))
-}
-
-// SourceStatusGTE applies the GTE predicate on the "source_status" field.
-func SourceStatusGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldSourceStatus, v))
-}
-
-// SourceStatusLT applies the LT predicate on the "source_status" field.
-func SourceStatusLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldSourceStatus, v))
-}
-
-// SourceStatusLTE applies the LTE predicate on the "source_status" field.
-func SourceStatusLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldSourceStatus, v))
-}
-
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v int64) predicate.GameChannel {
+// Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
+func Status(v int64) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldStatus, v))
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldStatus, v))
-}
-
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldStatus, vs...))
-}
-
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldStatus, vs...))
-}
-
-// StatusGT applies the GT predicate on the "status" field.
-func StatusGT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldStatus, v))
-}
-
-// StatusGTE applies the GTE predicate on the "status" field.
-func StatusGTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldStatus, v))
-}
-
-// StatusLT applies the LT predicate on the "status" field.
-func StatusLT(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldStatus, v))
-}
-
-// StatusLTE applies the LTE predicate on the "status" field.
-func StatusLTE(v int64) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldStatus, v))
-}
-
-// DeletedAtEQ applies the EQ predicate on the "deleted_at" field.
-func DeletedAtEQ(v time.Time) predicate.GameChannel {
+// DeletedAt applies equality check predicate on the "deleted_at" field. It's identical to DeletedAtEQ.
+func DeletedAt(v time.Time) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldEQ(FieldDeletedAt, v))
-}
-
-// DeletedAtNEQ applies the NEQ predicate on the "deleted_at" field.
-func DeletedAtNEQ(v time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNEQ(FieldDeletedAt, v))
-}
-
-// DeletedAtIn applies the In predicate on the "deleted_at" field.
-func DeletedAtIn(vs ...time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIn(FieldDeletedAt, vs...))
-}
-
-// DeletedAtNotIn applies the NotIn predicate on the "deleted_at" field.
-func DeletedAtNotIn(vs ...time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotIn(FieldDeletedAt, vs...))
-}
-
-// DeletedAtGT applies the GT predicate on the "deleted_at" field.
-func DeletedAtGT(v time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGT(FieldDeletedAt, v))
-}
-
-// DeletedAtGTE applies the GTE predicate on the "deleted_at" field.
-func DeletedAtGTE(v time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldGTE(FieldDeletedAt, v))
-}
-
-// DeletedAtLT applies the LT predicate on the "deleted_at" field.
-func DeletedAtLT(v time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLT(FieldDeletedAt, v))
-}
-
-// DeletedAtLTE applies the LTE predicate on the "deleted_at" field.
-func DeletedAtLTE(v time.Time) predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldLTE(FieldDeletedAt, v))
-}
-
-// DeletedAtIsNil applies the IsNil predicate on the "deleted_at" field.
-func DeletedAtIsNil() predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldIsNull(FieldDeletedAt))
-}
-
-// DeletedAtNotNil applies the NotNil predicate on the "deleted_at" field.
-func DeletedAtNotNil() predicate.GameChannel {
-	return predicate.GameChannel(sql.FieldNotNull(FieldDeletedAt))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -652,6 +182,466 @@ func UpdatedAtLT(v time.Time) predicate.GameChannel {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.GameChannel {
 	return predicate.GameChannel(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// UserCodeEQ applies the EQ predicate on the "user_code" field.
+func UserCodeEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldUserCode, v))
+}
+
+// UserCodeNEQ applies the NEQ predicate on the "user_code" field.
+func UserCodeNEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldUserCode, v))
+}
+
+// UserCodeIn applies the In predicate on the "user_code" field.
+func UserCodeIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldUserCode, vs...))
+}
+
+// UserCodeNotIn applies the NotIn predicate on the "user_code" field.
+func UserCodeNotIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldUserCode, vs...))
+}
+
+// UserCodeGT applies the GT predicate on the "user_code" field.
+func UserCodeGT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldUserCode, v))
+}
+
+// UserCodeGTE applies the GTE predicate on the "user_code" field.
+func UserCodeGTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldUserCode, v))
+}
+
+// UserCodeLT applies the LT predicate on the "user_code" field.
+func UserCodeLT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldUserCode, v))
+}
+
+// UserCodeLTE applies the LTE predicate on the "user_code" field.
+func UserCodeLTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldUserCode, v))
+}
+
+// UserCodeContains applies the Contains predicate on the "user_code" field.
+func UserCodeContains(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContains(FieldUserCode, v))
+}
+
+// UserCodeHasPrefix applies the HasPrefix predicate on the "user_code" field.
+func UserCodeHasPrefix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasPrefix(FieldUserCode, v))
+}
+
+// UserCodeHasSuffix applies the HasSuffix predicate on the "user_code" field.
+func UserCodeHasSuffix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasSuffix(FieldUserCode, v))
+}
+
+// UserCodeEqualFold applies the EqualFold predicate on the "user_code" field.
+func UserCodeEqualFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEqualFold(FieldUserCode, v))
+}
+
+// UserCodeContainsFold applies the ContainsFold predicate on the "user_code" field.
+func UserCodeContainsFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContainsFold(FieldUserCode, v))
+}
+
+// UserNameEQ applies the EQ predicate on the "user_name" field.
+func UserNameEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldUserName, v))
+}
+
+// UserNameNEQ applies the NEQ predicate on the "user_name" field.
+func UserNameNEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldUserName, v))
+}
+
+// UserNameIn applies the In predicate on the "user_name" field.
+func UserNameIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldUserName, vs...))
+}
+
+// UserNameNotIn applies the NotIn predicate on the "user_name" field.
+func UserNameNotIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldUserName, vs...))
+}
+
+// UserNameGT applies the GT predicate on the "user_name" field.
+func UserNameGT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldUserName, v))
+}
+
+// UserNameGTE applies the GTE predicate on the "user_name" field.
+func UserNameGTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldUserName, v))
+}
+
+// UserNameLT applies the LT predicate on the "user_name" field.
+func UserNameLT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldUserName, v))
+}
+
+// UserNameLTE applies the LTE predicate on the "user_name" field.
+func UserNameLTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldUserName, v))
+}
+
+// UserNameContains applies the Contains predicate on the "user_name" field.
+func UserNameContains(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContains(FieldUserName, v))
+}
+
+// UserNameHasPrefix applies the HasPrefix predicate on the "user_name" field.
+func UserNameHasPrefix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasPrefix(FieldUserName, v))
+}
+
+// UserNameHasSuffix applies the HasSuffix predicate on the "user_name" field.
+func UserNameHasSuffix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasSuffix(FieldUserName, v))
+}
+
+// UserNameEqualFold applies the EqualFold predicate on the "user_name" field.
+func UserNameEqualFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEqualFold(FieldUserName, v))
+}
+
+// UserNameContainsFold applies the ContainsFold predicate on the "user_name" field.
+func UserNameContainsFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContainsFold(FieldUserName, v))
+}
+
+// ChannelCodeEQ applies the EQ predicate on the "channel_code" field.
+func ChannelCodeEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldChannelCode, v))
+}
+
+// ChannelCodeNEQ applies the NEQ predicate on the "channel_code" field.
+func ChannelCodeNEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldChannelCode, v))
+}
+
+// ChannelCodeIn applies the In predicate on the "channel_code" field.
+func ChannelCodeIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldChannelCode, vs...))
+}
+
+// ChannelCodeNotIn applies the NotIn predicate on the "channel_code" field.
+func ChannelCodeNotIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldChannelCode, vs...))
+}
+
+// ChannelCodeGT applies the GT predicate on the "channel_code" field.
+func ChannelCodeGT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldChannelCode, v))
+}
+
+// ChannelCodeGTE applies the GTE predicate on the "channel_code" field.
+func ChannelCodeGTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldChannelCode, v))
+}
+
+// ChannelCodeLT applies the LT predicate on the "channel_code" field.
+func ChannelCodeLT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldChannelCode, v))
+}
+
+// ChannelCodeLTE applies the LTE predicate on the "channel_code" field.
+func ChannelCodeLTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldChannelCode, v))
+}
+
+// ChannelCodeContains applies the Contains predicate on the "channel_code" field.
+func ChannelCodeContains(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContains(FieldChannelCode, v))
+}
+
+// ChannelCodeHasPrefix applies the HasPrefix predicate on the "channel_code" field.
+func ChannelCodeHasPrefix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasPrefix(FieldChannelCode, v))
+}
+
+// ChannelCodeHasSuffix applies the HasSuffix predicate on the "channel_code" field.
+func ChannelCodeHasSuffix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasSuffix(FieldChannelCode, v))
+}
+
+// ChannelCodeEqualFold applies the EqualFold predicate on the "channel_code" field.
+func ChannelCodeEqualFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEqualFold(FieldChannelCode, v))
+}
+
+// ChannelCodeContainsFold applies the ContainsFold predicate on the "channel_code" field.
+func ChannelCodeContainsFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContainsFold(FieldChannelCode, v))
+}
+
+// NameEQ applies the EQ predicate on the "name" field.
+func NameEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldName, v))
+}
+
+// NameNEQ applies the NEQ predicate on the "name" field.
+func NameNEQ(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldName, v))
+}
+
+// NameIn applies the In predicate on the "name" field.
+func NameIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldName, vs...))
+}
+
+// NameNotIn applies the NotIn predicate on the "name" field.
+func NameNotIn(vs ...string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldName, vs...))
+}
+
+// NameGT applies the GT predicate on the "name" field.
+func NameGT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldName, v))
+}
+
+// NameGTE applies the GTE predicate on the "name" field.
+func NameGTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldName, v))
+}
+
+// NameLT applies the LT predicate on the "name" field.
+func NameLT(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldName, v))
+}
+
+// NameLTE applies the LTE predicate on the "name" field.
+func NameLTE(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldName, v))
+}
+
+// NameContains applies the Contains predicate on the "name" field.
+func NameContains(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContains(FieldName, v))
+}
+
+// NameHasPrefix applies the HasPrefix predicate on the "name" field.
+func NameHasPrefix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasPrefix(FieldName, v))
+}
+
+// NameHasSuffix applies the HasSuffix predicate on the "name" field.
+func NameHasSuffix(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldHasSuffix(FieldName, v))
+}
+
+// NameIsNil applies the IsNil predicate on the "name" field.
+func NameIsNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIsNull(FieldName))
+}
+
+// NameNotNil applies the NotNil predicate on the "name" field.
+func NameNotNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotNull(FieldName))
+}
+
+// NameEqualFold applies the EqualFold predicate on the "name" field.
+func NameEqualFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEqualFold(FieldName, v))
+}
+
+// NameContainsFold applies the ContainsFold predicate on the "name" field.
+func NameContainsFold(v string) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldContainsFold(FieldName, v))
+}
+
+// SortNoEQ applies the EQ predicate on the "sort_no" field.
+func SortNoEQ(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldSortNo, v))
+}
+
+// SortNoNEQ applies the NEQ predicate on the "sort_no" field.
+func SortNoNEQ(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldSortNo, v))
+}
+
+// SortNoIn applies the In predicate on the "sort_no" field.
+func SortNoIn(vs ...int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldSortNo, vs...))
+}
+
+// SortNoNotIn applies the NotIn predicate on the "sort_no" field.
+func SortNoNotIn(vs ...int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldSortNo, vs...))
+}
+
+// SortNoGT applies the GT predicate on the "sort_no" field.
+func SortNoGT(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldSortNo, v))
+}
+
+// SortNoGTE applies the GTE predicate on the "sort_no" field.
+func SortNoGTE(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldSortNo, v))
+}
+
+// SortNoLT applies the LT predicate on the "sort_no" field.
+func SortNoLT(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldSortNo, v))
+}
+
+// SortNoLTE applies the LTE predicate on the "sort_no" field.
+func SortNoLTE(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldSortNo, v))
+}
+
+// LoadTypeEQ applies the EQ predicate on the "load_type" field.
+func LoadTypeEQ(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldLoadType, v))
+}
+
+// LoadTypeNEQ applies the NEQ predicate on the "load_type" field.
+func LoadTypeNEQ(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldLoadType, v))
+}
+
+// LoadTypeIn applies the In predicate on the "load_type" field.
+func LoadTypeIn(vs ...int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldLoadType, vs...))
+}
+
+// LoadTypeNotIn applies the NotIn predicate on the "load_type" field.
+func LoadTypeNotIn(vs ...int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldLoadType, vs...))
+}
+
+// LoadTypeGT applies the GT predicate on the "load_type" field.
+func LoadTypeGT(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldLoadType, v))
+}
+
+// LoadTypeGTE applies the GTE predicate on the "load_type" field.
+func LoadTypeGTE(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldLoadType, v))
+}
+
+// LoadTypeLT applies the LT predicate on the "load_type" field.
+func LoadTypeLT(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldLoadType, v))
+}
+
+// LoadTypeLTE applies the LTE predicate on the "load_type" field.
+func LoadTypeLTE(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldLoadType, v))
+}
+
+// CategoryListIsNil applies the IsNil predicate on the "category_list" field.
+func CategoryListIsNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIsNull(FieldCategoryList))
+}
+
+// CategoryListNotNil applies the NotNil predicate on the "category_list" field.
+func CategoryListNotNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotNull(FieldCategoryList))
+}
+
+// StatusEQ applies the EQ predicate on the "status" field.
+func StatusEQ(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldStatus, v))
+}
+
+// StatusNEQ applies the NEQ predicate on the "status" field.
+func StatusNEQ(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldStatus, v))
+}
+
+// StatusIn applies the In predicate on the "status" field.
+func StatusIn(vs ...int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldStatus, vs...))
+}
+
+// StatusNotIn applies the NotIn predicate on the "status" field.
+func StatusNotIn(vs ...int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldStatus, vs...))
+}
+
+// StatusGT applies the GT predicate on the "status" field.
+func StatusGT(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldStatus, v))
+}
+
+// StatusGTE applies the GTE predicate on the "status" field.
+func StatusGTE(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldStatus, v))
+}
+
+// StatusLT applies the LT predicate on the "status" field.
+func StatusLT(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldStatus, v))
+}
+
+// StatusLTE applies the LTE predicate on the "status" field.
+func StatusLTE(v int64) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldStatus, v))
+}
+
+// SourceIsNil applies the IsNil predicate on the "source" field.
+func SourceIsNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIsNull(FieldSource))
+}
+
+// SourceNotNil applies the NotNil predicate on the "source" field.
+func SourceNotNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotNull(FieldSource))
+}
+
+// DeletedAtEQ applies the EQ predicate on the "deleted_at" field.
+func DeletedAtEQ(v time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldEQ(FieldDeletedAt, v))
+}
+
+// DeletedAtNEQ applies the NEQ predicate on the "deleted_at" field.
+func DeletedAtNEQ(v time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNEQ(FieldDeletedAt, v))
+}
+
+// DeletedAtIn applies the In predicate on the "deleted_at" field.
+func DeletedAtIn(vs ...time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIn(FieldDeletedAt, vs...))
+}
+
+// DeletedAtNotIn applies the NotIn predicate on the "deleted_at" field.
+func DeletedAtNotIn(vs ...time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotIn(FieldDeletedAt, vs...))
+}
+
+// DeletedAtGT applies the GT predicate on the "deleted_at" field.
+func DeletedAtGT(v time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGT(FieldDeletedAt, v))
+}
+
+// DeletedAtGTE applies the GTE predicate on the "deleted_at" field.
+func DeletedAtGTE(v time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldGTE(FieldDeletedAt, v))
+}
+
+// DeletedAtLT applies the LT predicate on the "deleted_at" field.
+func DeletedAtLT(v time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLT(FieldDeletedAt, v))
+}
+
+// DeletedAtLTE applies the LTE predicate on the "deleted_at" field.
+func DeletedAtLTE(v time.Time) predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldLTE(FieldDeletedAt, v))
+}
+
+// DeletedAtIsNil applies the IsNil predicate on the "deleted_at" field.
+func DeletedAtIsNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldIsNull(FieldDeletedAt))
+}
+
+// DeletedAtNotNil applies the NotNil predicate on the "deleted_at" field.
+func DeletedAtNotNil() predicate.GameChannel {
+	return predicate.GameChannel(sql.FieldNotNull(FieldDeletedAt))
 }
 
 // And groups predicates with the AND operator between them.

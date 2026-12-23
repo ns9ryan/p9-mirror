@@ -3,11 +3,13 @@ module oa.98ent.com/ryan2/p9-actor-lab
 go 1.26.7
 
 require (
+	ergo.services/application/observer v0.3.1
 	ergo.services/ergo v1.999.330
 	github.com/tochemey/goakt/v4 v4.6.7
 )
 
 require (
+	ergo.services/meta/sse v0.3.1 // indirect
 	github.com/RoaringBitmap/roaring/v2 v2.30.0 // indirect
 	github.com/Workiva/go-datastructures v1.1.8 // indirect
 	github.com/andybalholm/brotli v1.2.7 // indirect

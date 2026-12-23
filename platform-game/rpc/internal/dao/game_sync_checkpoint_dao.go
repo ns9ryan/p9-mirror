@@ -115,83 +115,23 @@ func (d *GameSyncCheckpointDAO) UpdateGameSyncCheckpoint(ctx context.Context, up
 			if val, ok := value.(int64); ok {
 				update = update.SetFailedCount(val)
 			}
-		case "CreatedAt":
-			if val, ok := value.(time.Time); ok {
-				update = update.SetCreatedAt(val)
-			}
 		case "UpdatedAt":
 			if val, ok := value.(time.Time); ok {
 				update = update.SetUpdatedAt(val)
 			}
+		case "LastSuccessAt":
+			if val, ok := value.(time.Time); ok {
+				update = update.SetLastSuccessAt(val)
+			}
+		case "LastSyncAt":
+			if val, ok := value.(time.Time); ok {
+				update = update.SetLastSyncAt(val)
+			}
+		case "LastErrorMessage":
+			if val, ok := value.(string); ok {
+				update = update.SetLastErrorMessage(val)
+			}
 		}
 	}
 	return update.Save(ctx)
-}
-
-// func (d *GameSyncCheckpointDAO) SaveOrUpdateCheckpoint(ctx context.Context, checkpoint *ent.GameSyncCheckpoint) (*ent.GameSyncCheckpoint, error) {
-// 	count, err := d.db.GameSyncCheckpoint.Query().Where(gamesynccheckpoint.IDEQ(checkpoint.ID)).Clone().Count(ctx)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	if count == 0 {
-// 		return d.CreateGameSyncCheckpoint(ctx, checkpoint)
-// 	}
-// 	updates := map[string]interface{}{
-// 		"SyncScope":       checkpoint.SyncScope,
-// 		"SyncStatus":      checkpoint.SyncStatus,
-// 		"CheckpointValue": checkpoint.CheckpointValue,
-// 		"Progress":        checkpoint.Progress,
-// 		"RemoteTotal":     checkpoint.RemoteTotal,
-// 		"LocalTotal":      checkpoint.LocalTotal,
-// 		"CreatedCount":    checkpoint.CreatedCount,
-// 		"UpdatedCount":    checkpoint.UpdatedCount,
-// 		"DeletedCount":    checkpoint.DeletedCount,
-// 		"FailedCount":     checkpoint.FailedCount,
-// 		"CreatedAt":       checkpoint.CreatedAt,
-// 		"UpdatedAt":       checkpoint.UpdatedAt,
-// 	}
-// 	return d.UpdateGameSyncCheckpoint(ctx, updates)
-
-// 	// return sql.Insert(gamesynccheckpoint.Table).
-// 	// 	Columns(
-// 	// 		gamesynccheckpoint.FieldID,
-// 	// 		gamesynccheckpoint.FieldSyncScope,
-// 	// 		gamesynccheckpoint.FieldSyncStatus,
-// 	// 		gamesynccheckpoint.FieldCheckpointValue,
-// 	// 		gamesynccheckpoint.FieldProgress,
-// 	// 		gamesynccheckpoint.FieldRemoteTotal,
-// 	// 		gamesynccheckpoint.FieldLocalTotal,
-// 	// 		gamesynccheckpoint.FieldCreatedCount,
-// 	// 		gamesynccheckpoint.FieldUpdatedCount,
-// 	// 		gamesynccheckpoint.FieldDeletedCount,
-// 	// 		gamesynccheckpoint.FieldFailedCount,
-// 	// 		gamesynccheckpoint.FieldCreatedAt,
-// 	// 		gamesynccheckpoint.FieldUpdatedAt,
-// 	// 	).
-// 	// 	Values(
-// 	// 		checkpoint.ID,
-// 	// 		checkpoint.SyncScope,
-// 	// 		checkpoint.SyncStatus,
-// 	// 		checkpoint.CheckpointValue,
-// 	// 		checkpoint.Progress,
-// 	// 		checkpoint.RemoteTotal,
-// 	// 		checkpoint.LocalTotal,
-// 	// 		checkpoint.CreatedCount,
-// 	// 		checkpoint.UpdatedCount,
-// 	// 		checkpoint.DeletedCount,
-// 	// 		checkpoint.FailedCount,
-// 	// 		checkpoint.CreatedAt,
-// 	// 		checkpoint.UpdatedAt,
-// 	// 	).
-// 	// 	OnConflict(
-// 	// 		sql.ConflictColumns(gamesynccheckpoint.FieldID),
-// 	// 	).
-// 	// 	Exec(ctx)
-// }
-
-func (d *GameSyncCheckpointDAO) FindGameSyncCheckpointBySyncScope(ctx context.Context, syncScope string) (*ent.GameSyncCheckpoint, error) {
-	return d.db.GameSyncCheckpoint.Query().
-		Where(gamesynccheckpoint.SyncScopeEQ(syncScope)).
-		Order(ent.Desc(gamesynccheckpoint.FieldCreatedAt), ent.Desc(gamesynccheckpoint.FieldID)).
-		First(ctx)
 }

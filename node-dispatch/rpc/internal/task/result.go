@@ -18,8 +18,8 @@ type MarkResultRequest struct {
 	ErrorMessage string          // 失败原因
 }
 
-// MarkResult 标记任务执行结果
-func (s *Service) MarkResult(ctx context.Context, req MarkResultRequest) error {
+// MarkResult 标记任务执行结果，返回已核实的任务类型供回调分流，重复回执也返回原类型。
+func (s *Service) MarkResult(ctx context.Context, req MarkResultRequest) (string, error) {
 	// 查询调度任务及执行节点
 	taskData, err := s.db.DispatchTask.
 		Query().
@@ -27,23 +27,23 @@ func (s *Service) MarkResult(ctx context.Context, req MarkResultRequest) error {
 		WithNode().
 		Only(ctx)
 	if err != nil {
-		return fmt.Errorf("查询调度任务失败: %w", err)
+		return "", fmt.Errorf("查询调度任务失败: %w", err)
 	}
 
 	// 获取执行节点
 	nodeData, err := taskData.Edges.NodeOrErr()
 	if err != nil {
-		return fmt.Errorf("获取任务执行节点失败: %w", err)
+		return "", fmt.Errorf("获取任务执行节点失败: %w", err)
 	}
 
 	// 校验执行节点
 	if nodeData.Code != req.NodeCode {
-		return fmt.Errorf("任务执行节点不匹配: expect=%s actual=%s", nodeData.Code, req.NodeCode)
+		return "", fmt.Errorf("任务执行节点不匹配: expect=%s actual=%s", nodeData.Code, req.NodeCode)
 	}
 
 	// 已完成的任务不重复处理
 	if taskData.Status == StatusSuccess || taskData.Status == StatusFailed {
-		return nil
+		return taskData.TaskType, nil
 	}
 
 	// 创建任务结果更新
@@ -68,15 +68,10 @@ func (s *Service) MarkResult(ctx context.Context, req MarkResultRequest) error {
 	}
 
 	// 保存任务执行结果
-	affected, err := taskUpdate.Save(ctx)
-	if err != nil {
-		return fmt.Errorf("更新任务执行结果失败: %w", err)
+	if _, err := taskUpdate.Save(ctx); err != nil {
+		return "", fmt.Errorf("更新任务执行结果失败: %w", err)
 	}
 
-	// 任务已经被其他结果处理时忽略本次结果
-	if affected == 0 {
-		return nil
-	}
-
-	return nil
+	// 并发回执已完成任务时，条件更新不覆盖原结果，仍按原任务类型判断是否回调。
+	return taskData.TaskType, nil
 }

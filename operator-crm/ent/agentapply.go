@@ -32,7 +32,7 @@ type AgentApply struct {
 	Mobile string `json:"mobile,omitempty"`
 	// 注册来源：1 PC 2 app 3 管理员 4 代理
 	RegisterSource int64 `json:"register_source,omitempty"`
-	// 申请占成比例，百分比，0~100
+	// 申请占成比例，百分比，0~100放大10000倍（1000000=100%）
 	ApplyShareRate int64 `json:"apply_share_rate,omitempty"`
 	// 使用会员账号
 	MemberAccount string `json:"member_account,omitempty"`

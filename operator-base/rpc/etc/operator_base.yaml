@@ -15,11 +15,11 @@ Etcd:
 
 # 数据库配置
 DatabaseConf:
-  Host:     127.0.0.1             # 当前节点数据库地址
-  Port:     15432                 # node-01 PostgreSQL宿主机端口
-  DBName:   p9_operator01           # 厅数据库名称
+  Host:     192.168.10.220           # 当前节点数据库地址
+  Port:     15441                 # node-01 PostgreSQL宿主机端口
+  DBName:   p9_operator           # 厅数据库名称
   Username: root                  # 数据库用户名
-  Password: root                  # 数据库密码
+  Password: "REPLACE_WITH_DB_PASSWORD" #  数据库密码
   SSLMode:  disable               # SSL模式
 
 # 站点配置详情查询依赖，按部署环境填写后启用；未配置时保留原有业务能力。
@@ -31,3 +31,10 @@ PlatformBaseRpc:
   Endpoints:
     - 127.0.0.1:19001
   Timeout: 3000
+
+LogCenterRpc:
+  Endpoints:
+    - 127.0.0.1:19089
+  NonBlock: true
+
+MaintenanceSecretHash: "b3225cd03311100e13904f43722b88fb60e28837b08f3a545acc16740839d6ba" # agent维护密钥的SHA-256，与本站Core配对。

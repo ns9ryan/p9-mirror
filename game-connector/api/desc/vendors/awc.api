@@ -1,0 +1,26 @@
+syntax = "v1"
+
+// AWC single-wallet callbacks. AWC posts a form-encoded body to ONE url and picks the operation inside "message":
+// key=<cert>&message=<json>, where the json holds {"action": "...", "txns": [...]} (getBalance carries a top-level
+// "userId" instead of txns). The url is /awc/transfer. "key" is the cert agreed with AWC (the AWC vendor config).
+// Actions: getBalance, bet, cancelBet, adjustBet, voidBet, unvoidBet, settle, unsettle, voidSettle, unvoidSettle,
+// betNSettle, cancelBetNSettle, freeSpin, give, resettle, refund, tip, cancelTip.
+// Answers are always HTTP 200 {"status":"0000", "balance":.., "balanceTs":".."} on success (balance only for the
+// actions that return one), {"status":"1018","desc":"Insufficient Balance"} when a bet cannot be paid, and
+// {"status":"9999","desc":".."} for any other failure (bad key, bad message, unknown action, wallet error).
+type (
+	AwcReq {
+		Key     string `json:"key,optional" form:"key,optional"`
+		Message string `json:"message,optional" form:"message,optional"`
+	}
+)
+
+@server (
+	prefix:  /awc
+	group:   awc
+	timeout: 30s
+)
+service gateway {
+	@handler Transfer
+	post /transfer (AwcReq)
+}

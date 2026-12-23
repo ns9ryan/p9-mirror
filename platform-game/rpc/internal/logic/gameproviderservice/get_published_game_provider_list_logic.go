@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/svc"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-
-	"github.com/zeromicro/go-zero/core/logx"
 )
 
 type GetPublishedGameProviderListLogic struct {
@@ -27,8 +27,8 @@ func NewGetPublishedGameProviderListLogic(ctx context.Context, svcCtx *svc.Servi
 // 获取已发布的游戏供应商列表（供分站同步）
 func (l *GetPublishedGameProviderListLogic) GetPublishedGameProviderList(in *platform_game.GetPublishedGameProviderListRequest) (*platform_game.GetPublishedGameProviderListResp, error) {
 	// 验证请求参数
-	if in.OpCode == "" {
-		return nil, fmt.Errorf("op_code is required")
+	if in.OperatorCode == "" {
+		return nil, fmt.Errorf("operator_code is required")
 	}
 
 	if in.Page <= 0 {
@@ -42,9 +42,9 @@ func (l *GetPublishedGameProviderListLogic) GetPublishedGameProviderList(in *pla
 	limit := in.PageSize
 
 	// 获取分站对应的所有供应商代码
-	providerCodes, err := l.svcCtx.DAOManager.OperatorGameProvider.GetProviderCodesByOpCode(l.ctx, in.OpCode)
+	providerCodes, err := l.svcCtx.DAOManager.OperatorGameAllocation.FindCodesByOperatorCodeAndType(l.ctx, in.OperatorCode, constant.ResourceTypeProvider)
 	if err != nil {
-		l.Errorf("GetProviderCodesByOpCode failed: %v", err)
+		l.Errorf("FindCodesByOperatorCodeAndType failed: %v", err)
 		return nil, err
 	}
 
@@ -58,15 +58,27 @@ func (l *GetPublishedGameProviderListLogic) GetPublishedGameProviderList(in *pla
 	// 转换为proto消息
 	items := make([]*platform_game.PublishedGameProviderInfo, 0, len(providers))
 	for _, provider := range providers {
+		// 转换settings
+		var settings *platform_game.GameProviderSettings
+		if provider.Settings != nil {
+			settings = &platform_game.GameProviderSettings{
+				AllowedCountries: provider.Settings.AllowedCountries,
+				BlockedCountries: provider.Settings.BlockedCountries,
+			}
+		}
+
 		items = append(items, &platform_game.PublishedGameProviderInfo{
 			Id:           provider.ID,
-			ProviderCode: provider.SourceProviderCode,
+			ProviderCode: provider.ProviderCode,
 			ChannelCode:  provider.ChannelCode,
+			Name:         provider.Name,
+			Abbreviation: provider.Abbreviation,
 			LogoUrl:      provider.LogoURL,
 			SortNo:       provider.SortNo,
 			Status:       int32(provider.Status),
 			CreatedAt:    provider.CreatedAt.Unix() * 1000, // 转换为毫秒时间戳
 			UpdatedAt:    provider.UpdatedAt.Unix() * 1000,
+			Settings:     settings,
 		})
 	}
 

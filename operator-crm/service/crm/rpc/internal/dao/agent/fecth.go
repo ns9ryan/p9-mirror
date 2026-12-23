@@ -26,6 +26,32 @@ func (s *Service) LoadAgent(ctx context.Context, id int64) (*ent.AgentUser, erro
 	return row, err
 }
 
+// LoadAgentScoped 加载代理用户。调用方是代理身份时自动校验目标必须是其直属下级；管理员不限。
+func (s *Service) LoadAgentScoped(ctx context.Context, id int64) (*ent.AgentUser, error) {
+	if id <= 0 {
+		return nil, xerr.BadRequest(i18n.InvalidParam)
+	}
+	ctx, _, err := requireOperator(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// 获取代理用户及其Profile
+	row, err := s.FecthAgentWithProfileByID(ctx, id)
+	if ent.IsNotFound(err) {
+		return nil, xerr.NotFound(i18n.AgentNotFound)
+	}
+	if err != nil {
+		return nil, err
+	}
+	// 范围校验：代理身份调用时，目标必须是其直属下级
+	if scopeID := agentScopeFromCtx(ctx); scopeID > 0 {
+		if row.ParentID == nil || *row.ParentID != scopeID {
+			return nil, xerr.NotFound(i18n.AgentNotFound)
+		}
+	}
+	return row, nil
+}
+
 // FecthAllAgents 获取所有代理用户
 func (s *Service) FecthAllAgents(ctx context.Context, fields ...string) ([]*ent.AgentUser, error) {
 	return s.DB.AgentUser.Query().

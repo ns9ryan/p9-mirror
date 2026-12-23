@@ -12,6 +12,19 @@ Etcd:
 # WebSocket服务配置
 WebSocketListenOn: 0.0.0.0:28002  # WebSocket监听地址
 
+# 服务WS账号认证：检查platform-message和platform-operator连接本node-dispatch的账号密码。
+ServiceAccounts: # 用于本服务的/ws/service入口，每个账号绑定允许提交的服务身份。
+  - Username: "platform-message" # 总站消息服务账号，与其DispatchWS.Username一致。
+    PasswordHash: "$2a$10$FgeGX0ASMWVZGczRvN/7DeHOfOyXjRpykX.GDF3K/6snQUiQhpFiq" # 总站消息服务DispatchWS.Password的bcrypt哈希。
+    ServiceCode: platform-message # 此账号绑定的服务身份，与总站消息服务配置一致。
+  - Username: "platform-operator" # 总站分站管理服务账号，与其DispatchWS.Username一致。
+    PasswordHash: "$2a$10$NUtpvKkGjjjaIM1CfY.wQ.XK1NFj7iSl9.QK93xOKlduTxUHruQYa" # 对应服务DispatchWS.Password的bcrypt哈希。
+    ServiceCode: platform-operator # 此账号绑定总站分站管理服务。
+
+# /ws/notice接收node-agent的通知连接，复用原节点认证，并按已有分站节点关系查找对应agent。
+NoticeDispatch: # DI通过/ws/notice向agent下发；保存后唤醒、按库中时间重试，空闲30秒补漏。
+  Enabled: true # 是否启用主动分发；关闭时不下发通知，回执接收仍由通知WS处理。
+
 # HTTP回调配置
 Callback:
   TaskResultURL: http://127.0.0.1:18002/internal/dispatch/task-result # 任务结果回调地址
@@ -22,7 +35,7 @@ Callback:
 DatabaseConf:
   Host:     127.0.0.1             # 数据库地址
   Port:     15432                 # 数据库端口
-  DBName:   p9_platform           # 数据库名称
+  DBName:   p9_node_dispatch      # 调度数据库名称，保存节点、分站绑定及调度任务。
   Username: root                  # 数据库用户名
   Password: root                  # 数据库密码
   SSLMode:  disable               # SSL模式

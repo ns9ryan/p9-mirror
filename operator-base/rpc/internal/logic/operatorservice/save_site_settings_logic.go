@@ -10,6 +10,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorsitesetting"
 	operatorservice "oa.98ent.com/p9/operator-base/rpc/internal/operator"
@@ -33,8 +34,13 @@ func NewSaveSiteSettingsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 
 // SaveSiteSettings 完整保存八项配置，当前不参与登录、注册或验证码校验。
 func (l *SaveSiteSettingsLogic) SaveSiteSettings(in *operatorpb.SaveSiteSettingsRequest) (
-	*operatorpb.SiteSettingsModel, error,
+	_ *operatorpb.SiteSettingsModel, err error,
 ) {
+
+	snapshots := audit.Snapshots{TargetID: ctxdata.OperatorCodeFromCtx(l.ctx)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "site.settings.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation("site", err)
+	})()
 	// 登录身份只读取并校验一次，事务内归属核对和修改人记录复用该身份。
 	claims := ctxdata.ClaimsFromCtx(l.ctx)
 	if claims == nil || claims.UserID <= 0 || strings.TrimSpace(claims.OperatorCode) == "" {
@@ -67,6 +73,12 @@ func (l *SaveSiteSettingsLogic) SaveSiteSettings(in *operatorpb.SaveSiteSettings
 	if err != nil {
 		return nil, err
 	}
+	if l.svcCtx.LogCenterRpc != nil {
+		before, snapshotErr := querySiteSettings(l.ctx, db, owner, l.svcCtx.Config, l.Logger)
+		if snapshotErr == nil {
+			snapshots.Before = siteSettingsSnapshot(before)
+		}
+	}
 	now := time.Now()
 	// 本站无设置时新增；已有记录按 operator_id 更新，全部操作属于当前事务。
 	// 冲突时 UpdateXxx 使用上方 SetXxx 的值覆盖八项设置及审计信息，保留归属和首次创建时间。
@@ -79,6 +91,7 @@ func (l *SaveSiteSettingsLogic) SaveSiteSettings(in *operatorpb.SaveSiteSettings
 		SetSmsLoginLimit(in.GetSmsLoginLimit()).                       // 短信登录阈值，0 不限制
 		SetMemberPasswordErrorLimit(in.GetMemberPasswordErrorLimit()). // 密码错误次数上限，0 不限制
 		SetIPMemberRegisterLimit(in.GetIpMemberRegisterLimit()).       // 同 IP 注册会员数上限，0 不限制
+		SetAgentMemberLimit(in.GetAgentMemberLimit()).                 // 代理会员数上限，0 不限制
 		SetRegisterCaptchaMode(in.GetRegisterCaptchaMode()).           // 注册验证：0 不验证、1 拖拽、2 图形
 		SetLoginCaptchaMode(in.GetLoginCaptchaMode()).                 // 登录验证，模式含义与注册相同
 		SetUpdatedBy(claims.UserID).                                   // 修改人来自登录上下文
@@ -90,6 +103,7 @@ func (l *SaveSiteSettingsLogic) SaveSiteSettings(in *operatorpb.SaveSiteSettings
 		UpdateSmsLoginLimit().                                         // 覆盖短信阈值，0 恢复不限制
 		UpdateMemberPasswordErrorLimit().                              // 覆盖错误次数上限，不修改实际计数
 		UpdateIPMemberRegisterLimit().                                 // 覆盖注册数上限，不修改已有会员
+		UpdateAgentMemberLimit().                                      // 覆盖代理会员数上限，0 恢复不限制
 		UpdateRegisterCaptchaMode().                                   // 覆盖注册验证码模式
 		UpdateLoginCaptchaMode().                                      // 覆盖登录验证码模式
 		UpdateUpdatedBy().                                             // 覆盖为本次登录用户 ID
@@ -114,6 +128,11 @@ func (l *SaveSiteSettingsLogic) SaveSiteSettings(in *operatorpb.SaveSiteSettings
 	// 全部操作成功后提交事务，只有提交成功才向客户端返回保存结果。
 	if err := tx.Commit(); err != nil {
 		return nil, siteSettingsError(l.ctx, l.Logger, err)
+	}
+	// 清理站点配置缓存，确保下次读取时获取最新数据
+	clearSiteSettingCache(owner.ID)
+	if snapshots.Before != nil {
+		snapshots.After = siteSettingsSnapshot(result)
 	}
 	return result, nil
 }
@@ -164,6 +183,7 @@ func hasSiteSettingsFields(in *operatorpb.SaveSiteSettingsRequest) bool {
 		in.SmsLoginLimit,
 		in.MemberPasswordErrorLimit,
 		in.IpMemberRegisterLimit,
+		in.AgentMemberLimit,
 		in.RegisterCaptchaMode,
 		in.LoginCaptchaMode,
 	}

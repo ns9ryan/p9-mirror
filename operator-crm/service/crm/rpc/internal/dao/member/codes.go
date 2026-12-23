@@ -17,8 +17,8 @@ func (s *Service) GetCodesByIDs(ctx context.Context, memberIDs []int64) ([]*ent.
 	members, err := s.db.Member.Query().
 		Where(entmember.IDIn(memberIDs...)).
 		Select(
-			entmember.FieldID,
-			entmember.FieldCode,
+			entmember.FieldID,   // CRM 会员数据库主键
+			entmember.FieldCode, // 会员对外编号
 		).
 		All(ctx)
 	if err != nil {

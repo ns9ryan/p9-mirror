@@ -360,10 +360,12 @@ message SaveSiteSettingsRequest {
   optional int64 member_password_error_limit = 6;
   // 同一 IP 注册会员数上限，必传，范围 0～100，0 表示不限制
   optional int64 ip_member_register_limit = 7;
+  // 代理可管理的会员数上限，必传，0 表示不限制
+  optional int64 agent_member_limit = 8;
   // 注册验证方式，必传：0不验证，1拖拽验证，2图形验证
-  optional int64 register_captcha_mode = 8;
+  optional int64 register_captcha_mode = 9;
   // 登录验证方式，必传：0不验证，1拖拽验证，2图形验证
-  optional int64 login_captcha_mode = 9;
+  optional int64 login_captcha_mode = 10;
 }
 
 // 本站设置及保存状态
@@ -390,10 +392,12 @@ message SiteSettingsModel {
   int64 member_password_error_limit = 10;
   // 同一 IP 注册会员数上限，范围 0～100，0 表示不限制
   int64 ip_member_register_limit = 11;
+  // 代理可管理的会员数上限，0 表示不限制
+  int64 agent_member_limit = 12;
   // 注册验证方式，0不验证，1拖拽验证，2图形验证
-  int64 register_captcha_mode = 12;
+  int64 register_captcha_mode = 13;
   // 登录验证方式，0不验证，1拖拽验证，2图形验证
-  int64 login_captcha_mode = 13;
+  int64 login_captcha_mode = 14;
 }
 
 // ========== 获取所有分站信息 ==========
@@ -404,6 +408,8 @@ message OperatorTimezoneInfoItem {
   string code = 1;
   // IANA 时区编码
   string timezone_code = 2;
+  // 分站默认货币代码
+  string currency_code = 3;
 }
 
 // 获取所有分站信息请求（无参数）
@@ -431,3 +437,159 @@ message GetOperatorInfoResponse {
   // 结算货币编码
   string settlement_currency_code = 4;
 }
+
+// ========== 获取注册配置 ==========
+
+// 获取注册配置请求
+message GetRegisterConfigRequest {
+  string operator_code = 1;
+}
+
+// 获取注册配置响应
+message GetRegisterConfigResponse {
+  // 同一 IP 注册会员数上限，范围 0～100，0 表示不限制
+  int64 ip_member_register_limit = 1;
+  // 注册验证方式，0不验证，1拖拽验证，2图形验证
+  int64 register_captcha_mode = 2;
+  // 分站状态: 1正常, 2暂停, 3关闭
+  int64 operator_status = 3;
+  // H5 前端域名
+  string h5_domain_name = 4;
+  // 代理可管理的会员数上限，默认 0 表示不限制
+  int64 agent_member_limit = 5;
+  // 分站结算货币编码
+  string settlement_currency_code = 6;
+}
+
+// ========== 获取登录配置 ==========
+
+// 获取登录配置请求（无参数）
+message GetLoginConfigRequest {}
+
+// 获取登录配置响应
+message GetLoginConfigResponse {
+  // 邮箱登录阈值，范围 0～100，0 表示不限制
+  int64 email_login_limit = 1;
+  // 短信登录阈值，范围 0～100，0 表示不限制
+  int64 sms_login_limit = 2;
+  // 会员密码错误次数上限，范围 0～100，0 表示不限制
+  int64 member_password_error_limit = 3;
+  // 登录验证方式，0不验证，1拖拽验证，2图形验证
+  int64 login_captcha_mode = 4;
+}
+
+// 一种语言的维护通知，只含公开纯文本。
+message MaintenanceText {
+  string language_code = 1; // 语言编码，最长64位，同次计划不能重复。
+  string text = 2; // 自定义纯文本，最多20000字，不执行HTML。
+}
+
+// agent下发维护或踢线指令，只影响目标分站后台管理员。
+message ApplyMaintenanceReq {
+  string delivery_no = 1; // 投递编号：1～64位字母、数字、_或-，首位为字母或数字；同次重试不变。
+  string operator_code = 2; // 目标分站编码，须属于当前分站base；格式同投递编号。
+  int64 revision = 3; // 分站维护版本，正整数递增；相同或更旧版本不覆盖当前设置。
+  string action = 4; // apply保存维护计划，open手动结束维护，kick立即踢线。
+  int64 starts_at = 5; // 开始时间，Unix毫秒；apply必填，kick无附带计划或open填0。
+  int64 ends_at = 6; // 预计结束时间，Unix毫秒；附带计划时须晚于开始，其余填0；仅auto_open为true时到点开放。
+  bool notify_before = 7; // 是否提前120秒提醒；open填false，kick可沿用附带计划的设置。
+  int64 sender_id = 8; // 总站发起操作的管理员ID，须为正整数。
+  int64 created_at = 9; // 首次下发时间，Unix毫秒；重试不变，kick超过5分钟只同步状态、不再踢线。
+  repeated MaintenanceText messages = 10; // 最多20种语言的当前维护文案，随原指令持久化。
+  bool sync_open = 11; // 仅无时段的kick可为true，明确同步总站开放状态；旧指令缺省false不解除维护。
+  bool auto_open = 12; // apply或kick所带计划是否到期自动开放，缺省false手动开放。
+}
+
+// 指令处理结果；成功返回表示事务已提交，不代表浏览器已收到提醒或退出。
+message ApplyMaintenanceResp {
+  int64 saved_at = 1; // 首次处理时间，Unix毫秒；同一投递重试返回原值，预约踢线此时可能尚未执行。
+  bool ignored = 2; // true表示版本相同或更旧，未覆盖当前计划；重复投递返回首次结果。
+}
+
+// agent触发到点检查，携带上次尝试位置；游标仅调整顺序，不确认事件。
+message PollMaintenanceReq {
+  int64 logout_after_id = 1; // 上次尝试踢线的事件ID，0从头开始，到末尾回绕。
+  int64 notice_after_id = 2; // 上次尝试发布提醒的事件ID，0从头开始，失败事件轮流重试。
+  bool logout_only = 3; // 缺消息配置时仅取未完成踢线，false仍返回待发布提醒。
+}
+
+// 分站base保存的维护事件，由agent转交消息服务通知分站后台。
+message MaintenanceEvent {
+  int64 id = 1; // 分站base维护事件表的ID，用于识别重复事件和确认转发；不是公告ID。
+  string operator_code = 2; // 事件所属分站，只通知该分站后台管理员。
+  int64 revision = 3; // 事件对应的维护版本，用于区分新旧计划。
+  string kind = 4; // maintenance_warning提醒、maintenance_started开始、maintenance_ended结束、force_logout踢线。
+  int64 starts_at = 5; // 关联计划的开始时间，Unix毫秒；单独踢线时不代表实际踢线时间。
+  int64 ends_at = 6; // 关联计划时间，Unix毫秒。
+  bool logout_completed = 7; // 管理员Salt已处理，才允许发退出提醒。
+  int64 rotation_cursor = 8; // 已完成快照分页的最大用户ID，0从头开始。
+  bool rotation_ready = 9; // 本页快照已保存，重试沿用。
+  bool rotation_last_page = 11; // 当前页是否末页，分段处理仍沿用首次结果。
+  repeated MaintenanceSession rotation_users = 10; // 本页会话摘要快照，仅受服务密钥保护的agent读取。
+
+}
+
+// 本轮待转发事件和下次检查时间；未确认的有效事件会再次返回。
+message PollMaintenanceResp {
+  repeated MaintenanceEvent events = 1; // 本批最多50条；消息服务受理后才确认，失败保留待重试。
+  int64 next_check_at = 2; // 下次检查时间，Unix毫秒；按开始或提醒时间等待，最长30秒补漏，0走旧版兼容。
+}
+
+// agent确认消息服务已受理的事件；仅停止分站base补发，不表示浏览器已收到或已读。
+message AcknowledgeMaintenanceReq {
+  repeated int64 ids = 1; // 分站base事件ID，每批最多50个且均须为正整数；空列表不写库。
+}
+
+// 登录页查询维护状态，不要求用户先登录，也不需要维护服务密钥。
+message MaintenanceStatusReq {
+  string operator_code = 1; // 要查询的分站编码，1～64位，首位字母或数字，其余可含_和-。
+}
+
+// 当前分站维护状态；无状态记录时所有字段返回默认值，不创建记录。
+message MaintenanceStatusResp {
+  bool maintaining = 1; // 到开始且未开放时为true，自动模式到期即为false。
+  int64 starts_at = 2; // 当前记录的开始时间，Unix毫秒；无记录为0，开放后可能保留原计划时间。
+  int64 ends_at = 3; // 预计结束时间，Unix毫秒；开放后为实际结束时间，无记录为0。
+  int64 revision = 4; // 当前维护版本，无记录为0；用于识别旧消息。
+  bool logout_completed = 5; // 本版本维护开始及管理员Salt修改已提交；不表示单独踢线结果或浏览器已退出。
+  bool has_plan = 6; // 有预约或仍在维护；开放后false，忽略历史时间和文案。
+  repeated MaintenanceText messages = 7; // 当前多语言文案，旧记录或未填写返回空数组。
+  bool notify_before = 8; // 有效计划是否开启提前120秒提醒；无计划或开放后false，不表示当前已进入提醒范围。
+  bool auto_open = 9; // 有效计划是否到期自动开放，无计划为false。
+}
+
+
+// 按本站编码和WS事件ID只读查询公开文案，不返回Salt处理快照。
+message MaintenanceDetailReq {
+  string operator_code = 1; // 分站编码，必须和事件所属分站相符。
+  int64 event_id = 2; // WS的maintenance.event_id，正整数。
+}
+// 保留事件产生时的时间及文案，历史查询不能作为当前维护状态。
+message MaintenanceDetailResp {
+  int64 event_id = 1; // 分站维护事件ID。
+  int64 revision = 2; // 该事件版本，前端另查当前状态避免展示过期事件。
+  string kind = 3; // 提前提醒、开始、结束或单独踢线。
+  int64 starts_at = 4; // 当时的计划开始Unix毫秒。
+  int64 ends_at = 5; // 当时的预计结束或实际开放Unix毫秒。
+  repeated MaintenanceText messages = 6; // 当时的多语言纯文本文案，旧事件为空。
+}
+
+// 单个管理员的会话版本快照，不作为登录凭据，也不写入日志。
+message MaintenanceSession {
+  int64 user_id = 1; // 分站管理员ID。
+  string salt_hash = 2; // Core提供的Salt摘要，重试只比较原会话版本。
+}
+// 先持久化本页快照，再调用Core；服务重启后继续使用同一快照。
+message PrepareMaintenanceRotationReq {
+  int64 event_id = 1; // 当前维护事件。
+  int64 cursor = 2; // 调用方看到的已完成分页位置。
+  repeated MaintenanceSession users = 3; // 最多200个管理员的会话摘要。
+}
+// 当前页全部处理后保存分页进度。
+message CompleteMaintenanceRotationReq {
+  int64 event_id = 1; // 当前维护事件。
+  int64 cursor = 2; // 本次处理使用的旧分页位置。
+  int32 processed_count = 3; // 本页已处理的连续人数；0表示整页，失败不跳过未处理用户。
+}
+// 只表示本次请求已保存，不代表浏览器已退出。
+message MaintenanceActionResp {}

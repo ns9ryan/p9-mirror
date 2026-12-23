@@ -7,7 +7,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/zeromicro/go-zero/core/logx"
-	"oa.98ent.com/p9/platform-base/pkg/resourceupload"
+)
+
+const (
+	defaultAvatarCount = 8 // 保留原初始化数量，只将业务常量移回本服务。
+	defaultFrameCount  = 6 // 保留原初始化数量和补齐流程。
 )
 
 // mustInitAvatarResources 沿用项目初始化默认数据的方式，仅补齐八张头像和六张头像框。
@@ -53,13 +57,13 @@ func (s *ServiceContext) initAvatarResources(ctx context.Context) error {
 	}
 	// 只新增缺少的头像记录；达到或超过八条时保留原记录，不因数量阻止启动。
 	// 新记录图片默认为空，后续通过修改接口配置。
-	for count := avatarCount; count < resourceupload.AvatarCount; count++ {
+	for count := avatarCount; count < defaultAvatarCount; count++ {
 		if err := tx.DefaultAvatar.Create().Exec(ctx); err != nil {
 			return err
 		}
 	}
 	// 同样补齐头像框，不上传 OSS 文件，也不指定任何站点或会员的默认选择。
-	for count := frameCount; count < resourceupload.FrameCount; count++ {
+	for count := frameCount; count < defaultFrameCount; count++ {
 		if err := tx.DefaultAvatarFrame.Create().Exec(ctx); err != nil {
 			return err
 		}

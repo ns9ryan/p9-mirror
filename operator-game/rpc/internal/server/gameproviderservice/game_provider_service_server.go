@@ -40,3 +40,9 @@ func (s *GameProviderServiceServer) UpdateGameProvider(ctx context.Context, in *
 	l := gameproviderservicelogic.NewUpdateGameProviderLogic(ctx, s.svcCtx)
 	return l.UpdateGameProvider(in)
 }
+
+// 游戏供应商置顶
+func (s *GameProviderServiceServer) PinTopGameProvider(ctx context.Context, in *operator_game.PinTopGameProviderRequest) (*operator_game.PinTopGameProviderResp, error) {
+	l := gameproviderservicelogic.NewPinTopGameProviderLogic(ctx, s.svcCtx)
+	return l.PinTopGameProvider(in)
+}

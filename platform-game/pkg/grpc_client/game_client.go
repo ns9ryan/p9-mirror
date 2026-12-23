@@ -5,15 +5,12 @@ import (
 	"github.com/zeromicro/go-zero/zrpc"
 	"oa.98ent.com/p9/platform-game/rpc/client/gamecategoryservice"
 	"oa.98ent.com/p9/platform-game/rpc/client/gamechannelservice"
-	"oa.98ent.com/p9/platform-game/rpc/client/gamecurrencyservice"
+	"oa.98ent.com/p9/platform-game/rpc/client/gamehomepagelayoutservice"
 	"oa.98ent.com/p9/platform-game/rpc/client/gameproviderservice"
 	"oa.98ent.com/p9/platform-game/rpc/client/gameservice"
 	"oa.98ent.com/p9/platform-game/rpc/client/gamesynccheckpointservice"
+	"oa.98ent.com/p9/platform-game/rpc/client/gametagservice"
 	"oa.98ent.com/p9/platform-game/rpc/client/operatorgameallocationservice"
-	"oa.98ent.com/p9/platform-game/rpc/client/operatorgamecategoryservice"
-	"oa.98ent.com/p9/platform-game/rpc/client/operatorgamechannelservice"
-	"oa.98ent.com/p9/platform-game/rpc/client/operatorgameproviderservice"
-	"oa.98ent.com/p9/platform-game/rpc/client/operatorgameservice"
 	"oa.98ent.com/p9/platform-game/rpc/client/syncservice"
 )
 
@@ -23,15 +20,12 @@ type GameClientManager struct {
 	gameCategoryServiceClient       gamecategoryservice.GameCategoryService
 	gameProviderServiceClient       gameproviderservice.GameProviderService
 	gameChannelServiceClient        gamechannelservice.GameChannelService
-	gameCurrencyServiceClient       gamecurrencyservice.GameCurrencyService
+	gameHomepageLayoutServiceClient gamehomepagelayoutservice.GameHomepageLayoutService
 	gameSyncCheckpointServiceClient gamesynccheckpointservice.GameSyncCheckpointService
 	syncServiceClient               syncservice.SyncService
+	gameTagServiceClient            gametagservice.GameTagService
 
 	operatorGameAllocationServiceClient operatorgameallocationservice.OperatorGameAllocationService
-	operatorGameCategoryServiceClient   operatorgamecategoryservice.OperatorGameCategoryService
-	operatorGameChannelServiceClient    operatorgamechannelservice.OperatorGameChannelService
-	operatorGameProviderServiceClient   operatorgameproviderservice.OperatorGameProviderService
-	operatorGameServiceClient           operatorgameservice.OperatorGameService
 }
 
 // 创建新的游戏gRPC客户端管理器
@@ -47,14 +41,11 @@ func NewGameClientManager(cfg zrpc.RpcClientConf) (*GameClientManager, error) {
 		gameCategoryServiceClient:           gamecategoryservice.NewGameCategoryService(client),
 		gameProviderServiceClient:           gameproviderservice.NewGameProviderService(client),
 		gameChannelServiceClient:            gamechannelservice.NewGameChannelService(client),
-		gameCurrencyServiceClient:           gamecurrencyservice.NewGameCurrencyService(client),
+		gameHomepageLayoutServiceClient:     gamehomepagelayoutservice.NewGameHomepageLayoutService(client),
 		gameSyncCheckpointServiceClient:     gamesynccheckpointservice.NewGameSyncCheckpointService(client),
 		syncServiceClient:                   syncservice.NewSyncService(client),
+		gameTagServiceClient:                gametagservice.NewGameTagService(client),
 		operatorGameAllocationServiceClient: operatorgameallocationservice.NewOperatorGameAllocationService(client),
-		operatorGameCategoryServiceClient:   operatorgamecategoryservice.NewOperatorGameCategoryService(client),
-		operatorGameChannelServiceClient:    operatorgamechannelservice.NewOperatorGameChannelService(client),
-		operatorGameProviderServiceClient:   operatorgameproviderservice.NewOperatorGameProviderService(client),
-		operatorGameServiceClient:           operatorgameservice.NewOperatorGameService(client),
 	}, nil
 }
 
@@ -78,11 +69,6 @@ func (cm *GameClientManager) GetGameChannelServiceClient() gamechannelservice.Ga
 	return cm.gameChannelServiceClient
 }
 
-// GetGameCurrencyServiceClient 获取游戏货币服务客户端
-func (cm *GameClientManager) GetGameCurrencyServiceClient() gamecurrencyservice.GameCurrencyService {
-	return cm.gameCurrencyServiceClient
-}
-
 // GetGameSyncCheckpointServiceClient 获取游戏同步检查点服务客户端
 func (cm *GameClientManager) GetGameSyncCheckpointServiceClient() gamesynccheckpointservice.GameSyncCheckpointService {
 	return cm.gameSyncCheckpointServiceClient
@@ -93,27 +79,17 @@ func (cm *GameClientManager) GetSyncServiceClient() syncservice.SyncService {
 	return cm.syncServiceClient
 }
 
+// GetGameHomepageLayoutServiceClient 获取游戏首页布局服务客户端
+func (cm *GameClientManager) GetGameHomepageLayoutServiceClient() gamehomepagelayoutservice.GameHomepageLayoutService {
+	return cm.gameHomepageLayoutServiceClient
+}
+
+// GetGameTagServiceClient 获取游戏标签服务客户端
+func (cm *GameClientManager) GetGameTagServiceClient() gametagservice.GameTagService {
+	return cm.gameTagServiceClient
+}
+
 // GetOperatorGameAllocationServiceClient 获取运营商游戏分配服务客户端
 func (cm *GameClientManager) GetOperatorGameAllocationServiceClient() operatorgameallocationservice.OperatorGameAllocationService {
 	return cm.operatorGameAllocationServiceClient
-}
-
-// GetOperatorGameCategoryServiceClient 获取运营商游戏分类服务客户端
-func (cm *GameClientManager) GetOperatorGameCategoryServiceClient() operatorgamecategoryservice.OperatorGameCategoryService {
-	return cm.operatorGameCategoryServiceClient
-}
-
-// GetOperatorGameChannelServiceClient 获取运营商游戏渠道服务客户端
-func (cm *GameClientManager) GetOperatorGameChannelServiceClient() operatorgamechannelservice.OperatorGameChannelService {
-	return cm.operatorGameChannelServiceClient
-}
-
-// GetOperatorGameProviderServiceClient 获取运营商游戏供应商服务客户端
-func (cm *GameClientManager) GetOperatorGameProviderServiceClient() operatorgameproviderservice.OperatorGameProviderService {
-	return cm.operatorGameProviderServiceClient
-}
-
-// GetOperatorGameServiceClient 获取运营商游戏服务客户端
-func (cm *GameClientManager) GetOperatorGameServiceClient() operatorgameservice.OperatorGameService {
-	return cm.operatorGameServiceClient
 }

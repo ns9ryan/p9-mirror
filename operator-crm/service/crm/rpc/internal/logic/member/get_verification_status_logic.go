@@ -55,10 +55,13 @@ func (l *GetVerificationStatusLogic) GetVerificationStatus(in *memberpb.GetMembe
 		return nil, xerr.RpcErr(err)
 	}
 
+	profile := m.Edges.Profile
 	return &memberpb.GetMemberVerificationStatusResponse{
 		HasEmail:              auth.EmailCiphertext != nil && *auth.EmailCiphertext != "",
 		HasPhone:              auth.PhoneCiphertext != nil && *auth.PhoneCiphertext != "",
 		HasWithdrawalPassword: auth.WithdrawalPasswordHash != nil && *auth.WithdrawalPasswordHash != "",
+		HasRealName:           profile != nil && profile.RealNameCiphertext != nil && *profile.RealNameCiphertext != "",
+		HasBankCard:           false, // 银行卡绑定状态暂未接入。
 		RegisterIp:            m.RegisterIP, RegisterDeviceCode: m.RegisterDeviceCode,
 	}, nil
 }

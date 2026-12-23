@@ -1,5 +1,7 @@
 syntax = "v1"
 
+import "notice.api"
+
 type PingResponse {
 	Message string `json:"message"`
 }

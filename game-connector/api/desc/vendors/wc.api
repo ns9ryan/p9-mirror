@@ -1,0 +1,37 @@
+syntax = "v1"
+
+// WHITECLIFF seamless wallet callbacks, JSON in and out, mounted at the root (/balance, /debit, /credit, /bonus, /resettle).
+// Every call carries the shared secret in the secret-key header; a wrong one is {status:0, error:"ACCESS_DENIED"}. Every answer
+// is HTTP 200 {status, balance, error}: status 1 success, 0 a failure with one of ACCESS_DENIED, INVALID_USER, DUPLICATE_DEBIT,
+// DUPLICATE_CREDIT, DUPLICATE_BONUS, INSUFFICIENT_FUNDS, INVALID_DEBIT, INVALID_CREDIT, UNKNOWN_ERROR. user_id is the id
+// WHITECLIFF assigned (mapped to our account at launch).
+// debit opens a bet under txn_id (with credit_amount it settles the round at once); credit settles it, or cancels it when
+// is_cancel is 1; bonus is a zero-stake order settled for the amount; resettle (sportsbook) corrects a payout.
+// The logic reads the fields from the raw body (each call has its own); the type here names the player id.
+type (
+	WcReq {
+		UserId int64 `json:"user_id,optional"`
+	}
+)
+
+@server (
+	group:      wc
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Balance
+	post /balance (WcReq)
+
+	@handler Debit
+	post /debit (WcReq)
+
+	@handler Credit
+	post /credit (WcReq)
+
+	@handler Bonus
+	post /bonus (WcReq)
+
+	@handler Resettle
+	post /resettle (WcReq)
+}

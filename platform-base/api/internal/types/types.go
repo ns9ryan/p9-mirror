@@ -272,8 +272,7 @@ type UpdateTimezoneResponse struct {
 }
 
 type UploadResourceRequest struct {
-	Scene    string `form:"scene"`              // 必填：vipicon、default_avatar、default_avatar_frame。
-	MinLevel *int64 `form:"min_level,optional"` // 仅 vipicon 必填：0、10…90；其他场景禁止提交。
+	Scene string `form:"scene,optional"` // 省略使用通用image；合法场景可按需配置。
 }
 
 type UploadResourceResponse struct {

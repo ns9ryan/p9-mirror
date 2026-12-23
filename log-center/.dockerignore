@@ -1,4 +1,10 @@
 **
 !Dockerfile
+!Dockerfile.public
 !log_center_api
 !log_center_rpc
+!rpc/
+rpc/*
+!rpc/etc/
+rpc/etc/*
+!rpc/etc/log_center.yaml

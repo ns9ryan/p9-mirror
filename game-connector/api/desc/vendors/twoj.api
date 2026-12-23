@@ -1,0 +1,71 @@
+syntax = "v1"
+
+// 2J vendor wallet callbacks, mounted at /2j. Every call is signed in the query string:
+// mch (our merchant id), ts and sign = md5(raw body + ts + secret key). A bad signature is answered with
+// code 500008 (HTTP 200).
+// Answers: {"header":{"code","msg","timestamp"},"result":{...}}. Amounts are integer li (1 yuan = 1000 li).
+// code 0 ok, 100000 bad parameter, 500000 failed (final), 500001 unknown player. A failure 2J should retry
+// is answered with HTTP 500 and code 500000, because 2J retries only on a non-200 status.
+// /order/transfer: action 1 bet (amount negative), 2 payout, 3 cancel of a bet. A round (draw_id) is one wallet
+// order: further bets are added to it, and payouts add up. /order/batch_transfer does the same for many players
+// of one draw. /order/business only acknowledges.
+type (
+	TwojBalanceReq {
+		OpID   string `json:"op_id,optional"`
+		GameID int    `json:"game_id,optional"`
+	}
+	TwojExtra {
+		TotalBet  *float64 `json:"total_bet,optional"`
+		ValidBet  *float64 `json:"valid_bet,optional"`
+		RefDrawID string   `json:"ref_draw_id,optional"`
+	}
+	TwojOrder {
+		TransNo string    `json:"trans_no,optional"`
+		DrawID  string    `json:"draw_id,optional"`
+		GameID  int       `json:"game_id,optional"`
+		Amount  int64     `json:"amount,optional"`
+		Extra   TwojExtra `json:"extra_business,optional"`
+	}
+	TwojTransferReq {
+		Action int       `json:"action,optional"`
+		OpID   string    `json:"op_id,optional"`
+		Order  TwojOrder `json:"order,optional"`
+	}
+	TwojBatchOrder {
+		TransNo string    `json:"trans_no,optional"`
+		OpID    string    `json:"op_id,optional"`
+		Amount  int64     `json:"amount,optional"`
+		Extra   TwojExtra `json:"extra_business,optional"`
+	}
+	TwojBatchReq {
+		Action int              `json:"action,optional"`
+		DrawID string           `json:"draw_id,optional"`
+		GameID int              `json:"game_id,optional"`
+		Orders []TwojBatchOrder `json:"orders,optional"`
+	}
+	TwojAnyReq {
+		Any string `json:"-,optional"`
+	}
+)
+
+@server (
+	prefix:  "/2j"
+	group:   twoj
+	timeout: 30s
+)
+service gateway {
+	@handler Balance
+	post /balance/get (TwojBalanceReq)
+
+	@handler Profile
+	post /member/profile (TwojBalanceReq)
+
+	@handler Transfer
+	post /order/transfer (TwojTransferReq)
+
+	@handler BatchTransfer
+	post /order/batch_transfer (TwojBatchReq)
+
+	@handler Business
+	post /order/business (TwojAnyReq)
+}

@@ -17,11 +17,9 @@ import (
 	"oa.98ent.com/p9/operator-game/rpc/ent/game"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gamecategory"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gamechatlog"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gamedeposit"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gameorder"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gamehomepagelayout"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gameprovider"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gamewithdraw"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gametag"
 )
 
 // Client is the client that holds all ent builders.
@@ -35,16 +33,12 @@ type Client struct {
 	GameCategory *GameCategoryClient
 	// GameChannel is the client for interacting with the GameChannel builders.
 	GameChannel *GameChannelClient
-	// GameChatLog is the client for interacting with the GameChatLog builders.
-	GameChatLog *GameChatLogClient
-	// GameDeposit is the client for interacting with the GameDeposit builders.
-	GameDeposit *GameDepositClient
-	// GameOrder is the client for interacting with the GameOrder builders.
-	GameOrder *GameOrderClient
+	// GameHomepageLayout is the client for interacting with the GameHomepageLayout builders.
+	GameHomepageLayout *GameHomepageLayoutClient
 	// GameProvider is the client for interacting with the GameProvider builders.
 	GameProvider *GameProviderClient
-	// GameWithdraw is the client for interacting with the GameWithdraw builders.
-	GameWithdraw *GameWithdrawClient
+	// GameTag is the client for interacting with the GameTag builders.
+	GameTag *GameTagClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -59,11 +53,9 @@ func (c *Client) init() {
 	c.Game = NewGameClient(c.config)
 	c.GameCategory = NewGameCategoryClient(c.config)
 	c.GameChannel = NewGameChannelClient(c.config)
-	c.GameChatLog = NewGameChatLogClient(c.config)
-	c.GameDeposit = NewGameDepositClient(c.config)
-	c.GameOrder = NewGameOrderClient(c.config)
+	c.GameHomepageLayout = NewGameHomepageLayoutClient(c.config)
 	c.GameProvider = NewGameProviderClient(c.config)
-	c.GameWithdraw = NewGameWithdrawClient(c.config)
+	c.GameTag = NewGameTagClient(c.config)
 }
 
 type (
@@ -154,16 +146,14 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		Game:         NewGameClient(cfg),
-		GameCategory: NewGameCategoryClient(cfg),
-		GameChannel:  NewGameChannelClient(cfg),
-		GameChatLog:  NewGameChatLogClient(cfg),
-		GameDeposit:  NewGameDepositClient(cfg),
-		GameOrder:    NewGameOrderClient(cfg),
-		GameProvider: NewGameProviderClient(cfg),
-		GameWithdraw: NewGameWithdrawClient(cfg),
+		ctx:                ctx,
+		config:             cfg,
+		Game:               NewGameClient(cfg),
+		GameCategory:       NewGameCategoryClient(cfg),
+		GameChannel:        NewGameChannelClient(cfg),
+		GameHomepageLayout: NewGameHomepageLayoutClient(cfg),
+		GameProvider:       NewGameProviderClient(cfg),
+		GameTag:            NewGameTagClient(cfg),
 	}, nil
 }
 
@@ -181,16 +171,14 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		Game:         NewGameClient(cfg),
-		GameCategory: NewGameCategoryClient(cfg),
-		GameChannel:  NewGameChannelClient(cfg),
-		GameChatLog:  NewGameChatLogClient(cfg),
-		GameDeposit:  NewGameDepositClient(cfg),
-		GameOrder:    NewGameOrderClient(cfg),
-		GameProvider: NewGameProviderClient(cfg),
-		GameWithdraw: NewGameWithdrawClient(cfg),
+		ctx:                ctx,
+		config:             cfg,
+		Game:               NewGameClient(cfg),
+		GameCategory:       NewGameCategoryClient(cfg),
+		GameChannel:        NewGameChannelClient(cfg),
+		GameHomepageLayout: NewGameHomepageLayoutClient(cfg),
+		GameProvider:       NewGameProviderClient(cfg),
+		GameTag:            NewGameTagClient(cfg),
 	}, nil
 }
 
@@ -220,8 +208,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Game, c.GameCategory, c.GameChannel, c.GameChatLog, c.GameDeposit,
-		c.GameOrder, c.GameProvider, c.GameWithdraw,
+		c.Game, c.GameCategory, c.GameChannel, c.GameHomepageLayout, c.GameProvider,
+		c.GameTag,
 	} {
 		n.Use(hooks...)
 	}
@@ -231,8 +219,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Game, c.GameCategory, c.GameChannel, c.GameChatLog, c.GameDeposit,
-		c.GameOrder, c.GameProvider, c.GameWithdraw,
+		c.Game, c.GameCategory, c.GameChannel, c.GameHomepageLayout, c.GameProvider,
+		c.GameTag,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -247,16 +235,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.GameCategory.mutate(ctx, m)
 	case *GameChannelMutation:
 		return c.GameChannel.mutate(ctx, m)
-	case *GameChatLogMutation:
-		return c.GameChatLog.mutate(ctx, m)
-	case *GameDepositMutation:
-		return c.GameDeposit.mutate(ctx, m)
-	case *GameOrderMutation:
-		return c.GameOrder.mutate(ctx, m)
+	case *GameHomepageLayoutMutation:
+		return c.GameHomepageLayout.mutate(ctx, m)
 	case *GameProviderMutation:
 		return c.GameProvider.mutate(ctx, m)
-	case *GameWithdrawMutation:
-		return c.GameWithdraw.mutate(ctx, m)
+	case *GameTagMutation:
+		return c.GameTag.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -372,12 +356,14 @@ func (c *GameClient) GetX(ctx context.Context, id int64) *Game {
 
 // Hooks returns the client hooks.
 func (c *GameClient) Hooks() []Hook {
-	return c.hooks.Game
+	hooks := c.hooks.Game
+	return append(hooks[:len(hooks):len(hooks)], game.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *GameClient) Interceptors() []Interceptor {
-	return c.inters.Game
+	inters := c.inters.Game
+	return append(inters[:len(inters):len(inters)], game.Interceptors[:]...)
 }
 
 func (c *GameClient) mutate(ctx context.Context, m *GameMutation) (Value, error) {
@@ -505,12 +491,14 @@ func (c *GameCategoryClient) GetX(ctx context.Context, id int64) *GameCategory {
 
 // Hooks returns the client hooks.
 func (c *GameCategoryClient) Hooks() []Hook {
-	return c.hooks.GameCategory
+	hooks := c.hooks.GameCategory
+	return append(hooks[:len(hooks):len(hooks)], gamecategory.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *GameCategoryClient) Interceptors() []Interceptor {
-	return c.inters.GameCategory
+	inters := c.inters.GameCategory
+	return append(inters[:len(inters):len(inters)], gamecategory.Interceptors[:]...)
 }
 
 func (c *GameCategoryClient) mutate(ctx context.Context, m *GameCategoryMutation) (Value, error) {
@@ -638,12 +626,14 @@ func (c *GameChannelClient) GetX(ctx context.Context, id int64) *GameChannel {
 
 // Hooks returns the client hooks.
 func (c *GameChannelClient) Hooks() []Hook {
-	return c.hooks.GameChannel
+	hooks := c.hooks.GameChannel
+	return append(hooks[:len(hooks):len(hooks)], gamechannel.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *GameChannelClient) Interceptors() []Interceptor {
-	return c.inters.GameChannel
+	inters := c.inters.GameChannel
+	return append(inters[:len(inters):len(inters)], gamechannel.Interceptors[:]...)
 }
 
 func (c *GameChannelClient) mutate(ctx context.Context, m *GameChannelMutation) (Value, error) {
@@ -661,107 +651,107 @@ func (c *GameChannelClient) mutate(ctx context.Context, m *GameChannelMutation) 
 	}
 }
 
-// GameChatLogClient is a client for the GameChatLog schema.
-type GameChatLogClient struct {
+// GameHomepageLayoutClient is a client for the GameHomepageLayout schema.
+type GameHomepageLayoutClient struct {
 	config
 }
 
-// NewGameChatLogClient returns a client for the GameChatLog from the given config.
-func NewGameChatLogClient(c config) *GameChatLogClient {
-	return &GameChatLogClient{config: c}
+// NewGameHomepageLayoutClient returns a client for the GameHomepageLayout from the given config.
+func NewGameHomepageLayoutClient(c config) *GameHomepageLayoutClient {
+	return &GameHomepageLayoutClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gamechatlog.Hooks(f(g(h())))`.
-func (c *GameChatLogClient) Use(hooks ...Hook) {
-	c.hooks.GameChatLog = append(c.hooks.GameChatLog, hooks...)
+// A call to `Use(f, g, h)` equals to `gamehomepagelayout.Hooks(f(g(h())))`.
+func (c *GameHomepageLayoutClient) Use(hooks ...Hook) {
+	c.hooks.GameHomepageLayout = append(c.hooks.GameHomepageLayout, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gamechatlog.Intercept(f(g(h())))`.
-func (c *GameChatLogClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameChatLog = append(c.inters.GameChatLog, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `gamehomepagelayout.Intercept(f(g(h())))`.
+func (c *GameHomepageLayoutClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GameHomepageLayout = append(c.inters.GameHomepageLayout, interceptors...)
 }
 
-// Create returns a builder for creating a GameChatLog entity.
-func (c *GameChatLogClient) Create() *GameChatLogCreate {
-	mutation := newGameChatLogMutation(c.config, OpCreate)
-	return &GameChatLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a GameHomepageLayout entity.
+func (c *GameHomepageLayoutClient) Create() *GameHomepageLayoutCreate {
+	mutation := newGameHomepageLayoutMutation(c.config, OpCreate)
+	return &GameHomepageLayoutCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of GameChatLog entities.
-func (c *GameChatLogClient) CreateBulk(builders ...*GameChatLogCreate) *GameChatLogCreateBulk {
-	return &GameChatLogCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of GameHomepageLayout entities.
+func (c *GameHomepageLayoutClient) CreateBulk(builders ...*GameHomepageLayoutCreate) *GameHomepageLayoutCreateBulk {
+	return &GameHomepageLayoutCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *GameChatLogClient) MapCreateBulk(slice any, setFunc func(*GameChatLogCreate, int)) *GameChatLogCreateBulk {
+func (c *GameHomepageLayoutClient) MapCreateBulk(slice any, setFunc func(*GameHomepageLayoutCreate, int)) *GameHomepageLayoutCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &GameChatLogCreateBulk{err: fmt.Errorf("calling to GameChatLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &GameHomepageLayoutCreateBulk{err: fmt.Errorf("calling to GameHomepageLayoutClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*GameChatLogCreate, rv.Len())
+	builders := make([]*GameHomepageLayoutCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &GameChatLogCreateBulk{config: c.config, builders: builders}
+	return &GameHomepageLayoutCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for GameChatLog.
-func (c *GameChatLogClient) Update() *GameChatLogUpdate {
-	mutation := newGameChatLogMutation(c.config, OpUpdate)
-	return &GameChatLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for GameHomepageLayout.
+func (c *GameHomepageLayoutClient) Update() *GameHomepageLayoutUpdate {
+	mutation := newGameHomepageLayoutMutation(c.config, OpUpdate)
+	return &GameHomepageLayoutUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *GameChatLogClient) UpdateOne(_m *GameChatLog) *GameChatLogUpdateOne {
-	mutation := newGameChatLogMutation(c.config, OpUpdateOne, withGameChatLog(_m))
-	return &GameChatLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameHomepageLayoutClient) UpdateOne(_m *GameHomepageLayout) *GameHomepageLayoutUpdateOne {
+	mutation := newGameHomepageLayoutMutation(c.config, OpUpdateOne, withGameHomepageLayout(_m))
+	return &GameHomepageLayoutUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *GameChatLogClient) UpdateOneID(id int64) *GameChatLogUpdateOne {
-	mutation := newGameChatLogMutation(c.config, OpUpdateOne, withGameChatLogID(id))
-	return &GameChatLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameHomepageLayoutClient) UpdateOneID(id int64) *GameHomepageLayoutUpdateOne {
+	mutation := newGameHomepageLayoutMutation(c.config, OpUpdateOne, withGameHomepageLayoutID(id))
+	return &GameHomepageLayoutUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for GameChatLog.
-func (c *GameChatLogClient) Delete() *GameChatLogDelete {
-	mutation := newGameChatLogMutation(c.config, OpDelete)
-	return &GameChatLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for GameHomepageLayout.
+func (c *GameHomepageLayoutClient) Delete() *GameHomepageLayoutDelete {
+	mutation := newGameHomepageLayoutMutation(c.config, OpDelete)
+	return &GameHomepageLayoutDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *GameChatLogClient) DeleteOne(_m *GameChatLog) *GameChatLogDeleteOne {
+func (c *GameHomepageLayoutClient) DeleteOne(_m *GameHomepageLayout) *GameHomepageLayoutDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameChatLogClient) DeleteOneID(id int64) *GameChatLogDeleteOne {
-	builder := c.Delete().Where(gamechatlog.ID(id))
+func (c *GameHomepageLayoutClient) DeleteOneID(id int64) *GameHomepageLayoutDeleteOne {
+	builder := c.Delete().Where(gamehomepagelayout.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &GameChatLogDeleteOne{builder}
+	return &GameHomepageLayoutDeleteOne{builder}
 }
 
-// Query returns a query builder for GameChatLog.
-func (c *GameChatLogClient) Query() *GameChatLogQuery {
-	return &GameChatLogQuery{
+// Query returns a query builder for GameHomepageLayout.
+func (c *GameHomepageLayoutClient) Query() *GameHomepageLayoutQuery {
+	return &GameHomepageLayoutQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameChatLog},
+		ctx:    &QueryContext{Type: TypeGameHomepageLayout},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a GameChatLog entity by its id.
-func (c *GameChatLogClient) Get(ctx context.Context, id int64) (*GameChatLog, error) {
-	return c.Query().Where(gamechatlog.ID(id)).Only(ctx)
+// Get returns a GameHomepageLayout entity by its id.
+func (c *GameHomepageLayoutClient) Get(ctx context.Context, id int64) (*GameHomepageLayout, error) {
+	return c.Query().Where(gamehomepagelayout.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *GameChatLogClient) GetX(ctx context.Context, id int64) *GameChatLog {
+func (c *GameHomepageLayoutClient) GetX(ctx context.Context, id int64) *GameHomepageLayout {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -770,293 +760,29 @@ func (c *GameChatLogClient) GetX(ctx context.Context, id int64) *GameChatLog {
 }
 
 // Hooks returns the client hooks.
-func (c *GameChatLogClient) Hooks() []Hook {
-	return c.hooks.GameChatLog
+func (c *GameHomepageLayoutClient) Hooks() []Hook {
+	hooks := c.hooks.GameHomepageLayout
+	return append(hooks[:len(hooks):len(hooks)], gamehomepagelayout.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
-func (c *GameChatLogClient) Interceptors() []Interceptor {
-	return c.inters.GameChatLog
+func (c *GameHomepageLayoutClient) Interceptors() []Interceptor {
+	inters := c.inters.GameHomepageLayout
+	return append(inters[:len(inters):len(inters)], gamehomepagelayout.Interceptors[:]...)
 }
 
-func (c *GameChatLogClient) mutate(ctx context.Context, m *GameChatLogMutation) (Value, error) {
+func (c *GameHomepageLayoutClient) mutate(ctx context.Context, m *GameHomepageLayoutMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&GameChatLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameHomepageLayoutCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&GameChatLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameHomepageLayoutUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&GameChatLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameHomepageLayoutUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&GameChatLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&GameHomepageLayoutDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown GameChatLog mutation op: %q", m.Op())
-	}
-}
-
-// GameDepositClient is a client for the GameDeposit schema.
-type GameDepositClient struct {
-	config
-}
-
-// NewGameDepositClient returns a client for the GameDeposit from the given config.
-func NewGameDepositClient(c config) *GameDepositClient {
-	return &GameDepositClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gamedeposit.Hooks(f(g(h())))`.
-func (c *GameDepositClient) Use(hooks ...Hook) {
-	c.hooks.GameDeposit = append(c.hooks.GameDeposit, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gamedeposit.Intercept(f(g(h())))`.
-func (c *GameDepositClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameDeposit = append(c.inters.GameDeposit, interceptors...)
-}
-
-// Create returns a builder for creating a GameDeposit entity.
-func (c *GameDepositClient) Create() *GameDepositCreate {
-	mutation := newGameDepositMutation(c.config, OpCreate)
-	return &GameDepositCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of GameDeposit entities.
-func (c *GameDepositClient) CreateBulk(builders ...*GameDepositCreate) *GameDepositCreateBulk {
-	return &GameDepositCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *GameDepositClient) MapCreateBulk(slice any, setFunc func(*GameDepositCreate, int)) *GameDepositCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &GameDepositCreateBulk{err: fmt.Errorf("calling to GameDepositClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*GameDepositCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &GameDepositCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for GameDeposit.
-func (c *GameDepositClient) Update() *GameDepositUpdate {
-	mutation := newGameDepositMutation(c.config, OpUpdate)
-	return &GameDepositUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *GameDepositClient) UpdateOne(_m *GameDeposit) *GameDepositUpdateOne {
-	mutation := newGameDepositMutation(c.config, OpUpdateOne, withGameDeposit(_m))
-	return &GameDepositUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *GameDepositClient) UpdateOneID(id int64) *GameDepositUpdateOne {
-	mutation := newGameDepositMutation(c.config, OpUpdateOne, withGameDepositID(id))
-	return &GameDepositUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for GameDeposit.
-func (c *GameDepositClient) Delete() *GameDepositDelete {
-	mutation := newGameDepositMutation(c.config, OpDelete)
-	return &GameDepositDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *GameDepositClient) DeleteOne(_m *GameDeposit) *GameDepositDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameDepositClient) DeleteOneID(id int64) *GameDepositDeleteOne {
-	builder := c.Delete().Where(gamedeposit.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &GameDepositDeleteOne{builder}
-}
-
-// Query returns a query builder for GameDeposit.
-func (c *GameDepositClient) Query() *GameDepositQuery {
-	return &GameDepositQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameDeposit},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a GameDeposit entity by its id.
-func (c *GameDepositClient) Get(ctx context.Context, id int64) (*GameDeposit, error) {
-	return c.Query().Where(gamedeposit.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *GameDepositClient) GetX(ctx context.Context, id int64) *GameDeposit {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *GameDepositClient) Hooks() []Hook {
-	return c.hooks.GameDeposit
-}
-
-// Interceptors returns the client interceptors.
-func (c *GameDepositClient) Interceptors() []Interceptor {
-	return c.inters.GameDeposit
-}
-
-func (c *GameDepositClient) mutate(ctx context.Context, m *GameDepositMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&GameDepositCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&GameDepositUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&GameDepositUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&GameDepositDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown GameDeposit mutation op: %q", m.Op())
-	}
-}
-
-// GameOrderClient is a client for the GameOrder schema.
-type GameOrderClient struct {
-	config
-}
-
-// NewGameOrderClient returns a client for the GameOrder from the given config.
-func NewGameOrderClient(c config) *GameOrderClient {
-	return &GameOrderClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gameorder.Hooks(f(g(h())))`.
-func (c *GameOrderClient) Use(hooks ...Hook) {
-	c.hooks.GameOrder = append(c.hooks.GameOrder, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gameorder.Intercept(f(g(h())))`.
-func (c *GameOrderClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameOrder = append(c.inters.GameOrder, interceptors...)
-}
-
-// Create returns a builder for creating a GameOrder entity.
-func (c *GameOrderClient) Create() *GameOrderCreate {
-	mutation := newGameOrderMutation(c.config, OpCreate)
-	return &GameOrderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of GameOrder entities.
-func (c *GameOrderClient) CreateBulk(builders ...*GameOrderCreate) *GameOrderCreateBulk {
-	return &GameOrderCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *GameOrderClient) MapCreateBulk(slice any, setFunc func(*GameOrderCreate, int)) *GameOrderCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &GameOrderCreateBulk{err: fmt.Errorf("calling to GameOrderClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*GameOrderCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &GameOrderCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for GameOrder.
-func (c *GameOrderClient) Update() *GameOrderUpdate {
-	mutation := newGameOrderMutation(c.config, OpUpdate)
-	return &GameOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *GameOrderClient) UpdateOne(_m *GameOrder) *GameOrderUpdateOne {
-	mutation := newGameOrderMutation(c.config, OpUpdateOne, withGameOrder(_m))
-	return &GameOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *GameOrderClient) UpdateOneID(id int64) *GameOrderUpdateOne {
-	mutation := newGameOrderMutation(c.config, OpUpdateOne, withGameOrderID(id))
-	return &GameOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for GameOrder.
-func (c *GameOrderClient) Delete() *GameOrderDelete {
-	mutation := newGameOrderMutation(c.config, OpDelete)
-	return &GameOrderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *GameOrderClient) DeleteOne(_m *GameOrder) *GameOrderDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameOrderClient) DeleteOneID(id int64) *GameOrderDeleteOne {
-	builder := c.Delete().Where(gameorder.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &GameOrderDeleteOne{builder}
-}
-
-// Query returns a query builder for GameOrder.
-func (c *GameOrderClient) Query() *GameOrderQuery {
-	return &GameOrderQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameOrder},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a GameOrder entity by its id.
-func (c *GameOrderClient) Get(ctx context.Context, id int64) (*GameOrder, error) {
-	return c.Query().Where(gameorder.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *GameOrderClient) GetX(ctx context.Context, id int64) *GameOrder {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *GameOrderClient) Hooks() []Hook {
-	return c.hooks.GameOrder
-}
-
-// Interceptors returns the client interceptors.
-func (c *GameOrderClient) Interceptors() []Interceptor {
-	return c.inters.GameOrder
-}
-
-func (c *GameOrderClient) mutate(ctx context.Context, m *GameOrderMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&GameOrderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&GameOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&GameOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&GameOrderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown GameOrder mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown GameHomepageLayout mutation op: %q", m.Op())
 	}
 }
 
@@ -1170,12 +896,14 @@ func (c *GameProviderClient) GetX(ctx context.Context, id int64) *GameProvider {
 
 // Hooks returns the client hooks.
 func (c *GameProviderClient) Hooks() []Hook {
-	return c.hooks.GameProvider
+	hooks := c.hooks.GameProvider
+	return append(hooks[:len(hooks):len(hooks)], gameprovider.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *GameProviderClient) Interceptors() []Interceptor {
-	return c.inters.GameProvider
+	inters := c.inters.GameProvider
+	return append(inters[:len(inters):len(inters)], gameprovider.Interceptors[:]...)
 }
 
 func (c *GameProviderClient) mutate(ctx context.Context, m *GameProviderMutation) (Value, error) {
@@ -1193,107 +921,107 @@ func (c *GameProviderClient) mutate(ctx context.Context, m *GameProviderMutation
 	}
 }
 
-// GameWithdrawClient is a client for the GameWithdraw schema.
-type GameWithdrawClient struct {
+// GameTagClient is a client for the GameTag schema.
+type GameTagClient struct {
 	config
 }
 
-// NewGameWithdrawClient returns a client for the GameWithdraw from the given config.
-func NewGameWithdrawClient(c config) *GameWithdrawClient {
-	return &GameWithdrawClient{config: c}
+// NewGameTagClient returns a client for the GameTag from the given config.
+func NewGameTagClient(c config) *GameTagClient {
+	return &GameTagClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gamewithdraw.Hooks(f(g(h())))`.
-func (c *GameWithdrawClient) Use(hooks ...Hook) {
-	c.hooks.GameWithdraw = append(c.hooks.GameWithdraw, hooks...)
+// A call to `Use(f, g, h)` equals to `gametag.Hooks(f(g(h())))`.
+func (c *GameTagClient) Use(hooks ...Hook) {
+	c.hooks.GameTag = append(c.hooks.GameTag, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gamewithdraw.Intercept(f(g(h())))`.
-func (c *GameWithdrawClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameWithdraw = append(c.inters.GameWithdraw, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `gametag.Intercept(f(g(h())))`.
+func (c *GameTagClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GameTag = append(c.inters.GameTag, interceptors...)
 }
 
-// Create returns a builder for creating a GameWithdraw entity.
-func (c *GameWithdrawClient) Create() *GameWithdrawCreate {
-	mutation := newGameWithdrawMutation(c.config, OpCreate)
-	return &GameWithdrawCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a GameTag entity.
+func (c *GameTagClient) Create() *GameTagCreate {
+	mutation := newGameTagMutation(c.config, OpCreate)
+	return &GameTagCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of GameWithdraw entities.
-func (c *GameWithdrawClient) CreateBulk(builders ...*GameWithdrawCreate) *GameWithdrawCreateBulk {
-	return &GameWithdrawCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of GameTag entities.
+func (c *GameTagClient) CreateBulk(builders ...*GameTagCreate) *GameTagCreateBulk {
+	return &GameTagCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *GameWithdrawClient) MapCreateBulk(slice any, setFunc func(*GameWithdrawCreate, int)) *GameWithdrawCreateBulk {
+func (c *GameTagClient) MapCreateBulk(slice any, setFunc func(*GameTagCreate, int)) *GameTagCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &GameWithdrawCreateBulk{err: fmt.Errorf("calling to GameWithdrawClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &GameTagCreateBulk{err: fmt.Errorf("calling to GameTagClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*GameWithdrawCreate, rv.Len())
+	builders := make([]*GameTagCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &GameWithdrawCreateBulk{config: c.config, builders: builders}
+	return &GameTagCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for GameWithdraw.
-func (c *GameWithdrawClient) Update() *GameWithdrawUpdate {
-	mutation := newGameWithdrawMutation(c.config, OpUpdate)
-	return &GameWithdrawUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for GameTag.
+func (c *GameTagClient) Update() *GameTagUpdate {
+	mutation := newGameTagMutation(c.config, OpUpdate)
+	return &GameTagUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *GameWithdrawClient) UpdateOne(_m *GameWithdraw) *GameWithdrawUpdateOne {
-	mutation := newGameWithdrawMutation(c.config, OpUpdateOne, withGameWithdraw(_m))
-	return &GameWithdrawUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameTagClient) UpdateOne(_m *GameTag) *GameTagUpdateOne {
+	mutation := newGameTagMutation(c.config, OpUpdateOne, withGameTag(_m))
+	return &GameTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *GameWithdrawClient) UpdateOneID(id int64) *GameWithdrawUpdateOne {
-	mutation := newGameWithdrawMutation(c.config, OpUpdateOne, withGameWithdrawID(id))
-	return &GameWithdrawUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameTagClient) UpdateOneID(id int64) *GameTagUpdateOne {
+	mutation := newGameTagMutation(c.config, OpUpdateOne, withGameTagID(id))
+	return &GameTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for GameWithdraw.
-func (c *GameWithdrawClient) Delete() *GameWithdrawDelete {
-	mutation := newGameWithdrawMutation(c.config, OpDelete)
-	return &GameWithdrawDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for GameTag.
+func (c *GameTagClient) Delete() *GameTagDelete {
+	mutation := newGameTagMutation(c.config, OpDelete)
+	return &GameTagDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *GameWithdrawClient) DeleteOne(_m *GameWithdraw) *GameWithdrawDeleteOne {
+func (c *GameTagClient) DeleteOne(_m *GameTag) *GameTagDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameWithdrawClient) DeleteOneID(id int64) *GameWithdrawDeleteOne {
-	builder := c.Delete().Where(gamewithdraw.ID(id))
+func (c *GameTagClient) DeleteOneID(id int64) *GameTagDeleteOne {
+	builder := c.Delete().Where(gametag.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &GameWithdrawDeleteOne{builder}
+	return &GameTagDeleteOne{builder}
 }
 
-// Query returns a query builder for GameWithdraw.
-func (c *GameWithdrawClient) Query() *GameWithdrawQuery {
-	return &GameWithdrawQuery{
+// Query returns a query builder for GameTag.
+func (c *GameTagClient) Query() *GameTagQuery {
+	return &GameTagQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameWithdraw},
+		ctx:    &QueryContext{Type: TypeGameTag},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a GameWithdraw entity by its id.
-func (c *GameWithdrawClient) Get(ctx context.Context, id int64) (*GameWithdraw, error) {
-	return c.Query().Where(gamewithdraw.ID(id)).Only(ctx)
+// Get returns a GameTag entity by its id.
+func (c *GameTagClient) Get(ctx context.Context, id int64) (*GameTag, error) {
+	return c.Query().Where(gametag.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *GameWithdrawClient) GetX(ctx context.Context, id int64) *GameWithdraw {
+func (c *GameTagClient) GetX(ctx context.Context, id int64) *GameTag {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1302,38 +1030,40 @@ func (c *GameWithdrawClient) GetX(ctx context.Context, id int64) *GameWithdraw {
 }
 
 // Hooks returns the client hooks.
-func (c *GameWithdrawClient) Hooks() []Hook {
-	return c.hooks.GameWithdraw
+func (c *GameTagClient) Hooks() []Hook {
+	hooks := c.hooks.GameTag
+	return append(hooks[:len(hooks):len(hooks)], gametag.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
-func (c *GameWithdrawClient) Interceptors() []Interceptor {
-	return c.inters.GameWithdraw
+func (c *GameTagClient) Interceptors() []Interceptor {
+	inters := c.inters.GameTag
+	return append(inters[:len(inters):len(inters)], gametag.Interceptors[:]...)
 }
 
-func (c *GameWithdrawClient) mutate(ctx context.Context, m *GameWithdrawMutation) (Value, error) {
+func (c *GameTagClient) mutate(ctx context.Context, m *GameTagMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&GameWithdrawCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameTagCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&GameWithdrawUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameTagUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&GameWithdrawUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&GameWithdrawDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&GameTagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown GameWithdraw mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown GameTag mutation op: %q", m.Op())
 	}
 }
 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Game, GameCategory, GameChannel, GameChatLog, GameDeposit, GameOrder,
-		GameProvider, GameWithdraw []ent.Hook
+		Game, GameCategory, GameChannel, GameHomepageLayout, GameProvider,
+		GameTag []ent.Hook
 	}
 	inters struct {
-		Game, GameCategory, GameChannel, GameChatLog, GameDeposit, GameOrder,
-		GameProvider, GameWithdraw []ent.Interceptor
+		Game, GameCategory, GameChannel, GameHomepageLayout, GameProvider,
+		GameTag []ent.Interceptor
 	}
 )

@@ -1,0 +1,137 @@
+{
+  "defaultACLAccess": {
+    "publishClientSend": false,
+    "publishClientReceive": false,
+    "subscribe": false,
+    "unsubscribe": true
+  },
+  "clients": [
+    {
+      "iterations": 101,
+      "password": "WaGUrpRf+ntZrYoNvAAnlvl5SZHOgFURS3qaSq6Qn1sAO3FXKm/+7dSsQIStHv+gcmTgnps9LvCjLsoMoNC+3Q==",
+      "salt": "UqA1gGiHCI8tZUN3",
+      "username": "svc-member-notice",
+      "roles": [
+        {
+          "rolename": "svc-member-notice"
+        }
+      ]
+    },
+    {
+      "iterations": 101,
+      "password": "ufpsw//P2EtAMKoIjYWg0PxlCbHnnFgPKii/VOPOISN1r0Fory1xmL9WCTHWNamOghMwGXcSXvuSRSA/2KkUaQ==",
+      "salt": "vW86DXkhuLy+2yhO",
+      "username": "test-member-1",
+      "roles": [
+        {
+          "rolename": "test-member-1"
+        }
+      ]
+    },
+    {
+      "iterations": 101,
+      "password": "/8kulKGldigNWTFKVehtujh0+7iSKy8zWEsGfr/LUwL3rCIUoV4c5DY3/tCFMuNuA2x79VX7YvxHIFuJQUnUAw==",
+      "salt": "DyflfjEtvAPnCxu6",
+      "username": "test-member-2",
+      "roles": [
+        {
+          "rolename": "test-member-2"
+        }
+      ]
+    },
+    {
+      "iterations": 101,
+      "password": "Iy4p3lTuhvYOPEeFQkhvzAbYo+UimExDZWsU9MSVro4Wiowm/nGmj0rHHRGOJAnW6HO7shZIsBloCK+nQcBqMQ==",
+      "salt": "u+zcgXd5rLoRa3Gk",
+      "username": "svc-member-control",
+      "roles": [
+        {
+          "rolename": "member-control"
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "rolename": "member-control",
+      "acls": [
+        {
+          "acltype": "publishClientSend",
+          "topic": "$CONTROL/dynamic-security/v1",
+          "allow": true
+        },
+        {
+          "acltype": "publishClientReceive",
+          "topic": "$CONTROL/dynamic-security/v1/response",
+          "allow": true
+        },
+        {
+          "acltype": "subscribeLiteral",
+          "topic": "$CONTROL/dynamic-security/v1/response",
+          "allow": true
+        }
+      ]
+    },
+    {
+      "rolename": "svc-member-notice",
+      "acls": [
+        {
+          "acltype": "publishClientSend",
+          "topic": "notice/partner/+/member/+",
+          "allow": true
+        }
+      ]
+    },
+    {
+      "rolename": "test-member-1",
+      "acls": [
+        {
+          "acltype": "subscribeLiteral",
+          "topic": "notice/partner/OP_MQTT_TEST/member/1",
+          "allow": true
+        },
+        {
+          "acltype": "publishClientReceive",
+          "topic": "notice/partner/OP_MQTT_TEST/member/1",
+          "allow": true
+        },
+        {
+          "acltype": "subscribeLiteral",
+          "topic": "notice/partner/OP_617E72/member/1",
+          "allow": true
+        },
+        {
+          "acltype": "publishClientReceive",
+          "topic": "notice/partner/OP_617E72/member/1",
+          "allow": true
+        },
+        {
+          "acltype": "subscribePattern",
+          "topic": "notice/partner/OP_MQTT_TEST/member/+",
+          "allow": true
+        }
+      ]
+    },
+    {
+      "rolename": "test-member-2",
+      "acls": [
+        {
+          "acltype": "subscribeLiteral",
+          "topic": "notice/partner/OP_MQTT_TEST/member/2",
+          "allow": true
+        },
+        {
+          "acltype": "publishClientReceive",
+          "topic": "notice/partner/OP_MQTT_TEST/member/2",
+          "allow": true
+        },
+        {
+          "acltype": "subscribePattern",
+          "topic": "notice/partner/OP_MQTT_TEST/member/+",
+          "allow": true
+        }
+      ]
+    }
+  ],
+  "groups": []
+}

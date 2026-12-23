@@ -33,6 +33,18 @@ func (f NodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NodeMutation", m)
 }
 
+// The NoticeTaskFunc type is an adapter to allow the use of ordinary
+// function as NoticeTask mutator.
+type NoticeTaskFunc func(context.Context, *ent.NoticeTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f NoticeTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.NoticeTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NoticeTaskMutation", m)
+}
+
 // The OperatorNodeFunc type is an adapter to allow the use of ordinary
 // function as OperatorNode mutator.
 type OperatorNodeFunc func(context.Context, *ent.OperatorNodeMutation) (ent.Value, error)

@@ -1,3 +1,4 @@
+// 本文件负责审计事件的业务明细提取。
 package ingest
 
 import (
@@ -6,10 +7,6 @@ import (
 	"time"
 	"unicode/utf8"
 )
-
-const detailColumns = "event_type, trace_id, outcome, actor_id, actor_account, actor_type, " +
-	"action_key, description_key, menu_code, module_code, target_type, target_id, " +
-	"account, subject_type, login_type, client_ip, location, device_type, udid, session_id, catalog_id, action_name, fail_reason"
 
 type apiEvent struct {
 	Realm          string          `json:"realm"`
@@ -41,6 +38,7 @@ type apiEvent struct {
 	SessionID      string          `json:"session_id"`
 }
 
+// detail 提取审计原文中的操作人、目标、登录和分类明细。
 func (r row) detail() apiEvent {
 	var fields struct{ Audit, Login map[string]json.RawMessage }
 	_ = json.Unmarshal(r.Payload, &fields)
@@ -70,6 +68,7 @@ func (r row) detail() apiEvent {
 	return detail
 }
 
+// normalizeIP 转换 IP 为标准表示并过滤非法地址。
 func normalizeIP(value string) string {
 	addr, err := netip.ParseAddr(value)
 	if err != nil || addr.Zone() != "" {

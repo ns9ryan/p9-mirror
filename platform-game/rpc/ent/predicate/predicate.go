@@ -6,9 +6,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// Currency is the predicate function for currency builders.
-type Currency func(*sql.Selector)
-
 // Game is the predicate function for game builders.
 type Game func(*sql.Selector)
 
@@ -18,8 +15,8 @@ type GameCategory func(*sql.Selector)
 // GameChannel is the predicate function for gamechannel builders.
 type GameChannel func(*sql.Selector)
 
-// GameCurrency is the predicate function for gamecurrency builders.
-type GameCurrency func(*sql.Selector)
+// GameHomepageLayout is the predicate function for gamehomepagelayout builders.
+type GameHomepageLayout func(*sql.Selector)
 
 // GameProvider is the predicate function for gameprovider builders.
 type GameProvider func(*sql.Selector)
@@ -27,17 +24,11 @@ type GameProvider func(*sql.Selector)
 // GameSyncCheckpoint is the predicate function for gamesynccheckpoint builders.
 type GameSyncCheckpoint func(*sql.Selector)
 
-// Operator is the predicate function for operator builders.
-type Operator func(*sql.Selector)
+// GameTag is the predicate function for gametag builders.
+type GameTag func(*sql.Selector)
 
-// OperatorGame is the predicate function for operatorgame builders.
-type OperatorGame func(*sql.Selector)
+// GameTagRelation is the predicate function for gametagrelation builders.
+type GameTagRelation func(*sql.Selector)
 
-// OperatorGameCategory is the predicate function for operatorgamecategory builders.
-type OperatorGameCategory func(*sql.Selector)
-
-// OperatorGameChannel is the predicate function for operatorgamechannel builders.
-type OperatorGameChannel func(*sql.Selector)
-
-// OperatorGameProvider is the predicate function for operatorgameprovider builders.
-type OperatorGameProvider func(*sql.Selector)
+// OperatorGameAllocation is the predicate function for operatorgameallocation builders.
+type OperatorGameAllocation func(*sql.Selector)

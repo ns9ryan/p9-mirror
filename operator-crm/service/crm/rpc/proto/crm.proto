@@ -108,6 +108,8 @@ service AgentService {
   rpc listAgentLoginAssociations(crm_agent.ListAgentLoginAssociationsReq) returns (crm_agent.ListAgentLoginAssociationsResp);
   // group: agent 查询代理操作日志
   rpc listAgentOpLogs(crm_agent.ListAgentOpLogsReq) returns (crm_agent.ListAgentOpLogsResp);
+  // group: agent 检查代理账号是否已存在
+  rpc checkAgentAccount(crm_agent.CheckAgentAccountReq) returns (crm_agent.CheckAgentAccountResp);
 }
 
 // 会员管理服务
@@ -130,6 +132,8 @@ service Member {
   rpc UpdateStatus(crm_member.UpdateMemberStatusRequest) returns (crm_member.MemberOperationResponse);
   // 清零会员指定验证项的错误次数
   rpc ResetAuthErrors(crm_member.ResetMemberAuthErrorsRequest) returns (crm_member.MemberOperationResponse);
+  // group: member 重置会员登录密码
+  rpc ResetLoginPassword(crm_member.ResetMemberLoginPasswordRequest) returns (crm_member.ResetMemberLoginPasswordResponse);
   // 更新会员备注
   rpc UpdateRemark(crm_member.UpdateMemberRemarkRequest) returns (crm_member.MemberOperationResponse);
   // 设置会员的聊天禁用状态
@@ -145,6 +149,8 @@ service Member {
   // ==================== 会员管理 ====================
   // 创建会员
   rpc Create(crm_member.CreateMemberRequest) returns (crm_member.CreateMemberResponse);
+  // 检查会员登录账号是否已存在
+  rpc checkMemberAccount(crm_member.CheckMemberAccountReq) returns (crm_member.CheckMemberAccountResp);
   // 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。
   rpc Register(crm_member.RegisterMemberRequest) returns (crm_member.RegisterMemberResponse);
   // 获取会员列表

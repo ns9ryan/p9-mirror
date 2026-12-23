@@ -1,3 +1,4 @@
+// 本文件负责审计事件的 Snowflake ID 分配。
 package event
 
 import (
@@ -23,6 +24,7 @@ type snowflake struct {
 	sequence   int64
 }
 
+// next 为当前节点分配下一个 Snowflake 事件 ID。
 func (s *snowflake) next() (int64, error) {
 	// 同一进程串行更新时间与序列。部署多个实例时，每个实例需要独立的节点号。
 	s.mu.Lock()

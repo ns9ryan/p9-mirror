@@ -20,9 +20,59 @@ type GameCategoryCreate struct {
 	hooks    []Hook
 }
 
-// SetSourceID sets the "source_id" field.
-func (_c *GameCategoryCreate) SetSourceID(v int64) *GameCategoryCreate {
-	_c.mutation.SetSourceID(v)
+// SetCreatedAt sets the "created_at" field.
+func (_c *GameCategoryCreate) SetCreatedAt(v time.Time) *GameCategoryCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *GameCategoryCreate) SetNillableCreatedAt(v *time.Time) *GameCategoryCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *GameCategoryCreate) SetUpdatedAt(v time.Time) *GameCategoryCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *GameCategoryCreate) SetNillableUpdatedAt(v *time.Time) *GameCategoryCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetUserCode sets the "user_code" field.
+func (_c *GameCategoryCreate) SetUserCode(v string) *GameCategoryCreate {
+	_c.mutation.SetUserCode(v)
+	return _c
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_c *GameCategoryCreate) SetNillableUserCode(v *string) *GameCategoryCreate {
+	if v != nil {
+		_c.SetUserCode(*v)
+	}
+	return _c
+}
+
+// SetUserName sets the "user_name" field.
+func (_c *GameCategoryCreate) SetUserName(v string) *GameCategoryCreate {
+	_c.mutation.SetUserName(v)
+	return _c
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_c *GameCategoryCreate) SetNillableUserName(v *string) *GameCategoryCreate {
+	if v != nil {
+		_c.SetUserName(*v)
+	}
 	return _c
 }
 
@@ -32,23 +82,23 @@ func (_c *GameCategoryCreate) SetCategoryCode(v string) *GameCategoryCreate {
 	return _c
 }
 
-// SetSourceCategoryCode sets the "source_category_code" field.
-func (_c *GameCategoryCreate) SetSourceCategoryCode(v string) *GameCategoryCreate {
-	_c.mutation.SetSourceCategoryCode(v)
+// SetName sets the "name" field.
+func (_c *GameCategoryCreate) SetName(v string) *GameCategoryCreate {
+	_c.mutation.SetName(v)
 	return _c
 }
 
-// SetSourceSortNo sets the "source_sort_no" field.
-func (_c *GameCategoryCreate) SetSourceSortNo(v int64) *GameCategoryCreate {
-	_c.mutation.SetSourceSortNo(v)
-	return _c
-}
-
-// SetNillableSourceSortNo sets the "source_sort_no" field if the given value is not nil.
-func (_c *GameCategoryCreate) SetNillableSourceSortNo(v *int64) *GameCategoryCreate {
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_c *GameCategoryCreate) SetNillableName(v *string) *GameCategoryCreate {
 	if v != nil {
-		_c.SetSourceSortNo(*v)
+		_c.SetName(*v)
 	}
+	return _c
+}
+
+// SetNameI18n sets the "name_i18n" field.
+func (_c *GameCategoryCreate) SetNameI18n(v map[string]string) *GameCategoryCreate {
+	_c.mutation.SetNameI18n(v)
 	return _c
 }
 
@@ -58,15 +108,15 @@ func (_c *GameCategoryCreate) SetSortNo(v int64) *GameCategoryCreate {
 	return _c
 }
 
-// SetSourceStatus sets the "source_status" field.
-func (_c *GameCategoryCreate) SetSourceStatus(v int64) *GameCategoryCreate {
-	_c.mutation.SetSourceStatus(v)
-	return _c
-}
-
 // SetStatus sets the "status" field.
 func (_c *GameCategoryCreate) SetStatus(v int64) *GameCategoryCreate {
 	_c.mutation.SetStatus(v)
+	return _c
+}
+
+// SetSource sets the "source" field.
+func (_c *GameCategoryCreate) SetSource(v map[string]interface{}) *GameCategoryCreate {
+	_c.mutation.SetSource(v)
 	return _c
 }
 
@@ -84,18 +134,6 @@ func (_c *GameCategoryCreate) SetNillableDeletedAt(v *time.Time) *GameCategoryCr
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *GameCategoryCreate) SetCreatedAt(v time.Time) *GameCategoryCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_c *GameCategoryCreate) SetUpdatedAt(v time.Time) *GameCategoryCreate {
-	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *GameCategoryCreate) SetID(v int64) *GameCategoryCreate {
 	_c.mutation.SetID(v)
@@ -109,6 +147,9 @@ func (_c *GameCategoryCreate) Mutation() *GameCategoryMutation {
 
 // Save creates the GameCategory in the database.
 func (_c *GameCategoryCreate) Save(ctx context.Context) (*GameCategory, error) {
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -134,22 +175,73 @@ func (_c *GameCategoryCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *GameCategoryCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if gamecategory.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized gamecategory.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := gamecategory.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if gamecategory.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized gamecategory.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := gamecategory.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		v := gamecategory.DefaultUserCode
+		_c.mutation.SetUserCode(v)
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		v := gamecategory.DefaultUserName
+		_c.mutation.SetUserName(v)
+	}
+	if _, ok := _c.mutation.NameI18n(); !ok {
+		v := gamecategory.DefaultNameI18n
+		_c.mutation.SetNameI18n(v)
+	}
+	if _, ok := _c.mutation.Source(); !ok {
+		v := gamecategory.DefaultSource
+		_c.mutation.SetSource(v)
+	}
+	return nil
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *GameCategoryCreate) check() error {
-	if _, ok := _c.mutation.SourceID(); !ok {
-		return &ValidationError{Name: "source_id", err: errors.New(`ent: missing required field "GameCategory.source_id"`)}
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GameCategory.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "GameCategory.updated_at"`)}
+	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		return &ValidationError{Name: "user_code", err: errors.New(`ent: missing required field "GameCategory.user_code"`)}
+	}
+	if v, ok := _c.mutation.UserCode(); ok {
+		if err := gamecategory.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "GameCategory.user_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		return &ValidationError{Name: "user_name", err: errors.New(`ent: missing required field "GameCategory.user_name"`)}
+	}
+	if v, ok := _c.mutation.UserName(); ok {
+		if err := gamecategory.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "GameCategory.user_name": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.CategoryCode(); !ok {
 		return &ValidationError{Name: "category_code", err: errors.New(`ent: missing required field "GameCategory.category_code"`)}
 	}
-	if _, ok := _c.mutation.SourceCategoryCode(); !ok {
-		return &ValidationError{Name: "source_category_code", err: errors.New(`ent: missing required field "GameCategory.source_category_code"`)}
+	if _, ok := _c.mutation.NameI18n(); !ok {
+		return &ValidationError{Name: "name_i18n", err: errors.New(`ent: missing required field "GameCategory.name_i18n"`)}
 	}
 	if _, ok := _c.mutation.SortNo(); !ok {
 		return &ValidationError{Name: "sort_no", err: errors.New(`ent: missing required field "GameCategory.sort_no"`)}
-	}
-	if _, ok := _c.mutation.SourceStatus(); !ok {
-		return &ValidationError{Name: "source_status", err: errors.New(`ent: missing required field "GameCategory.source_status"`)}
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "GameCategory.status"`)}
@@ -158,12 +250,6 @@ func (_c *GameCategoryCreate) check() error {
 		if err := gamecategory.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "GameCategory.status": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GameCategory.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "GameCategory.updated_at"`)}
 	}
 	return nil
 }
@@ -197,38 +283,6 @@ func (_c *GameCategoryCreate) createSpec() (*GameCategory, *sqlgraph.CreateSpec)
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.SourceID(); ok {
-		_spec.SetField(gamecategory.FieldSourceID, field.TypeInt64, value)
-		_node.SourceID = value
-	}
-	if value, ok := _c.mutation.CategoryCode(); ok {
-		_spec.SetField(gamecategory.FieldCategoryCode, field.TypeString, value)
-		_node.CategoryCode = value
-	}
-	if value, ok := _c.mutation.SourceCategoryCode(); ok {
-		_spec.SetField(gamecategory.FieldSourceCategoryCode, field.TypeString, value)
-		_node.SourceCategoryCode = value
-	}
-	if value, ok := _c.mutation.SourceSortNo(); ok {
-		_spec.SetField(gamecategory.FieldSourceSortNo, field.TypeInt64, value)
-		_node.SourceSortNo = value
-	}
-	if value, ok := _c.mutation.SortNo(); ok {
-		_spec.SetField(gamecategory.FieldSortNo, field.TypeInt64, value)
-		_node.SortNo = value
-	}
-	if value, ok := _c.mutation.SourceStatus(); ok {
-		_spec.SetField(gamecategory.FieldSourceStatus, field.TypeInt64, value)
-		_node.SourceStatus = value
-	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(gamecategory.FieldStatus, field.TypeInt64, value)
-		_node.Status = value
-	}
-	if value, ok := _c.mutation.DeletedAt(); ok {
-		_spec.SetField(gamecategory.FieldDeletedAt, field.TypeTime, value)
-		_node.DeletedAt = value
-	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(gamecategory.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -236,6 +290,42 @@ func (_c *GameCategoryCreate) createSpec() (*GameCategory, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(gamecategory.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.UserCode(); ok {
+		_spec.SetField(gamecategory.FieldUserCode, field.TypeString, value)
+		_node.UserCode = value
+	}
+	if value, ok := _c.mutation.UserName(); ok {
+		_spec.SetField(gamecategory.FieldUserName, field.TypeString, value)
+		_node.UserName = value
+	}
+	if value, ok := _c.mutation.CategoryCode(); ok {
+		_spec.SetField(gamecategory.FieldCategoryCode, field.TypeString, value)
+		_node.CategoryCode = value
+	}
+	if value, ok := _c.mutation.Name(); ok {
+		_spec.SetField(gamecategory.FieldName, field.TypeString, value)
+		_node.Name = value
+	}
+	if value, ok := _c.mutation.NameI18n(); ok {
+		_spec.SetField(gamecategory.FieldNameI18n, field.TypeJSON, value)
+		_node.NameI18n = value
+	}
+	if value, ok := _c.mutation.SortNo(); ok {
+		_spec.SetField(gamecategory.FieldSortNo, field.TypeInt64, value)
+		_node.SortNo = value
+	}
+	if value, ok := _c.mutation.Status(); ok {
+		_spec.SetField(gamecategory.FieldStatus, field.TypeInt64, value)
+		_node.Status = value
+	}
+	if value, ok := _c.mutation.Source(); ok {
+		_spec.SetField(gamecategory.FieldSource, field.TypeJSON, value)
+		_node.Source = value
+	}
+	if value, ok := _c.mutation.DeletedAt(); ok {
+		_spec.SetField(gamecategory.FieldDeletedAt, field.TypeTime, value)
+		_node.DeletedAt = value
 	}
 	return _node, _spec
 }
@@ -258,6 +348,7 @@ func (_c *GameCategoryCreateBulk) Save(ctx context.Context) ([]*GameCategory, er
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*GameCategoryMutation)
 				if !ok {

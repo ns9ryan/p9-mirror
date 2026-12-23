@@ -2,7 +2,9 @@ package user
 
 import (
 	"context"
+	"strconv"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
@@ -26,8 +28,12 @@ func NewBindUserRolesLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Bin
 	}
 }
 
-func (l *BindUserRolesLogic) BindUserRoles(in *core.BindRolesReq) (*core.Empty, error) {
-	err := l.svcCtx.Deps.BindUserRoles(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.BindRolesReq{UserID: in.UserId, RoleIDs: in.RoleIds})
+func (l *BindUserRolesLogic) BindUserRoles(in *core.BindRolesReq) (_ *core.Empty, err error) {
+	snapshots := audit.Snapshots{TargetID: strconv.FormatInt(in.GetUserId(), 10)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "user.roles.update", &err, func(businessErr error) audit.Operation {
+		return snapshots.Operation(audit.TargetAdminUser, businessErr)
+	})()
+	err = l.svcCtx.Deps.BindUserRolesWithAudit(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.BindRolesReq{UserID: in.UserId, RoleIDs: in.RoleIds}, &snapshots)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

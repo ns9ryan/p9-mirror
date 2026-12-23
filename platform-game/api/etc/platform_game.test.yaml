@@ -9,18 +9,20 @@ GrpcClient:
   Target: platform-game-rpc:19003
   Timeout: 10000
 
-# Swagger 配置
-Swagger:
-  Protocol: https
-
 CoreRpc:
-  Target: 192.168.0.15:19000
+  Target: 192.168.10.220:19000
   Timeout: 10000
 
 IsLocal: false
 
 PlatformGameRpc:
   Hosts:
-    - 192.168.0.15:2379
+    - 192.168.10.220:2379
   Target: platform-game-rpc:19003
+  Timeout: 10000
+
+PlatformBaseRpc:
+  Hosts:
+    - 192.168.10.220:2379
+  Target: platform-base-rpc:19001
   Timeout: 10000

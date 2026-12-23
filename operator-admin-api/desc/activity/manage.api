@@ -297,6 +297,7 @@ type (
 		OpenAtSec          *int64 `json:"open_at_sec,optional"`
 		CloseAtSec         *int64 `json:"close_at_sec,optional"`
 		Status             int32  `json:"status"`
+		IsPermanent        bool   `json:"is_permanent"`
 		ClaimMemberCount   int64  `json:"claim_member_count"`
 		ClaimedAmount      int64  `json:"claimed_amount"`
 		UnclaimedAmount    int64  `json:"unclaimed_amount"`

@@ -3,6 +3,88 @@
 
 package types
 
+type CreateNoticeRequest struct {
+	RequestNo   string          `json:"request_no"`   // 幂等编号，重试沿用；1～64 位字母、数字、下划线或短横线。
+	Type        string          `json:"type"`         // 固定 official；维护通知使用后续维护接口。
+	Receivers   NoticeReceivers `json:"receivers"`    // 接收分站范围。
+	Titles      []NoticeText    `json:"titles"`       // 1～20 种语言，每种语言一条。
+	Contents    []NoticeText    `json:"contents"`     // 语言须与标题一一对应。
+	ScheduledAt int64           `json:"scheduled_at"` // Unix 毫秒；0 立即，正数定时且须晚于当前时间。
+	ExpiresAt   int64           `json:"expires_at"`   // Unix 毫秒；0 永久，正数须晚于发送时间。
+}
+
+type CreateNoticeResponse struct {
+	MessageID     int64 `json:"message_id"`     // 通知 ID。
+	ReceiverCount int64 `json:"receiver_count"` // 接收分站数量。
+	IsDuplicate   bool  `json:"is_duplicate"`   // 是否返回同一请求编号的原通知。
+}
+
+type ListNoticesRequest struct {
+	Page        int64  `json:"page,optional"`         // 非正数用1。
+	PageSize    int64  `json:"page_size,optional"`    // 非正数用20，最大100。
+	SearchField string `json:"search_field,optional"` // title标题、content正文；空值按title。
+	Keyword     string `json:"keyword,optional"`      // 去除两端空白后最多200字，匹配任一语言，忽略大小写；空值不筛选。
+	Type        string `json:"type,optional"`         // 空值或official；当前列表只展示官方通知。
+	Status      int64  `json:"status,optional"`       // 0全部、1待处理、2全部保存、3发送失败；过期但结果未知仍待确认。
+}
+
+type ListNoticesResponse struct {
+	List  []NoticeRecord `json:"list"`  // 当前页记录，空页返回[]。
+	Total int64          `json:"total"` // 符合搜索和筛选条件的总记录数。
+}
+
+type NoticeDeliverySummary struct {
+	PendingCount int64 `json:"pending_count"` // 待发送、待回执或待重试数量，含已过期但保存结果未知的投递。
+	SentCount    int64 `json:"sent_count"`    // 分站已确认保存的数量，不代表已读。
+	FailedCount  int64 `json:"failed_count"`  // 永久失败或过期未送达数量，包含expired_count。
+	ExpiredCount int64 `json:"expired_count"` // failed_count中因过期未送达的数量。
+}
+
+type NoticeReceiverInfo struct {
+	OperatorId   int64  `json:"operator_id"`   // 创建时核实的分站ID。
+	OperatorCode string `json:"operator_code"` // 创建时保存的分站编码。
+	OperatorName string `json:"operator_name"` // 当前名称；分站已删除或资料暂不可用时为空，可展示编码。
+}
+
+type NoticeReceiverSummary struct {
+	IsAll   bool                 `json:"is_all"`   // 创建时是否选择全部分站。
+	Count   int64                `json:"count"`    // 实际接收分站总数。
+	List    []NoticeReceiverInfo `json:"list"`     // 按分站ID升序的前5个接收对象；空数组不为null。
+	HasMore bool                 `json:"has_more"` // 是否还有未返回的接收对象，完整数量看count。
+}
+
+type NoticeReceivers struct {
+	IsAll       bool    `json:"is_all"`                // true 全部，false 指定分站；最多一万个。
+	OperatorIDs []int64 `json:"operator_ids,optional"` // 正整数、不能重复；全部时留空，指定时必填。
+}
+
+type NoticeRecord struct {
+	Id                int64                 `json:"id"`                 // 总站通知ID。
+	Type              string                `json:"type"`               // 当前固定official。
+	Titles            []NoticeText          `json:"titles"`             // 各语言完整标题。
+	Contents          []NoticeText          `json:"contents"`           // 各语言正文前200字；搜索仍匹配完整正文。
+	ContentsTruncated bool                  `json:"contents_truncated"` // 任一语言正文被截断时为true。
+	Receivers         NoticeReceiverSummary `json:"receivers"`          // 创建时的接收范围及预览。
+	Delivery          NoticeDeliverySummary `json:"delivery"`           // 查询时间点的各分站投递数量。
+	Status            int64                 `json:"status"`             // 1仍有待处理、2全部确认保存、3已无待处理且存在失败；异常零接收也为3。
+	Sender            NoticeSenderInfo      `json:"sender"`             // 当前创建人资料；不保存查询者身份。
+	CreatedAt         int64                 `json:"created_at"`         // 创建Unix毫秒。
+	UpdatedAt         int64                 `json:"updated_at"`         // 通知及其投递记录中最近的更新时间，Unix毫秒。
+	ScheduledAt       int64                 `json:"scheduled_at"`       // 计划发送Unix毫秒，0表示立即发送。
+	ExpiresAt         int64                 `json:"expires_at"`         // 有效期Unix毫秒，0表示永久。
+}
+
+type NoticeSenderInfo struct {
+	Id          int64  `json:"id"`           // 创建通知的总站管理员ID。
+	Username    string `json:"username"`     // 当前账号名；已删除或Core资料暂不可用时为空。
+	DisplayName string `json:"display_name"` // 当前显示名；不存在时为空，可回退展示username或id。
+}
+
+type NoticeText struct {
+	LanguageCode string `json:"language_code"` // 语言编码；同组不能重复。
+	Text         string `json:"text"`          // 非空；标题最多 200 字，正文最多 20000 字。
+}
+
 type PingResponse struct {
 	Message string `json:"message"`
 }

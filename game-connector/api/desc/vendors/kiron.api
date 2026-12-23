@@ -1,0 +1,50 @@
+syntax = "v1"
+
+// Kiron (QT Platform common wallet) callbacks under /kiron. Every call carries the shared secret in the Pass-Key header (a
+// "Bearer " prefix is tolerated); a wrong one is HTTP 401 {code:"LOGIN_FAILED"}. The Wallet-Session header (the walletSessionId
+// minted at launch) is required only by verify session and by a withdrawal. Failures are an HTTP status with
+// {code, message}: 400 REQUEST_DECLINED / INVALID_TOKEN / INSUFFICIENT_FUNDS, 403 ACCOUNT_BLOCKED, 500 UNKNOWN_ERROR.
+// Amounts are decimal numbers, balances are floored to 2 places.
+// POST /transactions: txnType DEBIT is a withdrawal (a bet; each is its own order, keyed by txnId), CREDIT a deposit that
+// settles the bet named by betId (else the round's first open bet), cumulatively: a later deposit takes the earlier payout back
+// and settles with the sum. A repeated txnId is answered with the balance of its first answer. rollback undoes a bet (an
+// unknown bet is a success that also blocks the bet if it arrives late). rewards pay tournament or campaign prizes with no bet.
+// The body of the POST routes carries fields (such as "completed", a bool or the strings true/false) that the logic reads from
+// the raw body; the type here names one text field.
+type (
+	KironAccountReq {
+		PlayerId string `path:"playerId"`
+	}
+	KironBodyReq {
+		TxnId string `json:"txnId,optional"`
+	}
+)
+
+@server (
+	prefix:     /kiron
+	group:      kiron
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	// The player's session (and balance)
+	@handler VerifySession
+	get /accounts/:playerId/session (KironAccountReq)
+
+	@handler Balance
+	get /accounts/:playerId/balance (KironAccountReq)
+
+	// A withdrawal or a deposit
+	@handler Transaction
+	post /transactions (KironBodyReq)
+
+	@handler Rollback
+	post /transactions/rollback (KironBodyReq)
+
+	// A prize with no bet; QT is registered with the /rewards URL
+	@handler Rewards
+	post /bonus/rewards (KironBodyReq)
+
+	@handler RewardsAlias
+	post /rewards (KironBodyReq)
+}

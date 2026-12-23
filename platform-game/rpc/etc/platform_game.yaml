@@ -1,7 +1,7 @@
 # RPC 服务配置
 Name: platform-game-rpc
 ListenOn: 0.0.0.0:19003
-Timeout: 10000
+Timeout: 30000          # 全局超时 30 秒
 Mode: dev               # 运行模式
 
 # Etcd服务注册配置
@@ -20,7 +20,7 @@ Database:
 # 游戏供应商 gRPC 服务地址（用于同步）
 #VendorGrpcServerAddr: 0.0.0.0:81
 
-SyncBatchSize: 20
+SyncBatchSize: 100
 
 Kafka:
   Brokers:
@@ -40,3 +40,16 @@ NodeDispatchRpc:
     Hosts:
       - 127.0.0.1:2379
     Key: node-dispatch-rpc
+
+# Game Vendor Gateway RPC 配置
+GameVendorGatewayRpc:
+  Target: 192.168.10.220:19100
+  Timeout: 30000
+  # Etcd:
+  #   Hosts:
+  #     - 127.0.0.1:2379
+  #   Key: game-connector
+
+LogCenterRpc:
+  Target: 192.168.10.220:19089
+  Timeout: 30000

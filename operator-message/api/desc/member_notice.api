@@ -1,0 +1,126 @@
+syntax = "v1"
+
+type (
+    // 分站管理员手动给本站指定会员创建一条通知，不包含自动业务通知。
+    CreateMemberNoticeRequest {
+        RequestNo string `json:"request_no"` // 1～64位字母、数字、下划线或短横线；同一请求重试沿用。
+        MemberIDs []int64 `json:"member_ids"` // 1～1000个本站会员数据库ID，须为正整数且不能重复。
+        Titles []NoticeText `json:"titles"` // 1～20种语言，标题最多200字。
+        Contents []NoticeText `json:"contents"` // 语言与标题一一对应，正文最多20000字。
+        ScheduledAt int64 `json:"scheduled_at"` // Unix毫秒；0立即，正数须晚于当前时间。
+        ExpiresAt int64 `json:"expires_at"` // Unix毫秒；0不过期，正数须晚于发送时间。
+    }
+    // 只表示通知与全部接收关系已保存，不表示MQTT已发布或会员已读。
+    CreateMemberNoticeResponse {
+        MessageID int64 `json:"message_id"` // 本服务会员通知ID。
+        ReceiverCount int64 `json:"receiver_count"` // 已保存的接收会员数。
+        IsDuplicate bool `json:"is_duplicate"` // true返回原创建结果，没有重复新增。
+    }
+    // 本站发送记录查询，站点和管理员身份由Core校验，不接受前端指定。
+    ListMemberNoticeRecordsRequest {
+        Page int64 `json:"page,optional"` // 非正数使用1。
+        PageSize int64 `json:"page_size,optional"` // 非正数使用20，最大100。
+        SearchField string `json:"search_field,optional"` // title标题、content正文；空值按title。
+        Keyword string `json:"keyword,optional"` // 任一语言文字，忽略大小写及两端空白，最多200字。
+        LanguageCode string `json:"language_code,optional"` // 精确匹配创建时语言编码，空值不筛选。
+        Status int64 `json:"status,optional"` // 0全部、1待发送、2发送中、3已发送、4失败。
+        CreatedFrom int64 `json:"created_from,optional"` // 所选时间起点Unix毫秒，含边界；0不限制。
+        CreatedTo int64 `json:"created_to,optional"` // 所选时间终点Unix毫秒，含边界；0不限制。
+        TimeField string `json:"time_field,optional"` // created_at创建时间、send_at计划时间或立即创建时间；空按created_at。
+    }
+    // 手动通知的管理员资料；自动通知ID为0、显示名为系统通知，业务来源单独返回。
+    MemberNoticeSender {
+        Id int64 `json:"id"` // 创建通知的本站管理员ID，自动业务通知为0。
+        Username string `json:"username"` // 当前账号，缺失为空。
+        DisplayName string `json:"display_name"` // 当前显示名，缺失为空。
+    }
+    // 本站给会员创建的通知，发送状态与阅读状态分别统计。
+    MemberNoticeRecord {
+        Id int64 `json:"id"` // 会员通知主键。
+        RequestNo string `json:"request_no"` // 原创建请求编号。
+        Titles []NoticeText `json:"titles"` // 完整多语言标题。
+        Contents []NoticeText `json:"contents"` // 列表为每种语言前200字摘要，详情为完整正文。
+        ContentsTruncated bool `json:"contents_truncated"` // 是否有正文被截断。
+        ReceiverCount int64 `json:"receiver_count"` // 创建时指定会员数。
+        BrokerAckedCount int64 `json:"broker_acked_count"` // Broker确认发布数，不代表会员收到或已读。
+        FailedCount int64 `json:"failed_count"` // 终止或过期未确认发布数。
+        ReadCount int64 `json:"read_count"` // 会员首次阅读有记录的数量。
+        Status int64 `json:"status"` // 1尚未尝试、2仍有待处理且已有尝试、3全部Broker确认、4处理结束且有失败。
+        Sender MemberNoticeSender `json:"sender"` // 手动为创建管理员资料，自动为系统通知，不替换成查询者。
+        CreatedAt int64 `json:"created_at"` // 创建Unix毫秒。
+        ScheduledAt int64 `json:"scheduled_at"` // 计划Unix毫秒，0立即。
+        ExpiresAt int64 `json:"expires_at"` // 过期Unix毫秒，0不过期。
+        LastOperationAt int64 `json:"last_operation_at"` // 已知创建、Broker确认、阅读或会员清空的最近时间，不含未记时间的失败。
+        SourceCode string `json:"source_code"` // 自动通知业务来源，手动通知为空。
+        EventNo string `json:"event_no"` // 自动通知原事件编号，手动通知为空。
+        EventType string `json:"event_type"` // 自动通知模板编码，手动通知为空。
+    }
+    // 创建时间、ID倒序分页，包含未来定时和已过期记录，不包含管理员已删除通知。
+    ListMemberNoticeRecordsResponse {
+        List []MemberNoticeRecord `json:"list"` // 当前页，空结果为[]。
+        Total int64 `json:"total"` // 符合筛选的通知总数。
+    }
+    // 管理员查看本站原发送记录，不受会员清空或过期隐藏影响。
+    MemberNoticeRecordDetailRequest {
+        Id int64 `form:"id"` // 正整数，会员通知主键。
+    }
+    // 完整正文详情，其余统计与发送记录列表相同。
+    MemberNoticeRecordDetailResponse {
+        Notice MemberNoticeRecord `json:"notice"` // contents为完整正文，contents_truncated为false。
+    }
+    // 本站管理员删除整条会员通知，后台及会员端隐藏，保留正文、接收历史和去重编号。
+    DeleteMemberNoticeRequest {
+        Id int64 `json:"id"` // 正整数，原会员通知ID；不存在或跨站返回404。
+    }
+    // 软删除及停止待发送提醒已提交；不能撤回已发出的MQTT提醒或前端已缓存内容。
+    DeleteMemberNoticeResponse {
+        Id int64 `json:"id"` // 已软删除的原通知ID。
+        DeletedAt int64 `json:"deleted_at"` // 首次删除Unix毫秒，重复操作不覆盖。
+        IsDuplicate bool `json:"is_duplicate"` // 此前已删除时为true，不重复创建或恢复通知。
+    }
+    // 管理员分页查看指定通知的原接收会员投递结果。
+    ListMemberNoticeReceiversRequest {
+        Id int64 `json:"id"` // 正整数，会员通知主键。
+        Page int64 `json:"page,optional"` // 非正数使用1。
+        PageSize int64 `json:"page_size,optional"` // 非正数使用20，最大100。
+    }
+    // 一个原指定会员的MQTT提醒及阅读记录，不包含会员登录凭据。
+    MemberNoticeReceiver {
+        MemberID int64 `json:"member_id"` // 本站CRM会员数据库ID。
+        Status int64 `json:"status"` // 0待发送或重试、1Broker确认、2停止重试、3过期；不代表会员收到。
+        AttemptCount int64 `json:"attempt_count"` // 已尝试发布次数，含首次。
+        ErrorMessage string `json:"error_message"` // 通用状态说明，不返回底层连接或SQL错误。
+        BrokerAckedAt int64 `json:"broker_acked_at"` // Broker确认Unix毫秒，0未确认。
+        ReadAt int64 `json:"read_at"` // 首次阅读Unix毫秒，0未读。
+        ClearedAt int64 `json:"cleared_at"` // 会员个人清空Unix毫秒，0未清空；不代表管理员删除。
+    }
+    // 原接收会员明细，包含会员已清空的历史记录，不改变任何个人状态。
+    ListMemberNoticeReceiversResponse {
+        List []MemberNoticeReceiver `json:"list"` // 按会员ID升序，空页返回[]。
+        Total int64 `json:"total"` // 本通知原接收关系数。
+    }
+)
+
+@server (
+    group: notice
+    prefix: /admin/member-notice
+    maxBytes: 4194304
+    timeout: 30s
+)
+service operator_message {
+    @doc "分站管理员创建指定会员通知，保存成功后返回；MQTT提醒由后台按发送时间处理"
+    @handler CreateMemberNotice
+    post /create (CreateMemberNoticeRequest) returns (CreateMemberNoticeResponse)
+    @doc "分站管理员查询本站会员通知发送记录，须登录及独立列表权限，只读统计投递和阅读结果"
+    @handler ListMemberNoticeRecords
+    post /list (ListMemberNoticeRecordsRequest) returns (ListMemberNoticeRecordsResponse)
+    @doc "分站管理员查询本站会员通知完整正文和投递汇总，不改变阅读状态"
+    @handler MemberNoticeRecordDetail
+    get /detail (MemberNoticeRecordDetailRequest) returns (MemberNoticeRecordDetailResponse)
+    @doc "分站管理员分页查询本站会员通知原接收对象及各自投递和阅读结果"
+    @handler ListMemberNoticeReceivers
+    post /receivers (ListMemberNoticeReceiversRequest) returns (ListMemberNoticeReceiversResponse)
+    @doc "分站管理员软删除本站会员通知并停止待发送提醒，重复删除返回首次结果"
+    @handler DeleteMemberNotice
+    post /delete (DeleteMemberNoticeRequest) returns (DeleteMemberNoticeResponse)
+}

@@ -1,0 +1,105 @@
+syntax = "v1"
+
+// KA Gaming seamless wallet callbacks, all under /ka, JSON in and out. Every call carries ?hash=hex(HMAC-SHA256(secret_key, raw
+// body)); a wrong hash is {status:"invalid hash", statusCode:3}. Every answer is HTTP 200 with {status, statusCode, ...}:
+// statusCode 0 is success, anything else a failure (see internal/logic/ka). Amounts are integer cents.
+// start: checks the one-time launch token against the player and game it was issued for; answers the balance.
+// play: a spin's bet and win in one call, a transaction per (transactionId, round); a free-game round takes no bet.
+// credit: a bonus-game payout, a transaction per (transactionId, creditIndex).
+// revoke: takes back a play or credit KA never got an answer for.
+type (
+	KaCommonReq {
+		Timestamp       int64  `json:"timestamp,optional"`
+		SessionId       string `json:"sessionId,optional"`
+		PartnerPlayerId string `json:"partnerPlayerId,optional"`
+		Currency        string `json:"currency,optional"`
+		GameId          string `json:"gameId,optional"`
+		Token           string `json:"token,optional"`
+		OperatorName    string `json:"operatorName,optional"`
+		Action          string `json:"action,optional"`
+		PlayerIp        string `json:"playerIp,optional"`
+	}
+	KaPlayReq {
+		Timestamp       int64  `json:"timestamp,optional"`
+		SessionId       string `json:"sessionId,optional"`
+		PartnerPlayerId string `json:"partnerPlayerId,optional"`
+		Currency        string `json:"currency,optional"`
+		GameId          string `json:"gameId,optional"`
+		Token           string `json:"token,optional"`
+		OperatorName    string `json:"operatorName,optional"`
+		Action          string `json:"action,optional"`
+		PlayerIp        string `json:"playerIp,optional"`
+		TransactionId   string `json:"transactionId,optional"`
+		BetAmount       int64  `json:"betAmount,optional"`
+		WinAmount       int64  `json:"winAmount,optional"`
+		Selections      int    `json:"selections,optional"`
+		BetPerSelection int64  `json:"betPerSelection,optional"`
+		FreeGames       bool   `json:"freeGames,optional"`
+		Round           int    `json:"round,optional"`
+		RoundsRemaining int    `json:"roundsRemaining,optional"`
+		Complete        bool   `json:"complete,optional"`
+	}
+	KaCreditReq {
+		Timestamp       int64  `json:"timestamp,optional"`
+		SessionId       string `json:"sessionId,optional"`
+		PartnerPlayerId string `json:"partnerPlayerId,optional"`
+		Currency        string `json:"currency,optional"`
+		GameId          string `json:"gameId,optional"`
+		Token           string `json:"token,optional"`
+		OperatorName    string `json:"operatorName,optional"`
+		Action          string `json:"action,optional"`
+		PlayerIp        string `json:"playerIp,optional"`
+		TransactionId   string `json:"transactionId,optional"`
+		Amount          int64  `json:"amount,optional"`
+		Type            string `json:"type,optional"`
+		CreditIndex     int    `json:"creditIndex,optional"`
+	}
+	KaRevokeReq {
+		Timestamp       int64  `json:"timestamp,optional"`
+		SessionId       string `json:"sessionId,optional"`
+		PartnerPlayerId string `json:"partnerPlayerId,optional"`
+		Currency        string `json:"currency,optional"`
+		GameId          string `json:"gameId,optional"`
+		Token           string `json:"token,optional"`
+		OperatorName    string `json:"operatorName,optional"`
+		Action          string `json:"action,optional"`
+		PlayerIp        string `json:"playerIp,optional"`
+		TransactionId   string `json:"transactionId,optional"`
+		Round           int    `json:"round,optional"`
+		RevokedAction   string `json:"revokedAction,optional"`
+		Win             int64  `json:"win,optional"`
+		Bet             int64  `json:"bet,optional"`
+	}
+)
+
+@server (
+	prefix:     /ka
+	group:      ka
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	// A player opens a game session
+	@handler Start
+	post /start (KaCommonReq)
+
+	// The player's balance
+	@handler Balance
+	post /balance (KaCommonReq)
+
+	// A spin: bet and win together
+	@handler Play
+	post /play (KaPlayReq)
+
+	// A bonus-game payout
+	@handler Credit
+	post /credit (KaCreditReq)
+
+	// Takes back a play or credit
+	@handler Revoke
+	post /revoke (KaRevokeReq)
+
+	// A game session ended
+	@handler End
+	post /end (KaCommonReq)
+}

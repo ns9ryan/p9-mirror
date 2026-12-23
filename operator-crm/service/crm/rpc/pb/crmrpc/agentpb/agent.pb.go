@@ -499,9 +499,11 @@ type AgentCreateFields struct {
 	// 真实姓名，可选
 	Realname *string `protobuf:"bytes,13,opt,name=realname,proto3,oneof" json:"realname,omitempty"`
 	// 备注
-	Remark        string `protobuf:"bytes,14,opt,name=remark,proto3" json:"remark,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Remark string `protobuf:"bytes,14,opt,name=remark,proto3" json:"remark,omitempty"`
+	// 提现密码明文，可选
+	WithdrawPassword *string `protobuf:"bytes,15,opt,name=withdraw_password,json=withdrawPassword,proto3,oneof" json:"withdraw_password,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AgentCreateFields) Reset() {
@@ -614,6 +616,13 @@ func (x *AgentCreateFields) GetRealname() string {
 func (x *AgentCreateFields) GetRemark() string {
 	if x != nil {
 		return x.Remark
+	}
+	return ""
+}
+
+func (x *AgentCreateFields) GetWithdrawPassword() string {
+	if x != nil && x.WithdrawPassword != nil {
+		return *x.WithdrawPassword
 	}
 	return ""
 }
@@ -4548,6 +4557,98 @@ func (x *ListAgentOpLogsResp) GetTotal() int64 {
 	return 0
 }
 
+// CheckAgentAccountReq 检查代理账号是否已存在
+type CheckAgentAccountReq struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 待检查的账号
+	Account       string `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckAgentAccountReq) Reset() {
+	*x = CheckAgentAccountReq{}
+	mi := &file_types_agent_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckAgentAccountReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckAgentAccountReq) ProtoMessage() {}
+
+func (x *CheckAgentAccountReq) ProtoReflect() protoreflect.Message {
+	mi := &file_types_agent_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckAgentAccountReq.ProtoReflect.Descriptor instead.
+func (*CheckAgentAccountReq) Descriptor() ([]byte, []int) {
+	return file_types_agent_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *CheckAgentAccountReq) GetAccount() string {
+	if x != nil {
+		return x.Account
+	}
+	return ""
+}
+
+// CheckAgentAccountResp 账号检查结果
+type CheckAgentAccountResp struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// true=账号已被占用，false=账号可用
+	Exists        bool `protobuf:"varint,1,opt,name=exists,proto3" json:"exists,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckAgentAccountResp) Reset() {
+	*x = CheckAgentAccountResp{}
+	mi := &file_types_agent_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckAgentAccountResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckAgentAccountResp) ProtoMessage() {}
+
+func (x *CheckAgentAccountResp) ProtoReflect() protoreflect.Message {
+	mi := &file_types_agent_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckAgentAccountResp.ProtoReflect.Descriptor instead.
+func (*CheckAgentAccountResp) Descriptor() ([]byte, []int) {
+	return file_types_agent_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *CheckAgentAccountResp) GetExists() bool {
+	if x != nil {
+		return x.Exists
+	}
+	return false
+}
+
 var File_types_agent_proto protoreflect.FileDescriptor
 
 const file_types_agent_proto_rawDesc = "" +
@@ -4587,7 +4688,7 @@ const file_types_agent_proto_rawDesc = "" +
 	"\x12cash_test_agent_id\x18\t \x01(\x03R\x0fcashTestAgentId\x12/\n" +
 	"\x14credit_demo_agent_id\x18\n" +
 	" \x01(\x03R\x11creditDemoAgentId\x12/\n" +
-	"\x14credit_test_agent_id\x18\v \x01(\x03R\x11creditTestAgentId\"\xa2\x03\n" +
+	"\x14credit_test_agent_id\x18\v \x01(\x03R\x11creditTestAgentId\"\xea\x03\n" +
 	"\x11AgentCreateFields\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x1a\n" +
@@ -4605,10 +4706,12 @@ const file_types_agent_proto_rawDesc = "" +
 	"\x06mobile\x18\v \x01(\tH\x00R\x06mobile\x88\x01\x01\x12\x19\n" +
 	"\x05email\x18\f \x01(\tH\x01R\x05email\x88\x01\x01\x12\x1f\n" +
 	"\brealname\x18\r \x01(\tH\x02R\brealname\x88\x01\x01\x12\x16\n" +
-	"\x06remark\x18\x0e \x01(\tR\x06remarkB\t\n" +
+	"\x06remark\x18\x0e \x01(\tR\x06remark\x120\n" +
+	"\x11withdraw_password\x18\x0f \x01(\tH\x03R\x10withdrawPassword\x88\x01\x01B\t\n" +
 	"\a_mobileB\b\n" +
 	"\x06_emailB\v\n" +
-	"\t_realnameJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\x7f\n" +
+	"\t_realnameB\x14\n" +
+	"\x12_withdraw_passwordJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\x7f\n" +
 	"\x13AddOperatorAgentReq\x122\n" +
 	"\x05agent\x18\x01 \x01(\v2\x1c.crm_agent.AgentCreateFieldsR\x05agent\x12\x17\n" +
 	"\ais_init\x18\x02 \x01(\bR\x06isInit\x12\x1b\n" +
@@ -4959,7 +5062,11 @@ const file_types_agent_proto_rawDesc = "" +
 	"failReason\"Z\n" +
 	"\x13ListAgentOpLogsResp\x12-\n" +
 	"\x04list\x18\x01 \x03(\v2\x19.crm_agent.AgentOpLogItemR\x04list\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05totalB@Z>oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpbb\x06proto3"
+	"\x05total\x18\x02 \x01(\x03R\x05total\"0\n" +
+	"\x14CheckAgentAccountReq\x12\x18\n" +
+	"\aaccount\x18\x01 \x01(\tR\aaccount\"/\n" +
+	"\x15CheckAgentAccountResp\x12\x16\n" +
+	"\x06exists\x18\x01 \x01(\bR\x06existsB@Z>oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/agentpbb\x06proto3"
 
 var (
 	file_types_agent_proto_rawDescOnce sync.Once
@@ -4973,7 +5080,7 @@ func file_types_agent_proto_rawDescGZIP() []byte {
 	return file_types_agent_proto_rawDescData
 }
 
-var file_types_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
+var file_types_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 59)
 var file_types_agent_proto_goTypes = []any{
 	(*AgentLevelItem)(nil),                 // 0: crm_agent.AgentLevelItem
 	(*UpdateAgentLevelsReq)(nil),           // 1: crm_agent.UpdateAgentLevelsReq
@@ -5032,6 +5139,8 @@ var file_types_agent_proto_goTypes = []any{
 	(*ListAgentOpLogsReq)(nil),             // 54: crm_agent.ListAgentOpLogsReq
 	(*AgentOpLogItem)(nil),                 // 55: crm_agent.AgentOpLogItem
 	(*ListAgentOpLogsResp)(nil),            // 56: crm_agent.ListAgentOpLogsResp
+	(*CheckAgentAccountReq)(nil),           // 57: crm_agent.CheckAgentAccountReq
+	(*CheckAgentAccountResp)(nil),          // 58: crm_agent.CheckAgentAccountResp
 }
 var file_types_agent_proto_depIdxs = []int32{
 	0,  // 0: crm_agent.UpdateAgentLevelsReq.list:type_name -> crm_agent.AgentLevelItem
@@ -5071,7 +5180,7 @@ func file_types_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_agent_proto_rawDesc), len(file_types_agent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   57,
+			NumMessages:   59,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

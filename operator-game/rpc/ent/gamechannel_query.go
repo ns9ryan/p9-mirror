@@ -262,12 +262,12 @@ func (_q *GameChannelQuery) Clone() *GameChannelQuery {
 // Example:
 //
 //	var v []struct {
-//		OpCode string `json:"op_code,omitempty"`
+//		OperatorCode string `json:"operator_code,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.GameChannel.Query().
-//		GroupBy(gamechannel.FieldOpCode).
+//		GroupBy(gamechannel.FieldOperatorCode).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *GameChannelQuery) GroupBy(field string, fields ...string) *GameChannelGroupBy {
@@ -285,11 +285,11 @@ func (_q *GameChannelQuery) GroupBy(field string, fields ...string) *GameChannel
 // Example:
 //
 //	var v []struct {
-//		OpCode string `json:"op_code,omitempty"`
+//		OperatorCode string `json:"operator_code,omitempty"`
 //	}
 //
 //	client.GameChannel.Query().
-//		Select(gamechannel.FieldOpCode).
+//		Select(gamechannel.FieldOperatorCode).
 //		Scan(ctx, &v)
 func (_q *GameChannelQuery) Select(fields ...string) *GameChannelSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

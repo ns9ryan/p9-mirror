@@ -1,3 +1,4 @@
+// 本文件负责摄取 Topic 和分区的就绪检查。
 package svc
 
 import (
@@ -7,11 +8,14 @@ import (
 	"time"
 
 	"github.com/segmentio/kafka-go"
+	"github.com/segmentio/kafka-go/sasl"
 )
 
-func ensureIngestTopic(ctx context.Context, client *kafka.Client, name string) error {
+// ensureIngestTopic 检查摄取 Topic 并在需要时创建它。
+func ensureIngestTopic(ctx context.Context, client *kafka.Client, name string, auth sasl.Mechanism) error {
 	const pollInterval = 200 * time.Millisecond
-	transport := &kafka.Transport{MetadataTTL: pollInterval}
+	// 启动检查使用短期元数据缓存，认证方式与长期运行的读写客户端一致。
+	transport := &kafka.Transport{MetadataTTL: pollInterval, SASL: auth}
 	defer transport.CloseIdleConnections()
 	startupClient := *client
 	startupClient.Transport = transport
@@ -72,6 +76,7 @@ func ensureIngestTopic(ctx context.Context, client *kafka.Client, name string) e
 	}
 }
 
+// ingestPartitionsReady 确认 Kafka Topic 分区已有可用 Leader。
 func ingestPartitionsReady(partitions []kafka.Partition) bool {
 	for _, partition := range partitions {
 		if partition.Error != nil || partition.Leader.Host == "" || partition.Leader.Port <= 0 {

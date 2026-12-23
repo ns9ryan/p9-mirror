@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package platform_game;
+
+option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
+
+// OperatorResourceInfo 分站资源分配信息（通用）
+message OperatorResourceInfo {
+    int64 id = 1;  // 资源ID
+    string operator_code = 2;  // 分站代码
+    string resource_type = 3;  // 资源类型(game/category/provider/channel/tag等)
+    string code = 4;  // 资源编码
+    string name = 5;  // 资源名称
+    int32 status = 6;  // 状态(1=启用, 2=禁用)
+    int32 check_status = 7;  // 检查状态(1=已授权, 2=未授权)
+    int64 created_at = 8;  // 创建时间戳
+    int64 updated_at = 9;  // 更新时间戳
+}
+
+// GetOperatorResourceListRequest 获取分站资源列表请求
+message GetOperatorResourceListRequest {
+    string operator_code = 1;  // 分站代码
+    string resource_type = 2;  // 资源类型
+    string code = 3;  // 资源编码
+}
+
+// GetOperatorResourceListResp 分站资源列表响应
+message GetOperatorResourceListResp {
+    repeated OperatorResourceInfo items = 1;  // 资源信息列表
+}
+
+// BatchUpdateOperatorResourceStatusRequest 批量修改分站资源状态请求
+message BatchUpdateOperatorResourceStatusRequest {
+    string operator_code = 1;  // 分站代码
+    string resource_type = 2;  // 资源类型
+    repeated string codes = 3;  // 资源编码列表
+    int32 status = 4;  // 新状态
+}
+
+// BatchUpdateOperatorResourceStatusResp 批量修改分站资源状态响应
+message BatchUpdateOperatorResourceStatusResp {
+    int64 total = 1;  // 总数
+    int64 success = 2;  // 成功数
+    int64 failed = 3;  // 失败数
+}
+
+message SaveOperatorResourceAllocationInfo {
+    string code = 1;  // 资源编码
+    int32 check_status = 2;  // 检查状态(1=已授权, 2=未授权)
+}
+
+// SaveOperatorResourceAllocationRequest 保存分站资源分配请求
+message SaveOperatorResourceAllocationRequest {
+    string operator_code = 1;  // 分站代码
+    string resource_type = 2;  // 资源类型
+    repeated SaveOperatorResourceAllocationInfo items = 3;  // 资源列表
+}
+
+// SaveOperatorResourceAllocationResp 保存分站资源分配响应
+message SaveOperatorResourceAllocationResp {
+    int64 total = 1;  // 总数
+    int64 created = 2;  // 新增数
+    int64 deleted = 3;  // 删除数
+    int64 exist = 4;  // 已存在数
+    int64 failed = 5;  // 失败数
+}
+
+// 根据opcode删除分站游戏分配请求
+message DeleteOperatorGameRequest {
+    string operator_code = 1;
+}
+
+message DeleteOperatorGameResp {
+}
+
+// InitializeGameResourceAllocationRequest 初始化游戏资源分配请求
+message InitializeGameResourceAllocationRequest {
+    string operator_code = 1;  // 分站编码
+}
+
+// InitializeGameResourceAllocationResp 初始化游戏资源分配响应
+message InitializeGameResourceAllocationResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    SaveOperatorResourceAllocationResp data = 3;  // 保存结果
+}

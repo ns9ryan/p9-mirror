@@ -1,0 +1,63 @@
+syntax = "v1"
+
+// DG vendor wallet callbacks. Every call carries a "secret-key" header that must equal the secret in
+// the vendor config (t_vendor_config code DG). Answers are always HTTP 200 with
+// {"code": n, "msg": "...", "data": {balance, currency, updated_ms}}; code 0 is success,
+// 1001 bad key/params, 1002 unknown player, 1003 insufficient balance, 1004 duplicate, 1005 other.
+type (
+	DgBalanceReq {
+		UserId   string `json:"user_id,optional"`
+		Currency string `json:"currency,optional"`
+	}
+	DgDebitReq {
+		UserId        string  `json:"user_id,optional"`
+		Currency      string  `json:"currency,optional"`
+		BetId         string  `json:"bet_id,optional"`
+		RoundId       string  `json:"round_id,optional"`
+		GameId        string  `json:"game_id,optional"`
+		BetAmount     float64 `json:"bet_amount,optional"`
+		TransactionId string  `json:"transaction_id,optional"`
+		BetTime       int64   `json:"bet_time,optional"`
+	}
+	DgCreditReq {
+		UserId        string  `json:"user_id,optional"`
+		Currency      string  `json:"currency,optional"`
+		BetId         string  `json:"bet_id,optional"`
+		RoundId       string  `json:"round_id,optional"`
+		GameId        string  `json:"game_id,optional"`
+		BetAmount     float64 `json:"bet_amount,optional"`
+		WinAmount     float64 `json:"win_amount,optional"`
+		TransactionId string  `json:"transaction_id,optional"`
+		IsCancel      int     `json:"is_cancel,optional"`
+		SettleTime    int64   `json:"settle_time,optional"`
+	}
+	DgRespData {
+		Balance   float64 `json:"balance"`
+		Currency  string  `json:"currency"`
+		UpdatedMs int64   `json:"updated_ms,omitempty"`
+	}
+	DgResp {
+		Code int        `json:"code"`
+		Msg  string     `json:"msg"`
+		Data DgRespData `json:"data"`
+	}
+)
+
+@server (
+	prefix:     /dg
+	group:      dg
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Balance
+	post /balance (DgBalanceReq) returns (DgResp)
+
+	@doc "Place a bet"
+	@handler Debit
+	post /debit (DgDebitReq) returns (DgResp)
+
+	@doc "Settle a bet, or cancel it when is_cancel is 1"
+	@handler Credit
+	post /credit (DgCreditReq) returns (DgResp)
+}

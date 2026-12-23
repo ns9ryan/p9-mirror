@@ -13,6 +13,7 @@ type Manager struct {
 	UserRetentionDaily *UserRetentionDailyDao
 	MemberGrowthTrend  *MemberGrowthTrendDao
 	MemberSummary      *MemberSummaryDao
+	ActivityStats      *ActivityStatsDao
 }
 
 // NewManager 创建 DAO 管理器
@@ -22,6 +23,7 @@ func NewManager(db *ent.Client) *Manager {
 		UserRetentionDaily: NewUserRetentionDailyDao(db),
 		MemberGrowthTrend:  NewMemberGrowthTrendDao(db, nil),
 		MemberSummary:      NewMemberSummaryDao(db, nil),
+		ActivityStats:      NewActivityStatsDao(db, nil),
 	}
 }
 
@@ -33,5 +35,6 @@ func NewManagerWithSqlDB(db *ent.Client, sqlDB *sql.DB) *Manager {
 		UserRetentionDaily: NewUserRetentionDailyDao(db),
 		MemberGrowthTrend:  NewMemberGrowthTrendDao(db, sqlDB),
 		MemberSummary:      NewMemberSummaryDao(db, sqlDB),
+		ActivityStats:      NewActivityStatsDao(db, sqlDB),
 	}
 }

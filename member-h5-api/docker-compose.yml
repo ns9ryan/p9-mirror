@@ -1,0 +1,18 @@
+name: member-h5-api
+
+services:
+  member-h5-api:
+    image: 192.168.10.220:5000/p9/member-h5-api:1.0.0
+    container_name: member-h5-api
+    restart: always
+    ports:
+      - "38012:38012"
+    volumes:
+      - ./etc/member-h5/member_h5_api.yaml:/app/etc/member-h5/member_h5_api.yaml:ro
+    networks:
+      - p9-network
+
+
+networks:
+  p9-network:
+    driver: bridge

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
 	"strings"
 
 	"oa.98ent.com/p9/common/i18n"
@@ -92,6 +93,10 @@ func (d *Deps) CreateI18n(ctx context.Context, req CreateI18nReq) (*model.I18n, 
 }
 
 func (d *Deps) UpdateI18n(ctx context.Context, req UpdateI18nReq) error {
+	return d.UpdateI18nWithAudit(ctx, req, nil)
+}
+
+func (d *Deps) UpdateI18nWithAudit(ctx context.Context, req UpdateI18nReq, snapshots *audit.Snapshots) error {
 	row, err := d.i18nByID(ctx, req.ID)
 	if err != nil {
 		return err
@@ -113,22 +118,41 @@ func (d *Deps) UpdateI18n(ctx context.Context, req UpdateI18nReq) error {
 	if taken {
 		return xerr.BadRequest(coreI18n.I18nExists)
 	}
-	return d.Client.I18n.UpdateOneID(row.ID).
+	upd := d.Client.I18n.UpdateOneID(row.ID).
 		SetI18nCode(norm.I18nCode).SetI18nGroup(norm.I18nGroup).SetTransKey(norm.TransKey).
-		SetLang(norm.Lang).SetValue(norm.Value).
-		Exec(ctx)
+		SetLang(norm.Lang).SetValue(norm.Value)
+	if snapshots == nil {
+		return upd.Exec(ctx)
+	}
+	updated, err := upd.Save(ctx)
+	if err != nil {
+		return err
+	}
+	snapshots.Before = i18nAuditFields(row)
+	snapshots.After = i18nAuditFields(i18nFromEnt(updated))
+	return nil
 }
 
 func (d *Deps) DeleteI18ns(ctx context.Context, ids []int64) error {
+	_, err := d.DeleteI18nsWithName(ctx, ids)
+	return err
+}
+
+func (d *Deps) DeleteI18nsWithName(ctx context.Context, ids []int64) (string, error) {
+	var deletedName string
 	for _, id := range ids {
-		if _, err := d.i18nByID(ctx, id); err != nil {
-			return err
+		row, err := d.i18nByID(ctx, id)
+		if err != nil {
+			return "", err
 		}
 		if err := d.Client.I18n.DeleteOneID(id).Exec(ctx); err != nil {
-			return err
+			return "", err
+		}
+		if len(ids) == 1 {
+			deletedName = row.TransKey
 		}
 	}
-	return nil
+	return deletedName, nil
 }
 
 func (d *Deps) DeleteI18nsByKey(ctx context.Context, code, group, transKey string) error {
@@ -322,6 +346,10 @@ func (d *Deps) upsertI18n(ctx context.Context, item I18nItem, insertOnly bool) e
 }
 
 func (d *Deps) UpdateI18nByKey(ctx context.Context, req UpdateI18nByKeyReq) error {
+	return d.UpdateI18nByKeyWithAudit(ctx, req, nil)
+}
+
+func (d *Deps) UpdateI18nByKeyWithAudit(ctx context.Context, req UpdateI18nByKeyReq, snapshots *audit.Snapshots) error {
 	key := strings.TrimSpace(req.TransKey)
 	if key == "" {
 		return xerr.BadRequest(coreI18n.I18nTransKeyRequired)
@@ -335,6 +363,10 @@ func (d *Deps) UpdateI18nByKey(ctx context.Context, req UpdateI18nByKeyReq) erro
 	if err != nil {
 		return err
 	}
+	var before, after map[string]any
+	if snapshots != nil {
+		before, after = make(map[string]any), make(map[string]any)
+	}
 	wrote := false
 	for lang, value := range req.Data {
 		lang = strings.TrimSpace(lang)
@@ -344,13 +376,17 @@ func (d *Deps) UpdateI18nByKey(ctx context.Context, req UpdateI18nByKeyReq) erro
 		wrote = true
 		val := strings.TrimSpace(value)
 		for _, t := range targets {
-			if err := d.upsertI18nLang(ctx, t.code, t.group, key, lang, val); err != nil {
+			if _, err := d.upsertI18nLangWithAudit(ctx, t.code, t.group, key, lang, val, before, after); err != nil {
 				return err
 			}
 		}
 	}
 	if !wrote {
 		return xerr.BadRequest(coreI18n.I18nDataRequired)
+	}
+	if snapshots != nil {
+		snapshots.Before = map[string]any{"transKey": key, "translations": before}
+		snapshots.After = map[string]any{"transKey": key, "translations": after}
 	}
 	return nil
 }
@@ -405,9 +441,14 @@ func (d *Deps) upsertI18nLang(ctx context.Context, code, group, key, lang, value
 }
 
 func (d *Deps) upsertI18nLangCounted(ctx context.Context, code, group, key, lang, value string) (bool, error) {
+	return d.upsertI18nLangWithAudit(ctx, code, group, key, lang, value, nil, nil)
+}
+
+func (d *Deps) upsertI18nLangWithAudit(ctx context.Context, code, group, key, lang, value string, before, after map[string]any) (bool, error) {
 	exist, err := d.Client.I18n.Query().
 		Where(enti18n.I18nCodeEQ(code), enti18n.TransKeyEQ(key), enti18n.LangEQ(lang)).
 		Only(ctx)
+	label := code + "/" + lang
 	if ent.IsNotFound(err) {
 		if err := d.requireSupportedLang(ctx, lang); err != nil {
 			return false, err
@@ -416,12 +457,22 @@ func (d *Deps) upsertI18nLangCounted(ctx context.Context, code, group, key, lang
 			SetI18nCode(code).SetI18nGroup(group).SetTransKey(key).
 			SetLang(lang).SetValue(value).
 			Save(ctx)
+		if err == nil && before != nil {
+			before[label], after[label] = nil, value
+		}
 		return true, err
 	}
 	if err != nil {
 		return false, err
 	}
-	return false, d.Client.I18n.UpdateOne(exist).SetValue(value).Exec(ctx)
+	err = d.Client.I18n.UpdateOne(exist).SetValue(value).Exec(ctx)
+	if err == nil && before != nil {
+		if _, captured := before[label]; !captured {
+			before[label] = exist.Value
+		}
+		after[label] = value
+	}
+	return false, err
 }
 
 func (d *Deps) i18nByID(ctx context.Context, id int64) (model.I18n, error) {

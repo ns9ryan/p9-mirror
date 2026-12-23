@@ -72,11 +72,11 @@ func (AgentUser) Fields() []ent.Field {
 
 		field.Int64("share_rate").
 			Default(0).
-			Range(0, 100).
+			Range(0, 1000000).
 			SchemaType(map[string]string{
 				dialect.Postgres: "integer",
 			}).
-			Comment("当前占成比例，百分比，0~100（100=100%）"),
+			Comment("当前占成比例，百分比，0~100放大10000倍（1000000=100%）"),
 
 		field.Int64("status").
 			Default(1).

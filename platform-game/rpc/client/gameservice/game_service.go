@@ -14,12 +14,16 @@ import (
 )
 
 type (
+	GetFilterOptionsRequest     = platform_game.GetFilterOptionsRequest
+	GetFilterOptionsResp        = platform_game.GetFilterOptionsResp
 	GetGameListRequest          = platform_game.GetGameListRequest
 	GetGameListResp             = platform_game.GetGameListResp
 	GetGameRequest              = platform_game.GetGameRequest
 	GetGameResp                 = platform_game.GetGameResp
 	GetPublishedGameListRequest = platform_game.GetPublishedGameListRequest
 	GetPublishedGameListResp    = platform_game.GetPublishedGameListResp
+	PinTopGameRequest           = platform_game.PinTopGameRequest
+	PinTopGameResp              = platform_game.PinTopGameResp
 	UpdateGameRequest           = platform_game.UpdateGameRequest
 	UpdateGameResp              = platform_game.UpdateGameResp
 
@@ -32,6 +36,10 @@ type (
 		UpdateGame(ctx context.Context, in *UpdateGameRequest, opts ...grpc.CallOption) (*UpdateGameResp, error)
 		// 获取已发布的游戏列表（供分站同步）
 		GetPublishedGameList(ctx context.Context, in *GetPublishedGameListRequest, opts ...grpc.CallOption) (*GetPublishedGameListResp, error)
+		// 获取筛选选项（分类、厂商、渠道的code列表）
+		GetFilterOptions(ctx context.Context, in *GetFilterOptionsRequest, opts ...grpc.CallOption) (*GetFilterOptionsResp, error)
+		// 游戏置顶
+		PinTopGame(ctx context.Context, in *PinTopGameRequest, opts ...grpc.CallOption) (*PinTopGameResp, error)
 	}
 
 	defaultGameService struct {
@@ -67,4 +75,16 @@ func (m *defaultGameService) UpdateGame(ctx context.Context, in *UpdateGameReque
 func (m *defaultGameService) GetPublishedGameList(ctx context.Context, in *GetPublishedGameListRequest, opts ...grpc.CallOption) (*GetPublishedGameListResp, error) {
 	client := platform_game.NewGameServiceClient(m.cli.Conn())
 	return client.GetPublishedGameList(ctx, in, opts...)
+}
+
+// 获取筛选选项（分类、厂商、渠道的code列表）
+func (m *defaultGameService) GetFilterOptions(ctx context.Context, in *GetFilterOptionsRequest, opts ...grpc.CallOption) (*GetFilterOptionsResp, error) {
+	client := platform_game.NewGameServiceClient(m.cli.Conn())
+	return client.GetFilterOptions(ctx, in, opts...)
+}
+
+// 游戏置顶
+func (m *defaultGameService) PinTopGame(ctx context.Context, in *PinTopGameRequest, opts ...grpc.CallOption) (*PinTopGameResp, error) {
+	client := platform_game.NewGameServiceClient(m.cli.Conn())
+	return client.PinTopGame(ctx, in, opts...)
 }

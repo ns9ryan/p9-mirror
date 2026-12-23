@@ -9,6 +9,30 @@ import (
 	"oa.98ent.com/p9/operator-report/rpc/ent"
 )
 
+// The ActivityOrderStatsDeltaFunc type is an adapter to allow the use of ordinary
+// function as ActivityOrderStatsDelta mutator.
+type ActivityOrderStatsDeltaFunc func(context.Context, *ent.ActivityOrderStatsDeltaMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityOrderStatsDeltaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityOrderStatsDeltaMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityOrderStatsDeltaMutation", m)
+}
+
+// The ActivityOrderStatsIdempotentFunc type is an adapter to allow the use of ordinary
+// function as ActivityOrderStatsIdempotent mutator.
+type ActivityOrderStatsIdempotentFunc func(context.Context, *ent.ActivityOrderStatsIdempotentMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityOrderStatsIdempotentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityOrderStatsIdempotentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityOrderStatsIdempotentMutation", m)
+}
+
 // The DwdMemberLoginEventFunc type is an adapter to allow the use of ordinary
 // function as DwdMemberLoginEvent mutator.
 type DwdMemberLoginEventFunc func(context.Context, *ent.DwdMemberLoginEventMutation) (ent.Value, error)

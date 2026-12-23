@@ -75,7 +75,7 @@ func (s *Service) AddMemberDepositOrder(ctx context.Context, in *memberdepositor
 	}
 
 	// 计算奖励金额：deposit_amount × bonus_rate / BonusRateDivisor
-	// bonus_rate 以百分比×100 存储（如 10.5% 存为 1050），BonusRateDivisor=10000
+	// bonus_rate 以百分比×100 存储（如 10.5% 存为 105000），BonusRateDivisor=10000
 	bonusAmount := in.DepositAmount * in.BonusRate / constants.BonusRateDivisor
 
 	// 到账金额 = 存款金额 + 奖金金额；实际到账金额 = 到账金额 - 手续费（创建时手续费为 0）
@@ -130,7 +130,7 @@ func (s *Service) AddMemberDepositOrder(ctx context.Context, in *memberdepositor
 	if err != nil {
 		return nil, mapEntErr(err)
 	}
-	return &memberdepositorderpb.AddMemberDepositOrderResp{Id: row.ID}, nil
+	return &memberdepositorderpb.AddMemberDepositOrderResp{Id: row.ID, OrderNo: row.OrderNo}, nil
 }
 
 // GetMemberDepositSummary 统计指定会员的有效充值金额及笔数。
@@ -299,10 +299,11 @@ func (s *Service) ListMemberDepositOrders(ctx context.Context, in *memberdeposit
 		}
 	}
 	if in.TimeEnd > 0 {
+		endTime := time.Unix(in.TimeEnd, 0).Add(time.Second)
 		if in.TimeType == 2 {
-			preds = append(preds, memberdepositorder.FinalAuditedAtLTE(time.Unix(in.TimeEnd, 0)))
+			preds = append(preds, memberdepositorder.FinalAuditedAtLT(endTime))
 		} else {
-			preds = append(preds, memberdepositorder.CreatedAtLTE(time.Unix(in.TimeEnd, 0)))
+			preds = append(preds, memberdepositorder.CreatedAtLT(endTime))
 		}
 	}
 
@@ -347,6 +348,14 @@ func (s *Service) ListMemberDepositOrders(ctx context.Context, in *memberdeposit
 			return nil, mapEntErr(authErr)
 		}
 		preds = append(preds, memberdepositorder.MemberIDEQ(authRow.MemberID))
+	}
+	// agent_id 显式过滤（优先于自动范围）：管理员可指定任意代理；代理身份仍受下方 scope 约束
+	if in.AgentId != nil && *in.AgentId > 0 {
+		preds = append(preds, memberdepositorder.AgentIDEQ(*in.AgentId))
+	}
+	// 数据范围限制：代理身份调用时只能查其直属名下会员的订单
+	if scopeID := agentScopeFromCtx(ctx); scopeID > 0 {
+		preds = append(preds, memberdepositorder.AgentIDEQ(scopeID))
 	}
 
 	q := s.DB.MemberDepositOrder.Query()

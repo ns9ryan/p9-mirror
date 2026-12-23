@@ -37,6 +37,7 @@ func (l *GameListLogic) GameList(req *types.GameListReq) (resp *types.GameListRe
 		CategoryCode: req.CategoryCode,
 		ProviderCode: req.ProviderCode,
 		ChannelCode:  req.ChannelCode,
+		TagIdList:    req.TagIdList,
 		Status:       int32(req.Status),
 	}
 

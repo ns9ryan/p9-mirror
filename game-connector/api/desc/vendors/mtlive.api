@@ -1,0 +1,34 @@
+syntax = "v1"
+
+// MT Live (MT 真人) wallet callbacks, mounted at the root: POST /Balance, /Bet, /CancelBet, /BetResult, /ReBetResult and /Gift.
+// MT posts a form whose "msg" is the base64 DES-CBC (key and iv from the vendor config) encrypted JSON of the call, and expects
+// the answer as the DES-CBC encrypted JSON {code, message, timestamp, data}, sent as text/plain; a message that does not decrypt
+// is answered with code 20002. Codes: 00000 success, 20001 invalid parameter, 20002 decrypt error, 20004 execution failed,
+// 20101 player not found, 20102 insufficient balance, 20201 bet not found, 20202 duplicate bet, 20203 bet already settled,
+// 20204 bet already cancelled, 20501 duplicate gift.
+// Bet takes the stake (an order under bet_sn); BetResult settles it with win_money; ReBetResult re-settles (the earlier win is
+// rolled back first); CancelBet reverses it; Gift deducts a tip. Each bet is also recorded as a leg of its round (game_name),
+// from which the round's valid bet is worked out later.
+@server (
+	group:   mtlive
+	timeout: 30s
+)
+service gateway {
+	@handler Balance
+	post /Balance
+
+	@handler Bet
+	post /Bet
+
+	@handler CancelBet
+	post /CancelBet
+
+	@handler BetResult
+	post /BetResult
+
+	@handler ReBetResult
+	post /ReBetResult
+
+	@handler Gift
+	post /Gift
+}

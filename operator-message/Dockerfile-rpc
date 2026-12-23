@@ -1,0 +1,23 @@
+FROM gcr.io/distroless/static-debian13:nonroot
+
+ARG AUTHOR="p9.work@gmail.com"
+LABEL org.opencontainers.image.authors=${AUTHOR}
+
+# 用构建指令建立原有配置挂载目录，不把本地YAML复制进镜像。
+WORKDIR /app/etc
+WORKDIR /app
+
+# 非root运行，临时文件使用/tmp。
+ENV TZ=Asia/Shanghai \
+    HOME=/tmp \
+    TMPDIR=/tmp
+
+# 只复制已编译RPC；运行时将部署配置挂载到/app/etc/operator_message.yaml。
+# 复制时固定只读执行权限，沿用log-center已有的COPY --chmod写法。
+COPY --chmod=0555 ./operator_message_rpc ./operator_message_rpc
+
+# 通知保存和收件RPC的默认端口，实际映射由部署配置决定。
+EXPOSE 39004
+
+ENTRYPOINT ["./operator_message_rpc"]
+CMD ["-f", "etc/operator_message.yaml"]

@@ -76,7 +76,7 @@ func NewCreateLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreateLogi
 // Create 创建会员
 func (l *CreateLogic) Create(in *memberpb.CreateMemberRequest) (resp *memberpb.CreateMemberResponse, err error) {
 	// 校验分站运营身份和当前厅
-	if _, ok := ctxdata.OperatorClaimsFromCtx(l.ctx); !ok {
+	if _, ok := ctxdata.OperatorOrAgentClaimsFromCtx(l.ctx); !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}
 

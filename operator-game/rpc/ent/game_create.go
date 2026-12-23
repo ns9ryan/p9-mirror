@@ -8,10 +8,11 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"oa.98ent.com/p9/operator-game/rpc/ent/game"
-	"oa.98ent.com/p9/operator-game/rpc/ent/schema"
+	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
 )
 
 // GameCreate is the builder for creating a Game entity.
@@ -19,31 +20,74 @@ type GameCreate struct {
 	config
 	mutation *GameMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
-// SetOpCode sets the "op_code" field.
-func (_c *GameCreate) SetOpCode(v string) *GameCreate {
-	_c.mutation.SetOpCode(v)
+// SetOperatorCode sets the "operator_code" field.
+func (_c *GameCreate) SetOperatorCode(v string) *GameCreate {
+	_c.mutation.SetOperatorCode(v)
+	return _c
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_c *GameCreate) SetCreatedAt(v time.Time) *GameCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *GameCreate) SetNillableCreatedAt(v *time.Time) *GameCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *GameCreate) SetUpdatedAt(v time.Time) *GameCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *GameCreate) SetNillableUpdatedAt(v *time.Time) *GameCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetUserCode sets the "user_code" field.
+func (_c *GameCreate) SetUserCode(v string) *GameCreate {
+	_c.mutation.SetUserCode(v)
+	return _c
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_c *GameCreate) SetNillableUserCode(v *string) *GameCreate {
+	if v != nil {
+		_c.SetUserCode(*v)
+	}
+	return _c
+}
+
+// SetUserName sets the "user_name" field.
+func (_c *GameCreate) SetUserName(v string) *GameCreate {
+	_c.mutation.SetUserName(v)
+	return _c
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_c *GameCreate) SetNillableUserName(v *string) *GameCreate {
+	if v != nil {
+		_c.SetUserName(*v)
+	}
 	return _c
 }
 
 // SetGameCode sets the "game_code" field.
 func (_c *GameCreate) SetGameCode(v string) *GameCreate {
 	_c.mutation.SetGameCode(v)
-	return _c
-}
-
-// SetSourceID sets the "source_id" field.
-func (_c *GameCreate) SetSourceID(v int64) *GameCreate {
-	_c.mutation.SetSourceID(v)
-	return _c
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_c *GameCreate) SetNillableSourceID(v *int64) *GameCreate {
-	if v != nil {
-		_c.SetSourceID(*v)
-	}
 	return _c
 }
 
@@ -90,8 +134,14 @@ func (_c *GameCreate) SetNillableChannelCode(v *string) *GameCreate {
 }
 
 // SetCurrencyList sets the "currency_list" field.
-func (_c *GameCreate) SetCurrencyList(v []schema.CurrencyInfo) *GameCreate {
+func (_c *GameCreate) SetCurrencyList(v []string) *GameCreate {
 	_c.mutation.SetCurrencyList(v)
+	return _c
+}
+
+// SetTagList sets the "tag_list" field.
+func (_c *GameCreate) SetTagList(v []*operator_game.GameTag) *GameCreate {
+	_c.mutation.SetTagList(v)
 	return _c
 }
 
@@ -161,30 +211,10 @@ func (_c *GameCreate) SetStatus(v int64) *GameCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *GameCreate) SetCreatedAt(v time.Time) *GameCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *GameCreate) SetNillableCreatedAt(v *time.Time) *GameCreate {
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_c *GameCreate) SetNillableStatus(v *int64) *GameCreate {
 	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_c *GameCreate) SetUpdatedAt(v time.Time) *GameCreate {
-	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *GameCreate) SetNillableUpdatedAt(v *time.Time) *GameCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
+		_c.SetStatus(*v)
 	}
 	return _c
 }
@@ -202,7 +232,9 @@ func (_c *GameCreate) Mutation() *GameMutation {
 
 // Save creates the Game in the database.
 func (_c *GameCreate) Save(ctx context.Context) (*Game, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -229,24 +261,109 @@ func (_c *GameCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *GameCreate) defaults() {
+func (_c *GameCreate) defaults() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if game.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized game.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
 		v := game.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if game.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized game.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
 		v := game.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		v := game.DefaultUserCode
+		_c.mutation.SetUserCode(v)
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		v := game.DefaultUserName
+		_c.mutation.SetUserName(v)
+	}
+	if _, ok := _c.mutation.TagList(); !ok {
+		v := game.DefaultTagList
+		_c.mutation.SetTagList(v)
+	}
+	if _, ok := _c.mutation.Status(); !ok {
+		v := game.DefaultStatus
+		_c.mutation.SetStatus(v)
+	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *GameCreate) check() error {
-	if _, ok := _c.mutation.OpCode(); !ok {
-		return &ValidationError{Name: "op_code", err: errors.New(`ent: missing required field "Game.op_code"`)}
+	if _, ok := _c.mutation.OperatorCode(); !ok {
+		return &ValidationError{Name: "operator_code", err: errors.New(`ent: missing required field "Game.operator_code"`)}
+	}
+	if v, ok := _c.mutation.OperatorCode(); ok {
+		if err := game.OperatorCodeValidator(v); err != nil {
+			return &ValidationError{Name: "operator_code", err: fmt.Errorf(`ent: validator failed for field "Game.operator_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Game.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Game.updated_at"`)}
+	}
+	if _, ok := _c.mutation.UserCode(); !ok {
+		return &ValidationError{Name: "user_code", err: errors.New(`ent: missing required field "Game.user_code"`)}
+	}
+	if v, ok := _c.mutation.UserCode(); ok {
+		if err := game.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "Game.user_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.UserName(); !ok {
+		return &ValidationError{Name: "user_name", err: errors.New(`ent: missing required field "Game.user_name"`)}
+	}
+	if v, ok := _c.mutation.UserName(); ok {
+		if err := game.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "Game.user_name": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.GameCode(); !ok {
 		return &ValidationError{Name: "game_code", err: errors.New(`ent: missing required field "Game.game_code"`)}
+	}
+	if v, ok := _c.mutation.GameCode(); ok {
+		if err := game.GameCodeValidator(v); err != nil {
+			return &ValidationError{Name: "game_code", err: fmt.Errorf(`ent: validator failed for field "Game.game_code": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.CategoryCode(); ok {
+		if err := game.CategoryCodeValidator(v); err != nil {
+			return &ValidationError{Name: "category_code", err: fmt.Errorf(`ent: validator failed for field "Game.category_code": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ProviderCode(); ok {
+		if err := game.ProviderCodeValidator(v); err != nil {
+			return &ValidationError{Name: "provider_code", err: fmt.Errorf(`ent: validator failed for field "Game.provider_code": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ChannelCode(); ok {
+		if err := game.ChannelCodeValidator(v); err != nil {
+			return &ValidationError{Name: "channel_code", err: fmt.Errorf(`ent: validator failed for field "Game.channel_code": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ProviderKey(); ok {
+		if err := game.ProviderKeyValidator(v); err != nil {
+			return &ValidationError{Name: "provider_key", err: fmt.Errorf(`ent: validator failed for field "Game.provider_key": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.Name(); ok {
+		if err := game.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Game.name": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ImageURL(); ok {
+		if err := game.ImageURLValidator(v); err != nil {
+			return &ValidationError{Name: "image_url", err: fmt.Errorf(`ent: validator failed for field "Game.image_url": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.SortNo(); !ok {
 		return &ValidationError{Name: "sort_no", err: errors.New(`ent: missing required field "Game.sort_no"`)}
@@ -260,11 +377,10 @@ func (_c *GameCreate) check() error {
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Game.status"`)}
 	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Game.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Game.updated_at"`)}
+	if v, ok := _c.mutation.Status(); ok {
+		if err := game.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Game.status": %w`, err)}
+		}
 	}
 	return nil
 }
@@ -294,21 +410,34 @@ func (_c *GameCreate) createSpec() (*Game, *sqlgraph.CreateSpec) {
 		_node = &Game{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(game.Table, sqlgraph.NewFieldSpec(game.FieldID, field.TypeInt64))
 	)
+	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.OpCode(); ok {
-		_spec.SetField(game.FieldOpCode, field.TypeString, value)
-		_node.OpCode = value
+	if value, ok := _c.mutation.OperatorCode(); ok {
+		_spec.SetField(game.FieldOperatorCode, field.TypeString, value)
+		_node.OperatorCode = value
+	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(game.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(game.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.UserCode(); ok {
+		_spec.SetField(game.FieldUserCode, field.TypeString, value)
+		_node.UserCode = value
+	}
+	if value, ok := _c.mutation.UserName(); ok {
+		_spec.SetField(game.FieldUserName, field.TypeString, value)
+		_node.UserName = value
 	}
 	if value, ok := _c.mutation.GameCode(); ok {
 		_spec.SetField(game.FieldGameCode, field.TypeString, value)
 		_node.GameCode = value
-	}
-	if value, ok := _c.mutation.SourceID(); ok {
-		_spec.SetField(game.FieldSourceID, field.TypeInt64, value)
-		_node.SourceID = value
 	}
 	if value, ok := _c.mutation.CategoryCode(); ok {
 		_spec.SetField(game.FieldCategoryCode, field.TypeString, value)
@@ -325,6 +454,10 @@ func (_c *GameCreate) createSpec() (*Game, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CurrencyList(); ok {
 		_spec.SetField(game.FieldCurrencyList, field.TypeJSON, value)
 		_node.CurrencyList = value
+	}
+	if value, ok := _c.mutation.TagList(); ok {
+		_spec.SetField(game.FieldTagList, field.TypeJSON, value)
+		_node.TagList = value
 	}
 	if value, ok := _c.mutation.ProviderKey(); ok {
 		_spec.SetField(game.FieldProviderKey, field.TypeString, value)
@@ -354,15 +487,689 @@ func (_c *GameCreate) createSpec() (*Game, *sqlgraph.CreateSpec) {
 		_spec.SetField(game.FieldStatus, field.TypeInt64, value)
 		_node.Status = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(game.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
-	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(game.FieldUpdatedAt, field.TypeTime, value)
-		_node.UpdatedAt = value
-	}
 	return _node, _spec
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Game.Create().
+//		SetOperatorCode(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.GameUpsert) {
+//			SetOperatorCode(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *GameCreate) OnConflict(opts ...sql.ConflictOption) *GameUpsertOne {
+	_c.conflict = opts
+	return &GameUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Game.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *GameCreate) OnConflictColumns(columns ...string) *GameUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &GameUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// GameUpsertOne is the builder for "upsert"-ing
+	//  one Game node.
+	GameUpsertOne struct {
+		create *GameCreate
+	}
+
+	// GameUpsert is the "OnConflict" setter.
+	GameUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *GameUpsert) SetUpdatedAt(v time.Time) *GameUpsert {
+	u.Set(game.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *GameUpsert) UpdateUpdatedAt() *GameUpsert {
+	u.SetExcluded(game.FieldUpdatedAt)
+	return u
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *GameUpsert) SetUserCode(v string) *GameUpsert {
+	u.Set(game.FieldUserCode, v)
+	return u
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *GameUpsert) UpdateUserCode() *GameUpsert {
+	u.SetExcluded(game.FieldUserCode)
+	return u
+}
+
+// SetUserName sets the "user_name" field.
+func (u *GameUpsert) SetUserName(v string) *GameUpsert {
+	u.Set(game.FieldUserName, v)
+	return u
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *GameUpsert) UpdateUserName() *GameUpsert {
+	u.SetExcluded(game.FieldUserName)
+	return u
+}
+
+// SetGameCode sets the "game_code" field.
+func (u *GameUpsert) SetGameCode(v string) *GameUpsert {
+	u.Set(game.FieldGameCode, v)
+	return u
+}
+
+// UpdateGameCode sets the "game_code" field to the value that was provided on create.
+func (u *GameUpsert) UpdateGameCode() *GameUpsert {
+	u.SetExcluded(game.FieldGameCode)
+	return u
+}
+
+// SetCategoryCode sets the "category_code" field.
+func (u *GameUpsert) SetCategoryCode(v string) *GameUpsert {
+	u.Set(game.FieldCategoryCode, v)
+	return u
+}
+
+// UpdateCategoryCode sets the "category_code" field to the value that was provided on create.
+func (u *GameUpsert) UpdateCategoryCode() *GameUpsert {
+	u.SetExcluded(game.FieldCategoryCode)
+	return u
+}
+
+// ClearCategoryCode clears the value of the "category_code" field.
+func (u *GameUpsert) ClearCategoryCode() *GameUpsert {
+	u.SetNull(game.FieldCategoryCode)
+	return u
+}
+
+// SetProviderCode sets the "provider_code" field.
+func (u *GameUpsert) SetProviderCode(v string) *GameUpsert {
+	u.Set(game.FieldProviderCode, v)
+	return u
+}
+
+// UpdateProviderCode sets the "provider_code" field to the value that was provided on create.
+func (u *GameUpsert) UpdateProviderCode() *GameUpsert {
+	u.SetExcluded(game.FieldProviderCode)
+	return u
+}
+
+// ClearProviderCode clears the value of the "provider_code" field.
+func (u *GameUpsert) ClearProviderCode() *GameUpsert {
+	u.SetNull(game.FieldProviderCode)
+	return u
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (u *GameUpsert) SetChannelCode(v string) *GameUpsert {
+	u.Set(game.FieldChannelCode, v)
+	return u
+}
+
+// UpdateChannelCode sets the "channel_code" field to the value that was provided on create.
+func (u *GameUpsert) UpdateChannelCode() *GameUpsert {
+	u.SetExcluded(game.FieldChannelCode)
+	return u
+}
+
+// ClearChannelCode clears the value of the "channel_code" field.
+func (u *GameUpsert) ClearChannelCode() *GameUpsert {
+	u.SetNull(game.FieldChannelCode)
+	return u
+}
+
+// SetCurrencyList sets the "currency_list" field.
+func (u *GameUpsert) SetCurrencyList(v []string) *GameUpsert {
+	u.Set(game.FieldCurrencyList, v)
+	return u
+}
+
+// UpdateCurrencyList sets the "currency_list" field to the value that was provided on create.
+func (u *GameUpsert) UpdateCurrencyList() *GameUpsert {
+	u.SetExcluded(game.FieldCurrencyList)
+	return u
+}
+
+// ClearCurrencyList clears the value of the "currency_list" field.
+func (u *GameUpsert) ClearCurrencyList() *GameUpsert {
+	u.SetNull(game.FieldCurrencyList)
+	return u
+}
+
+// SetTagList sets the "tag_list" field.
+func (u *GameUpsert) SetTagList(v []*operator_game.GameTag) *GameUpsert {
+	u.Set(game.FieldTagList, v)
+	return u
+}
+
+// UpdateTagList sets the "tag_list" field to the value that was provided on create.
+func (u *GameUpsert) UpdateTagList() *GameUpsert {
+	u.SetExcluded(game.FieldTagList)
+	return u
+}
+
+// ClearTagList clears the value of the "tag_list" field.
+func (u *GameUpsert) ClearTagList() *GameUpsert {
+	u.SetNull(game.FieldTagList)
+	return u
+}
+
+// SetProviderKey sets the "provider_key" field.
+func (u *GameUpsert) SetProviderKey(v string) *GameUpsert {
+	u.Set(game.FieldProviderKey, v)
+	return u
+}
+
+// UpdateProviderKey sets the "provider_key" field to the value that was provided on create.
+func (u *GameUpsert) UpdateProviderKey() *GameUpsert {
+	u.SetExcluded(game.FieldProviderKey)
+	return u
+}
+
+// ClearProviderKey clears the value of the "provider_key" field.
+func (u *GameUpsert) ClearProviderKey() *GameUpsert {
+	u.SetNull(game.FieldProviderKey)
+	return u
+}
+
+// SetName sets the "name" field.
+func (u *GameUpsert) SetName(v string) *GameUpsert {
+	u.Set(game.FieldName, v)
+	return u
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *GameUpsert) UpdateName() *GameUpsert {
+	u.SetExcluded(game.FieldName)
+	return u
+}
+
+// ClearName clears the value of the "name" field.
+func (u *GameUpsert) ClearName() *GameUpsert {
+	u.SetNull(game.FieldName)
+	return u
+}
+
+// SetImageURL sets the "image_url" field.
+func (u *GameUpsert) SetImageURL(v string) *GameUpsert {
+	u.Set(game.FieldImageURL, v)
+	return u
+}
+
+// UpdateImageURL sets the "image_url" field to the value that was provided on create.
+func (u *GameUpsert) UpdateImageURL() *GameUpsert {
+	u.SetExcluded(game.FieldImageURL)
+	return u
+}
+
+// ClearImageURL clears the value of the "image_url" field.
+func (u *GameUpsert) ClearImageURL() *GameUpsert {
+	u.SetNull(game.FieldImageURL)
+	return u
+}
+
+// SetSortNo sets the "sort_no" field.
+func (u *GameUpsert) SetSortNo(v int64) *GameUpsert {
+	u.Set(game.FieldSortNo, v)
+	return u
+}
+
+// UpdateSortNo sets the "sort_no" field to the value that was provided on create.
+func (u *GameUpsert) UpdateSortNo() *GameUpsert {
+	u.SetExcluded(game.FieldSortNo)
+	return u
+}
+
+// AddSortNo adds v to the "sort_no" field.
+func (u *GameUpsert) AddSortNo(v int64) *GameUpsert {
+	u.Add(game.FieldSortNo, v)
+	return u
+}
+
+// SetSupportsEmbed sets the "supports_embed" field.
+func (u *GameUpsert) SetSupportsEmbed(v bool) *GameUpsert {
+	u.Set(game.FieldSupportsEmbed, v)
+	return u
+}
+
+// UpdateSupportsEmbed sets the "supports_embed" field to the value that was provided on create.
+func (u *GameUpsert) UpdateSupportsEmbed() *GameUpsert {
+	u.SetExcluded(game.FieldSupportsEmbed)
+	return u
+}
+
+// SetSupportsRedirect sets the "supports_redirect" field.
+func (u *GameUpsert) SetSupportsRedirect(v bool) *GameUpsert {
+	u.Set(game.FieldSupportsRedirect, v)
+	return u
+}
+
+// UpdateSupportsRedirect sets the "supports_redirect" field to the value that was provided on create.
+func (u *GameUpsert) UpdateSupportsRedirect() *GameUpsert {
+	u.SetExcluded(game.FieldSupportsRedirect)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *GameUpsert) SetStatus(v int64) *GameUpsert {
+	u.Set(game.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *GameUpsert) UpdateStatus() *GameUpsert {
+	u.SetExcluded(game.FieldStatus)
+	return u
+}
+
+// AddStatus adds v to the "status" field.
+func (u *GameUpsert) AddStatus(v int64) *GameUpsert {
+	u.Add(game.FieldStatus, v)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
+// Using this option is equivalent to using:
+//
+//	client.Game.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(game.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *GameUpsertOne) UpdateNewValues() *GameUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.ID(); exists {
+			s.SetIgnore(game.FieldID)
+		}
+		if _, exists := u.create.mutation.OperatorCode(); exists {
+			s.SetIgnore(game.FieldOperatorCode)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(game.FieldCreatedAt)
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Game.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *GameUpsertOne) Ignore() *GameUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *GameUpsertOne) DoNothing() *GameUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the GameCreate.OnConflict
+// documentation for more info.
+func (u *GameUpsertOne) Update(set func(*GameUpsert)) *GameUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&GameUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *GameUpsertOne) SetUpdatedAt(v time.Time) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateUpdatedAt() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *GameUpsertOne) SetUserCode(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetUserCode(v)
+	})
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateUserCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateUserCode()
+	})
+}
+
+// SetUserName sets the "user_name" field.
+func (u *GameUpsertOne) SetUserName(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetUserName(v)
+	})
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateUserName() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateUserName()
+	})
+}
+
+// SetGameCode sets the "game_code" field.
+func (u *GameUpsertOne) SetGameCode(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetGameCode(v)
+	})
+}
+
+// UpdateGameCode sets the "game_code" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateGameCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateGameCode()
+	})
+}
+
+// SetCategoryCode sets the "category_code" field.
+func (u *GameUpsertOne) SetCategoryCode(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetCategoryCode(v)
+	})
+}
+
+// UpdateCategoryCode sets the "category_code" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateCategoryCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateCategoryCode()
+	})
+}
+
+// ClearCategoryCode clears the value of the "category_code" field.
+func (u *GameUpsertOne) ClearCategoryCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearCategoryCode()
+	})
+}
+
+// SetProviderCode sets the "provider_code" field.
+func (u *GameUpsertOne) SetProviderCode(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetProviderCode(v)
+	})
+}
+
+// UpdateProviderCode sets the "provider_code" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateProviderCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateProviderCode()
+	})
+}
+
+// ClearProviderCode clears the value of the "provider_code" field.
+func (u *GameUpsertOne) ClearProviderCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearProviderCode()
+	})
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (u *GameUpsertOne) SetChannelCode(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetChannelCode(v)
+	})
+}
+
+// UpdateChannelCode sets the "channel_code" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateChannelCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateChannelCode()
+	})
+}
+
+// ClearChannelCode clears the value of the "channel_code" field.
+func (u *GameUpsertOne) ClearChannelCode() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearChannelCode()
+	})
+}
+
+// SetCurrencyList sets the "currency_list" field.
+func (u *GameUpsertOne) SetCurrencyList(v []string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetCurrencyList(v)
+	})
+}
+
+// UpdateCurrencyList sets the "currency_list" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateCurrencyList() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateCurrencyList()
+	})
+}
+
+// ClearCurrencyList clears the value of the "currency_list" field.
+func (u *GameUpsertOne) ClearCurrencyList() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearCurrencyList()
+	})
+}
+
+// SetTagList sets the "tag_list" field.
+func (u *GameUpsertOne) SetTagList(v []*operator_game.GameTag) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetTagList(v)
+	})
+}
+
+// UpdateTagList sets the "tag_list" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateTagList() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateTagList()
+	})
+}
+
+// ClearTagList clears the value of the "tag_list" field.
+func (u *GameUpsertOne) ClearTagList() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearTagList()
+	})
+}
+
+// SetProviderKey sets the "provider_key" field.
+func (u *GameUpsertOne) SetProviderKey(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetProviderKey(v)
+	})
+}
+
+// UpdateProviderKey sets the "provider_key" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateProviderKey() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateProviderKey()
+	})
+}
+
+// ClearProviderKey clears the value of the "provider_key" field.
+func (u *GameUpsertOne) ClearProviderKey() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearProviderKey()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *GameUpsertOne) SetName(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateName() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateName()
+	})
+}
+
+// ClearName clears the value of the "name" field.
+func (u *GameUpsertOne) ClearName() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearName()
+	})
+}
+
+// SetImageURL sets the "image_url" field.
+func (u *GameUpsertOne) SetImageURL(v string) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetImageURL(v)
+	})
+}
+
+// UpdateImageURL sets the "image_url" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateImageURL() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateImageURL()
+	})
+}
+
+// ClearImageURL clears the value of the "image_url" field.
+func (u *GameUpsertOne) ClearImageURL() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearImageURL()
+	})
+}
+
+// SetSortNo sets the "sort_no" field.
+func (u *GameUpsertOne) SetSortNo(v int64) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetSortNo(v)
+	})
+}
+
+// AddSortNo adds v to the "sort_no" field.
+func (u *GameUpsertOne) AddSortNo(v int64) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.AddSortNo(v)
+	})
+}
+
+// UpdateSortNo sets the "sort_no" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateSortNo() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateSortNo()
+	})
+}
+
+// SetSupportsEmbed sets the "supports_embed" field.
+func (u *GameUpsertOne) SetSupportsEmbed(v bool) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetSupportsEmbed(v)
+	})
+}
+
+// UpdateSupportsEmbed sets the "supports_embed" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateSupportsEmbed() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateSupportsEmbed()
+	})
+}
+
+// SetSupportsRedirect sets the "supports_redirect" field.
+func (u *GameUpsertOne) SetSupportsRedirect(v bool) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetSupportsRedirect(v)
+	})
+}
+
+// UpdateSupportsRedirect sets the "supports_redirect" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateSupportsRedirect() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateSupportsRedirect()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *GameUpsertOne) SetStatus(v int64) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// AddStatus adds v to the "status" field.
+func (u *GameUpsertOne) AddStatus(v int64) *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.AddStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *GameUpsertOne) UpdateStatus() *GameUpsertOne {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// Exec executes the query.
+func (u *GameUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for GameCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *GameUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *GameUpsertOne) ID(ctx context.Context) (id int64, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *GameUpsertOne) IDX(ctx context.Context) int64 {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
 }
 
 // GameCreateBulk is the builder for creating many Game entities in bulk.
@@ -370,6 +1177,7 @@ type GameCreateBulk struct {
 	config
 	err      error
 	builders []*GameCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Game entities in the database.
@@ -399,6 +1207,7 @@ func (_c *GameCreateBulk) Save(ctx context.Context) ([]*Game, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -449,6 +1258,420 @@ func (_c *GameCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *GameCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Game.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.GameUpsert) {
+//			SetOperatorCode(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *GameCreateBulk) OnConflict(opts ...sql.ConflictOption) *GameUpsertBulk {
+	_c.conflict = opts
+	return &GameUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Game.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *GameCreateBulk) OnConflictColumns(columns ...string) *GameUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &GameUpsertBulk{
+		create: _c,
+	}
+}
+
+// GameUpsertBulk is the builder for "upsert"-ing
+// a bulk of Game nodes.
+type GameUpsertBulk struct {
+	create *GameCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Game.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//			sql.ResolveWith(func(u *sql.UpdateSet) {
+//				u.SetIgnore(game.FieldID)
+//			}),
+//		).
+//		Exec(ctx)
+func (u *GameUpsertBulk) UpdateNewValues() *GameUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.ID(); exists {
+				s.SetIgnore(game.FieldID)
+			}
+			if _, exists := b.mutation.OperatorCode(); exists {
+				s.SetIgnore(game.FieldOperatorCode)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(game.FieldCreatedAt)
+			}
+		}
+	}))
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Game.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *GameUpsertBulk) Ignore() *GameUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *GameUpsertBulk) DoNothing() *GameUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the GameCreateBulk.OnConflict
+// documentation for more info.
+func (u *GameUpsertBulk) Update(set func(*GameUpsert)) *GameUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&GameUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *GameUpsertBulk) SetUpdatedAt(v time.Time) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateUpdatedAt() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetUserCode sets the "user_code" field.
+func (u *GameUpsertBulk) SetUserCode(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetUserCode(v)
+	})
+}
+
+// UpdateUserCode sets the "user_code" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateUserCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateUserCode()
+	})
+}
+
+// SetUserName sets the "user_name" field.
+func (u *GameUpsertBulk) SetUserName(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetUserName(v)
+	})
+}
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateUserName() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateUserName()
+	})
+}
+
+// SetGameCode sets the "game_code" field.
+func (u *GameUpsertBulk) SetGameCode(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetGameCode(v)
+	})
+}
+
+// UpdateGameCode sets the "game_code" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateGameCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateGameCode()
+	})
+}
+
+// SetCategoryCode sets the "category_code" field.
+func (u *GameUpsertBulk) SetCategoryCode(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetCategoryCode(v)
+	})
+}
+
+// UpdateCategoryCode sets the "category_code" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateCategoryCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateCategoryCode()
+	})
+}
+
+// ClearCategoryCode clears the value of the "category_code" field.
+func (u *GameUpsertBulk) ClearCategoryCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearCategoryCode()
+	})
+}
+
+// SetProviderCode sets the "provider_code" field.
+func (u *GameUpsertBulk) SetProviderCode(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetProviderCode(v)
+	})
+}
+
+// UpdateProviderCode sets the "provider_code" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateProviderCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateProviderCode()
+	})
+}
+
+// ClearProviderCode clears the value of the "provider_code" field.
+func (u *GameUpsertBulk) ClearProviderCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearProviderCode()
+	})
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (u *GameUpsertBulk) SetChannelCode(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetChannelCode(v)
+	})
+}
+
+// UpdateChannelCode sets the "channel_code" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateChannelCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateChannelCode()
+	})
+}
+
+// ClearChannelCode clears the value of the "channel_code" field.
+func (u *GameUpsertBulk) ClearChannelCode() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearChannelCode()
+	})
+}
+
+// SetCurrencyList sets the "currency_list" field.
+func (u *GameUpsertBulk) SetCurrencyList(v []string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetCurrencyList(v)
+	})
+}
+
+// UpdateCurrencyList sets the "currency_list" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateCurrencyList() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateCurrencyList()
+	})
+}
+
+// ClearCurrencyList clears the value of the "currency_list" field.
+func (u *GameUpsertBulk) ClearCurrencyList() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearCurrencyList()
+	})
+}
+
+// SetTagList sets the "tag_list" field.
+func (u *GameUpsertBulk) SetTagList(v []*operator_game.GameTag) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetTagList(v)
+	})
+}
+
+// UpdateTagList sets the "tag_list" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateTagList() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateTagList()
+	})
+}
+
+// ClearTagList clears the value of the "tag_list" field.
+func (u *GameUpsertBulk) ClearTagList() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearTagList()
+	})
+}
+
+// SetProviderKey sets the "provider_key" field.
+func (u *GameUpsertBulk) SetProviderKey(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetProviderKey(v)
+	})
+}
+
+// UpdateProviderKey sets the "provider_key" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateProviderKey() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateProviderKey()
+	})
+}
+
+// ClearProviderKey clears the value of the "provider_key" field.
+func (u *GameUpsertBulk) ClearProviderKey() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearProviderKey()
+	})
+}
+
+// SetName sets the "name" field.
+func (u *GameUpsertBulk) SetName(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetName(v)
+	})
+}
+
+// UpdateName sets the "name" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateName() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateName()
+	})
+}
+
+// ClearName clears the value of the "name" field.
+func (u *GameUpsertBulk) ClearName() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearName()
+	})
+}
+
+// SetImageURL sets the "image_url" field.
+func (u *GameUpsertBulk) SetImageURL(v string) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetImageURL(v)
+	})
+}
+
+// UpdateImageURL sets the "image_url" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateImageURL() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateImageURL()
+	})
+}
+
+// ClearImageURL clears the value of the "image_url" field.
+func (u *GameUpsertBulk) ClearImageURL() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.ClearImageURL()
+	})
+}
+
+// SetSortNo sets the "sort_no" field.
+func (u *GameUpsertBulk) SetSortNo(v int64) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetSortNo(v)
+	})
+}
+
+// AddSortNo adds v to the "sort_no" field.
+func (u *GameUpsertBulk) AddSortNo(v int64) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.AddSortNo(v)
+	})
+}
+
+// UpdateSortNo sets the "sort_no" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateSortNo() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateSortNo()
+	})
+}
+
+// SetSupportsEmbed sets the "supports_embed" field.
+func (u *GameUpsertBulk) SetSupportsEmbed(v bool) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetSupportsEmbed(v)
+	})
+}
+
+// UpdateSupportsEmbed sets the "supports_embed" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateSupportsEmbed() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateSupportsEmbed()
+	})
+}
+
+// SetSupportsRedirect sets the "supports_redirect" field.
+func (u *GameUpsertBulk) SetSupportsRedirect(v bool) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetSupportsRedirect(v)
+	})
+}
+
+// UpdateSupportsRedirect sets the "supports_redirect" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateSupportsRedirect() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateSupportsRedirect()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *GameUpsertBulk) SetStatus(v int64) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// AddStatus adds v to the "status" field.
+func (u *GameUpsertBulk) AddStatus(v int64) *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.AddStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *GameUpsertBulk) UpdateStatus() *GameUpsertBulk {
+	return u.Update(func(s *GameUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// Exec executes the query.
+func (u *GameUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the GameCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for GameCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *GameUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

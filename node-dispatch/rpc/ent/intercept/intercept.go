@@ -10,6 +10,7 @@ import (
 	"oa.98ent.com/p9/node-dispatch/rpc/ent"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/dispatchtask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/node"
+	"oa.98ent.com/p9/node-dispatch/rpc/ent/noticetask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/operatornode"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/predicate"
 )
@@ -124,6 +125,33 @@ func (f TraverseNode) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.NodeQuery", q)
 }
 
+// The NoticeTaskFunc type is an adapter to allow the use of ordinary function as a Querier.
+type NoticeTaskFunc func(context.Context, *ent.NoticeTaskQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f NoticeTaskFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.NoticeTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.NoticeTaskQuery", q)
+}
+
+// The TraverseNoticeTask type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseNoticeTask func(context.Context, *ent.NoticeTaskQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseNoticeTask) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseNoticeTask) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.NoticeTaskQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.NoticeTaskQuery", q)
+}
+
 // The OperatorNodeFunc type is an adapter to allow the use of ordinary function as a Querier.
 type OperatorNodeFunc func(context.Context, *ent.OperatorNodeQuery) (ent.Value, error)
 
@@ -158,6 +186,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.DispatchTaskQuery, predicate.DispatchTask, dispatchtask.OrderOption]{typ: ent.TypeDispatchTask, tq: q}, nil
 	case *ent.NodeQuery:
 		return &query[*ent.NodeQuery, predicate.Node, node.OrderOption]{typ: ent.TypeNode, tq: q}, nil
+	case *ent.NoticeTaskQuery:
+		return &query[*ent.NoticeTaskQuery, predicate.NoticeTask, noticetask.OrderOption]{typ: ent.TypeNoticeTask, tq: q}, nil
 	case *ent.OperatorNodeQuery:
 		return &query[*ent.OperatorNodeQuery, predicate.OperatorNode, operatornode.OrderOption]{typ: ent.TypeOperatorNode, tq: q}, nil
 	default:

@@ -15,28 +15,41 @@ service platform_game {
 
 	@handler GameChannelUpdate
 	post /update (GameChannelUpdateReq) returns (GameChannelUpdateResp)
+
+	@handler PinTopGameChannel
+	post /pin-top (PinTopGameChannelReq) returns (PinTopGameChannelResp)
 }
 
 // ========== Game Channel ==========
+type CategoryInfo {
+	Code string `json:"code" comment:"分类编码"`
+	Name string `json:"name" comment:"分类名称"`
+}
+
 type GameChannelResp {
 	ID                int64              `json:"id" comment:"渠道ID"`
-	SourceID          int64              `json:"source_id" comment:"上游渠道ID"`
 	ChannelCode       string             `json:"channel_code" comment:"渠道编码"`
-	SourceChannelCode string             `json:"source_channel_code" comment:"上游渠道编码"`
+	ProviderCount     int32              `json:"provider_count,omitempty" comment:"该渠道的供应商数量"`
+	GameCount         int32              `json:"game_count,omitempty" comment:"该渠道的游戏数量"`
+	CategoryList      []CategoryInfo     `json:"category_list,omitempty" comment:"该渠道的游戏分类列表"`
 	Name    		  string             `json:"name" comment:"上游渠道名称"`
-	SourceSortNo      int32              `json:"source_sort_no" comment:"上游排序号"`
 	SortNo            int32              `json:"sort_no" comment:"排序号"`
-	SourceStatus      int16              `json:"source_status" comment:"上游状态：1启用/2禁用"`
+    LoadType          int32              `json:"load_type,optional" comment:"支持跳转方式，1.内嵌；2.跳转"`
 	Status            int16              `json:"status" comment:"状态：1启用/2禁用"`
 	IsDeleted         int16              `json:"is_deleted" comment:"软删除：0正常/1已删除"`
 	CreatedAt         int64              `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt         int64              `json:"updated_at" comment:"更新时间戳"`
+	UserCode          string             `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName          string             `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameChannelListReq {
 	Page        int64  `form:"page,optional" comment:"页码（默认1）"`
 	PageSize    int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
 	ChannelCode string `form:"channel_code,optional" comment:"渠道编码"`
+    CategoryCode string `form:"category_code,optional" comment:"分类编码"`
+    ProviderCode string `form:"provider_code,optional" comment:"厂商编码"`
+    LoadType    int32  `form:"load_type,optional" comment:"支持跳转方式，1.内嵌；2.跳转"`
 	Name        string `form:"name,optional" comment:"渠道名称（查询 source_name_i18n.default）"`
 	Status      int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
 	IsDeleted   int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
@@ -62,3 +75,10 @@ type GameChannelUpdateReq {
 }
 
 type GameChannelUpdateResp {}
+
+// ========== Game Channel PinTop ==========
+type PinTopGameChannelReq {
+	ChannelCode string `json:"channel_code" binding:"required" comment:"渠道编码"`
+}
+
+type PinTopGameChannelResp {}

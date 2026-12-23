@@ -1,0 +1,20 @@
+# Git
+.git
+.gitignore
+
+# Editor/IDE
+.idea
+.vscode
+
+# AI assistant files
+.claude
+
+# Go workspace
+go.work
+go.work.sum
+
+# Logs
+*.log
+
+# Documents
+*.md

@@ -67,6 +67,42 @@ var (
 		Columns:    NodeColumns,
 		PrimaryKey: []*schema.Column{NodeColumns[0]},
 	}
+	// NoticeTaskColumns holds the columns for the "notice_task" table.
+	NoticeTaskColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "task_no", Type: field.TypeString, Unique: true, Size: 64, Comment: "调度生成的通知任务编号"},
+		{Name: "delivery_no", Type: field.TypeString, Unique: true, Size: 64, Comment: "总站投递编号，重试使用同一编号去重"},
+		{Name: "message_id", Type: field.TypeInt64, Comment: "总站通知 ID，不是本地外键"},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "目标分站编码，按此定位通知专用连接"},
+		{Name: "payload", Type: field.TypeJSON, Comment: "首次提交的通知正文快照，重试不覆盖", SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "status", Type: field.TypeInt64, Comment: "0待下发，1等待分站回执，2待重试，3分站已保存，4不可重试失败，5过期", Default: 0},
+		{Name: "attempt_count", Type: field.TypeInt64, Comment: "实际写入尝试次数，离线等待不计数，临时失败持续重试直到确认结果", Default: 0},
+		{Name: "next_attempt_at", Type: field.TypeTime, Nullable: true, Comment: "首次或下次下发时间，停止下发时为NULL", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true, Comment: "通知有效期，NULL永久有效", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "last_sent_at", Type: field.TypeTime, Nullable: true, Comment: "最近开始写入WS的时间，不代表分站保存时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "last_error", Type: field.TypeString, Size: 1000, Comment: "最近下发错误，不保存密钥或原始连接错误", Default: ""},
+		{Name: "lease_token", Type: field.TypeString, Nullable: true, Size: 64, Comment: "本次领取标识，结果更新须匹配"},
+		{Name: "lease_until", Type: field.TypeTime, Nullable: true, Comment: "占用截止时间，进程退出后最多1分钟可重新领取", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "attempt_id", Type: field.TypeString, Nullable: true, Size: 64, Comment: "最近一次下发编号，拒绝其他尝试的回执，旧任务为空"},
+		{Name: "instance_id", Type: field.TypeString, Nullable: true, Size: 64, Comment: "最近一次下发的通知实例，回执须匹配，旧任务为空"},
+		{Name: "received_at", Type: field.TypeTime, Nullable: true, Comment: "分站返回的首次保存时间，未确认时为空", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+	}
+	// NoticeTaskTable holds the schema information for the "notice_task" table.
+	NoticeTaskTable = &schema.Table{
+		Name:       "notice_task",
+		Comment:    "通知专用分发任务，不关联Agent节点",
+		Columns:    NoticeTaskColumns,
+		PrimaryKey: []*schema.Column{NoticeTaskColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idx_notice_task_due",
+				Unique:  false,
+				Columns: []*schema.Column{NoticeTaskColumns[8], NoticeTaskColumns[10], NoticeTaskColumns[0]},
+			},
+		},
+	}
 	// OperatorNodeColumns holds the columns for the "operator_node" table.
 	OperatorNodeColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
@@ -101,6 +137,7 @@ var (
 	Tables = []*schema.Table{
 		DispatchTaskTable,
 		NodeTable,
+		NoticeTaskTable,
 		OperatorNodeTable,
 	}
 )
@@ -112,6 +149,12 @@ func init() {
 	}
 	NodeTable.Annotation = &entsql.Annotation{
 		Table: "node",
+	}
+	NoticeTaskTable.Annotation = &entsql.Annotation{
+		Table: "notice_task",
+	}
+	NoticeTaskTable.Annotation.Checks = map[string]string{
+		"notice_task_status_check": "status IN (0,1,2,3,4,5)",
 	}
 	OperatorNodeTable.ForeignKeys[0].RefTable = NodeTable
 	OperatorNodeTable.Annotation = &entsql.Annotation{

@@ -21,24 +21,93 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// OperatorInfo 分站基本信息
+type OperatorInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                // 分站ID
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`                             // 分站编码
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                             // 分站名称
+	UpdatedAt     int64                  `protobuf:"varint,4,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"` // 更新时间戳
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OperatorInfo) Reset() {
+	*x = OperatorInfo{}
+	mi := &file_types_operator_game_allocation_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OperatorInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OperatorInfo) ProtoMessage() {}
+
+func (x *OperatorInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_types_operator_game_allocation_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OperatorInfo.ProtoReflect.Descriptor instead.
+func (*OperatorInfo) Descriptor() ([]byte, []int) {
+	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *OperatorInfo) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *OperatorInfo) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *OperatorInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *OperatorInfo) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return 0
+}
+
 // OperatorGameAllocationInfo 分站游戏信息
 type OperatorGameAllocationInfo struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
-	Id                int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	OpCode            string                 `protobuf:"bytes,2,opt,name=op_code,json=opCode,proto3" json:"op_code,omitempty"`
-	OpName            string                 `protobuf:"bytes,3,opt,name=op_name,json=opName,proto3" json:"op_name,omitempty"`
-	GameCount         int32                  `protobuf:"varint,4,opt,name=game_count,json=gameCount,proto3" json:"game_count,omitempty"`
-	GameCategoryCount int32                  `protobuf:"varint,5,opt,name=game_category_count,json=gameCategoryCount,proto3" json:"game_category_count,omitempty"`
-	GameProviderCount int32                  `protobuf:"varint,6,opt,name=game_provider_count,json=gameProviderCount,proto3" json:"game_provider_count,omitempty"`
-	GameChannelCount  int32                  `protobuf:"varint,7,opt,name=game_channel_count,json=gameChannelCount,proto3" json:"game_channel_count,omitempty"`
-	UpdatedAt         int64                  `protobuf:"varint,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Id                int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                          // 分站游戏配ID
+	OperatorCode      string                 `protobuf:"bytes,2,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"`                   // 分站代码
+	OpName            string                 `protobuf:"bytes,3,opt,name=op_name,json=opName,proto3" json:"op_name,omitempty"`                                     // 分站名称
+	GameCount         int32                  `protobuf:"varint,4,opt,name=game_count,json=gameCount,proto3" json:"game_count,omitempty"`                           // 游戏数量
+	GameCategoryCount int32                  `protobuf:"varint,5,opt,name=game_category_count,json=gameCategoryCount,proto3" json:"game_category_count,omitempty"` // 游戏分类数量
+	GameProviderCount int32                  `protobuf:"varint,6,opt,name=game_provider_count,json=gameProviderCount,proto3" json:"game_provider_count,omitempty"` // 游戏供应商数量
+	GameChannelCount  int32                  `protobuf:"varint,7,opt,name=game_channel_count,json=gameChannelCount,proto3" json:"game_channel_count,omitempty"`    // 游戏渠道数量
+	UpdatedAt         int64                  `protobuf:"varint,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`                           // 更新时间戳
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
 
 func (x *OperatorGameAllocationInfo) Reset() {
 	*x = OperatorGameAllocationInfo{}
-	mi := &file_types_operator_game_allocation_proto_msgTypes[0]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -50,7 +119,7 @@ func (x *OperatorGameAllocationInfo) String() string {
 func (*OperatorGameAllocationInfo) ProtoMessage() {}
 
 func (x *OperatorGameAllocationInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_types_operator_game_allocation_proto_msgTypes[0]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63,7 +132,7 @@ func (x *OperatorGameAllocationInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperatorGameAllocationInfo.ProtoReflect.Descriptor instead.
 func (*OperatorGameAllocationInfo) Descriptor() ([]byte, []int) {
-	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{0}
+	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *OperatorGameAllocationInfo) GetId() int64 {
@@ -73,9 +142,9 @@ func (x *OperatorGameAllocationInfo) GetId() int64 {
 	return 0
 }
 
-func (x *OperatorGameAllocationInfo) GetOpCode() string {
+func (x *OperatorGameAllocationInfo) GetOperatorCode() string {
 	if x != nil {
-		return x.OpCode
+		return x.OperatorCode
 	}
 	return ""
 }
@@ -125,17 +194,18 @@ func (x *OperatorGameAllocationInfo) GetUpdatedAt() int64 {
 // GetOperatorGameListRequest 获取分站游戏列表请求
 type GetOperatorGameAllocationListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	OpCode        string                 `protobuf:"bytes,3,opt,name=op_code,json=opCode,proto3" json:"op_code,omitempty"`
-	Status        int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`                                    // 页码
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`            // 每页大小
+	OperatorCode  string                 `protobuf:"bytes,3,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"` // 分站代码过滤
+	Status        int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`                                // 状态过滤
+	Operators     []*OperatorInfo        `protobuf:"bytes,5,rep,name=operators,proto3" json:"operators,omitempty"`                           // 分站列表（由 API 层传入）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetOperatorGameAllocationListRequest) Reset() {
 	*x = GetOperatorGameAllocationListRequest{}
-	mi := &file_types_operator_game_allocation_proto_msgTypes[1]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -147,7 +217,7 @@ func (x *GetOperatorGameAllocationListRequest) String() string {
 func (*GetOperatorGameAllocationListRequest) ProtoMessage() {}
 
 func (x *GetOperatorGameAllocationListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_operator_game_allocation_proto_msgTypes[1]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -160,7 +230,7 @@ func (x *GetOperatorGameAllocationListRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use GetOperatorGameAllocationListRequest.ProtoReflect.Descriptor instead.
 func (*GetOperatorGameAllocationListRequest) Descriptor() ([]byte, []int) {
-	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{1}
+	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetOperatorGameAllocationListRequest) GetPage() int32 {
@@ -177,9 +247,9 @@ func (x *GetOperatorGameAllocationListRequest) GetPageSize() int32 {
 	return 0
 }
 
-func (x *GetOperatorGameAllocationListRequest) GetOpCode() string {
+func (x *GetOperatorGameAllocationListRequest) GetOperatorCode() string {
 	if x != nil {
-		return x.OpCode
+		return x.OperatorCode
 	}
 	return ""
 }
@@ -191,22 +261,29 @@ func (x *GetOperatorGameAllocationListRequest) GetStatus() int32 {
 	return 0
 }
 
+func (x *GetOperatorGameAllocationListRequest) GetOperators() []*OperatorInfo {
+	if x != nil {
+		return x.Operators
+	}
+	return nil
+}
+
 // GetOperatorGameAllocationListResp 分站游戏列表响应
 type GetOperatorGameAllocationListResp struct {
 	state         protoimpl.MessageState        `protogen:"open.v1"`
-	Code          int32                         `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                        `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Items         []*OperatorGameAllocationInfo `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
-	Total         int64                         `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                         `protobuf:"varint,5,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                         `protobuf:"varint,6,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Code          int32                         `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`                         // 返回状态码
+	Message       string                        `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`                    // 返回信息
+	Items         []*OperatorGameAllocationInfo `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`                        // 分站游戏配置列表
+	Total         int64                         `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`                       // 总数
+	Page          int32                         `protobuf:"varint,5,opt,name=page,proto3" json:"page,omitempty"`                         // 当前页码
+	PageSize      int32                         `protobuf:"varint,6,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"` // 每页大小
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetOperatorGameAllocationListResp) Reset() {
 	*x = GetOperatorGameAllocationListResp{}
-	mi := &file_types_operator_game_allocation_proto_msgTypes[2]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -218,7 +295,7 @@ func (x *GetOperatorGameAllocationListResp) String() string {
 func (*GetOperatorGameAllocationListResp) ProtoMessage() {}
 
 func (x *GetOperatorGameAllocationListResp) ProtoReflect() protoreflect.Message {
-	mi := &file_types_operator_game_allocation_proto_msgTypes[2]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -231,7 +308,7 @@ func (x *GetOperatorGameAllocationListResp) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetOperatorGameAllocationListResp.ProtoReflect.Descriptor instead.
 func (*GetOperatorGameAllocationListResp) Descriptor() ([]byte, []int) {
-	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{2}
+	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetOperatorGameAllocationListResp) GetCode() int32 {
@@ -279,14 +356,14 @@ func (x *GetOperatorGameAllocationListResp) GetPageSize() int32 {
 // PublishOperatorGameAllocationRequest 发布游戏资源分配请求
 type PublishOperatorGameAllocationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OpCode        string                 `protobuf:"bytes,1,opt,name=op_code,json=opCode,proto3" json:"op_code,omitempty"` // 分站全局唯一业务编码
+	OperatorCode  string                 `protobuf:"bytes,1,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"` // 分站全局唯一业务编码
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PublishOperatorGameAllocationRequest) Reset() {
 	*x = PublishOperatorGameAllocationRequest{}
-	mi := &file_types_operator_game_allocation_proto_msgTypes[3]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -298,7 +375,7 @@ func (x *PublishOperatorGameAllocationRequest) String() string {
 func (*PublishOperatorGameAllocationRequest) ProtoMessage() {}
 
 func (x *PublishOperatorGameAllocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_operator_game_allocation_proto_msgTypes[3]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -311,12 +388,12 @@ func (x *PublishOperatorGameAllocationRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use PublishOperatorGameAllocationRequest.ProtoReflect.Descriptor instead.
 func (*PublishOperatorGameAllocationRequest) Descriptor() ([]byte, []int) {
-	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{3}
+	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *PublishOperatorGameAllocationRequest) GetOpCode() string {
+func (x *PublishOperatorGameAllocationRequest) GetOperatorCode() string {
 	if x != nil {
-		return x.OpCode
+		return x.OperatorCode
 	}
 	return ""
 }
@@ -330,7 +407,7 @@ type PublishOperatorGameAllocationResponse struct {
 
 func (x *PublishOperatorGameAllocationResponse) Reset() {
 	*x = PublishOperatorGameAllocationResponse{}
-	mi := &file_types_operator_game_allocation_proto_msgTypes[4]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -342,7 +419,7 @@ func (x *PublishOperatorGameAllocationResponse) String() string {
 func (*PublishOperatorGameAllocationResponse) ProtoMessage() {}
 
 func (x *PublishOperatorGameAllocationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_types_operator_game_allocation_proto_msgTypes[4]
+	mi := &file_types_operator_game_allocation_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -355,17 +432,23 @@ func (x *PublishOperatorGameAllocationResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use PublishOperatorGameAllocationResponse.ProtoReflect.Descriptor instead.
 func (*PublishOperatorGameAllocationResponse) Descriptor() ([]byte, []int) {
-	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{4}
+	return file_types_operator_game_allocation_proto_rawDescGZIP(), []int{5}
 }
 
 var File_types_operator_game_allocation_proto protoreflect.FileDescriptor
 
 const file_types_operator_game_allocation_proto_rawDesc = "" +
 	"\n" +
-	"$types/operator_game_allocation.proto\x12\rplatform_game\"\xaa\x02\n" +
+	"$types/operator_game_allocation.proto\x12\rplatform_game\"e\n" +
+	"\fOperatorInfo\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\x04 \x01(\x03R\tupdatedAt\"\xb6\x02\n" +
 	"\x1aOperatorGameAllocationInfo\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
-	"\aop_code\x18\x02 \x01(\tR\x06opCode\x12\x17\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12#\n" +
+	"\roperator_code\x18\x02 \x01(\tR\foperatorCode\x12\x17\n" +
 	"\aop_name\x18\x03 \x01(\tR\x06opName\x12\x1d\n" +
 	"\n" +
 	"game_count\x18\x04 \x01(\x05R\tgameCount\x12.\n" +
@@ -373,21 +456,22 @@ const file_types_operator_game_allocation_proto_rawDesc = "" +
 	"\x13game_provider_count\x18\x06 \x01(\x05R\x11gameProviderCount\x12,\n" +
 	"\x12game_channel_count\x18\a \x01(\x05R\x10gameChannelCount\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\x03R\tupdatedAt\"\x88\x01\n" +
+	"updated_at\x18\b \x01(\x03R\tupdatedAt\"\xcf\x01\n" +
 	"$GetOperatorGameAllocationListRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x17\n" +
-	"\aop_code\x18\x03 \x01(\tR\x06opCode\x12\x16\n" +
-	"\x06status\x18\x04 \x01(\x05R\x06status\"\xd9\x01\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12#\n" +
+	"\roperator_code\x18\x03 \x01(\tR\foperatorCode\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\x05R\x06status\x129\n" +
+	"\toperators\x18\x05 \x03(\v2\x1b.platform_game.OperatorInfoR\toperators\"\xd9\x01\n" +
 	"!GetOperatorGameAllocationListResp\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12?\n" +
 	"\x05items\x18\x03 \x03(\v2).platform_game.OperatorGameAllocationInfoR\x05items\x12\x14\n" +
 	"\x05total\x18\x04 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04page\x18\x05 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x06 \x01(\x05R\bpageSize\"?\n" +
-	"$PublishOperatorGameAllocationRequest\x12\x17\n" +
-	"\aop_code\x18\x01 \x01(\tR\x06opCode\"'\n" +
+	"\tpage_size\x18\x06 \x01(\x05R\bpageSize\"K\n" +
+	"$PublishOperatorGameAllocationRequest\x12#\n" +
+	"\roperator_code\x18\x01 \x01(\tR\foperatorCode\"'\n" +
 	"%PublishOperatorGameAllocationResponseB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
 
 var (
@@ -402,21 +486,23 @@ func file_types_operator_game_allocation_proto_rawDescGZIP() []byte {
 	return file_types_operator_game_allocation_proto_rawDescData
 }
 
-var file_types_operator_game_allocation_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_types_operator_game_allocation_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_types_operator_game_allocation_proto_goTypes = []any{
-	(*OperatorGameAllocationInfo)(nil),            // 0: platform_game.OperatorGameAllocationInfo
-	(*GetOperatorGameAllocationListRequest)(nil),  // 1: platform_game.GetOperatorGameAllocationListRequest
-	(*GetOperatorGameAllocationListResp)(nil),     // 2: platform_game.GetOperatorGameAllocationListResp
-	(*PublishOperatorGameAllocationRequest)(nil),  // 3: platform_game.PublishOperatorGameAllocationRequest
-	(*PublishOperatorGameAllocationResponse)(nil), // 4: platform_game.PublishOperatorGameAllocationResponse
+	(*OperatorInfo)(nil),                          // 0: platform_game.OperatorInfo
+	(*OperatorGameAllocationInfo)(nil),            // 1: platform_game.OperatorGameAllocationInfo
+	(*GetOperatorGameAllocationListRequest)(nil),  // 2: platform_game.GetOperatorGameAllocationListRequest
+	(*GetOperatorGameAllocationListResp)(nil),     // 3: platform_game.GetOperatorGameAllocationListResp
+	(*PublishOperatorGameAllocationRequest)(nil),  // 4: platform_game.PublishOperatorGameAllocationRequest
+	(*PublishOperatorGameAllocationResponse)(nil), // 5: platform_game.PublishOperatorGameAllocationResponse
 }
 var file_types_operator_game_allocation_proto_depIdxs = []int32{
-	0, // 0: platform_game.GetOperatorGameAllocationListResp.items:type_name -> platform_game.OperatorGameAllocationInfo
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	0, // 0: platform_game.GetOperatorGameAllocationListRequest.operators:type_name -> platform_game.OperatorInfo
+	1, // 1: platform_game.GetOperatorGameAllocationListResp.items:type_name -> platform_game.OperatorGameAllocationInfo
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_types_operator_game_allocation_proto_init() }
@@ -430,7 +516,7 @@ func file_types_operator_game_allocation_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_operator_game_allocation_proto_rawDesc), len(file_types_operator_game_allocation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

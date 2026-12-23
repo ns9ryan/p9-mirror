@@ -1,3 +1,4 @@
+// 本文件负责 RPC 服务的依赖装配和资源关闭。
 package svc
 
 import (
@@ -27,15 +28,20 @@ type ServiceContext struct {
 	mongo        *ingest.MongoEventStore
 }
 
-func NewServiceContext(c config.Config, dorisDSN, mongoURI string) (*ServiceContext, error) {
-	if c.Reporting.Enabled && strings.TrimSpace(dorisDSN) == "" {
-		return nil, errors.New("Log Center etcd credentials require doris_dsn")
+// NewServiceContext 组装 RPC 所需的查询和上报依赖。
+func NewServiceContext(c config.Config) (*ServiceContext, error) {
+	if err := c.ValidateAuth(); err != nil {
+		return nil, err
+	}
+	// 查询直接读取 MongoDB，仅启用上报时才需要 Doris 补写连接。
+	if c.Reporting.Enabled && strings.TrimSpace(c.Ingest.Doris.DSN) == "" {
+		return nil, errors.New("reporting requires Ingest.Doris.DSN")
 	}
 	if err := c.Ingest.Validate(c.Reporting.Enabled); err != nil {
 		return nil, err
 	}
-	if (c.Reporting.Enabled || c.AuditQuery.Enabled) && (strings.TrimSpace(mongoURI) == "" || strings.TrimSpace(c.Ingest.MongoDatabase) == "") {
-		return nil, errors.New("audit service requires mongo_uri or Ingest.MongoURI and Ingest.MongoDatabase")
+	if (c.Reporting.Enabled || c.AuditQuery.Enabled) && (strings.TrimSpace(c.Ingest.MongoDB.URI) == "" || strings.TrimSpace(c.Ingest.MongoDB.Database) == "") {
+		return nil, errors.New("audit service requires Ingest.MongoDB.URI and Ingest.MongoDB.Database")
 	}
 	events, err := event.NewBuilder(c.EventNodeID)
 	if err != nil {
@@ -43,7 +49,7 @@ func NewServiceContext(c config.Config, dorisDSN, mongoURI string) (*ServiceCont
 	}
 	ctx := &ServiceContext{Config: c, Events: events}
 	if c.Reporting.Enabled || c.AuditQuery.Enabled {
-		if err := ctx.openMongo(mongoURI); err != nil {
+		if err := ctx.openMongo(); err != nil {
 			_ = ctx.Close()
 			return nil, err
 		}
@@ -51,13 +57,14 @@ func NewServiceContext(c config.Config, dorisDSN, mongoURI string) (*ServiceCont
 	if !c.Reporting.Enabled {
 		return ctx, nil
 	}
-	if err := ctx.openIngest(dorisDSN); err != nil {
+	if err := ctx.openIngest(); err != nil {
 		_ = ctx.Close()
 		return nil, err
 	}
 	return ctx, nil
 }
 
+// Reporting 返回已经启用的审计上报服务。
 func (s *ServiceContext) Reporting() (*report.Service, error) {
 	if s.reporting == nil {
 		return nil, status.Error(codes.Unavailable, "event reporting is disabled")
@@ -65,7 +72,8 @@ func (s *ServiceContext) Reporting() (*report.Service, error) {
 	return s.reporting, nil
 }
 
-func (s *ServiceContext) openMongo(mongoURI string) error {
+// openMongo 连接 MongoDB 并按配置装配审计查询。
+func (s *ServiceContext) openMongo() error {
 	c := s.Config
 	timeout := c.Ingest.OperationTimeout
 	if c.AuditQuery.Enabled {
@@ -73,7 +81,7 @@ func (s *ServiceContext) openMongo(mongoURI string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	store, err := ingest.OpenMongoEventStore(ctx, mongoURI, c.Ingest.MongoDatabase, c.Ingest.MongoPoolSettings())
+	store, err := ingest.OpenMongoEventStore(ctx, c.Ingest.MongoDB.ClientOptions(), c.Ingest.MongoDB.Database, c.Ingest.MongoDB.PoolSettings())
 	if err != nil {
 		return err
 	}
@@ -89,6 +97,8 @@ func (s *ServiceContext) openMongo(mongoURI string) error {
 	}
 	return nil
 }
+
+// Close 停止摄取和补写，再关闭共享的 MongoDB 连接。
 func (s *ServiceContext) Close() error {
 	var err error
 	if s.ingest != nil {

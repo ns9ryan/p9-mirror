@@ -1,0 +1,25 @@
+syntax = "v1"
+
+// JDB (RT775JDB) seamless wallet. JDB posts a form to ONE path, /jdb, with the field "x": the call as JSON, AES-CBC
+// encrypted with the key and iv of the vendor config (zero padded, base64url without padding). The JSON's "action"
+// names the operation: 6 balance, 8 and 20 bet and settle at once, 9 and 13 bet, 10 and 14 settle bets, 4, 11 and 15 cancel,
+// 12 and 16 credit (activity, free spin), 19 tip, 17 free-spin history (acknowledged).
+// Every answer is HTTP 200 JSON {status, balance, err_text} (a 4xx makes JDB skip its own cancel): "0000" success,
+// "9999" failure, "9012" busy (JDB retries), "9015" no data, "9007" unknown action, "9001" caller not allowed, "9004"
+// empty x, "9006" cannot decrypt, "6006" balance not enough, "6101" cannot cancel (action 4). balance is a number for
+// actions 6, 12, 16 and 19, a string for 4, 8, 9, 10, 11 and 20, and absent for the others.
+// When allowed_ips is set, only those callers are served.
+type (
+	JdbReq {
+		X string `form:"x,optional"`
+	}
+)
+
+@server (
+	group:   jdb
+	timeout: 30s
+)
+service gateway {
+	@handler Callback
+	post /jdb (JdbReq)
+}

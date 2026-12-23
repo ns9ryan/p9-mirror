@@ -11,6 +11,8 @@ import (
 
 // Service 调度任务执行服务
 type Service struct {
+	MaintenanceSecret   string                                  // agent到分站base和Core共用的维护服务凭据。
+	MaintenanceWake     chan struct{}                           // 保存成功后唤醒维护后台，重复信号合并。
 	platformOperatorRpc platformoperatorservice.OperatorService // 总网分站RPC
 	operatorBaseRpc     operatorbaseservice.OperatorService     // 当前节点分站基础RPC
 	platformCoreRpc     coreservice.Core                        // 总网Core RPC

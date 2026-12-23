@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package operator_message_inbox;
+
+option go_package = "oa.98ent.com/p9/operator-message/rpc/pb/operatormessagerpc/inboxpb";
+
+// 单种语言文字，保留原始多语言内容。
+message NoticeText {
+  string language_code = 1; // 语言编码。
+  string text = 2; // 对应标题或正文。
+}
+
+// 本站管理员可查看的官方通知。
+message NoticeInfo {
+  int64 id = 1; // 分站本地通知ID。
+  int64 message_id = 2; // 总站通知ID。
+  string type = 3; // 当前固定official。
+  repeated NoticeText titles = 4; // 多语言标题。
+  repeated NoticeText contents = 5; // 多语言正文，列表不返回正文。
+  int64 received_at = 6; // 首次保存Unix毫秒。
+  int64 expires_at = 7; // 过期Unix毫秒，0永久有效。
+  bool is_read = 8; // 当前管理员是否已读。
+  int64 read_at = 9; // 首次阅读Unix毫秒，0未读。
+}
+
+// 分页查询；用户和站点由API认证上下文传递，正文不接受身份字段。
+message ListNoticesRequest {
+  int64 page = 1; // 从1开始，非正数用1。
+  int64 page_size = 2; // 非正数用20，最大100。
+}
+
+// 未过期且当前管理员未清空的通知分页结果。
+message ListNoticesResponse {
+  repeated NoticeInfo list = 1; // 按接收时间和ID倒序。
+  int64 total = 2; // 当前分站未过期且当前管理员未清空的通知总数。
+}
+
+// 查询单条通知，不自动标记已读。
+message NoticeDetailRequest {
+  int64 id = 1; // 正整数，本地通知ID。
+}
+
+// 当前管理员的通知详情。
+message NoticeDetailResponse {
+  NoticeInfo notice = 1; // 包含完整多语言正文。
+}
+
+// 查询当前管理员未读数。
+message UnreadCountRequest {}
+
+// 仅统计本站未过期且当前管理员未读、未清空的通知。
+message UnreadCountResponse {
+  int64 count = 1; // 未读数量。
+}
+
+// 标记当前管理员已读，重复调用保持首次阅读时间。
+message ReadNoticeRequest {
+  int64 id = 1; // 本地通知ID，须属于本站且未过期。
+}
+
+// 标记后的首次阅读时间。
+message ReadNoticeResponse {
+  int64 read_at = 1; // Unix毫秒。
+}
+
+// 全部已读，不接受用户或分站参数，范围取自已认证上下文及事务快照。
+message ReadAllNoticesRequest {}
+
+// 清空当前账号，不接受用户或分站参数，事务开始后新接收的通知不在清空范围。
+message ClearNoticesRequest {}
+
+// 原子批量操作结果，只返回本次新增状态的数量。
+message NoticeActionResponse {
+  int64 count = 1; // 新标记已读或新清空的有效通知数，重复操作为0。
+}

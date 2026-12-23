@@ -16,7 +16,7 @@ const (
 func AdminReq(code string) *coreclient.RegisterCatalogReq {
 	return &coreclient.RegisterCatalogReq{
 		Menus: []*coreclient.RegisterMenuReq{
-			{Name: "Dashboard", Title: "menu.route.dashboard", Path: "/dashboard", MenuType: menuTypeDir, Sort: 50},
+			{Name: "Dashboard", Title: "menu.route.dashboard", Path: "/dashboard", MenuType: menuTypeDir, Sort: 0},
 		},
 		Apis: []*coreclient.CreateApiReq{
 			{Path: "/dashboard/get-member-growth-trend", Method: http.MethodPost, Description: "api.getMemberGrowthTrend", ApiGroup: "dashboard", ServiceName: "operator-report-api"},

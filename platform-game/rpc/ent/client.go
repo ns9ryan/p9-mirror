@@ -14,18 +14,16 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
-	"oa.98ent.com/p9/platform-game/rpc/ent/currency"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"oa.98ent.com/p9/platform-game/rpc/ent/game"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamecategory"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamecurrency"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gamehomepagelayout"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gameprovider"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamesynccheckpoint"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operator"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgame"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgamecategory"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgameprovider"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametag"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametagrelation"
+	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgameallocation"
 )
 
 // Client is the client that holds all ent builders.
@@ -33,30 +31,24 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
-	// Currency is the client for interacting with the Currency builders.
-	Currency *CurrencyClient
 	// Game is the client for interacting with the Game builders.
 	Game *GameClient
 	// GameCategory is the client for interacting with the GameCategory builders.
 	GameCategory *GameCategoryClient
 	// GameChannel is the client for interacting with the GameChannel builders.
 	GameChannel *GameChannelClient
-	// GameCurrency is the client for interacting with the GameCurrency builders.
-	GameCurrency *GameCurrencyClient
+	// GameHomepageLayout is the client for interacting with the GameHomepageLayout builders.
+	GameHomepageLayout *GameHomepageLayoutClient
 	// GameProvider is the client for interacting with the GameProvider builders.
 	GameProvider *GameProviderClient
 	// GameSyncCheckpoint is the client for interacting with the GameSyncCheckpoint builders.
 	GameSyncCheckpoint *GameSyncCheckpointClient
-	// Operator is the client for interacting with the Operator builders.
-	Operator *OperatorClient
-	// OperatorGame is the client for interacting with the OperatorGame builders.
-	OperatorGame *OperatorGameClient
-	// OperatorGameCategory is the client for interacting with the OperatorGameCategory builders.
-	OperatorGameCategory *OperatorGameCategoryClient
-	// OperatorGameChannel is the client for interacting with the OperatorGameChannel builders.
-	OperatorGameChannel *OperatorGameChannelClient
-	// OperatorGameProvider is the client for interacting with the OperatorGameProvider builders.
-	OperatorGameProvider *OperatorGameProviderClient
+	// GameTag is the client for interacting with the GameTag builders.
+	GameTag *GameTagClient
+	// GameTagRelation is the client for interacting with the GameTagRelation builders.
+	GameTagRelation *GameTagRelationClient
+	// OperatorGameAllocation is the client for interacting with the OperatorGameAllocation builders.
+	OperatorGameAllocation *OperatorGameAllocationClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -68,18 +60,15 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
-	c.Currency = NewCurrencyClient(c.config)
 	c.Game = NewGameClient(c.config)
 	c.GameCategory = NewGameCategoryClient(c.config)
 	c.GameChannel = NewGameChannelClient(c.config)
-	c.GameCurrency = NewGameCurrencyClient(c.config)
+	c.GameHomepageLayout = NewGameHomepageLayoutClient(c.config)
 	c.GameProvider = NewGameProviderClient(c.config)
 	c.GameSyncCheckpoint = NewGameSyncCheckpointClient(c.config)
-	c.Operator = NewOperatorClient(c.config)
-	c.OperatorGame = NewOperatorGameClient(c.config)
-	c.OperatorGameCategory = NewOperatorGameCategoryClient(c.config)
-	c.OperatorGameChannel = NewOperatorGameChannelClient(c.config)
-	c.OperatorGameProvider = NewOperatorGameProviderClient(c.config)
+	c.GameTag = NewGameTagClient(c.config)
+	c.GameTagRelation = NewGameTagRelationClient(c.config)
+	c.OperatorGameAllocation = NewOperatorGameAllocationClient(c.config)
 }
 
 type (
@@ -170,20 +159,17 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                  ctx,
-		config:               cfg,
-		Currency:             NewCurrencyClient(cfg),
-		Game:                 NewGameClient(cfg),
-		GameCategory:         NewGameCategoryClient(cfg),
-		GameChannel:          NewGameChannelClient(cfg),
-		GameCurrency:         NewGameCurrencyClient(cfg),
-		GameProvider:         NewGameProviderClient(cfg),
-		GameSyncCheckpoint:   NewGameSyncCheckpointClient(cfg),
-		Operator:             NewOperatorClient(cfg),
-		OperatorGame:         NewOperatorGameClient(cfg),
-		OperatorGameCategory: NewOperatorGameCategoryClient(cfg),
-		OperatorGameChannel:  NewOperatorGameChannelClient(cfg),
-		OperatorGameProvider: NewOperatorGameProviderClient(cfg),
+		ctx:                    ctx,
+		config:                 cfg,
+		Game:                   NewGameClient(cfg),
+		GameCategory:           NewGameCategoryClient(cfg),
+		GameChannel:            NewGameChannelClient(cfg),
+		GameHomepageLayout:     NewGameHomepageLayoutClient(cfg),
+		GameProvider:           NewGameProviderClient(cfg),
+		GameSyncCheckpoint:     NewGameSyncCheckpointClient(cfg),
+		GameTag:                NewGameTagClient(cfg),
+		GameTagRelation:        NewGameTagRelationClient(cfg),
+		OperatorGameAllocation: NewOperatorGameAllocationClient(cfg),
 	}, nil
 }
 
@@ -201,27 +187,24 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                  ctx,
-		config:               cfg,
-		Currency:             NewCurrencyClient(cfg),
-		Game:                 NewGameClient(cfg),
-		GameCategory:         NewGameCategoryClient(cfg),
-		GameChannel:          NewGameChannelClient(cfg),
-		GameCurrency:         NewGameCurrencyClient(cfg),
-		GameProvider:         NewGameProviderClient(cfg),
-		GameSyncCheckpoint:   NewGameSyncCheckpointClient(cfg),
-		Operator:             NewOperatorClient(cfg),
-		OperatorGame:         NewOperatorGameClient(cfg),
-		OperatorGameCategory: NewOperatorGameCategoryClient(cfg),
-		OperatorGameChannel:  NewOperatorGameChannelClient(cfg),
-		OperatorGameProvider: NewOperatorGameProviderClient(cfg),
+		ctx:                    ctx,
+		config:                 cfg,
+		Game:                   NewGameClient(cfg),
+		GameCategory:           NewGameCategoryClient(cfg),
+		GameChannel:            NewGameChannelClient(cfg),
+		GameHomepageLayout:     NewGameHomepageLayoutClient(cfg),
+		GameProvider:           NewGameProviderClient(cfg),
+		GameSyncCheckpoint:     NewGameSyncCheckpointClient(cfg),
+		GameTag:                NewGameTagClient(cfg),
+		GameTagRelation:        NewGameTagRelationClient(cfg),
+		OperatorGameAllocation: NewOperatorGameAllocationClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		Currency.
+//		Game.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -244,9 +227,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Currency, c.Game, c.GameCategory, c.GameChannel, c.GameCurrency,
-		c.GameProvider, c.GameSyncCheckpoint, c.Operator, c.OperatorGame,
-		c.OperatorGameCategory, c.OperatorGameChannel, c.OperatorGameProvider,
+		c.Game, c.GameCategory, c.GameChannel, c.GameHomepageLayout, c.GameProvider,
+		c.GameSyncCheckpoint, c.GameTag, c.GameTagRelation, c.OperatorGameAllocation,
 	} {
 		n.Use(hooks...)
 	}
@@ -256,9 +238,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Currency, c.Game, c.GameCategory, c.GameChannel, c.GameCurrency,
-		c.GameProvider, c.GameSyncCheckpoint, c.Operator, c.OperatorGame,
-		c.OperatorGameCategory, c.OperatorGameChannel, c.OperatorGameProvider,
+		c.Game, c.GameCategory, c.GameChannel, c.GameHomepageLayout, c.GameProvider,
+		c.GameSyncCheckpoint, c.GameTag, c.GameTagRelation, c.OperatorGameAllocation,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -267,165 +248,26 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
-	case *CurrencyMutation:
-		return c.Currency.mutate(ctx, m)
 	case *GameMutation:
 		return c.Game.mutate(ctx, m)
 	case *GameCategoryMutation:
 		return c.GameCategory.mutate(ctx, m)
 	case *GameChannelMutation:
 		return c.GameChannel.mutate(ctx, m)
-	case *GameCurrencyMutation:
-		return c.GameCurrency.mutate(ctx, m)
+	case *GameHomepageLayoutMutation:
+		return c.GameHomepageLayout.mutate(ctx, m)
 	case *GameProviderMutation:
 		return c.GameProvider.mutate(ctx, m)
 	case *GameSyncCheckpointMutation:
 		return c.GameSyncCheckpoint.mutate(ctx, m)
-	case *OperatorMutation:
-		return c.Operator.mutate(ctx, m)
-	case *OperatorGameMutation:
-		return c.OperatorGame.mutate(ctx, m)
-	case *OperatorGameCategoryMutation:
-		return c.OperatorGameCategory.mutate(ctx, m)
-	case *OperatorGameChannelMutation:
-		return c.OperatorGameChannel.mutate(ctx, m)
-	case *OperatorGameProviderMutation:
-		return c.OperatorGameProvider.mutate(ctx, m)
+	case *GameTagMutation:
+		return c.GameTag.mutate(ctx, m)
+	case *GameTagRelationMutation:
+		return c.GameTagRelation.mutate(ctx, m)
+	case *OperatorGameAllocationMutation:
+		return c.OperatorGameAllocation.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
-	}
-}
-
-// CurrencyClient is a client for the Currency schema.
-type CurrencyClient struct {
-	config
-}
-
-// NewCurrencyClient returns a client for the Currency from the given config.
-func NewCurrencyClient(c config) *CurrencyClient {
-	return &CurrencyClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `currency.Hooks(f(g(h())))`.
-func (c *CurrencyClient) Use(hooks ...Hook) {
-	c.hooks.Currency = append(c.hooks.Currency, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `currency.Intercept(f(g(h())))`.
-func (c *CurrencyClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Currency = append(c.inters.Currency, interceptors...)
-}
-
-// Create returns a builder for creating a Currency entity.
-func (c *CurrencyClient) Create() *CurrencyCreate {
-	mutation := newCurrencyMutation(c.config, OpCreate)
-	return &CurrencyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of Currency entities.
-func (c *CurrencyClient) CreateBulk(builders ...*CurrencyCreate) *CurrencyCreateBulk {
-	return &CurrencyCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *CurrencyClient) MapCreateBulk(slice any, setFunc func(*CurrencyCreate, int)) *CurrencyCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &CurrencyCreateBulk{err: fmt.Errorf("calling to CurrencyClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*CurrencyCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &CurrencyCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for Currency.
-func (c *CurrencyClient) Update() *CurrencyUpdate {
-	mutation := newCurrencyMutation(c.config, OpUpdate)
-	return &CurrencyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *CurrencyClient) UpdateOne(_m *Currency) *CurrencyUpdateOne {
-	mutation := newCurrencyMutation(c.config, OpUpdateOne, withCurrency(_m))
-	return &CurrencyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *CurrencyClient) UpdateOneID(id int64) *CurrencyUpdateOne {
-	mutation := newCurrencyMutation(c.config, OpUpdateOne, withCurrencyID(id))
-	return &CurrencyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for Currency.
-func (c *CurrencyClient) Delete() *CurrencyDelete {
-	mutation := newCurrencyMutation(c.config, OpDelete)
-	return &CurrencyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *CurrencyClient) DeleteOne(_m *Currency) *CurrencyDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *CurrencyClient) DeleteOneID(id int64) *CurrencyDeleteOne {
-	builder := c.Delete().Where(currency.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &CurrencyDeleteOne{builder}
-}
-
-// Query returns a query builder for Currency.
-func (c *CurrencyClient) Query() *CurrencyQuery {
-	return &CurrencyQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeCurrency},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a Currency entity by its id.
-func (c *CurrencyClient) Get(ctx context.Context, id int64) (*Currency, error) {
-	return c.Query().Where(currency.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *CurrencyClient) GetX(ctx context.Context, id int64) *Currency {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *CurrencyClient) Hooks() []Hook {
-	return c.hooks.Currency
-}
-
-// Interceptors returns the client interceptors.
-func (c *CurrencyClient) Interceptors() []Interceptor {
-	return c.inters.Currency
-}
-
-func (c *CurrencyClient) mutate(ctx context.Context, m *CurrencyMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&CurrencyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&CurrencyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&CurrencyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&CurrencyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown Currency mutation op: %q", m.Op())
 	}
 }
 
@@ -539,7 +381,8 @@ func (c *GameClient) GetX(ctx context.Context, id int64) *Game {
 
 // Hooks returns the client hooks.
 func (c *GameClient) Hooks() []Hook {
-	return c.hooks.Game
+	hooks := c.hooks.Game
+	return append(hooks[:len(hooks):len(hooks)], game.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -672,7 +515,8 @@ func (c *GameCategoryClient) GetX(ctx context.Context, id int64) *GameCategory {
 
 // Hooks returns the client hooks.
 func (c *GameCategoryClient) Hooks() []Hook {
-	return c.hooks.GameCategory
+	hooks := c.hooks.GameCategory
+	return append(hooks[:len(hooks):len(hooks)], gamecategory.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -805,7 +649,8 @@ func (c *GameChannelClient) GetX(ctx context.Context, id int64) *GameChannel {
 
 // Hooks returns the client hooks.
 func (c *GameChannelClient) Hooks() []Hook {
-	return c.hooks.GameChannel
+	hooks := c.hooks.GameChannel
+	return append(hooks[:len(hooks):len(hooks)], gamechannel.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -828,107 +673,107 @@ func (c *GameChannelClient) mutate(ctx context.Context, m *GameChannelMutation) 
 	}
 }
 
-// GameCurrencyClient is a client for the GameCurrency schema.
-type GameCurrencyClient struct {
+// GameHomepageLayoutClient is a client for the GameHomepageLayout schema.
+type GameHomepageLayoutClient struct {
 	config
 }
 
-// NewGameCurrencyClient returns a client for the GameCurrency from the given config.
-func NewGameCurrencyClient(c config) *GameCurrencyClient {
-	return &GameCurrencyClient{config: c}
+// NewGameHomepageLayoutClient returns a client for the GameHomepageLayout from the given config.
+func NewGameHomepageLayoutClient(c config) *GameHomepageLayoutClient {
+	return &GameHomepageLayoutClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gamecurrency.Hooks(f(g(h())))`.
-func (c *GameCurrencyClient) Use(hooks ...Hook) {
-	c.hooks.GameCurrency = append(c.hooks.GameCurrency, hooks...)
+// A call to `Use(f, g, h)` equals to `gamehomepagelayout.Hooks(f(g(h())))`.
+func (c *GameHomepageLayoutClient) Use(hooks ...Hook) {
+	c.hooks.GameHomepageLayout = append(c.hooks.GameHomepageLayout, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gamecurrency.Intercept(f(g(h())))`.
-func (c *GameCurrencyClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameCurrency = append(c.inters.GameCurrency, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `gamehomepagelayout.Intercept(f(g(h())))`.
+func (c *GameHomepageLayoutClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GameHomepageLayout = append(c.inters.GameHomepageLayout, interceptors...)
 }
 
-// Create returns a builder for creating a GameCurrency entity.
-func (c *GameCurrencyClient) Create() *GameCurrencyCreate {
-	mutation := newGameCurrencyMutation(c.config, OpCreate)
-	return &GameCurrencyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a GameHomepageLayout entity.
+func (c *GameHomepageLayoutClient) Create() *GameHomepageLayoutCreate {
+	mutation := newGameHomepageLayoutMutation(c.config, OpCreate)
+	return &GameHomepageLayoutCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of GameCurrency entities.
-func (c *GameCurrencyClient) CreateBulk(builders ...*GameCurrencyCreate) *GameCurrencyCreateBulk {
-	return &GameCurrencyCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of GameHomepageLayout entities.
+func (c *GameHomepageLayoutClient) CreateBulk(builders ...*GameHomepageLayoutCreate) *GameHomepageLayoutCreateBulk {
+	return &GameHomepageLayoutCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *GameCurrencyClient) MapCreateBulk(slice any, setFunc func(*GameCurrencyCreate, int)) *GameCurrencyCreateBulk {
+func (c *GameHomepageLayoutClient) MapCreateBulk(slice any, setFunc func(*GameHomepageLayoutCreate, int)) *GameHomepageLayoutCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &GameCurrencyCreateBulk{err: fmt.Errorf("calling to GameCurrencyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &GameHomepageLayoutCreateBulk{err: fmt.Errorf("calling to GameHomepageLayoutClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*GameCurrencyCreate, rv.Len())
+	builders := make([]*GameHomepageLayoutCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &GameCurrencyCreateBulk{config: c.config, builders: builders}
+	return &GameHomepageLayoutCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for GameCurrency.
-func (c *GameCurrencyClient) Update() *GameCurrencyUpdate {
-	mutation := newGameCurrencyMutation(c.config, OpUpdate)
-	return &GameCurrencyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for GameHomepageLayout.
+func (c *GameHomepageLayoutClient) Update() *GameHomepageLayoutUpdate {
+	mutation := newGameHomepageLayoutMutation(c.config, OpUpdate)
+	return &GameHomepageLayoutUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *GameCurrencyClient) UpdateOne(_m *GameCurrency) *GameCurrencyUpdateOne {
-	mutation := newGameCurrencyMutation(c.config, OpUpdateOne, withGameCurrency(_m))
-	return &GameCurrencyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameHomepageLayoutClient) UpdateOne(_m *GameHomepageLayout) *GameHomepageLayoutUpdateOne {
+	mutation := newGameHomepageLayoutMutation(c.config, OpUpdateOne, withGameHomepageLayout(_m))
+	return &GameHomepageLayoutUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *GameCurrencyClient) UpdateOneID(id int64) *GameCurrencyUpdateOne {
-	mutation := newGameCurrencyMutation(c.config, OpUpdateOne, withGameCurrencyID(id))
-	return &GameCurrencyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameHomepageLayoutClient) UpdateOneID(id int64) *GameHomepageLayoutUpdateOne {
+	mutation := newGameHomepageLayoutMutation(c.config, OpUpdateOne, withGameHomepageLayoutID(id))
+	return &GameHomepageLayoutUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for GameCurrency.
-func (c *GameCurrencyClient) Delete() *GameCurrencyDelete {
-	mutation := newGameCurrencyMutation(c.config, OpDelete)
-	return &GameCurrencyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for GameHomepageLayout.
+func (c *GameHomepageLayoutClient) Delete() *GameHomepageLayoutDelete {
+	mutation := newGameHomepageLayoutMutation(c.config, OpDelete)
+	return &GameHomepageLayoutDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *GameCurrencyClient) DeleteOne(_m *GameCurrency) *GameCurrencyDeleteOne {
+func (c *GameHomepageLayoutClient) DeleteOne(_m *GameHomepageLayout) *GameHomepageLayoutDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameCurrencyClient) DeleteOneID(id int64) *GameCurrencyDeleteOne {
-	builder := c.Delete().Where(gamecurrency.ID(id))
+func (c *GameHomepageLayoutClient) DeleteOneID(id int64) *GameHomepageLayoutDeleteOne {
+	builder := c.Delete().Where(gamehomepagelayout.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &GameCurrencyDeleteOne{builder}
+	return &GameHomepageLayoutDeleteOne{builder}
 }
 
-// Query returns a query builder for GameCurrency.
-func (c *GameCurrencyClient) Query() *GameCurrencyQuery {
-	return &GameCurrencyQuery{
+// Query returns a query builder for GameHomepageLayout.
+func (c *GameHomepageLayoutClient) Query() *GameHomepageLayoutQuery {
+	return &GameHomepageLayoutQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameCurrency},
+		ctx:    &QueryContext{Type: TypeGameHomepageLayout},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a GameCurrency entity by its id.
-func (c *GameCurrencyClient) Get(ctx context.Context, id int64) (*GameCurrency, error) {
-	return c.Query().Where(gamecurrency.ID(id)).Only(ctx)
+// Get returns a GameHomepageLayout entity by its id.
+func (c *GameHomepageLayoutClient) Get(ctx context.Context, id int64) (*GameHomepageLayout, error) {
+	return c.Query().Where(gamehomepagelayout.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *GameCurrencyClient) GetX(ctx context.Context, id int64) *GameCurrency {
+func (c *GameHomepageLayoutClient) GetX(ctx context.Context, id int64) *GameHomepageLayout {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -937,27 +782,28 @@ func (c *GameCurrencyClient) GetX(ctx context.Context, id int64) *GameCurrency {
 }
 
 // Hooks returns the client hooks.
-func (c *GameCurrencyClient) Hooks() []Hook {
-	return c.hooks.GameCurrency
+func (c *GameHomepageLayoutClient) Hooks() []Hook {
+	hooks := c.hooks.GameHomepageLayout
+	return append(hooks[:len(hooks):len(hooks)], gamehomepagelayout.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
-func (c *GameCurrencyClient) Interceptors() []Interceptor {
-	return c.inters.GameCurrency
+func (c *GameHomepageLayoutClient) Interceptors() []Interceptor {
+	return c.inters.GameHomepageLayout
 }
 
-func (c *GameCurrencyClient) mutate(ctx context.Context, m *GameCurrencyMutation) (Value, error) {
+func (c *GameHomepageLayoutClient) mutate(ctx context.Context, m *GameHomepageLayoutMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&GameCurrencyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameHomepageLayoutCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&GameCurrencyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameHomepageLayoutUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&GameCurrencyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&GameHomepageLayoutUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&GameCurrencyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&GameHomepageLayoutDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown GameCurrency mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown GameHomepageLayout mutation op: %q", m.Op())
 	}
 }
 
@@ -1071,7 +917,8 @@ func (c *GameProviderClient) GetX(ctx context.Context, id int64) *GameProvider {
 
 // Hooks returns the client hooks.
 func (c *GameProviderClient) Hooks() []Hook {
-	return c.hooks.GameProvider
+	hooks := c.hooks.GameProvider
+	return append(hooks[:len(hooks):len(hooks)], gameprovider.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -1227,107 +1074,406 @@ func (c *GameSyncCheckpointClient) mutate(ctx context.Context, m *GameSyncCheckp
 	}
 }
 
-// OperatorClient is a client for the Operator schema.
-type OperatorClient struct {
+// GameTagClient is a client for the GameTag schema.
+type GameTagClient struct {
 	config
 }
 
-// NewOperatorClient returns a client for the Operator from the given config.
-func NewOperatorClient(c config) *OperatorClient {
-	return &OperatorClient{config: c}
+// NewGameTagClient returns a client for the GameTag from the given config.
+func NewGameTagClient(c config) *GameTagClient {
+	return &GameTagClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `operator.Hooks(f(g(h())))`.
-func (c *OperatorClient) Use(hooks ...Hook) {
-	c.hooks.Operator = append(c.hooks.Operator, hooks...)
+// A call to `Use(f, g, h)` equals to `gametag.Hooks(f(g(h())))`.
+func (c *GameTagClient) Use(hooks ...Hook) {
+	c.hooks.GameTag = append(c.hooks.GameTag, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `operator.Intercept(f(g(h())))`.
-func (c *OperatorClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Operator = append(c.inters.Operator, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `gametag.Intercept(f(g(h())))`.
+func (c *GameTagClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GameTag = append(c.inters.GameTag, interceptors...)
 }
 
-// Create returns a builder for creating a Operator entity.
-func (c *OperatorClient) Create() *OperatorCreate {
-	mutation := newOperatorMutation(c.config, OpCreate)
-	return &OperatorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a GameTag entity.
+func (c *GameTagClient) Create() *GameTagCreate {
+	mutation := newGameTagMutation(c.config, OpCreate)
+	return &GameTagCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of Operator entities.
-func (c *OperatorClient) CreateBulk(builders ...*OperatorCreate) *OperatorCreateBulk {
-	return &OperatorCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of GameTag entities.
+func (c *GameTagClient) CreateBulk(builders ...*GameTagCreate) *GameTagCreateBulk {
+	return &GameTagCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *OperatorClient) MapCreateBulk(slice any, setFunc func(*OperatorCreate, int)) *OperatorCreateBulk {
+func (c *GameTagClient) MapCreateBulk(slice any, setFunc func(*GameTagCreate, int)) *GameTagCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &OperatorCreateBulk{err: fmt.Errorf("calling to OperatorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &GameTagCreateBulk{err: fmt.Errorf("calling to GameTagClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*OperatorCreate, rv.Len())
+	builders := make([]*GameTagCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &OperatorCreateBulk{config: c.config, builders: builders}
+	return &GameTagCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for Operator.
-func (c *OperatorClient) Update() *OperatorUpdate {
-	mutation := newOperatorMutation(c.config, OpUpdate)
-	return &OperatorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for GameTag.
+func (c *GameTagClient) Update() *GameTagUpdate {
+	mutation := newGameTagMutation(c.config, OpUpdate)
+	return &GameTagUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *OperatorClient) UpdateOne(_m *Operator) *OperatorUpdateOne {
-	mutation := newOperatorMutation(c.config, OpUpdateOne, withOperator(_m))
-	return &OperatorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameTagClient) UpdateOne(_m *GameTag) *GameTagUpdateOne {
+	mutation := newGameTagMutation(c.config, OpUpdateOne, withGameTag(_m))
+	return &GameTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *OperatorClient) UpdateOneID(id int64) *OperatorUpdateOne {
-	mutation := newOperatorMutation(c.config, OpUpdateOne, withOperatorID(id))
-	return &OperatorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *GameTagClient) UpdateOneID(id int64) *GameTagUpdateOne {
+	mutation := newGameTagMutation(c.config, OpUpdateOne, withGameTagID(id))
+	return &GameTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for Operator.
-func (c *OperatorClient) Delete() *OperatorDelete {
-	mutation := newOperatorMutation(c.config, OpDelete)
-	return &OperatorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for GameTag.
+func (c *GameTagClient) Delete() *GameTagDelete {
+	mutation := newGameTagMutation(c.config, OpDelete)
+	return &GameTagDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *OperatorClient) DeleteOne(_m *Operator) *OperatorDeleteOne {
+func (c *GameTagClient) DeleteOne(_m *GameTag) *GameTagDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OperatorClient) DeleteOneID(id int64) *OperatorDeleteOne {
-	builder := c.Delete().Where(operator.ID(id))
+func (c *GameTagClient) DeleteOneID(id int64) *GameTagDeleteOne {
+	builder := c.Delete().Where(gametag.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &OperatorDeleteOne{builder}
+	return &GameTagDeleteOne{builder}
 }
 
-// Query returns a query builder for Operator.
-func (c *OperatorClient) Query() *OperatorQuery {
-	return &OperatorQuery{
+// Query returns a query builder for GameTag.
+func (c *GameTagClient) Query() *GameTagQuery {
+	return &GameTagQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeOperator},
+		ctx:    &QueryContext{Type: TypeGameTag},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a Operator entity by its id.
-func (c *OperatorClient) Get(ctx context.Context, id int64) (*Operator, error) {
-	return c.Query().Where(operator.ID(id)).Only(ctx)
+// Get returns a GameTag entity by its id.
+func (c *GameTagClient) Get(ctx context.Context, id int64) (*GameTag, error) {
+	return c.Query().Where(gametag.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *OperatorClient) GetX(ctx context.Context, id int64) *Operator {
+func (c *GameTagClient) GetX(ctx context.Context, id int64) *GameTag {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryGameTagRelations queries the game_tag_relations edge of a GameTag.
+func (c *GameTagClient) QueryGameTagRelations(_m *GameTag) *GameTagRelationQuery {
+	query := (&GameTagRelationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(gametag.Table, gametag.FieldID, id),
+			sqlgraph.To(gametagrelation.Table, gametagrelation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, gametag.GameTagRelationsTable, gametag.GameTagRelationsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *GameTagClient) Hooks() []Hook {
+	hooks := c.hooks.GameTag
+	return append(hooks[:len(hooks):len(hooks)], gametag.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *GameTagClient) Interceptors() []Interceptor {
+	return c.inters.GameTag
+}
+
+func (c *GameTagClient) mutate(ctx context.Context, m *GameTagMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GameTagCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GameTagUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GameTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GameTagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown GameTag mutation op: %q", m.Op())
+	}
+}
+
+// GameTagRelationClient is a client for the GameTagRelation schema.
+type GameTagRelationClient struct {
+	config
+}
+
+// NewGameTagRelationClient returns a client for the GameTagRelation from the given config.
+func NewGameTagRelationClient(c config) *GameTagRelationClient {
+	return &GameTagRelationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `gametagrelation.Hooks(f(g(h())))`.
+func (c *GameTagRelationClient) Use(hooks ...Hook) {
+	c.hooks.GameTagRelation = append(c.hooks.GameTagRelation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `gametagrelation.Intercept(f(g(h())))`.
+func (c *GameTagRelationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GameTagRelation = append(c.inters.GameTagRelation, interceptors...)
+}
+
+// Create returns a builder for creating a GameTagRelation entity.
+func (c *GameTagRelationClient) Create() *GameTagRelationCreate {
+	mutation := newGameTagRelationMutation(c.config, OpCreate)
+	return &GameTagRelationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of GameTagRelation entities.
+func (c *GameTagRelationClient) CreateBulk(builders ...*GameTagRelationCreate) *GameTagRelationCreateBulk {
+	return &GameTagRelationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *GameTagRelationClient) MapCreateBulk(slice any, setFunc func(*GameTagRelationCreate, int)) *GameTagRelationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &GameTagRelationCreateBulk{err: fmt.Errorf("calling to GameTagRelationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*GameTagRelationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &GameTagRelationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for GameTagRelation.
+func (c *GameTagRelationClient) Update() *GameTagRelationUpdate {
+	mutation := newGameTagRelationMutation(c.config, OpUpdate)
+	return &GameTagRelationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *GameTagRelationClient) UpdateOne(_m *GameTagRelation) *GameTagRelationUpdateOne {
+	mutation := newGameTagRelationMutation(c.config, OpUpdateOne, withGameTagRelation(_m))
+	return &GameTagRelationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *GameTagRelationClient) UpdateOneID(id int64) *GameTagRelationUpdateOne {
+	mutation := newGameTagRelationMutation(c.config, OpUpdateOne, withGameTagRelationID(id))
+	return &GameTagRelationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for GameTagRelation.
+func (c *GameTagRelationClient) Delete() *GameTagRelationDelete {
+	mutation := newGameTagRelationMutation(c.config, OpDelete)
+	return &GameTagRelationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *GameTagRelationClient) DeleteOne(_m *GameTagRelation) *GameTagRelationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *GameTagRelationClient) DeleteOneID(id int64) *GameTagRelationDeleteOne {
+	builder := c.Delete().Where(gametagrelation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &GameTagRelationDeleteOne{builder}
+}
+
+// Query returns a query builder for GameTagRelation.
+func (c *GameTagRelationClient) Query() *GameTagRelationQuery {
+	return &GameTagRelationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeGameTagRelation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a GameTagRelation entity by its id.
+func (c *GameTagRelationClient) Get(ctx context.Context, id int64) (*GameTagRelation, error) {
+	return c.Query().Where(gametagrelation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *GameTagRelationClient) GetX(ctx context.Context, id int64) *GameTagRelation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryTag queries the tag edge of a GameTagRelation.
+func (c *GameTagRelationClient) QueryTag(_m *GameTagRelation) *GameTagQuery {
+	query := (&GameTagClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(gametagrelation.Table, gametagrelation.FieldID, id),
+			sqlgraph.To(gametag.Table, gametag.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, gametagrelation.TagTable, gametagrelation.TagColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *GameTagRelationClient) Hooks() []Hook {
+	return c.hooks.GameTagRelation
+}
+
+// Interceptors returns the client interceptors.
+func (c *GameTagRelationClient) Interceptors() []Interceptor {
+	return c.inters.GameTagRelation
+}
+
+func (c *GameTagRelationClient) mutate(ctx context.Context, m *GameTagRelationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GameTagRelationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GameTagRelationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GameTagRelationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GameTagRelationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown GameTagRelation mutation op: %q", m.Op())
+	}
+}
+
+// OperatorGameAllocationClient is a client for the OperatorGameAllocation schema.
+type OperatorGameAllocationClient struct {
+	config
+}
+
+// NewOperatorGameAllocationClient returns a client for the OperatorGameAllocation from the given config.
+func NewOperatorGameAllocationClient(c config) *OperatorGameAllocationClient {
+	return &OperatorGameAllocationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `operatorgameallocation.Hooks(f(g(h())))`.
+func (c *OperatorGameAllocationClient) Use(hooks ...Hook) {
+	c.hooks.OperatorGameAllocation = append(c.hooks.OperatorGameAllocation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `operatorgameallocation.Intercept(f(g(h())))`.
+func (c *OperatorGameAllocationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OperatorGameAllocation = append(c.inters.OperatorGameAllocation, interceptors...)
+}
+
+// Create returns a builder for creating a OperatorGameAllocation entity.
+func (c *OperatorGameAllocationClient) Create() *OperatorGameAllocationCreate {
+	mutation := newOperatorGameAllocationMutation(c.config, OpCreate)
+	return &OperatorGameAllocationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OperatorGameAllocation entities.
+func (c *OperatorGameAllocationClient) CreateBulk(builders ...*OperatorGameAllocationCreate) *OperatorGameAllocationCreateBulk {
+	return &OperatorGameAllocationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OperatorGameAllocationClient) MapCreateBulk(slice any, setFunc func(*OperatorGameAllocationCreate, int)) *OperatorGameAllocationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OperatorGameAllocationCreateBulk{err: fmt.Errorf("calling to OperatorGameAllocationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OperatorGameAllocationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OperatorGameAllocationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OperatorGameAllocation.
+func (c *OperatorGameAllocationClient) Update() *OperatorGameAllocationUpdate {
+	mutation := newOperatorGameAllocationMutation(c.config, OpUpdate)
+	return &OperatorGameAllocationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OperatorGameAllocationClient) UpdateOne(_m *OperatorGameAllocation) *OperatorGameAllocationUpdateOne {
+	mutation := newOperatorGameAllocationMutation(c.config, OpUpdateOne, withOperatorGameAllocation(_m))
+	return &OperatorGameAllocationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OperatorGameAllocationClient) UpdateOneID(id int64) *OperatorGameAllocationUpdateOne {
+	mutation := newOperatorGameAllocationMutation(c.config, OpUpdateOne, withOperatorGameAllocationID(id))
+	return &OperatorGameAllocationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OperatorGameAllocation.
+func (c *OperatorGameAllocationClient) Delete() *OperatorGameAllocationDelete {
+	mutation := newOperatorGameAllocationMutation(c.config, OpDelete)
+	return &OperatorGameAllocationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OperatorGameAllocationClient) DeleteOne(_m *OperatorGameAllocation) *OperatorGameAllocationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OperatorGameAllocationClient) DeleteOneID(id int64) *OperatorGameAllocationDeleteOne {
+	builder := c.Delete().Where(operatorgameallocation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OperatorGameAllocationDeleteOne{builder}
+}
+
+// Query returns a query builder for OperatorGameAllocation.
+func (c *OperatorGameAllocationClient) Query() *OperatorGameAllocationQuery {
+	return &OperatorGameAllocationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOperatorGameAllocation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OperatorGameAllocation entity by its id.
+func (c *OperatorGameAllocationClient) Get(ctx context.Context, id int64) (*OperatorGameAllocation, error) {
+	return c.Query().Where(operatorgameallocation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OperatorGameAllocationClient) GetX(ctx context.Context, id int64) *OperatorGameAllocation {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1336,572 +1482,40 @@ func (c *OperatorClient) GetX(ctx context.Context, id int64) *Operator {
 }
 
 // Hooks returns the client hooks.
-func (c *OperatorClient) Hooks() []Hook {
-	return c.hooks.Operator
+func (c *OperatorGameAllocationClient) Hooks() []Hook {
+	hooks := c.hooks.OperatorGameAllocation
+	return append(hooks[:len(hooks):len(hooks)], operatorgameallocation.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
-func (c *OperatorClient) Interceptors() []Interceptor {
-	return c.inters.Operator
+func (c *OperatorGameAllocationClient) Interceptors() []Interceptor {
+	return c.inters.OperatorGameAllocation
 }
 
-func (c *OperatorClient) mutate(ctx context.Context, m *OperatorMutation) (Value, error) {
+func (c *OperatorGameAllocationClient) mutate(ctx context.Context, m *OperatorGameAllocationMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&OperatorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&OperatorGameAllocationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&OperatorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&OperatorGameAllocationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&OperatorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&OperatorGameAllocationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&OperatorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&OperatorGameAllocationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown Operator mutation op: %q", m.Op())
-	}
-}
-
-// OperatorGameClient is a client for the OperatorGame schema.
-type OperatorGameClient struct {
-	config
-}
-
-// NewOperatorGameClient returns a client for the OperatorGame from the given config.
-func NewOperatorGameClient(c config) *OperatorGameClient {
-	return &OperatorGameClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `operatorgame.Hooks(f(g(h())))`.
-func (c *OperatorGameClient) Use(hooks ...Hook) {
-	c.hooks.OperatorGame = append(c.hooks.OperatorGame, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `operatorgame.Intercept(f(g(h())))`.
-func (c *OperatorGameClient) Intercept(interceptors ...Interceptor) {
-	c.inters.OperatorGame = append(c.inters.OperatorGame, interceptors...)
-}
-
-// Create returns a builder for creating a OperatorGame entity.
-func (c *OperatorGameClient) Create() *OperatorGameCreate {
-	mutation := newOperatorGameMutation(c.config, OpCreate)
-	return &OperatorGameCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of OperatorGame entities.
-func (c *OperatorGameClient) CreateBulk(builders ...*OperatorGameCreate) *OperatorGameCreateBulk {
-	return &OperatorGameCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *OperatorGameClient) MapCreateBulk(slice any, setFunc func(*OperatorGameCreate, int)) *OperatorGameCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &OperatorGameCreateBulk{err: fmt.Errorf("calling to OperatorGameClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*OperatorGameCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &OperatorGameCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for OperatorGame.
-func (c *OperatorGameClient) Update() *OperatorGameUpdate {
-	mutation := newOperatorGameMutation(c.config, OpUpdate)
-	return &OperatorGameUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *OperatorGameClient) UpdateOne(_m *OperatorGame) *OperatorGameUpdateOne {
-	mutation := newOperatorGameMutation(c.config, OpUpdateOne, withOperatorGame(_m))
-	return &OperatorGameUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *OperatorGameClient) UpdateOneID(id int64) *OperatorGameUpdateOne {
-	mutation := newOperatorGameMutation(c.config, OpUpdateOne, withOperatorGameID(id))
-	return &OperatorGameUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for OperatorGame.
-func (c *OperatorGameClient) Delete() *OperatorGameDelete {
-	mutation := newOperatorGameMutation(c.config, OpDelete)
-	return &OperatorGameDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *OperatorGameClient) DeleteOne(_m *OperatorGame) *OperatorGameDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OperatorGameClient) DeleteOneID(id int64) *OperatorGameDeleteOne {
-	builder := c.Delete().Where(operatorgame.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &OperatorGameDeleteOne{builder}
-}
-
-// Query returns a query builder for OperatorGame.
-func (c *OperatorGameClient) Query() *OperatorGameQuery {
-	return &OperatorGameQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeOperatorGame},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a OperatorGame entity by its id.
-func (c *OperatorGameClient) Get(ctx context.Context, id int64) (*OperatorGame, error) {
-	return c.Query().Where(operatorgame.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *OperatorGameClient) GetX(ctx context.Context, id int64) *OperatorGame {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *OperatorGameClient) Hooks() []Hook {
-	return c.hooks.OperatorGame
-}
-
-// Interceptors returns the client interceptors.
-func (c *OperatorGameClient) Interceptors() []Interceptor {
-	return c.inters.OperatorGame
-}
-
-func (c *OperatorGameClient) mutate(ctx context.Context, m *OperatorGameMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&OperatorGameCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&OperatorGameUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&OperatorGameUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&OperatorGameDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown OperatorGame mutation op: %q", m.Op())
-	}
-}
-
-// OperatorGameCategoryClient is a client for the OperatorGameCategory schema.
-type OperatorGameCategoryClient struct {
-	config
-}
-
-// NewOperatorGameCategoryClient returns a client for the OperatorGameCategory from the given config.
-func NewOperatorGameCategoryClient(c config) *OperatorGameCategoryClient {
-	return &OperatorGameCategoryClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `operatorgamecategory.Hooks(f(g(h())))`.
-func (c *OperatorGameCategoryClient) Use(hooks ...Hook) {
-	c.hooks.OperatorGameCategory = append(c.hooks.OperatorGameCategory, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `operatorgamecategory.Intercept(f(g(h())))`.
-func (c *OperatorGameCategoryClient) Intercept(interceptors ...Interceptor) {
-	c.inters.OperatorGameCategory = append(c.inters.OperatorGameCategory, interceptors...)
-}
-
-// Create returns a builder for creating a OperatorGameCategory entity.
-func (c *OperatorGameCategoryClient) Create() *OperatorGameCategoryCreate {
-	mutation := newOperatorGameCategoryMutation(c.config, OpCreate)
-	return &OperatorGameCategoryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of OperatorGameCategory entities.
-func (c *OperatorGameCategoryClient) CreateBulk(builders ...*OperatorGameCategoryCreate) *OperatorGameCategoryCreateBulk {
-	return &OperatorGameCategoryCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *OperatorGameCategoryClient) MapCreateBulk(slice any, setFunc func(*OperatorGameCategoryCreate, int)) *OperatorGameCategoryCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &OperatorGameCategoryCreateBulk{err: fmt.Errorf("calling to OperatorGameCategoryClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*OperatorGameCategoryCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &OperatorGameCategoryCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for OperatorGameCategory.
-func (c *OperatorGameCategoryClient) Update() *OperatorGameCategoryUpdate {
-	mutation := newOperatorGameCategoryMutation(c.config, OpUpdate)
-	return &OperatorGameCategoryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *OperatorGameCategoryClient) UpdateOne(_m *OperatorGameCategory) *OperatorGameCategoryUpdateOne {
-	mutation := newOperatorGameCategoryMutation(c.config, OpUpdateOne, withOperatorGameCategory(_m))
-	return &OperatorGameCategoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *OperatorGameCategoryClient) UpdateOneID(id int64) *OperatorGameCategoryUpdateOne {
-	mutation := newOperatorGameCategoryMutation(c.config, OpUpdateOne, withOperatorGameCategoryID(id))
-	return &OperatorGameCategoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for OperatorGameCategory.
-func (c *OperatorGameCategoryClient) Delete() *OperatorGameCategoryDelete {
-	mutation := newOperatorGameCategoryMutation(c.config, OpDelete)
-	return &OperatorGameCategoryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *OperatorGameCategoryClient) DeleteOne(_m *OperatorGameCategory) *OperatorGameCategoryDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OperatorGameCategoryClient) DeleteOneID(id int64) *OperatorGameCategoryDeleteOne {
-	builder := c.Delete().Where(operatorgamecategory.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &OperatorGameCategoryDeleteOne{builder}
-}
-
-// Query returns a query builder for OperatorGameCategory.
-func (c *OperatorGameCategoryClient) Query() *OperatorGameCategoryQuery {
-	return &OperatorGameCategoryQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeOperatorGameCategory},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a OperatorGameCategory entity by its id.
-func (c *OperatorGameCategoryClient) Get(ctx context.Context, id int64) (*OperatorGameCategory, error) {
-	return c.Query().Where(operatorgamecategory.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *OperatorGameCategoryClient) GetX(ctx context.Context, id int64) *OperatorGameCategory {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *OperatorGameCategoryClient) Hooks() []Hook {
-	return c.hooks.OperatorGameCategory
-}
-
-// Interceptors returns the client interceptors.
-func (c *OperatorGameCategoryClient) Interceptors() []Interceptor {
-	return c.inters.OperatorGameCategory
-}
-
-func (c *OperatorGameCategoryClient) mutate(ctx context.Context, m *OperatorGameCategoryMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&OperatorGameCategoryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&OperatorGameCategoryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&OperatorGameCategoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&OperatorGameCategoryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown OperatorGameCategory mutation op: %q", m.Op())
-	}
-}
-
-// OperatorGameChannelClient is a client for the OperatorGameChannel schema.
-type OperatorGameChannelClient struct {
-	config
-}
-
-// NewOperatorGameChannelClient returns a client for the OperatorGameChannel from the given config.
-func NewOperatorGameChannelClient(c config) *OperatorGameChannelClient {
-	return &OperatorGameChannelClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `operatorgamechannel.Hooks(f(g(h())))`.
-func (c *OperatorGameChannelClient) Use(hooks ...Hook) {
-	c.hooks.OperatorGameChannel = append(c.hooks.OperatorGameChannel, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `operatorgamechannel.Intercept(f(g(h())))`.
-func (c *OperatorGameChannelClient) Intercept(interceptors ...Interceptor) {
-	c.inters.OperatorGameChannel = append(c.inters.OperatorGameChannel, interceptors...)
-}
-
-// Create returns a builder for creating a OperatorGameChannel entity.
-func (c *OperatorGameChannelClient) Create() *OperatorGameChannelCreate {
-	mutation := newOperatorGameChannelMutation(c.config, OpCreate)
-	return &OperatorGameChannelCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of OperatorGameChannel entities.
-func (c *OperatorGameChannelClient) CreateBulk(builders ...*OperatorGameChannelCreate) *OperatorGameChannelCreateBulk {
-	return &OperatorGameChannelCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *OperatorGameChannelClient) MapCreateBulk(slice any, setFunc func(*OperatorGameChannelCreate, int)) *OperatorGameChannelCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &OperatorGameChannelCreateBulk{err: fmt.Errorf("calling to OperatorGameChannelClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*OperatorGameChannelCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &OperatorGameChannelCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for OperatorGameChannel.
-func (c *OperatorGameChannelClient) Update() *OperatorGameChannelUpdate {
-	mutation := newOperatorGameChannelMutation(c.config, OpUpdate)
-	return &OperatorGameChannelUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *OperatorGameChannelClient) UpdateOne(_m *OperatorGameChannel) *OperatorGameChannelUpdateOne {
-	mutation := newOperatorGameChannelMutation(c.config, OpUpdateOne, withOperatorGameChannel(_m))
-	return &OperatorGameChannelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *OperatorGameChannelClient) UpdateOneID(id int64) *OperatorGameChannelUpdateOne {
-	mutation := newOperatorGameChannelMutation(c.config, OpUpdateOne, withOperatorGameChannelID(id))
-	return &OperatorGameChannelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for OperatorGameChannel.
-func (c *OperatorGameChannelClient) Delete() *OperatorGameChannelDelete {
-	mutation := newOperatorGameChannelMutation(c.config, OpDelete)
-	return &OperatorGameChannelDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *OperatorGameChannelClient) DeleteOne(_m *OperatorGameChannel) *OperatorGameChannelDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OperatorGameChannelClient) DeleteOneID(id int64) *OperatorGameChannelDeleteOne {
-	builder := c.Delete().Where(operatorgamechannel.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &OperatorGameChannelDeleteOne{builder}
-}
-
-// Query returns a query builder for OperatorGameChannel.
-func (c *OperatorGameChannelClient) Query() *OperatorGameChannelQuery {
-	return &OperatorGameChannelQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeOperatorGameChannel},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a OperatorGameChannel entity by its id.
-func (c *OperatorGameChannelClient) Get(ctx context.Context, id int64) (*OperatorGameChannel, error) {
-	return c.Query().Where(operatorgamechannel.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *OperatorGameChannelClient) GetX(ctx context.Context, id int64) *OperatorGameChannel {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *OperatorGameChannelClient) Hooks() []Hook {
-	return c.hooks.OperatorGameChannel
-}
-
-// Interceptors returns the client interceptors.
-func (c *OperatorGameChannelClient) Interceptors() []Interceptor {
-	return c.inters.OperatorGameChannel
-}
-
-func (c *OperatorGameChannelClient) mutate(ctx context.Context, m *OperatorGameChannelMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&OperatorGameChannelCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&OperatorGameChannelUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&OperatorGameChannelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&OperatorGameChannelDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown OperatorGameChannel mutation op: %q", m.Op())
-	}
-}
-
-// OperatorGameProviderClient is a client for the OperatorGameProvider schema.
-type OperatorGameProviderClient struct {
-	config
-}
-
-// NewOperatorGameProviderClient returns a client for the OperatorGameProvider from the given config.
-func NewOperatorGameProviderClient(c config) *OperatorGameProviderClient {
-	return &OperatorGameProviderClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `operatorgameprovider.Hooks(f(g(h())))`.
-func (c *OperatorGameProviderClient) Use(hooks ...Hook) {
-	c.hooks.OperatorGameProvider = append(c.hooks.OperatorGameProvider, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `operatorgameprovider.Intercept(f(g(h())))`.
-func (c *OperatorGameProviderClient) Intercept(interceptors ...Interceptor) {
-	c.inters.OperatorGameProvider = append(c.inters.OperatorGameProvider, interceptors...)
-}
-
-// Create returns a builder for creating a OperatorGameProvider entity.
-func (c *OperatorGameProviderClient) Create() *OperatorGameProviderCreate {
-	mutation := newOperatorGameProviderMutation(c.config, OpCreate)
-	return &OperatorGameProviderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of OperatorGameProvider entities.
-func (c *OperatorGameProviderClient) CreateBulk(builders ...*OperatorGameProviderCreate) *OperatorGameProviderCreateBulk {
-	return &OperatorGameProviderCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *OperatorGameProviderClient) MapCreateBulk(slice any, setFunc func(*OperatorGameProviderCreate, int)) *OperatorGameProviderCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &OperatorGameProviderCreateBulk{err: fmt.Errorf("calling to OperatorGameProviderClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*OperatorGameProviderCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &OperatorGameProviderCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for OperatorGameProvider.
-func (c *OperatorGameProviderClient) Update() *OperatorGameProviderUpdate {
-	mutation := newOperatorGameProviderMutation(c.config, OpUpdate)
-	return &OperatorGameProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *OperatorGameProviderClient) UpdateOne(_m *OperatorGameProvider) *OperatorGameProviderUpdateOne {
-	mutation := newOperatorGameProviderMutation(c.config, OpUpdateOne, withOperatorGameProvider(_m))
-	return &OperatorGameProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *OperatorGameProviderClient) UpdateOneID(id int64) *OperatorGameProviderUpdateOne {
-	mutation := newOperatorGameProviderMutation(c.config, OpUpdateOne, withOperatorGameProviderID(id))
-	return &OperatorGameProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for OperatorGameProvider.
-func (c *OperatorGameProviderClient) Delete() *OperatorGameProviderDelete {
-	mutation := newOperatorGameProviderMutation(c.config, OpDelete)
-	return &OperatorGameProviderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *OperatorGameProviderClient) DeleteOne(_m *OperatorGameProvider) *OperatorGameProviderDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OperatorGameProviderClient) DeleteOneID(id int64) *OperatorGameProviderDeleteOne {
-	builder := c.Delete().Where(operatorgameprovider.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &OperatorGameProviderDeleteOne{builder}
-}
-
-// Query returns a query builder for OperatorGameProvider.
-func (c *OperatorGameProviderClient) Query() *OperatorGameProviderQuery {
-	return &OperatorGameProviderQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeOperatorGameProvider},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a OperatorGameProvider entity by its id.
-func (c *OperatorGameProviderClient) Get(ctx context.Context, id int64) (*OperatorGameProvider, error) {
-	return c.Query().Where(operatorgameprovider.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *OperatorGameProviderClient) GetX(ctx context.Context, id int64) *OperatorGameProvider {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *OperatorGameProviderClient) Hooks() []Hook {
-	return c.hooks.OperatorGameProvider
-}
-
-// Interceptors returns the client interceptors.
-func (c *OperatorGameProviderClient) Interceptors() []Interceptor {
-	return c.inters.OperatorGameProvider
-}
-
-func (c *OperatorGameProviderClient) mutate(ctx context.Context, m *OperatorGameProviderMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&OperatorGameProviderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&OperatorGameProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&OperatorGameProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&OperatorGameProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown OperatorGameProvider mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown OperatorGameAllocation mutation op: %q", m.Op())
 	}
 }
 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Currency, Game, GameCategory, GameChannel, GameCurrency, GameProvider,
-		GameSyncCheckpoint, Operator, OperatorGame, OperatorGameCategory,
-		OperatorGameChannel, OperatorGameProvider []ent.Hook
+		Game, GameCategory, GameChannel, GameHomepageLayout, GameProvider,
+		GameSyncCheckpoint, GameTag, GameTagRelation, OperatorGameAllocation []ent.Hook
 	}
 	inters struct {
-		Currency, Game, GameCategory, GameChannel, GameCurrency, GameProvider,
-		GameSyncCheckpoint, Operator, OperatorGame, OperatorGameCategory,
-		OperatorGameChannel, OperatorGameProvider []ent.Interceptor
+		Game, GameCategory, GameChannel, GameHomepageLayout, GameProvider,
+		GameSyncCheckpoint, GameTag, GameTagRelation,
+		OperatorGameAllocation []ent.Interceptor
 	}
 )

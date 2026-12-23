@@ -9,18 +9,6 @@ import (
 	"oa.98ent.com/p9/platform-game/rpc/ent"
 )
 
-// The CurrencyFunc type is an adapter to allow the use of ordinary
-// function as Currency mutator.
-type CurrencyFunc func(context.Context, *ent.CurrencyMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f CurrencyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.CurrencyMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CurrencyMutation", m)
-}
-
 // The GameFunc type is an adapter to allow the use of ordinary
 // function as Game mutator.
 type GameFunc func(context.Context, *ent.GameMutation) (ent.Value, error)
@@ -57,16 +45,16 @@ func (f GameChannelFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameChannelMutation", m)
 }
 
-// The GameCurrencyFunc type is an adapter to allow the use of ordinary
-// function as GameCurrency mutator.
-type GameCurrencyFunc func(context.Context, *ent.GameCurrencyMutation) (ent.Value, error)
+// The GameHomepageLayoutFunc type is an adapter to allow the use of ordinary
+// function as GameHomepageLayout mutator.
+type GameHomepageLayoutFunc func(context.Context, *ent.GameHomepageLayoutMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f GameCurrencyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GameCurrencyMutation); ok {
+func (f GameHomepageLayoutFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GameHomepageLayoutMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameCurrencyMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameHomepageLayoutMutation", m)
 }
 
 // The GameProviderFunc type is an adapter to allow the use of ordinary
@@ -93,64 +81,40 @@ func (f GameSyncCheckpointFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameSyncCheckpointMutation", m)
 }
 
-// The OperatorFunc type is an adapter to allow the use of ordinary
-// function as Operator mutator.
-type OperatorFunc func(context.Context, *ent.OperatorMutation) (ent.Value, error)
+// The GameTagFunc type is an adapter to allow the use of ordinary
+// function as GameTag mutator.
+type GameTagFunc func(context.Context, *ent.GameTagMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f OperatorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.OperatorMutation); ok {
+func (f GameTagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GameTagMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameTagMutation", m)
 }
 
-// The OperatorGameFunc type is an adapter to allow the use of ordinary
-// function as OperatorGame mutator.
-type OperatorGameFunc func(context.Context, *ent.OperatorGameMutation) (ent.Value, error)
+// The GameTagRelationFunc type is an adapter to allow the use of ordinary
+// function as GameTagRelation mutator.
+type GameTagRelationFunc func(context.Context, *ent.GameTagRelationMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f OperatorGameFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.OperatorGameMutation); ok {
+func (f GameTagRelationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GameTagRelationMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorGameMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GameTagRelationMutation", m)
 }
 
-// The OperatorGameCategoryFunc type is an adapter to allow the use of ordinary
-// function as OperatorGameCategory mutator.
-type OperatorGameCategoryFunc func(context.Context, *ent.OperatorGameCategoryMutation) (ent.Value, error)
+// The OperatorGameAllocationFunc type is an adapter to allow the use of ordinary
+// function as OperatorGameAllocation mutator.
+type OperatorGameAllocationFunc func(context.Context, *ent.OperatorGameAllocationMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f OperatorGameCategoryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.OperatorGameCategoryMutation); ok {
+func (f OperatorGameAllocationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OperatorGameAllocationMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorGameCategoryMutation", m)
-}
-
-// The OperatorGameChannelFunc type is an adapter to allow the use of ordinary
-// function as OperatorGameChannel mutator.
-type OperatorGameChannelFunc func(context.Context, *ent.OperatorGameChannelMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f OperatorGameChannelFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.OperatorGameChannelMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorGameChannelMutation", m)
-}
-
-// The OperatorGameProviderFunc type is an adapter to allow the use of ordinary
-// function as OperatorGameProvider mutator.
-type OperatorGameProviderFunc func(context.Context, *ent.OperatorGameProviderMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f OperatorGameProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.OperatorGameProviderMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorGameProviderMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorGameAllocationMutation", m)
 }
 
 // Condition is a hook condition function.

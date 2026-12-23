@@ -95,6 +95,8 @@ message AgentCreateFields {
   optional string realname = 13;
   // 备注
   string remark = 14;
+  // 提现密码明文，可选
+  optional string withdraw_password = 15;
 }
 
 // AddOperatorAgentReq 分站添加代理
@@ -637,4 +639,16 @@ message AgentOpLogItem {
 message ListAgentOpLogsResp {
   repeated AgentOpLogItem list = 1;
   int64 total = 2;
+}
+
+// CheckAgentAccountReq 检查代理账号是否已存在
+message CheckAgentAccountReq {
+  // 待检查的账号
+  string account = 1;
+}
+
+// CheckAgentAccountResp 账号检查结果
+message CheckAgentAccountResp {
+  // true=账号已被占用，false=账号可用
+  bool exists = 1;
 }

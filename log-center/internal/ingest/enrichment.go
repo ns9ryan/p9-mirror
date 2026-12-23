@@ -1,3 +1,4 @@
+// 本文件负责审计事件的设备和网络归属地信息补充。
 package ingest
 
 import (
@@ -34,7 +35,7 @@ type Enrichment struct {
 	locations []ipLocation
 }
 
-// LoadEnrichment loads a local snapshot shared by both consumers.
+// LoadEnrichment 加载用于审计字段补充的本地配置。
 func LoadEnrichment(path string) (*Enrichment, error) {
 	if path == "" {
 		return nil, nil
@@ -62,6 +63,7 @@ func LoadEnrichment(path string) (*Enrichment, error) {
 	return e, nil
 }
 
+// apply 按配置为摄取事件补充归属地和设备等信息。
 func (e *Enrichment) apply(r *row) {
 	var fields map[string]json.RawMessage
 	if json.Unmarshal(r.Payload, &fields) != nil || fields == nil {
@@ -86,6 +88,7 @@ func (e *Enrichment) apply(r *row) {
 	r.AfterSnapshot, _ = redaction.JSON(r.AfterSnapshot, false, true)
 }
 
+// enrichAudit 补齐审计对象中支持的设备和归属地字段。
 func (r *row) enrichAudit(e *Enrichment, audit map[string]json.RawMessage) {
 	set := func(key string, value any) { audit[key], _ = json.Marshal(value) }
 	if e != nil && r.Classification == nil {
@@ -141,6 +144,7 @@ func (r *row) enrichAudit(e *Enrichment, audit map[string]json.RawMessage) {
 	}
 }
 
+// classifyDevice 根据 User-Agent 识别设备、系统和浏览器。
 func classifyDevice(ua string) (device, system, browser string) {
 	ua = strings.ToLower(ua)
 	mobile := strings.Contains(ua, "mobile")
@@ -184,12 +188,14 @@ func classifyDevice(ua string) (device, system, browser string) {
 	return
 }
 
+// auditString 从审计 JSON 字段中读取字符串。
 func auditString(fields map[string]json.RawMessage, key string) string {
 	var result string
 	_ = json.Unmarshal(fields[key], &result)
 	return result
 }
 
+// rawString 读取可选字符串，空指针返回空字符串。
 func rawString(value *string) string {
 	if value == nil {
 		return ""
@@ -197,6 +203,7 @@ func rawString(value *string) string {
 	return *value
 }
 
+// attachClassification 把已解析的目录分类写入审计载荷。
 func (r *row) attachClassification() {
 	var fields map[string]json.RawMessage
 	_ = json.Unmarshal(r.Payload, &fields)

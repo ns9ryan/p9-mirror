@@ -1,8 +1,8 @@
 # 分站后台活动管理 API 对接文档
 
 - **适用服务：** `operator-admin-api`
-- **对接范围：** 创建活动、编辑活动、修改活动自动审核配置、活动详情、活动列表、活动统计列表、关闭活动、发布活动、活动枚举参数、活动订单列表、活动订单审核列表、活动订单审核、领取活动奖励、活动订单详情
-- **更新日期：** 2026-12-01
+- **对接范围：** 创建活动、编辑活动、修改活动自动审核配置、活动详情、活动列表、活动统计列表、关闭活动、发布活动、活动枚举参数、手动参与活动、活动订单列表、活动订单审核列表、活动订单审核、领取活动奖励、活动订单详情、签到记录列表、后台代会员签到
+- **更新日期：** 2026-12-10
 - **代码依据：** `operator-admin-api/desc/activity/manage.api`、`operator-admin-api/desc/activity/order.api`，RPC 透传 `operator-activity` ActivityService
 
 ## 目录索引
@@ -15,11 +15,13 @@
 - [三、创建活动](#三创建活动)
   - [1. 创建活动请求参数](#1-创建活动请求参数)
   - [2. 创建活动响应](#2-创建活动响应)
+  - [3. 签到活动创建示例](#3-签到活动创建示例)
 - [四、编辑活动](#四编辑活动)
 - [五、修改活动自动审核配置](#五修改活动自动审核配置)
 - [六、活动详情](#六活动详情)
   - [1. 活动详情请求参数](#1-活动详情请求参数)
   - [2. 活动详情响应](#2-活动详情响应)
+  - [3. 签到活动详情示例](#3-签到活动详情示例)
 - [七、活动列表](#七活动列表)
   - [1. 活动列表查询参数](#1-活动列表查询参数)
   - [2. 活动列表响应](#2-活动列表响应)
@@ -36,17 +38,23 @@
   - [1. 活动订单审核列表查询参数](#1-活动订单审核列表查询参数)
   - [2. 活动订单审核列表响应](#2-活动订单审核列表响应)
 - [十四、活动订单审核](#十四活动订单审核)
-- [十五、领取活动奖励](#十五领取活动奖励)
-- [十六、活动订单详情](#十六活动订单详情)
-- [十七、公共数据结构](#十七公共数据结构)
+- [十五、手动参与活动](#十五手动参与活动)
+- [十六、领取活动奖励](#十六领取活动奖励)
+- [十七、活动订单详情](#十七活动订单详情)
+- [十八、公共数据结构](#十八公共数据结构)
   - [1. ActivitySettings](#1-activitysettings)
   - [2. ActivityRewardSchema](#2-activityrewardschema)
   - [3. ActivityReferConfig](#3-activityreferconfig)
   - [4. ActivityLuckWheelConfig](#4-activityluckwheelconfig)
   - [5. ActivityI18nItem](#5-activityi18nitem)
-- [十八、枚举说明](#十八枚举说明)
-- [十九、业务错误](#十九业务错误)
-- [二十、前端对接注意事项](#二十前端对接注意事项)
+  - [6. ActivityCheckInConfig](#6-activitycheckinconfig)
+  - [7. ActivityCheckInDaySchema](#7-activitycheckindayschema)
+  - [8. ActivityCheckInVipGroup](#8-activitycheckinvipgroup)
+- [十九、枚举说明](#十九枚举说明)
+- [二十、业务错误](#二十业务错误)
+- [二十一、前端对接注意事项](#二十一前端对接注意事项)
+- [二十二、签到记录列表](#二十二签到记录列表)
+- [二十三、后台代会员签到](#二十三后台代会员签到)
 
 ---
 
@@ -67,11 +75,14 @@
 | 关闭活动 | POST | `/activity/close` |
 | 发布活动 | POST | `/activity/publish` |
 | 活动枚举参数 | GET | `/activity/enum-params` |
+| 手动参与活动 | POST | `/activity/participate` |
 | 活动订单列表 | GET | `/activity/order/list` |
 | 活动订单审核列表 | GET | `/activity/order/audit/list` |
 | 活动订单审核 | POST | `/activity/order/audit` |
 | 领取活动奖励 | POST | `/activity/order/claim` |
 | 活动订单详情 | GET | `/activity/order/detail` |
+| 签到记录列表 | GET | `/activity/checkin/records` |
+| 后台代会员签到 | POST | `/activity/checkin` |
 
 直接访问开发服务时，例如：
 
@@ -159,11 +170,14 @@ Content-Type: application/json
 | 关闭活动 | POST | `/activity/close` | 将活动置为已结束 |
 | 发布活动 | POST | `/activity/publish` | 仅草稿可发布为进行中 |
 | 活动枚举参数 | GET | `/activity/enum-params` | 表单枚举选项，`label` 随 `X-Lang` |
+| 手动参与活动 | POST | `/activity/participate` | 会员手动报名（仅 `apply_mode=2`） |
 | 活动订单列表 | GET | `/activity/order/list` | 分页筛选活动订单，不下发订单自增 ID |
 | 活动订单审核列表 | GET | `/activity/order/audit/list` | 只查待审核订单 |
 | 活动订单审核 | POST | `/activity/order/audit` | 按订单号通过或拒绝 |
 | 领取活动奖励 | POST | `/activity/order/claim` | 按订单号 + 会员编码手动领取 |
 | 活动订单详情 | GET | `/activity/order/detail` | 按订单号查详情与明细项，活动名随 `X-Lang` |
+| 签到记录列表 | GET | `/activity/checkin/records` | 分页查询会员签到历史记录 |
+| 后台代会员签到 | POST | `/activity/checkin` | 管理员代会员执行今日签到 |
 
 ---
 
@@ -287,6 +301,69 @@ Authorization: Bearer <access_token>
 | `data.id` | int64 | 新创建活动 ID |
 
 ---
+
+### 3. 签到活动创建示例
+
+签到活动（`type=14`）需在 `settings.check_in` 中提供完整签到配置。以下示例为 7 天连续签到阶梯奖励，永久活动，自动派发。
+
+```json
+{
+  "type": 14,
+  "status": 1,
+  "apply_mode": 1,
+  "section": 1,
+  "cycle_mode": 5,
+  "is_permanent": true,
+  "auto_audit": true,
+  "auto_audit_max_amt": 0,
+  "payout_mode": 3,
+  "payout_timing": 1,
+  "wagering_multiplier": 1,
+  "wagering_base": 1,
+  "show_in_list": true,
+  "show_in_sidebar": false,
+  "sort_weight": 90,
+  "settings": {
+    "check_in": {
+      "mode": 1,
+      "member_scope": 1,
+      "cycle_days": 7,
+      "force_reset_day": 0,
+      "reward_mode": 1,
+      "day_schemas": [
+        { "day": 1, "reward_type": 1, "amount": 100,  "extra_amount": 0,   "min_deposit": 0,     "min_wagering": 0 },
+        { "day": 2, "reward_type": 1, "amount": 200,  "extra_amount": 0,   "min_deposit": 0,     "min_wagering": 0 },
+        { "day": 3, "reward_type": 1, "amount": 300,  "extra_amount": 100, "min_deposit": 10000, "min_wagering": 0 },
+        { "day": 4, "reward_type": 2, "min_amount": 200, "max_amount": 600, "extra_amount": 0,   "min_deposit": 0, "min_wagering": 0 },
+        { "day": 5, "reward_type": 1, "amount": 500,  "extra_amount": 200, "min_deposit": 20000, "min_wagering": 0 },
+        { "day": 6, "reward_type": 2, "min_amount": 400, "max_amount": 800, "extra_amount": 0,   "min_deposit": 0, "min_wagering": 0 },
+        { "day": 7, "reward_type": 1, "amount": 1000, "extra_amount": 500, "min_deposit": 50000, "min_wagering": 0 }
+      ]
+    }
+  },
+  "i18n": [
+    {
+      "lang": "zh-CN",
+      "name": "每日签到",
+      "rule": "连续签到 7 天，第 7 天可领取最高奖励",
+      "description": "每天登录签到即可领取奖励，连续签到奖励更丰厚",
+      "image": "https://cdn.example.com/checkin-banner.png"
+    }
+  ]
+}
+```
+
+**签到配置字段说明：**
+
+| 字段 | 值 | 说明 |
+|---|---|---|
+| `mode` | `1` | 连续签到模式，断签重置周期 |
+| `member_scope` | `1` | 全部会员可参与 |
+| `cycle_days` | `7` | 7 天为一个周期 |
+| `force_reset_day` | `0` | 不强制重置，连续签到断签时重置 |
+| `reward_mode` | `1` | 阶梯奖励模式，使用 `day_schemas` 配置各天奖励 |
+
+示例中第 4、6 天使用随机奖励（`reward_type=2`），签到时在 `[min_amount, max_amount]` 区间内随机派发；其余天使用固定奖励（`reward_type=1`）。`reward_type` 不传或传 `0` 时默认按固定处理，兼容旧数据。
 
 ## 四、编辑活动
 
@@ -532,6 +609,80 @@ Authorization: Bearer <access_token>
 | `updated_at_sec` | int64 | 更新时间（秒） |
 | `i18n` | object[] | 多语言条目（含各语言图片与说明） |
 
+### 3. 签到活动详情示例
+
+`type=14` 签到活动的 `settings` 中返回 `check_in` 配置，含各天奖励阶梯：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 10002,
+    "type": 14,
+    "status": 2,
+    "apply_mode": 1,
+    "section": 1,
+    "cycle_mode": 5,
+    "allowed_fixed_level": [],
+    "allowed_auto_level": [],
+    "allowed_clients": [],
+    "allowed_game_ids": [],
+    "allowed_agent_ids": [],
+    "apply_limit": [],
+    "claim_limit": [],
+    "is_permanent": true,
+    "auto_audit": true,
+    "auto_audit_max_amt": 0,
+    "payout_mode": 3,
+    "payout_timing": 1,
+    "claim_expire_sec": 0,
+    "settings": {
+      "deposit_reward_type": 0,
+      "bet_claim_mode": 0,
+      "bonus_mode": 0,
+      "check_in": {
+        "mode": 1,
+        "member_scope": 1,
+        "cycle_days": 7,
+        "force_reset_day": 0,
+        "reward_mode": 1,
+        "day_schemas": [
+          { "day": 1, "amount": 100,  "extra_amount": 0,   "min_deposit": 0, "min_wagering": 0 },
+          { "day": 2, "amount": 200,  "extra_amount": 0,   "min_deposit": 0, "min_wagering": 0 },
+          { "day": 3, "amount": 300,  "extra_amount": 100, "min_deposit": 10000, "min_wagering": 0 },
+          { "day": 4, "amount": 400,  "extra_amount": 0,   "min_deposit": 0, "min_wagering": 0 },
+          { "day": 5, "amount": 500,  "extra_amount": 200, "min_deposit": 20000, "min_wagering": 0 },
+          { "day": 6, "amount": 600,  "extra_amount": 0,   "min_deposit": 0, "min_wagering": 0 },
+          { "day": 7, "amount": 1000, "extra_amount": 500, "min_deposit": 50000, "min_wagering": 0 }
+        ]
+      }
+    },
+    "wagering_multiplier": 1,
+    "wagering_base": 1,
+    "show_in_list": true,
+    "show_in_sidebar": false,
+    "sort_weight": 90,
+    "create_uid": 1,
+    "update_uid": 1,
+    "version": 1,
+    "created_at_sec": 1731280000,
+    "updated_at_sec": 1731280000,
+    "i18n": [
+      {
+        "lang": "zh-CN",
+        "name": "每日签到",
+        "rule": "连续签到 7 天，第 7 天可领取最高奖励",
+        "description": "每天登录签到即可领取奖励，连续签到奖励更丰厚",
+        "image": "https://cdn.example.com/checkin-banner.png"
+      }
+    ]
+  }
+}
+```
+
+`settings.check_in` 结构见 [6. ActivityCheckInConfig](#6-activitycheckinconfig)。
+
 ---
 
 ## 七、活动列表
@@ -682,6 +833,7 @@ X-Lang: zh-CN
         "open_at_sec": 1731283200,
         "close_at_sec": 1733961600,
         "status": 2,
+        "is_permanent": false,
         "claim_member_count": 128,
         "claimed_amount": 2560000,
         "unclaimed_amount": 0,
@@ -712,6 +864,7 @@ X-Lang: zh-CN
 | `open_at_sec` | int64 / null | 开始时间（秒） |
 | `close_at_sec` | int64 / null | 结束时间（秒） |
 | `status` | int32 | 活动状态 |
+| `is_permanent` | bool | 是否永久活动 |
 | `claim_member_count` | int64 | 领取人数 |
 | `claimed_amount` | int64 | 已领取金额（最小单位） |
 | `unclaimed_amount` | int64 | 未领取金额（最小单位；当前业务侧多为 0） |
@@ -773,6 +926,8 @@ Authorization: Bearer <access_token>
 **POST /activity/publish**
 
 仅 **草稿**（`status = 1`）活动可发布；发布成功后变为进行中（`status = 2`）。非草稿会返回 `activity.notDraft`。
+
+> **签到活动限制**：同一分站同时只能有一个进行中的签到活动（`type=14`）。若当前已有进行中的签到活动，发布第二个时返回 `activity.checkInOngoing`，需先关闭现有签到活动再发布新的。
 
 **请求示例：**
 
@@ -1131,7 +1286,60 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 十五、领取活动奖励
+## 十五、手动参与活动
+
+**POST /activity/participate**
+
+后台代会员手动报名参与活动。仅当活动 `apply_mode = 2`（手动参与）时可调用；自动参与活动返回 `activity.notManualApplyActivity`。已报名再次调用返回 `activity.alreadyParticipated`（文案：您已经参与活动了）。
+
+请求体**不传**参与时间 / IP / 设备指纹：参与时间取服务端当前时间；IP 与设备指纹由网关 `ClientMeta` 写入上下文（含请求头 `X-Udid`），下游 RPC 自动回落。
+
+**请求示例：**
+
+```http
+POST /activity/participate
+Content-Type: application/json
+Authorization: Bearer <access_token>
+X-Udid: device-fingerprint-optional
+```
+
+```json
+{
+  "activity_id": 10001,
+  "member_code": "200010000001"
+}
+```
+
+**请求参数：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `activity_id` | int64 | 是 | 活动 ID，须 `> 0` |
+| `member_code` | string | 是 | 会员编码 |
+
+**成功响应示例：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "activity_id": 10001,
+    "member_code": "200010000001",
+    "apply_at_sec": 1733817600
+  }
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.activity_id` | int64 | 活动 ID |
+| `data.member_code` | string | 会员编码 |
+| `data.apply_at_sec` | int64 | 实际写入的申请时间（Unix 秒） |
+
+---
+
+## 十六、领取活动奖励
 
 **POST /activity/order/claim**
 
@@ -1177,7 +1385,7 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 十六、活动订单详情
+## 十七、活动订单详情
 
 **GET /activity/order/detail**
 
@@ -1277,18 +1485,19 @@ X-Lang: zh-CN
 
 ---
 
-## 十七、公共数据结构
+## 十八、公共数据结构
 
 ### 1. ActivitySettings
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `deposit_reward_type` | int32 | 充值奖励类型（可组合位掩码），见枚举 |
+| `deposit_reward_type` | int32 | 充值奖励类型：`1` 首充、`2` 次存、`3` 累计、`4` 单笔；`type=1` 时必填且草稿+进行中同类型唯一 |
 | `bet_claim_mode` | int32 | 投注奖励领取模式，见枚举 |
 | `bonus_mode` | int32 | 奖金模式，见枚举 |
 | `reward_schemas` | object[] | 通用奖励阶梯，见 [ActivityRewardSchema](#2-activityrewardschema) |
-| `refer_config` | object | 推荐活动配置，见 [ActivityReferConfig](#3-activityreferconfig) |
-| `luck_wheel` | object | 幸运转盘配置，见 [ActivityLuckWheelConfig](#4-activityluckwheelconfig)；`type=4` 时必填 |
+| `refer_config` | object / null | 推荐活动配置，见 [ActivityReferConfig](#3-activityreferconfig) |
+| `luck_wheel` | object / null | 幸运转盘配置，见 [ActivityLuckWheelConfig](#4-activityluckwheelconfig)；`type=4` 时必填 |
+| `check_in` | object / null | 签到活动配置，见 [ActivityCheckInConfig](#6-activitycheckinconfig)；`type=14` 时使用 |
 
 ### 2. ActivityRewardSchema
 
@@ -1329,9 +1538,47 @@ X-Lang: zh-CN
 | `description` | string | 否 | 活动说明，最长 1024 个字符 |
 | `image` | string | 否 | 该语言对应的活动图片 URL |
 
+### 6. ActivityCheckInConfig
+
+签到活动配置，位于 `settings.check_in`，`type=14` 时使用。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `mode` | int32 | 签到计算模式：`1` 连续签到（断签重置周期），`2` 累计签到（统计窗口期内总天数） |
+| `member_scope` | int32 | 参与条件：`1` 全部会员，`2` 仅活动开放后注册的新会员 |
+| `cycle_days` | int32 | 签到周期天数，如 `7` 表示每 7 天一轮 |
+| `force_reset_day` | int32 | 强制重置日（每月几号），`0` 表示不强制重置；仅累计模式（`mode=2`）可选 |
+| `reward_mode` | int32 | 奖励配置模式：`1` 阶梯（全体会员共用 `day_schemas`），`2` VIP 分组（不同 VIP 等级使用 `vip_groups`） |
+| `day_schemas` | object[] | 各天奖励配置，`reward_mode=1` 时使用；见 [ActivityCheckInDaySchema](#7-activitycheckindayschema) |
+| `vip_groups` | object[] | VIP 分组奖励，`reward_mode=2` 时使用；见 [ActivityCheckInVipGroup](#8-activitycheckinvipgroup) |
+
+### 7. ActivityCheckInDaySchema
+
+单天签到奖励配置。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `day` | int32 | 签到周期中的第几天，从 `1` 开始，最大值为 `cycle_days` |
+| `reward_type` | int32 | 基础奖励类型：`1` 固定（默认，向下兼容旧数据）；`2` 随机，每次签到在 `[min_amount, max_amount]` 闭区间内均匀随机 |
+| `amount` | int64 | 固定模式基础奖励（`reward_type=1` 时有效），最小货币单位；`reward_type=2` 时忽略 |
+| `min_amount` | int64 | 随机模式最小奖励（`reward_type=2` 时有效），最小货币单位 |
+| `max_amount` | int64 | 随机模式最大奖励（`reward_type=2` 时有效），最小货币单位；须 `>= min_amount` |
+| `extra_amount` | int64 | 额外奖励，最小货币单位；`0` 表示无额外奖励；始终为固定金额，不受 `reward_type` 影响 |
+| `min_deposit` | int64 | 领取额外奖励所需的当日最低充值金额，`0` 表示不要求充值 |
+| `min_wagering` | int64 | 领取额外奖励所需的当日最低有效投注金额，`0` 表示不要求投注 |
+
+### 8. ActivityCheckInVipGroup
+
+VIP 分组签到奖励，`reward_mode=2` 时在 `check_in.vip_groups` 中使用。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `vip_levels` | int64[] | 该分组包含的 VIP 等级列表，如 `[0, 1, 2]` 表示 VIP0～VIP2 共用本组奖励 |
+| `day_schemas` | object[] | 该 VIP 分组各天的奖励配置，结构同 [ActivityCheckInDaySchema](#7-activitycheckindayschema) |
+
 ---
 
-## 十八、枚举说明
+## 十九、枚举说明
 
 | 字段                            | 取值                    | 说明                                   |
 | ----------------------------- | --------------------- | ------------------------------------ |
@@ -1358,7 +1605,7 @@ X-Lang: zh-CN
 
 ---
 
-## 十九、业务错误
+## 二十、业务错误
 
 错误文案由 `X-Lang` 翻译，以下为 i18n key：
 
@@ -1377,20 +1624,190 @@ X-Lang: zh-CN
 | `activity.orderNotPendingClaim` | 订单不在待领取状态 |
 | `activity.orderClaimExpired` | 订单领取已过期 |
 | `activity.engineDisabled` | 活动引擎未启动，无法通过审核/领取 |
+| `activity.alreadyParticipated` | 您已经参与活动了（重复手动参与） |
+| `activity.notManualApplyActivity` | 该活动不是手动参与模式 |
+| `activity.depositRewardTypeConflict` | 该充值类型（首充/次存/累计/单笔）已有草稿或进行中的活动 |
+| `activity.ongoingTypeImmutable` | 进行中的活动不可修改活动类型或充值类型 |
+| `activity.invalidDepositRewardType` | 充值类型无效，须为 1～4 |
+| `activity.checkInOngoing` | 已有进行中的签到活动，同一分站不能发布第二个 |
+| `activity.checkinAlreadyDone` | 该会员今日已签到，`POST /activity/checkin` 返回此错误时 `success=false`，HTTP 状态码仍为 200 |
+| `activity.checkinCycleEnd` | 签到周期已结束，当前周期内所有天数已签完 |
+| `activity.checkinConditionNotMet` | 签到条件未满足（如未达到最低充值或流水要求） |
+| `member.notFound` | 会员不存在，`POST /activity/checkin` 时传入的 `member_id` 在 CRM 中查无此人 |
 
 另可能返回通用错误如 `common.invalidParam`、`common.unauthorized` 等。
 
 ---
 
-## 二十、前端对接注意事项
+## 二十一、前端对接注意事项
 
-1. 全部活动接口需要登录 Token，并具备 catalog 中对应 API 权限。活动管理在「活动管理」分组；订单相关接口在「活动订单」分组：`/activity/order/list`、`/activity/order/audit/list`、`/activity/order/audit`、`/activity/order/claim`、`/activity/order/detail`。
-2. 菜单路径为「优惠中心 → 活动中心」；前端路由组件约定为 `activity/index`。
+1. 全部活动接口需要登录 Token，并具备 catalog 中对应 API 权限。活动管理在「活动管理」分组（含 `/activity/participate`）；订单相关接口在「活动订单」分组：`/activity/order/list`、`/activity/order/audit/list`、`/activity/order/audit`、`/activity/order/claim`、`/activity/order/detail`；签到相关接口在「签到活动」分组：`/activity/checkin/records`、`/activity/checkin`。
+2. 菜单路径为「优惠中心 → 活动中心」；前端路由组件约定为 `activity/index`。签到记录页面菜单为「优惠中心 → 签到活动」。
 3. 活动列表 / 统计列表的名称模糊检索与 `name` 展示语言跟随 `X-Lang`，未传默认 `zh-CN`。订单详情活动名同样跟随请求头 `X-Lang`，无 `lang` 查询参数。
 4. 时间字段均为 **Unix 秒**，不要按会员模块的毫秒时间戳处理。
-5. `type = 4`（幸运转盘）创建时必须提供 `settings.luck_wheel`，否则返回 `activity.luckWheelSettingsRequired`。
-6. 发布接口仅对草稿生效；已进行中或已结束活动调用会失败。修改自动审核配置仅对草稿/进行中生效，已结束返回 `activity.closed`。
+5. `type = 4`（幸运转盘）创建时必须提供 `settings.luck_wheel`，否则返回 `activity.luckWheelSettingsRequired`。`type = 14`（签到）创建时必须在 `settings.check_in` 中提供完整签到配置。
+6. 发布接口仅对草稿生效；已进行中或已结束活动调用会失败。修改自动审核配置仅对草稿/进行中生效，已结束返回 `activity.closed`。**同一分站同时只能有一个进行中的签到活动**（`type=14`），发布第二个返回 `activity.checkInOngoing`，需先关闭现有签到活动。
 7. 金额、次数类字段使用 int64 最小单位，前端展示时再按币种精度换算；统计列表不返回 `currency`，结算币种取自 `GET /activity/enum-params`。
 8. 表单下拉选项请调用 `GET /activity/enum-params`，不要前端硬编码枚举文案；`label` 依赖 Core front 词典与 catalog 注册，切换语言时带上 `X-Lang` 重新拉取。`claim_type` 文案 key 为 `activity.claimType.1` / `activity.claimType.2`。
 9. 订单列表、审核列表、详情不下发订单自增 ID；审核/领取/详情均传 `order_no`。`payout_mode` 是活动配置的派发策略，`claim_type` 是到账时实际领取方式，展示时勿混用。
 10. `unclaimed_amount` / `rejected_amount` / `pending_audit_amount` / `risk_blocked_amount` 当前业务侧多为 0，接口仍返回表字段，前端按金额展示即可。
+11. `POST /activity/checkin` 中 `success=false` 表示会员今日已签到，**不是**业务错误，HTTP 状态码为 200，前端应按"已签到"状态展示，无需弹出错误提示。
+12. 签到记录列表的时间筛选参数 `start_at` / `end_at` 为 Unix 秒时间戳（精确到秒），对应 `signed_at` 字段（带时区的签到时间戳）；`start_at` 含本秒，`end_at` 含本秒（服务端内部自动加 1 秒作排他上界，兼容亚秒精度的 `signed_at`）。
+13. `POST /activity/participate` 仅用于 `apply_mode=2` 的活动；请求只需 `activity_id` + `member_code`。重复参与返回 `activity.alreadyParticipated`；非手动模式返回 `activity.notManualApplyActivity`。设备指纹可通过请求头 `X-Udid` 传递，由 `ClientMeta` 注入下游。
+14. 充值活动（`type=1`）须指定 `settings.deposit_reward_type`：`1` 首充、`2` 次存、`3` 累计、`4` 单笔。同一分站下，每个充值类型在**草稿+进行中**合计最多一条；冲突返回 `activity.depositRewardTypeConflict`。进行中活动不可修改 `type` 与 `deposit_reward_type`，否则返回 `activity.ongoingTypeImmutable`。
+
+---
+
+## 二十二、签到记录列表
+
+### GET /activity/checkin/records
+
+分页查询会员签到历史记录。菜单路径「优惠中心 → 签到活动」。需 catalog 中「签到活动」分组的 API 权限。
+
+**请求示例：**
+
+```http
+GET /activity/checkin/records?member_id=1001&page=1&page_size=20&start_at=1764547200&end_at=1764633600
+Authorization: Bearer <access_token>
+```
+
+**Query 参数：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `member_id` | int64 | 否 | 会员 ID 精确筛选；不传查全部会员 |
+| `start_at` | int64 | 否 | 开始时间 Unix 秒（可选，含本秒）；按 `signed_at` 过滤 |
+| `end_at` | int64 | 否 | 结束时间 Unix 秒（可选，含本秒）；按 `signed_at` 过滤，服务端内部自动加 1 秒作排他上界 |
+| `page` | int64 | 是 | 当前页码，从 1 开始 |
+| `page_size` | int64 | 是 | 每页数量，1～100 |
+
+**成功响应示例：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 2,
+    "list": [
+      {
+        "id": 1,
+        "member_id": 1001,
+        "member_code": "200010000001",
+        "username": "user001",
+        "calendar_day": "2026-12-07",
+        "cycle_round": 1,
+        "day_of_cycle": 5,
+        "consecutive_streak": 5,
+        "signed_at_sec": 1764547215,
+        "created_at_sec": 1794019200
+      },
+      {
+        "id": 2,
+        "member_id": 1002,
+        "member_code": "200010000002",
+        "username": "user002",
+        "calendar_day": "2026-12-06",
+        "cycle_round": 3,
+        "day_of_cycle": 7,
+        "consecutive_streak": 7,
+        "signed_at_sec": 1764460815,
+        "created_at_sec": 1793932800
+      }
+    ]
+  }
+}
+```
+
+**响应字段：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.total` | int64 | 符合条件的总数 |
+| `data.list` | object[] | 签到记录列表，见下表 |
+
+**列表项字段：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | int64 | 签到记录 ID |
+| `member_id` | int64 | 会员 ID |
+| `member_code` | string | 会员编码，12 位数字 |
+| `username` | string | 会员登录账号（由 CRM 批量查询补充；CRM 查不到时为空字符串） |
+| `calendar_day` | string | 签到日标识，格式 `YYYY-MM-DD` |
+| `cycle_round` | int32 | 第几个循环周期，从 1 开始 |
+| `day_of_cycle` | int32 | 本次签到是周期内第几天，`1`～`cycle_days` |
+| `consecutive_streak` | int32 | 连续签到天数（累计模式下为窗口期内累计天数） |
+| `signed_at_sec` | int64 | 签到精确时间，Unix 秒，带时区（timestamptz）；比 `created_at_sec` 更精确，用于时间范围查询 |
+| `created_at_sec` | int64 | 记录创建时间，Unix 秒 |
+
+---
+
+## 二十三、后台代会员签到
+
+### POST /activity/checkin
+
+管理员代会员执行今日签到。菜单路径「优惠中心 → 签到活动」。需 catalog 中「签到活动」分组的 API 权限。
+
+服务端逻辑：
+1. 先调 CRM `GetDetail` 校验 `member_id` 对应会员存在，不存在返回 `member.notFound`
+2. 调 activity RPC `CheckIn` 执行签到（`ClientType` 固定为 PC Web）
+3. 若会员今日已签到，返回 `success = false`（**不是**业务错误，HTTP 200）
+4. 签到周期已结束返回 `activity.checkinCycleEnd`；签到条件（最低充值 / 最低流水）未满足返回 `activity.checkinConditionNotMet`
+
+**请求示例：**
+
+```http
+POST /activity/checkin
+Content-Type: application/json
+Authorization: Bearer <access_token>
+```
+
+```json
+{
+  "member_id": 1001
+}
+```
+
+**请求字段：**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `member_id` | int64 | 是 | 会员 ID，必须大于 0，且需为当前分站会员 |
+
+**成功响应示例（首次签到）：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "success": true,
+    "day_of_cycle": 5,
+    "cycle_round": 1
+  }
+}
+```
+
+**成功响应示例（今日已签到，`success=false`）：**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "success": false,
+    "day_of_cycle": 5,
+    "cycle_round": 1
+  }
+}
+```
+
+**响应字段：**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.success` | bool | 是否签到成功；`false` 表示今日已签到，非错误 |
+| `data.day_of_cycle` | int32 | 本次签到是周期内第几天 |
+| `data.cycle_round` | int32 | 当前第几个循环周期 |
+

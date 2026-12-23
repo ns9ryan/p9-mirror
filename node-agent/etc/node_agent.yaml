@@ -6,6 +6,20 @@ AuthSecret: 6ba1434d45011c4eefed669a5eb234334b7f32d72bcf126b0cde434c16d5280c  # 
 Dispatch:
   WebSocketURL: ws://127.0.0.1:28002/ws/node                                  # WebSocket连接地址
 
+# 独立通知连接：复用上方NodeCode和AuthSecret认证，接收当前节点所属分站的通知。
+NoticeWS: # 本agent连接node-dispatch的/ws/notice，收到通知后调用下方OperatorMessageRpc保存并回传保存结果。
+  Enabled: false # 是否启用通知连接，true开启，false关闭。
+  MaxAttempts: 5 # 通知WS连续连接失败的最大尝试次数；认证成功后清零，耗尽后停止通知连接，重启再尝试；非正值使用5。
+  RetryInterval: 5000 # 通知连接断开或失败后，等待多少毫秒再连接node-dispatch；非正值使用5000。
+  URL: ws://127.0.0.1:28002/ws/notice # node-dispatch的通知WS监听地址，路径固定为/ws/notice；TLS使用wss。
+  RpcSecret: "f7585a8a8dfd5670ee4b818fa19382ad4747580cabbababf22f8744c7713c1ce" # 保存通知的服务密钥原文，对应消息RPC的NoticeSecretHash，所有分站共用。
+
+OperatorMessageRpc: # 本agent连接operator-message RPC，将从node-dispatch收到的通知保存入库并取得保存结果。
+  Endpoints: # 本agent可访问的operator-message RPC直连地址。
+    - 127.0.0.1:39004 # 分站消息RPC地址和端口；跨容器部署时使用对应服务地址。
+  NonBlock: true # 不等待operator-message RPC上线；不可达时原agent继续运行，通知保存调用返回失败。
+  Timeout: 5000 # 单次保存通知的超时毫秒数，上限5000；超时回报结果待确认，不退出agent，也不代表消息未落库。
+
 # Nginx 配置
 Nginx:
   ConfDirPath: "/app/node01"    # Nginx 配置目录路径（可选，未配置时不生成 nginx 文件）
@@ -53,3 +67,7 @@ OperatorGameRpc:
 OperatorCrmRpc:
   Endpoints:
     - 127.0.0.1:39002 # 当前节点CRM RPC地址
+
+Maintenance: # agent按operator-base返回时间执行，指令保存后唤醒，空闲30秒补漏；事件独立交opmess。
+  Enabled: true # 开启后台维护执行，失败保留待处理记录，下轮重试。
+  Secret: "3d294d54e2e22f6790c961e67256d7cb8159f867d3c396d84461eff394a47d39" # 独立明文密钥，SHA-256与本站Core及operator-base的MaintenanceSecretHash一致。

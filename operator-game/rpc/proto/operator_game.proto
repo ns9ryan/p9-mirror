@@ -8,10 +8,10 @@ import "op/game.proto";
 import "op/game_category.proto";
 import "op/game_provider.proto";
 import "op/game_channel.proto";
+import "op/game_tag.proto";
+import "op/game_homepage_layout.proto";
 import "op/published_data.proto";
-import "op/game_order.proto";
-import "op/game_deposit.proto";
-import "op/game_withdraw.proto";
+
 
 // ========== Game Service ==========
 
@@ -25,6 +25,12 @@ service GameService {
 
     // 更新游戏
     rpc UpdateGame(operator_game.UpdateGameRequest) returns (operator_game.UpdateGameResp);
+
+    // 获取筛选选项（分类、厂商、渠道的code列表）
+    rpc GetFilterOptions(operator_game.GetFilterOptionsRequest) returns (operator_game.GetFilterOptionsResp);
+
+    // 游戏置顶
+    rpc PinTopGame(operator_game.PinTopGameRequest) returns (operator_game.PinTopGameResp);
 }
 
 // ========== GameCategory Service ==========
@@ -39,6 +45,9 @@ service GameCategoryService {
 
     // 更新游戏分类
     rpc UpdateGameCategory(operator_game.UpdateGameCategoryRequest) returns (operator_game.UpdateGameCategoryResp);
+
+    // 游戏分类置顶
+    rpc PinTopGameCategory(operator_game.PinTopGameCategoryRequest) returns (operator_game.PinTopGameCategoryResp);
 }
 
 // ========== GameProvider Service ==========
@@ -53,6 +62,9 @@ service GameProviderService {
 
     // 更新游戏供应商
     rpc UpdateGameProvider(operator_game.UpdateGameProviderRequest) returns (operator_game.UpdateGameProviderResp);
+
+    // 游戏供应商置顶
+    rpc PinTopGameProvider(operator_game.PinTopGameProviderRequest) returns (operator_game.PinTopGameProviderResp);
 }
 
 // ========== GameChannel Service ==========
@@ -67,6 +79,37 @@ service GameChannelService {
 
     // 更新游戏渠道
     rpc UpdateGameChannel(operator_game.UpdateGameChannelRequest) returns (operator_game.UpdateGameChannelResp);
+
+    // 游戏渠道置顶
+    rpc PinTopGameChannel(operator_game.PinTopGameChannelRequest) returns (operator_game.PinTopGameChannelResp);
+}
+
+// ========== GameTag Service ==========
+
+// GameTagService - 游戏标签服务
+service GameTagService {
+    // 获取游戏标签列表
+    rpc GetGameTagList(operator_game.GetGameTagListRequest) returns (operator_game.GetGameTagListResp);
+}
+
+// ========== GameHomepageLayout Service ==========
+
+// GameHomepageLayoutService - 首页版面服务
+service GameHomepageLayoutService {
+    // 获取首页版面列表
+    rpc GetGameHomepageLayoutList(operator_game.GetGameHomepageLayoutListRequest) returns (operator_game.GetGameHomepageLayoutListResp);
+
+    // 获取单个首页版面
+    rpc GetGameHomepageLayout(operator_game.GetGameHomepageLayoutRequest) returns (operator_game.GetGameHomepageLayoutResp);
+
+    // 根据 code 获取单个首页版面
+    rpc GetGameHomepageLayoutByCode(operator_game.GetGameHomepageLayoutByCodeRequest) returns (operator_game.GetGameHomepageLayoutByCodeResp);
+
+    // 更新首页版面
+    rpc UpdateGameHomepageLayout(operator_game.UpdateGameHomepageLayoutRequest) returns (operator_game.UpdateGameHomepageLayoutResp);
+
+    // 获取游戏目录
+    rpc GetGameCatalogList(operator_game.GetGameCatalogRequest) returns (operator_game.GetGameCatalogResp);
 }
 
 // ========== Publish Data Service ==========
@@ -78,31 +121,4 @@ service PublishDataService {
 
     // 删除分站的游戏数据
     rpc DeleteOperatorData(operator_game.DeleteOperatorDataRequest) returns (operator_game.DeleteOperatorDataResponse);
-}
-
-// ========== GameOrder Service ==========
-
-// GameOrderService - 游戏订单服务
-service GameOrderService {
-    // 查询指定时间范围内下注的会员
-    rpc QueryBetMembers(operator_game.QueryBetMembersRequest) returns (operator_game.QueryBetMembersResponse);
-
-    // 批量写入游戏订单
-    rpc WriteGameOrderBatch(operator_game.WriteGameOrderBatchRequest) returns (operator_game.WriteGameOrderBatchResponse);
-}
-
-// ========== GameDeposit Service ==========
-
-// GameDepositService - 充值记录服务
-service GameDepositService {
-    // 批量写入充值记录
-    rpc WriteGameDepositBatch(operator_game.WriteGameDepositBatchRequest) returns (operator_game.WriteGameDepositBatchResponse);
-}
-
-// ========== GameWithdraw Service ==========
-
-// GameWithdrawService - 提现记录服务
-service GameWithdrawService {
-    // 批量写入提现记录
-    rpc WriteGameWithdrawBatch(operator_game.WriteGameWithdrawBatchRequest) returns (operator_game.WriteGameWithdrawBatchResponse);
 }

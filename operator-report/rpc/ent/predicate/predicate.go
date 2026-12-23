@@ -6,6 +6,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// ActivityOrderStatsDelta is the predicate function for activityorderstatsdelta builders.
+type ActivityOrderStatsDelta func(*sql.Selector)
+
+// ActivityOrderStatsIdempotent is the predicate function for activityorderstatsidempotent builders.
+type ActivityOrderStatsIdempotent func(*sql.Selector)
+
 // DwdMemberLoginEvent is the predicate function for dwdmemberloginevent builders.
 type DwdMemberLoginEvent func(*sql.Selector)
 

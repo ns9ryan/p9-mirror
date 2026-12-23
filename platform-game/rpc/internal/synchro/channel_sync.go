@@ -2,18 +2,18 @@ package game_sync
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/game-connector/rpc/client/vendorgameservice"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
 	"oa.98ent.com/p9/platform-game/rpc/internal/config"
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/dao"
-	"oa.98ent.com/p9/platform-game/rpc/internal/locales"
+	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-	platform_game_sync "oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-	"oa.98ent.com/p9/platform-game/rpc/pb/vendors"
 )
 
 // ===== 渠道同步服务 =====
@@ -37,9 +37,9 @@ func NewChannelSyncService(ctx context.Context, config config.Config, daoManager
 }
 
 // Preview 预检查渠道同步
-func (s *ChannelSyncService) Preview(ctx context.Context, client vendors.VendorGameServiceClient, req *platform_game_sync.SyncPreviewRequest, isGetRemoteClient bool) (*platform_game.SyncPreviewResp, *RemoteChannelResponse, error) {
+func (s *ChannelSyncService) Preview(ctx context.Context, client vendorgameservice.VendorGameService, req *platform_game.SyncPreviewRequest) (*platform_game.SyncPreviewResp, *RemoteChannelResponse, error) {
 	// 获取远程渠道数据
-	remoteResp, err := s.getRemoteGameChannel(ctx, client, isGetRemoteClient)
+	remoteResp, err := s.getRemoteGameChannel(ctx, client)
 	if err != nil {
 		s.Errorf("[渠道预检查] 获取测试数据失败: %v", err)
 		return nil, nil, err
@@ -69,7 +69,7 @@ func (s *ChannelSyncService) Preview(ctx context.Context, client vendors.VendorG
 			RemoteData: remoteItems,
 			LocalIndex: localIndexInterface,
 			CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-				remoteChannel := item.(*vendors.GameChannelInfo)
+				remoteChannel := item.(*vendorgameservice.GameChannelInfo)
 				localIdx := make(map[string]*ent.GameChannel)
 				for k, v := range localIndex {
 					localIdx[k] = v.(*ent.GameChannel)
@@ -89,7 +89,7 @@ func (s *ChannelSyncService) Preview(ctx context.Context, client vendors.VendorG
 		RemoteData: remoteItems,
 		LocalIndex: localIndexInterface,
 		CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-			remoteChannel := item.(*vendors.GameChannelInfo)
+			remoteChannel := item.(*vendorgameservice.GameChannelInfo)
 			localIdx := make(map[string]*ent.GameChannel)
 			for k, v := range localIndex {
 				localIdx[k] = v.(*ent.GameChannel)
@@ -108,7 +108,7 @@ func (s *ChannelSyncService) Preview(ctx context.Context, client vendors.VendorG
 
 // Run 执行渠道同步
 // 处理渠道数据的创建和更新（从 Run 提取的业务逻辑）
-func (s *ChannelSyncService) processChannelDataWithProgress(ctx context.Context, remoteData []*vendors.GameChannelInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
+func (s *ChannelSyncService) processChannelDataWithProgress(ctx context.Context, remoteData []*vendorgameservice.GameChannelInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
 	i := 0
 	counterMap := make(map[string]int) // 用于记录每个 source_channel_code 的计数，确保唯一性
 	nameMap := make(map[string]string)
@@ -123,19 +123,31 @@ func (s *ChannelSyncService) processChannelDataWithProgress(ctx context.Context,
 		// 更新计数器
 		counterMap[remoteChannel.Code]++
 		i++
-		gameChannelRecord, err := s.DAOManager.GameChannel.GetGameChannelBySourceCode(ctx, remoteChannel.Code)
-		channelCode := remoteChannel.Code + "_" + fmt.Sprintf("%d", i)
+		gameChannelRecord, err := s.DAOManager.GameChannel.GetGameChannelByCode(ctx, remoteChannel.Code)
+		channelCode := remoteChannel.Code
+		status := int64(remoteChannel.Status)
+		if status == 0 {
+			// 如果远程渠道状态为 0，则默认设置为 2（禁用状态）
+			status = constant.CloseStatus
+		}
+		sourceData := map[string]interface{}{}
+		jsonData, _ := json.Marshal(remoteChannel)
+		_ = json.Unmarshal(jsonData, &sourceData)
+		var sortNo int64
+		if remoteChannel.Weight <= 0 {
+			sortNo = remoteChannel.Id + 10000
+		} else {
+			sortNo = remoteChannel.Weight + 10000
+		}
 		if err != nil || gameChannelRecord == nil {
 			createList = append(createList, s.DAOManager.DB.GameChannel.Create().
-				SetSourceID(remoteChannel.Id).
+				SetID(remoteChannel.Id).
 				SetChannelCode(channelCode).
-				SetSourceChannelCode(remoteChannel.Code).
-				SetSortNo(remoteChannel.Id).
-				SetSourceSortNo(0).
-				SetStatus(int64(remoteChannel.Status)).
-				SetSourceStatus(int64(remoteChannel.Status)).
-				SetSourceLoadType(int64(remoteChannel.LoadType)).
+				SetName(remoteChannel.Name).
+				SetSortNo(sortNo).
+				SetStatus(status).
 				SetLoadType(int64(remoteChannel.LoadType)).
+				SetSource(sourceData).
 				SetCreatedAt(time.Now()).
 				SetUpdatedAt(time.Now()))
 		} else {
@@ -146,31 +158,20 @@ func (s *ChannelSyncService) processChannelDataWithProgress(ctx context.Context,
 					SetUpdatedAt(time.Now())
 
 				if len(syncCols) == 0 {
-					syncCols = append(syncCols, "channel_code")
-					syncCols = append(syncCols, "source_channel_code")
-					syncCols = append(syncCols, "source_status")
-					syncCols = append(syncCols, "source_sort_no")
-					syncCols = append(syncCols, "source_load_type")
+					syncCols = append(syncCols, "name")
+					syncCols = append(syncCols, "load_type")
 				}
 
 				for _, col := range syncCols {
 					switch col {
-					case "channel_code":
-						update.SetChannelCode(channelCode)
-					case "source_channel_code":
-						update.SetSourceChannelCode(remoteChannel.Code)
+					case "name":
+						update.SetName(remoteChannel.Name)
 					case "status":
-						update.SetStatus(int64(remoteChannel.Status))
-					case "source_status":
-						update.SetSourceStatus(int64(remoteChannel.Status))
+						update.SetStatus(status)
 					case "load_type":
 						update.SetLoadType(int64(remoteChannel.LoadType))
-					case "source_load_type":
-						update.SetSourceLoadType(int64(remoteChannel.LoadType))
 					case "sort_no":
-						update.SetSortNo(remoteChannel.Id)
-					case "source_sort_no":
-						update.SetSourceSortNo(0)
+						update.SetSortNo(sortNo)
 					}
 				}
 				_, err := update.Save(ctx)
@@ -193,19 +194,15 @@ func (s *ChannelSyncService) processChannelDataWithProgress(ctx context.Context,
 			applyResult.Created += int32(len(createList))
 		}
 	}
-	if err := locales.MergeLocalJSON("game_channel_name_map.json", nameMap, constant.ChannelBiz); err != nil {
-		s.Errorf("[渠道同步] 保存名称映射失败: %v", err)
-		// 不返回错误，继续执行后续逻辑
-	}
 	return nil
 }
 
-func (s *ChannelSyncService) Run(ctx context.Context, client vendors.VendorGameServiceClient, syncCols []string, checkpointID int64, isGetRemoteClient bool) error {
+func (s *ChannelSyncService) Run(ctx context.Context, client vendorgameservice.VendorGameService, syncCols []string, checkpointID int64) error {
 	s.Infof("[渠道同步] ===== 开始执行同步 =====")
 
 	// 先执行预检查
 	s.Infof("[渠道同步] 执行预检查")
-	previewResp, remoteResp, err := s.Preview(ctx, client, nil, isGetRemoteClient)
+	previewResp, remoteResp, err := s.Preview(ctx, client, nil)
 	if err != nil {
 		s.Errorf("[渠道同步] 预检查失败: %v", err)
 		return err
@@ -241,10 +238,6 @@ func (s *ChannelSyncService) Run(ctx context.Context, client vendors.VendorGameS
 		}
 		batch := remoteResp.Data[i:end]
 		s.Infof("[渠道同步] 处理批次: start=%d, end=%d", i, end)
-		// 模拟等待
-		s.Debugf("[进度队列] 模拟处理延迟: 表=channel, checkpointID=%d", checkpointID)
-		time.Sleep(1000 * time.Millisecond)
-		s.Debugf("[进度队列] 开始处理消息: 表=channel, checkpointID=%d", checkpointID)
 		err = s.processChannelDataWithProgress(ctx, batch, apply, syncCols, checkpointID)
 		if err != nil {
 			s.Errorf("[渠道同步] 处理渠道数据失败: %v", err)
@@ -304,7 +297,7 @@ func (s *ChannelSyncService) Run(ctx context.Context, client vendors.VendorGameS
 
 // 获取本地所有渠道
 func (s *ChannelSyncService) fetchLocal(ctx context.Context) ([]*ent.GameChannel, map[string]*ent.GameChannel, error) {
-	channels, err := s.DAOManager.GameChannel.GetAllGameChannel(ctx)
+	channels, err := s.DAOManager.GameChannel.GetAllGameChannels(ctx)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -312,8 +305,8 @@ func (s *ChannelSyncService) fetchLocal(ctx context.Context) ([]*ent.GameChannel
 	// 构建本地渠道索引（按上游渠道编码）
 	index := make(map[string]*ent.GameChannel)
 	for _, channel := range channels {
-		if channel.SourceChannelCode != "" {
-			index[channel.SourceChannelCode] = channel
+		if channel.ChannelCode != "" {
+			index[channel.ChannelCode] = channel
 		}
 	}
 
@@ -321,7 +314,7 @@ func (s *ChannelSyncService) fetchLocal(ctx context.Context) ([]*ent.GameChannel
 }
 
 // 比较单个渠道的本地和远程数据
-func (s *ChannelSyncService) compareAll(remote *vendors.GameChannelInfo, localIndex map[string]*ent.GameChannel) *platform_game.SyncDiff {
+func (s *ChannelSyncService) compareAll(remote *vendorgameservice.GameChannelInfo, localIndex map[string]*ent.GameChannel) *platform_game.SyncDiff {
 	local, exists := localIndex[remote.Code]
 
 	// 初始化差异记录
@@ -346,17 +339,12 @@ func (s *ChannelSyncService) compareAll(remote *vendors.GameChannelInfo, localIn
 	return diff
 }
 
-func (s *ChannelSyncService) compare(diff *platform_game.SyncDiff, remote *vendors.GameChannelInfo, local *ent.GameChannel) bool {
-	if local.SourceStatus != int64(remote.Status) {
+func (s *ChannelSyncService) compare(diff *platform_game.SyncDiff, remote *vendorgameservice.GameChannelInfo, local *ent.GameChannel) bool {
+	if !utils.ObjectEqual(local.Source, remote) {
 		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("渠道状态变更: %d -> %d", local.SourceStatus, remote.Status)
-		diff.ConflictType = "status_changed"
-		return true
-	}
-	if local.SourceLoadType != int64(remote.LoadType) {
-		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("渠道加载类型变更: %d -> %d", local.SourceLoadType, remote.LoadType)
-		diff.ConflictType = "load_type_changed"
+		diff.Reason = fmt.Sprintf("渠道变更: %s -> %s", utils.JSON(local.Source), utils.JSON(remote))
+		diff.ConflictType = "source_changed"
+		s.Infof("[渠道同步] 检测到渠道变更")
 		return true
 	}
 	diff.Action = constant.SyncActionNoop
@@ -365,7 +353,7 @@ func (s *ChannelSyncService) compare(diff *platform_game.SyncDiff, remote *vendo
 }
 
 // ReverseSync 逆向同步：检查本地数据在远程是否存在，不存在则软删除
-func (s *ChannelSyncService) ReverseSync(ctx context.Context, client vendors.VendorGameServiceClient, remoteResp *RemoteChannelResponse, apply *Apply) error {
+func (s *ChannelSyncService) ReverseSync(ctx context.Context, client vendorgameservice.VendorGameService, remoteResp *RemoteChannelResponse, apply *Apply) error {
 	s.Infof("[渠道逆向同步] 开始执行逆向同步...")
 
 	// 构建远程渠道编码索引
@@ -375,7 +363,7 @@ func (s *ChannelSyncService) ReverseSync(ctx context.Context, client vendors.Ven
 	}
 
 	// 获取本地渠道数据
-	localChannels, err := s.DAOManager.GameChannel.GetAllGameChannel(ctx)
+	localChannels, err := s.DAOManager.GameChannel.GetAllGameChannels(ctx)
 	if err != nil {
 		s.Errorf("[渠道逆向同步] ✗ 获取本地数据失败: %v", err)
 		return err
@@ -384,7 +372,7 @@ func (s *ChannelSyncService) ReverseSync(ctx context.Context, client vendors.Ven
 
 	for _, localChannel := range localChannels {
 		// 如果本地渠道在远程不存在，则软删除
-		if !remoteIndex[localChannel.SourceChannelCode] {
+		if !remoteIndex[localChannel.ChannelCode] {
 			_, err := s.DAOManager.GameChannel.UpdateGameChannel(ctx, localChannel.ID, map[string]interface{}{"deleted_at": time.Now()})
 
 			if err != nil {
@@ -393,7 +381,7 @@ func (s *ChannelSyncService) ReverseSync(ctx context.Context, client vendors.Ven
 				continue
 			}
 			apply.Deleted++
-			s.Infof("[渠道逆向同步] ✓ 已软删除渠道: %s (ID: %d)", localChannel.SourceChannelCode, localChannel.ID)
+			s.Infof("[渠道逆向同步] ✓ 已软删除渠道: %s (ID: %d)", localChannel.ChannelCode, localChannel.ID)
 		}
 	}
 	if err != nil {
@@ -404,28 +392,17 @@ func (s *ChannelSyncService) ReverseSync(ctx context.Context, client vendors.Ven
 	return nil
 }
 
-func (s *ChannelSyncService) getRemoteGameChannel(ctx context.Context, client vendors.VendorGameServiceClient, isGetRemoteClient bool) (*RemoteChannelResponse, error) {
-	if isGetRemoteClient {
-		s.Infof("[同步数据源] 使用远程客户端获取数据")
-		remoteResp, err := client.GetChannel(ctx, &vendors.Empty{})
-		if err != nil {
-			s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] ✓ 获取远程数据成功, 共 %d 条", len(remoteResp.ChannelList))
-		return &RemoteChannelResponse{Data: remoteResp.ChannelList}, nil
-	} else {
-		s.Infof("[同步数据源] 使用本地 JSON 数据获取渠道信息")
-		var list []*vendors.GameChannelInfo
-		if err := locales.LoadLocalVendorRemoteJSON("channel.json", &list); err != nil {
-			s.Errorf("[同步数据源] 读取 channel.json 失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] ✓ 读取本地 JSON 数据成功, 共 %d 条", len(list))
-		return &RemoteChannelResponse{Data: list}, nil
+func (s *ChannelSyncService) getRemoteGameChannel(ctx context.Context, client vendorgameservice.VendorGameService) (*RemoteChannelResponse, error) {
+	s.Infof("[同步数据源] 使用远程客户端获取数据")
+	remoteResp, err := client.GetChannel(ctx, &vendorgameservice.Empty{})
+	if err != nil {
+		s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
+		return nil, err
 	}
+	s.Infof("[同步数据源] ✓ 获取远程数据成功, 共 %d 条", len(remoteResp.ChannelList))
+	return &RemoteChannelResponse{Data: remoteResp.ChannelList}, nil
 }
 
 type RemoteChannelResponse struct {
-	Data []*vendors.GameChannelInfo `json:"data"`
+	Data []*vendorgameservice.GameChannelInfo `json:"data"`
 }

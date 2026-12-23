@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -16,47 +17,44 @@ import (
 type Game struct {
 	config `json:"-"`
 	// ID of the ent.
+	// Primary key | 主键ID
 	ID int64 `json:"id,omitempty"`
-	// GameCode holds the value of the "game_code" field.
-	GameCode string `json:"game_code,omitempty"`
-	// SourceGameCode holds the value of the "source_game_code" field.
-	SourceGameCode string `json:"source_game_code,omitempty"`
-	// SourceID holds the value of the "source_id" field.
-	SourceID int64 `json:"source_id,omitempty"`
-	// CategoryID holds the value of the "category_id" field.
-	CategoryID int64 `json:"category_id,omitempty"`
-	// ProviderID holds the value of the "provider_id" field.
-	ProviderID int64 `json:"provider_id,omitempty"`
-	// SourceProviderKey holds the value of the "source_provider_key" field.
-	SourceProviderKey string `json:"source_provider_key,omitempty"`
-	// ProviderKey holds the value of the "provider_key" field.
-	ProviderKey string `json:"provider_key,omitempty"`
-	// ChannelID holds the value of the "channel_id" field.
-	ChannelID int64 `json:"channel_id,omitempty"`
-	// Name holds the value of the "name" field.
-	Name string `json:"name,omitempty"`
-	// SourceImageURL holds the value of the "source_image_url" field.
-	SourceImageURL string `json:"source_image_url,omitempty"`
-	// ImageURL holds the value of the "image_url" field.
-	ImageURL string `json:"image_url,omitempty"`
-	// SourceSortNo holds the value of the "source_sort_no" field.
-	SourceSortNo int64 `json:"source_sort_no,omitempty"`
-	// SortNo holds the value of the "sort_no" field.
-	SortNo int64 `json:"sort_no,omitempty"`
-	// SupportsEmbed holds the value of the "supports_embed" field.
-	SupportsEmbed bool `json:"supports_embed,omitempty"`
-	// SupportsRedirect holds the value of the "supports_redirect" field.
-	SupportsRedirect bool `json:"supports_redirect,omitempty"`
-	// SourceStatus holds the value of the "source_status" field.
-	SourceStatus int64 `json:"source_status,omitempty"`
-	// Status holds the value of the "status" field.
-	Status int64 `json:"status,omitempty"`
-	// DeletedAt holds the value of the "deleted_at" field.
-	DeletedAt time.Time `json:"deleted_at,omitempty"`
-	// CreatedAt holds the value of the "created_at" field.
+	// Created At | 创建时间
 	CreatedAt time.Time `json:"created_at,omitempty"`
-	// UpdatedAt holds the value of the "updated_at" field.
-	UpdatedAt    time.Time `json:"updated_at,omitempty"`
+	// Updated At | 更新时间
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// 操作员代码
+	UserCode string `json:"user_code,omitempty"`
+	// 操作员名称
+	UserName string `json:"user_name,omitempty"`
+	// 游戏编码
+	GameCode string `json:"game_code,omitempty"`
+	// 供应商Key
+	ProviderKey string `json:"provider_key,omitempty"`
+	// 分类编码
+	CategoryCode string `json:"category_code,omitempty"`
+	// 供应商编码
+	ProviderCode string `json:"provider_code,omitempty"`
+	// 渠道编码
+	ChannelCode string `json:"channel_code,omitempty"`
+	// 游戏名称
+	Name string `json:"name,omitempty"`
+	// 图片URL
+	ImageURL string `json:"image_url,omitempty"`
+	// 排序号
+	SortNo int64 `json:"sort_no,omitempty"`
+	// 支持嵌入
+	SupportsEmbed bool `json:"supports_embed,omitempty"`
+	// 支持重定向
+	SupportsRedirect bool `json:"supports_redirect,omitempty"`
+	// 状态
+	Status int64 `json:"status,omitempty"`
+	// 支持的货币列表
+	CurrencyList []string `json:"currency_list,omitempty"`
+	// 源数据
+	Source map[string]interface{} `json:"source,omitempty"`
+	// DeletedAt holds the value of the "deleted_at" field.
+	DeletedAt    time.Time `json:"deleted_at,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -65,13 +63,15 @@ func (*Game) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case game.FieldCurrencyList, game.FieldSource:
+			values[i] = new([]byte)
 		case game.FieldSupportsEmbed, game.FieldSupportsRedirect:
 			values[i] = new(sql.NullBool)
-		case game.FieldID, game.FieldSourceID, game.FieldCategoryID, game.FieldProviderID, game.FieldChannelID, game.FieldSourceSortNo, game.FieldSortNo, game.FieldSourceStatus, game.FieldStatus:
+		case game.FieldID, game.FieldSortNo, game.FieldStatus:
 			values[i] = new(sql.NullInt64)
-		case game.FieldGameCode, game.FieldSourceGameCode, game.FieldSourceProviderKey, game.FieldProviderKey, game.FieldName, game.FieldSourceImageURL, game.FieldImageURL:
+		case game.FieldUserCode, game.FieldUserName, game.FieldGameCode, game.FieldProviderKey, game.FieldCategoryCode, game.FieldProviderCode, game.FieldChannelCode, game.FieldName, game.FieldImageURL:
 			values[i] = new(sql.NullString)
-		case game.FieldDeletedAt, game.FieldCreatedAt, game.FieldUpdatedAt:
+		case game.FieldCreatedAt, game.FieldUpdatedAt, game.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -94,41 +94,35 @@ func (_m *Game) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
+		case game.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case game.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
+		case game.FieldUserCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_code", values[i])
+			} else if value.Valid {
+				_m.UserCode = value.String
+			}
+		case game.FieldUserName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_name", values[i])
+			} else if value.Valid {
+				_m.UserName = value.String
+			}
 		case game.FieldGameCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field game_code", values[i])
 			} else if value.Valid {
 				_m.GameCode = value.String
-			}
-		case game.FieldSourceGameCode:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_game_code", values[i])
-			} else if value.Valid {
-				_m.SourceGameCode = value.String
-			}
-		case game.FieldSourceID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field source_id", values[i])
-			} else if value.Valid {
-				_m.SourceID = value.Int64
-			}
-		case game.FieldCategoryID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field category_id", values[i])
-			} else if value.Valid {
-				_m.CategoryID = value.Int64
-			}
-		case game.FieldProviderID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
-			} else if value.Valid {
-				_m.ProviderID = value.Int64
-			}
-		case game.FieldSourceProviderKey:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_provider_key", values[i])
-			} else if value.Valid {
-				_m.SourceProviderKey = value.String
 			}
 		case game.FieldProviderKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -136,11 +130,23 @@ func (_m *Game) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ProviderKey = value.String
 			}
-		case game.FieldChannelID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field channel_id", values[i])
+		case game.FieldCategoryCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field category_code", values[i])
 			} else if value.Valid {
-				_m.ChannelID = value.Int64
+				_m.CategoryCode = value.String
+			}
+		case game.FieldProviderCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field provider_code", values[i])
+			} else if value.Valid {
+				_m.ProviderCode = value.String
+			}
+		case game.FieldChannelCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field channel_code", values[i])
+			} else if value.Valid {
+				_m.ChannelCode = value.String
 			}
 		case game.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -148,23 +154,11 @@ func (_m *Game) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case game.FieldSourceImageURL:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_image_url", values[i])
-			} else if value.Valid {
-				_m.SourceImageURL = value.String
-			}
 		case game.FieldImageURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field image_url", values[i])
 			} else if value.Valid {
 				_m.ImageURL = value.String
-			}
-		case game.FieldSourceSortNo:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field source_sort_no", values[i])
-			} else if value.Valid {
-				_m.SourceSortNo = value.Int64
 			}
 		case game.FieldSortNo:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -184,35 +178,33 @@ func (_m *Game) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SupportsRedirect = value.Bool
 			}
-		case game.FieldSourceStatus:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field source_status", values[i])
-			} else if value.Valid {
-				_m.SourceStatus = value.Int64
-			}
 		case game.FieldStatus:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.Int64
 			}
+		case game.FieldCurrencyList:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field currency_list", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.CurrencyList); err != nil {
+					return fmt.Errorf("unmarshal field currency_list: %w", err)
+				}
+			}
+		case game.FieldSource:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Source); err != nil {
+					return fmt.Errorf("unmarshal field source: %w", err)
+				}
+			}
 		case game.FieldDeletedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
 			} else if value.Valid {
 				_m.DeletedAt = value.Time
-			}
-		case game.FieldCreatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field created_at", values[i])
-			} else if value.Valid {
-				_m.CreatedAt = value.Time
-			}
-		case game.FieldUpdatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
-			} else if value.Valid {
-				_m.UpdatedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -250,41 +242,38 @@ func (_m *Game) String() string {
 	var builder strings.Builder
 	builder.WriteString("Game(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("user_code=")
+	builder.WriteString(_m.UserCode)
+	builder.WriteString(", ")
+	builder.WriteString("user_name=")
+	builder.WriteString(_m.UserName)
+	builder.WriteString(", ")
 	builder.WriteString("game_code=")
 	builder.WriteString(_m.GameCode)
-	builder.WriteString(", ")
-	builder.WriteString("source_game_code=")
-	builder.WriteString(_m.SourceGameCode)
-	builder.WriteString(", ")
-	builder.WriteString("source_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceID))
-	builder.WriteString(", ")
-	builder.WriteString("category_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CategoryID))
-	builder.WriteString(", ")
-	builder.WriteString("provider_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ProviderID))
-	builder.WriteString(", ")
-	builder.WriteString("source_provider_key=")
-	builder.WriteString(_m.SourceProviderKey)
 	builder.WriteString(", ")
 	builder.WriteString("provider_key=")
 	builder.WriteString(_m.ProviderKey)
 	builder.WriteString(", ")
-	builder.WriteString("channel_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ChannelID))
+	builder.WriteString("category_code=")
+	builder.WriteString(_m.CategoryCode)
+	builder.WriteString(", ")
+	builder.WriteString("provider_code=")
+	builder.WriteString(_m.ProviderCode)
+	builder.WriteString(", ")
+	builder.WriteString("channel_code=")
+	builder.WriteString(_m.ChannelCode)
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
-	builder.WriteString("source_image_url=")
-	builder.WriteString(_m.SourceImageURL)
-	builder.WriteString(", ")
 	builder.WriteString("image_url=")
 	builder.WriteString(_m.ImageURL)
-	builder.WriteString(", ")
-	builder.WriteString("source_sort_no=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceSortNo))
 	builder.WriteString(", ")
 	builder.WriteString("sort_no=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SortNo))
@@ -295,20 +284,17 @@ func (_m *Game) String() string {
 	builder.WriteString("supports_redirect=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SupportsRedirect))
 	builder.WriteString(", ")
-	builder.WriteString("source_status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceStatus))
-	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
+	builder.WriteString("currency_list=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CurrencyList))
+	builder.WriteString(", ")
+	builder.WriteString("source=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
 	builder.WriteString("deleted_at=")
 	builder.WriteString(_m.DeletedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("created_at=")
-	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("updated_at=")
-	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

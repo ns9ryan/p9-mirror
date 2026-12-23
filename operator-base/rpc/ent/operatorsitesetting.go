@@ -37,6 +37,8 @@ type OperatorSiteSetting struct {
 	MemberPasswordErrorLimit int64 `json:"member_password_error_limit,omitempty"`
 	// 同一 IP 最多注册会员数，范围 0～100，默认 0 表示不限制
 	IPMemberRegisterLimit int64 `json:"ip_member_register_limit,omitempty"`
+	// 代理可管理的会员数上限，默认 0 表示不限制
+	AgentMemberLimit int64 `json:"agent_member_limit,omitempty"`
 	// 注册页智能验证，默认 0 不验证，1 拖拽验证，2 图形验证
 	RegisterCaptchaMode int64 `json:"register_captcha_mode,omitempty"`
 	// 登录页智能验证，默认 0 不验证，1 拖拽验证，2 图形验证
@@ -74,7 +76,7 @@ func (*OperatorSiteSetting) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case operatorsitesetting.FieldID, operatorsitesetting.FieldOperatorID, operatorsitesetting.FieldEmailLoginLimit, operatorsitesetting.FieldSmsLoginLimit, operatorsitesetting.FieldMemberPasswordErrorLimit, operatorsitesetting.FieldIPMemberRegisterLimit, operatorsitesetting.FieldRegisterCaptchaMode, operatorsitesetting.FieldLoginCaptchaMode, operatorsitesetting.FieldUpdatedBy:
+		case operatorsitesetting.FieldID, operatorsitesetting.FieldOperatorID, operatorsitesetting.FieldEmailLoginLimit, operatorsitesetting.FieldSmsLoginLimit, operatorsitesetting.FieldMemberPasswordErrorLimit, operatorsitesetting.FieldIPMemberRegisterLimit, operatorsitesetting.FieldAgentMemberLimit, operatorsitesetting.FieldRegisterCaptchaMode, operatorsitesetting.FieldLoginCaptchaMode, operatorsitesetting.FieldUpdatedBy:
 			values[i] = new(sql.NullInt64)
 		case operatorsitesetting.FieldSiteTitle, operatorsitesetting.FieldSiteLogoURL:
 			values[i] = new(sql.NullString)
@@ -154,6 +156,12 @@ func (_m *OperatorSiteSetting) assignValues(columns []string, values []any) erro
 				return fmt.Errorf("unexpected type %T for field ip_member_register_limit", values[i])
 			} else if value.Valid {
 				_m.IPMemberRegisterLimit = value.Int64
+			}
+		case operatorsitesetting.FieldAgentMemberLimit:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field agent_member_limit", values[i])
+			} else if value.Valid {
+				_m.AgentMemberLimit = value.Int64
 			}
 		case operatorsitesetting.FieldRegisterCaptchaMode:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -240,6 +248,9 @@ func (_m *OperatorSiteSetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("ip_member_register_limit=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IPMemberRegisterLimit))
+	builder.WriteString(", ")
+	builder.WriteString("agent_member_limit=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AgentMemberLimit))
 	builder.WriteString(", ")
 	builder.WriteString("register_captcha_mode=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RegisterCaptchaMode))

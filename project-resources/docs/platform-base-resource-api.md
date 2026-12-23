@@ -36,7 +36,7 @@ Authorization: Bearer <access_token>
 
 GET 查询不传 Body。上传不能发送 JSON，也不要手写 `multipart/form-data` 后遗漏 boundary。必须传场景 `scene`；无需手动传站点编码、修改人、桶名或 OSS 服务地址。
 
-上传时总站 API 会转发到 OSS，使用同一个登录令牌继续校验。账号还需具有 OSS 的 `POST /p9/oss/file/upload` 权限；前端调用下文本站上传接口即可。
+上传时总站 API 会转发到 OSS，使用同一个登录令牌继续校验。账号还需具有 OSS 的 `POST /p9/oss/file/upload` 和 `GET /p9/oss/url/detail` 权限；前端调用下文本站上传接口即可。
 
 ### 1.2 统一响应
 
@@ -62,11 +62,11 @@ GET 查询不传 Body。上传不能发送 JSON，也不要手写 `multipart/for
 
 | 素材 | 正常配置数量 | 图片格式 | 宽 × 高 | 单张文件大小 | 保存时能否清空 |
 | --- | --- | --- | --- | --- | --- |
-| 默认头像 | 8 张 | PNG，文件后缀 `.png` | 200 × 200 像素 | 不超过 204800 字节，即 200 KiB | 不能 |
-| 默认头像框 | 6 张 | 透明 PNG，文件后缀 `.png` | 145 × 145 像素 | 不超过 204800 字节 | 不能 |
-| VIP 默认图标 | 10 组，覆盖 0–99 级 | PNG，文件后缀 `.png` | 115 × 165 像素 | 不超过 204800 字节 | 可以，`icon_url` 传 `""` |
+| 默认头像 | 8 张 | PNG/JPEG | 200 × 200 像素 | 不超过 204800 字节，即 200 KiB | 不能 |
+| 默认头像框 | 6 张 | PNG/JPEG | 145 × 145 像素 | 不超过 204800 字节 | 不能 |
+| VIP 默认图标 | 10 组，覆盖 0–99 级 | PNG/JPEG | 115 × 165 像素 | 不超过 204800 字节 | 可以，`icon_url` 传 `""` |
 
-图片必须能完整解码，不能只把 JPG 文件改名成 PNG。上传不自动裁剪、缩放或把头像与头像框合成一张图。头像框还要求**中心像素完全透明，且整张图片至少存在一个非全透明像素**；这不是对整个中央区域透明度的检查。
+图片必须完整解码，后缀与实际格式一致，不自动裁剪、缩放或合成。头像框不再附加透明图案检查。表中尺寸和文件大小来自 OSS 主 YAML，可调整；统一上传协议见 [上传说明](./resource-upload-api.md)。
 
 头像与头像框只修改已有记录，没有新增、删除和排序接口。`id` 必须使用查询返回的真实主键，不能假定头像 ID 永远是 1–8、头像框 ID 永远是 1–6。
 
@@ -150,9 +150,9 @@ Authorization: Bearer <access_token>
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `file` | File | 是 | 一张有效 PNG，200 × 200 像素，不超过 204800 字节 |
+| `file` | File | 是 | 一张有效 PNG/JPEG，主 YAML 默认 200 × 200 像素，不超过 204800 字节 |
 
-在 Apifox / Apipost 中，字段名填 `file`，类型选择“文件”，再选择本地 PNG。不能用 Text 填文件路径，也不能填图片 URL。必须另传文本 `scene=default_avatar`；不传 `id` 或 `min_level`，额外或重复字段会被拒绝。
+在 Apifox / Apipost 中，字段名填 `file`，类型选择“文件”，再选择本地 PNG/JPEG。不能用 Text 填文件路径，也不能填图片 URL。必须另传文本 `scene=default_avatar`；不传 `id` 或 `min_level`，额外或重复字段会被拒绝。
 
 **成功响应：HTTP 200。**
 
@@ -258,7 +258,7 @@ Authorization: Bearer <access_token>
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `file` | File | 是 | 透明 PNG，145 × 145 像素，不超过 204800 字节；透明要求见第一节 |
+| `file` | File | 是 | PNG/JPEG，主 YAML 默认145 × 145像素，不超过204800字节 |
 
 必须另传文本 `scene=default_avatar_frame`，不传 `id`、`min_level` 或其他字段。Content-Type 由工具自动生成。
 
@@ -368,15 +368,14 @@ POST http://192.168.10.220:18001/resource/upload
 Authorization: Bearer <access_token>
 ```
 
-**Query：** 不传。**Body：** 选择 `form-data`，恰好传三个字段，各一次：
+**Query：** 不传。**Body：** 选择 `form-data`，只传 `file` 和 `scene`，各一次：
 
 | 字段 | 工具中的类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `file` | File / 文件 | 是 | PNG，115 × 165 像素，不超过 204800 字节 |
+| `file` | File / 文件 | 是 | PNG/JPEG，主 YAML 默认115 × 165像素、200 KiB |
 | `scene` | Text / 文本 | 是 | 固定为 `vipicon` |
-| `min_level` | Text / 文本 | 是 | 本组等级下限，只能为 0、10、20、30、40、50、60、70、80、90 |
 
-测试 0–9 组时，明确填写文本 `min_level=0`，0 是合法值，不能省略。上传时必须传 `scene=vipicon`，不传 `max_level` 或其他字段，Content-Type 由客户端生成。
+上传只传 `scene=vipicon` 和 `file`，不再提交 `min_level` 或 `max_level`；等级仅在保存配置时提交。Content-Type 由客户端生成。
 
 **成功响应：HTTP 200。**
 
@@ -404,7 +403,7 @@ Authorization: Bearer <access_token>
 | `data.visibility` | string | 固定 `public`，图片公开访问 |
 | `data.url_expires_in` | int64 | 固定 `0`，表示永久公开地址 |
 
-VIP 图片按 `vipicon/{min_level}-{max_level}/{服务端生成的文件名}.png` 存放，例如 `vipicon/0-9/...png`。前端不生成文件名、不指定桶名，也不要把 0–9 组的图片用于 10–19 组。
+新VIP图片使用`vipicon-platform/日期/随机文件名.实际后缀`，旧`vipicon/platform/日期/...`、原日期目录和等级目录继续兼容；下文旧路径示例仍合法。前端使用上传返回值，不拼目录；图片目录不再绑定等级组。
 
 ### 5.3 保存 VIP 图标配置
 
@@ -491,7 +490,7 @@ Content-Type: application/json
 }
 ```
 
-清空只修改默认配置，不删除 OSS 文件。图片地址须为本组 Key 或无签名的 HTTP(S) 永久地址；`vipicon` 目录中的图片必须与等级组匹配。已有其他目录的旧公开 URL 继续兼容。保存校验地址及等级，不会联网下载或重新校验图片尺寸。
+清空只修改默认配置，不删除 OSS 文件。非空图片由 API 向 OSS 校验场景和总站归属，业务 RPC 仍校验等级并保存引用，不再要求图片目录与等级一致。旧 VIP 外部永久 URL 保留原兼容语义；不会下载图片或重新解码历史对象。OSS 校验失败或不可用时不保存。
 
 **成功响应：** 第一节的 `data: {}`，不会带回完整图片地址。保存后调用 5.1 刷新；空图片用页面空状态展示，不要把请求失败当作配置已清空。
 

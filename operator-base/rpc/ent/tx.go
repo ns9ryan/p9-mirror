@@ -12,6 +12,10 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// MaintenanceCommand is the client for interacting with the MaintenanceCommand builders.
+	MaintenanceCommand *MaintenanceCommandClient
+	// MaintenanceEvent is the client for interacting with the MaintenanceEvent builders.
+	MaintenanceEvent *MaintenanceEventClient
 	// Operator is the client for interacting with the Operator builders.
 	Operator *OperatorClient
 	// OperatorAgentLine is the client for interacting with the OperatorAgentLine builders.
@@ -20,6 +24,8 @@ type Tx struct {
 	OperatorDomain *OperatorDomainClient
 	// OperatorLanguage is the client for interacting with the OperatorLanguage builders.
 	OperatorLanguage *OperatorLanguageClient
+	// OperatorMaintenance is the client for interacting with the OperatorMaintenance builders.
+	OperatorMaintenance *OperatorMaintenanceClient
 	// OperatorRegion is the client for interacting with the OperatorRegion builders.
 	OperatorRegion *OperatorRegionClient
 	// OperatorSiteSetting is the client for interacting with the OperatorSiteSetting builders.
@@ -155,10 +161,13 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.MaintenanceCommand = NewMaintenanceCommandClient(tx.config)
+	tx.MaintenanceEvent = NewMaintenanceEventClient(tx.config)
 	tx.Operator = NewOperatorClient(tx.config)
 	tx.OperatorAgentLine = NewOperatorAgentLineClient(tx.config)
 	tx.OperatorDomain = NewOperatorDomainClient(tx.config)
 	tx.OperatorLanguage = NewOperatorLanguageClient(tx.config)
+	tx.OperatorMaintenance = NewOperatorMaintenanceClient(tx.config)
 	tx.OperatorRegion = NewOperatorRegionClient(tx.config)
 	tx.OperatorSiteSetting = NewOperatorSiteSettingClient(tx.config)
 }
@@ -170,7 +179,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: Operator.QueryXXX(), the query will be executed
+// applies a query, for example: MaintenanceCommand.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

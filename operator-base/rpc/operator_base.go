@@ -20,6 +20,8 @@ import (
 var configFile = flag.String("f", "etc/operator_base.yaml", "the config file")
 
 func main() {
+	zrpc.DontLogContentForMethod("/operator_base.OperatorService/PrepareMaintenanceRotation")
+	zrpc.DontLogContentForMethod("/operator_base.OperatorService/PollMaintenance")
 	flag.Parse()
 
 	var c config.Config

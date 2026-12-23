@@ -23,16 +23,18 @@ const (
 
 // PublishedGameChannelInfo 已发布的游戏渠道信息
 type PublishedGameChannelInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	ChannelCode   string                 `protobuf:"bytes,2,opt,name=channel_code,json=channelCode,proto3" json:"channel_code,omitempty"`
-	SortNo        int64                  `protobuf:"varint,3,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`
-	LoadType      int64                  `protobuf:"varint,4,opt,name=load_type,json=loadType,proto3" json:"load_type,omitempty"`
-	Status        int32                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
-	CreatedAt     int64                  `protobuf:"varint,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     int64                  `protobuf:"varint,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                      // 渠道ID
+	ChannelCode      string                 `protobuf:"bytes,2,opt,name=channel_code,json=channelCode,proto3" json:"channel_code,omitempty"`                  // 渠道编码
+	Name             string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                                   // 渠道名称
+	SortNo           int64                  `protobuf:"varint,4,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`                                // 排序号
+	CategoryCodeList []string               `protobuf:"bytes,5,rep,name=category_code_list,json=categoryCodeList,proto3" json:"category_code_list,omitempty"` // 分类编码列表
+	LoadType         int64                  `protobuf:"varint,6,opt,name=load_type,json=loadType,proto3" json:"load_type,omitempty"`                          // 载入类型(1=内嵌, 2=跳转)
+	Status           int32                  `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty"`                                              // 渠道状态(1=启用, 2=禁用)
+	CreatedAt        int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                       // 创建时间戳
+	UpdatedAt        int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`                       // 更新时间戳
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *PublishedGameChannelInfo) Reset() {
@@ -79,11 +81,25 @@ func (x *PublishedGameChannelInfo) GetChannelCode() string {
 	return ""
 }
 
+func (x *PublishedGameChannelInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 func (x *PublishedGameChannelInfo) GetSortNo() int64 {
 	if x != nil {
 		return x.SortNo
 	}
 	return 0
+}
+
+func (x *PublishedGameChannelInfo) GetCategoryCodeList() []string {
+	if x != nil {
+		return x.CategoryCodeList
+	}
+	return nil
 }
 
 func (x *PublishedGameChannelInfo) GetLoadType() int64 {
@@ -117,9 +133,9 @@ func (x *PublishedGameChannelInfo) GetUpdatedAt() int64 {
 // GetPublishedGameChannelListRequest 获取已发布游戏渠道列表请求
 type GetPublishedGameChannelListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OpCode        string                 `protobuf:"bytes,1,opt,name=op_code,json=opCode,proto3" json:"op_code,omitempty"`
-	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	OperatorCode  string                 `protobuf:"bytes,1,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"` // 分站代码
+	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`                                    // 页码
+	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`            // 每页大小
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -154,9 +170,9 @@ func (*GetPublishedGameChannelListRequest) Descriptor() ([]byte, []int) {
 	return file_types_published_channel_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetPublishedGameChannelListRequest) GetOpCode() string {
+func (x *GetPublishedGameChannelListRequest) GetOperatorCode() string {
 	if x != nil {
-		return x.OpCode
+		return x.OperatorCode
 	}
 	return ""
 }
@@ -178,10 +194,10 @@ func (x *GetPublishedGameChannelListRequest) GetPageSize() int32 {
 // GetPublishedGameChannelListResp 已发布游戏渠道列表响应
 type GetPublishedGameChannelListResp struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
-	Items         []*PublishedGameChannelInfo `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	Total         int64                       `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                       `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                       `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Items         []*PublishedGameChannelInfo `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`                        // 渠道信息列表
+	Total         int64                       `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`                       // 总数
+	Page          int32                       `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`                         // 当前页码
+	PageSize      int32                       `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"` // 每页大小
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -248,19 +264,21 @@ var File_types_published_channel_proto protoreflect.FileDescriptor
 
 const file_types_published_channel_proto_rawDesc = "" +
 	"\n" +
-	"\x1dtypes/published_channel.proto\x12\rplatform_game\"\xd9\x01\n" +
+	"\x1dtypes/published_channel.proto\x12\rplatform_game\"\x9b\x02\n" +
 	"\x18PublishedGameChannelInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12!\n" +
-	"\fchannel_code\x18\x02 \x01(\tR\vchannelCode\x12\x17\n" +
-	"\asort_no\x18\x03 \x01(\x03R\x06sortNo\x12\x1b\n" +
-	"\tload_type\x18\x04 \x01(\x03R\bloadType\x12\x16\n" +
-	"\x06status\x18\x05 \x01(\x05R\x06status\x12\x1d\n" +
+	"\fchannel_code\x18\x02 \x01(\tR\vchannelCode\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x17\n" +
+	"\asort_no\x18\x04 \x01(\x03R\x06sortNo\x12,\n" +
+	"\x12category_code_list\x18\x05 \x03(\tR\x10categoryCodeList\x12\x1b\n" +
+	"\tload_type\x18\x06 \x01(\x03R\bloadType\x12\x16\n" +
+	"\x06status\x18\a \x01(\x05R\x06status\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\x03R\tcreatedAt\x12\x1d\n" +
+	"created_at\x18\b \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\x03R\tupdatedAt\"n\n" +
-	"\"GetPublishedGameChannelListRequest\x12\x17\n" +
-	"\aop_code\x18\x01 \x01(\tR\x06opCode\x12\x12\n" +
+	"updated_at\x18\t \x01(\x03R\tupdatedAt\"z\n" +
+	"\"GetPublishedGameChannelListRequest\x12#\n" +
+	"\roperator_code\x18\x01 \x01(\tR\foperatorCode\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\"\xa7\x01\n" +
 	"\x1fGetPublishedGameChannelListResp\x12=\n" +

@@ -34,9 +34,3 @@ func (s *SyncServiceServer) SyncRun(ctx context.Context, in *platform_game.SyncR
 	l := syncservicelogic.NewSyncRunLogic(ctx, s.svcCtx)
 	return l.SyncRun(in)
 }
-
-// 执行 v2sql 下的 SQL 初始化脚本（供运维/初始化使用）
-func (s *SyncServiceServer) ExecuteV2Sql(ctx context.Context, in *platform_game.ExecuteV2SqlRequest) (*platform_game.ExecuteV2SqlResp, error) {
-	l := syncservicelogic.NewExecuteV2SqlLogic(ctx, s.svcCtx)
-	return l.ExecuteV2Sql(in)
-}

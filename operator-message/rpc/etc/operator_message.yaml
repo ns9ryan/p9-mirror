@@ -1,0 +1,47 @@
+Name: operatormessage.rpc # 分站消息RPC名称。
+ListenOn: 0.0.0.0:39004 # RPC监听端口，供消息API和agent连接。
+Mode: dev # dev开发模式，pro生产模式。
+
+Log: # RPC运行日志。
+  Mode: console # 输出到控制台，Docker可查看。
+  Level: info # 记录运行信息和错误。
+
+Etcd:
+  Hosts: # 服务注册地址。
+    - 127.0.0.1:2379 # 本地Etcd入口。
+  Key: operatormessage.rpc # 其他服务通过这个名称查找RPC。
+
+DatabaseConf: # 分站通知数据库，启动时连接并迁移通知相关表。
+  Host: 127.0.0.1 # PostgreSQL地址。
+  Port: 5432 # PostgreSQL端口。
+  DBName: n9fen1 # 分站数据库名称。
+  Username: postgres # 数据库连接账号。
+  Password: "" # 数据库连接账号的密码，由部署环境填写。
+  SSLMode: disable # disable表示不启用数据库TLS。
+
+NoticeSecretHash: "77924b7796ebfa7c5d5b15bd72088ae84eb723033a3c08b86b258dd7c8e17ebd" # 核对agent连接密码的SHA-256哈希，所有分站共用。
+
+NoticeRedis: # 通知功能使用的Redis连接。
+  Enabled: true # 开启入库提醒，Redis故障不影响通知保存。
+  Host: "127.0.0.1:6379" # 与消息API使用同一Redis。
+  Pass: "" # Redis密码，无密码留空。
+  DB: 0 # Redis逻辑库编号。
+  Channel: "operator-message:notice" # 提醒频道，须与消息API一致。
+
+MemberMQTT: # 消息RPC连接Broker，向会员发送提醒。
+  Enabled: true # 开启Broker连接；离线或配置错误不阻止RPC启动。
+  Broker: "tcp://127.0.0.1:18883" # 本地Broker地址；容器内使用Broker服务名。
+  ClientID: "operator-message" # 连接名称前缀，自动加随机ID，避免连接互踢。
+  Username: "svc-member-notice" # Broker发布账号，仅供后端使用。
+  Password: "5a0b3308a1038178e5f95e045ea8dd4398855aab304a7146" # 发布密码明文，对应dynamic-security.json的PBKDF2-SHA512哈希。
+  ConnectTimeout: 3000 # 连接超时毫秒数，100～30000；0用3000，失败后重连。
+  PublishTimeout: 3000 # 发送确认超时毫秒数，100～30000；0用3000，超时可能已发出。
+  RetryInterval: 5000 # 连接失败或断线后等待毫秒数，100～60000；0用5000，退出即停。
+  MaxRetries: 5 # 首次之外的重试上限，0～100；省略用5，0不重试；成功清零，耗尽后重启RPC。
+
+MemberSender: # 后台发送已保存的会员通知，修改配置需重启RPC。
+  Enabled: true # 开启发送，需启用MemberMQTT；异常不阻止RPC启动。
+  MaxAttempts: 5 # 每条最多5次，含首次；0用5，范围1～100，离线不计次，重启不清零。
+  RetryInterval: 5000 # 发送失败后的等待毫秒数，100～86400000；0用5000，过期或次数耗尽则停。
+  PollInterval: 30000 # 空闲补漏间隔毫秒，100～60000；0用30000，保存后立即唤醒，每批最多50条。
+  Concurrency: 16 # 本实例每批最多并行发送给16名会员，同一会员在批内串行；1～50，缺省或越界按1处理。

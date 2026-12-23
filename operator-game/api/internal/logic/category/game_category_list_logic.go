@@ -6,6 +6,7 @@ package category
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/i18n"
 	"oa.98ent.com/p9/operator-game/api/internal/logic"
 	"oa.98ent.com/p9/operator-game/api/internal/svc"
 	"oa.98ent.com/p9/operator-game/api/internal/types"
@@ -34,7 +35,9 @@ func (l *GameCategoryListLogic) GameCategoryList(req *types.GameCategoryListReq)
 		Page:         int32(req.Page),
 		PageSize:     int32(req.PageSize),
 		CategoryCode: req.CategoryCode,
+		Name:         req.Name,
 		Status:       int32(req.Status),
+		Lang:         i18n.Lang(l.ctx, nil),
 	}
 
 	// 调用 RPC 服务

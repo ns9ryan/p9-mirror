@@ -16,6 +16,8 @@ type Tx struct {
 	DispatchTask *DispatchTaskClient
 	// Node is the client for interacting with the Node builders.
 	Node *NodeClient
+	// NoticeTask is the client for interacting with the NoticeTask builders.
+	NoticeTask *NoticeTaskClient
 	// OperatorNode is the client for interacting with the OperatorNode builders.
 	OperatorNode *OperatorNodeClient
 
@@ -151,6 +153,7 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.DispatchTask = NewDispatchTaskClient(tx.config)
 	tx.Node = NewNodeClient(tx.config)
+	tx.NoticeTask = NewNoticeTaskClient(tx.config)
 	tx.OperatorNode = NewOperatorNodeClient(tx.config)
 }
 

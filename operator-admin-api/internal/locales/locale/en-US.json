@@ -8,6 +8,7 @@
   },
 
   "resource": {
+    "uploadLimit": "The image upload rate or daily quota has been reached. Please try again later.",
     "invalidFile": "Image does not meet the scene requirements",
     "uploadFailed": "Image upload failed"
   },

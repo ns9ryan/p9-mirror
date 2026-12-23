@@ -47,6 +47,22 @@ type ApiAuthReq {
 	Data   []ApiAuthItem `json:"data,optional"`
 }
 
+// Preview APIs of selected menus | 预览勾选菜单将开通的接口
+type GetMenuAPIsReq {
+	// Menu IDs | 菜单ID
+	MenuIds []int64 `json:"menu_ids,optional"`
+}
+
+// Menu bound API item | 菜单绑定的接口
+type MenuAPIItem {
+	// Path | 路径
+	Path        string `json:"path"`
+	// Method | HTTP 方法
+	Method      string `json:"method"`
+	// Description | 描述词条
+	Description string `json:"description"`
+}
+
 @server (
 	prefix:     /core
 	group:      authority
@@ -68,4 +84,8 @@ service Core {
 	@doc "查询角色接口权限"
 	@handler getApiAuthority
 	post /authority/api/role (RoleIdReq) returns ([]ApiAuthItem)
+
+	@doc "预览勾选菜单将开通的接口"
+	@handler getMenuAPIs
+	post /authority/menu/apis (GetMenuAPIsReq) returns ([]MenuAPIItem)
 }

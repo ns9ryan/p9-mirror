@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
 	"strings"
 
 	"oa.98ent.com/p9/common/ctxdata"
@@ -73,6 +74,10 @@ func (d *Deps) CreateRole(ctx context.Context, claims *ctxdata.Claims, req Creat
 }
 
 func (d *Deps) UpdateRole(ctx context.Context, claims *ctxdata.Claims, req UpdateRoleReq) error {
+	return d.UpdateRoleWithAudit(ctx, claims, req, nil)
+}
+
+func (d *Deps) UpdateRoleWithAudit(ctx context.Context, claims *ctxdata.Claims, req UpdateRoleReq, snapshots *audit.Snapshots) error {
 	r, err := d.mustTenantRole(ctx, claims, req.ID)
 	if err != nil {
 		return err
@@ -112,37 +117,55 @@ func (d *Deps) UpdateRole(ctx context.Context, claims *ctxdata.Claims, req Updat
 			}
 		}
 	}
-	return upd.Exec(ctx)
+	if snapshots == nil {
+		return upd.Exec(ctx)
+	}
+	updated, err := upd.Save(ctx)
+	if err != nil {
+		return err
+	}
+	snapshots.Before = roleAuditFields(r)
+	snapshots.After = roleAuditFields(roleFromEnt(updated))
+	return nil
 }
 
 func (d *Deps) DeleteRoles(ctx context.Context, claims *ctxdata.Claims, ids []int64) error {
+	_, err := d.DeleteRolesWithName(ctx, claims, ids)
+	return err
+}
+
+func (d *Deps) DeleteRolesWithName(ctx context.Context, claims *ctxdata.Claims, ids []int64) (string, error) {
+	var deletedName string
 	for _, id := range ids {
 		r, err := d.mustTenantRole(ctx, claims, id)
 		if err != nil {
-			return err
+			return "", err
 		}
 		if r.IsSystem {
-			return xerr.Forbidden(coreI18n.RoleCannotDeleteSystem)
+			return "", xerr.Forbidden(coreI18n.RoleCannotDeleteSystem)
 		}
 		n, err := d.Client.Role.Query().Where(role.ID(r.ID)).QueryUsers().Count(ctx)
 		if err != nil {
-			return err
+			return "", err
 		}
 		if n > 0 {
-			return xerr.BadRequest(coreI18n.RoleStillBoundToUsers)
+			return "", xerr.BadRequest(coreI18n.RoleStillBoundToUsers)
 		}
 		dom := casbinx.Domain(r.OperatorCode)
 		if _, err := d.Enforcer.RemoveFilteredPolicy(0, r.RoleCode, dom); err != nil {
-			return err
+			return "", err
 		}
 		if err := d.Client.Role.UpdateOneID(r.ID).ClearMenus().Exec(ctx); err != nil {
-			return err
+			return "", err
 		}
 		if err := d.Client.Role.DeleteOneID(r.ID).Exec(ctx); err != nil {
-			return err
+			return "", err
+		}
+		if len(ids) == 1 {
+			deletedName = r.RoleName
 		}
 	}
-	return nil
+	return deletedName, nil
 }
 
 // GetRole 根据角色ID获取角色

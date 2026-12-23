@@ -25,6 +25,7 @@ KafkaConf:
     - 192.168.10.220:9195
     - 192.168.10.220:9196
   Topic: p9-game-order-events   # 游戏订单事件Topic
+  ExpectedPartitions: 2         # Topic预期分区数
 
   # SASL认证配置
   SASL:

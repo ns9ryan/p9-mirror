@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -74,6 +75,13 @@ func main() {
 			logx.Must(err)
 		}
 	}()
+
+	// 可选通知后台只操作独立通知任务；离线或数据库临时失败记日志，不改变原RPC启动条件。
+	if c.NoticeDispatch.Enabled {
+		noticeCtx, stopNotices := context.WithCancel(context.Background())
+		defer stopNotices()
+		go ctx.Task.RunNotices(noticeCtx, ctx.NoticeConnections)
+	}
 
 	// 启动RPC服务
 	fmt.Printf("Starting rpc server at %s...\n", c.ListenOn)

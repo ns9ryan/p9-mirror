@@ -9,6 +9,58 @@ import (
 )
 
 var (
+	// MaintenanceCommandColumns holds the columns for the "maintenance_command" table.
+	MaintenanceCommandColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "delivery_no", Type: field.TypeString, Unique: true, Size: 64, Comment: "agent收到的原投递编号"},
+		{Name: "request_hash", Type: field.TypeString, Size: 64, Comment: "规范化指令SHA-256"},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "目标分站，不接受跨站重试"},
+		{Name: "result", Type: field.TypeJSON, Comment: "首次保存回执JSON，包含旧版本是否忽略"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "首次事务提交使用的UTC时间"},
+	}
+	// MaintenanceCommandTable holds the schema information for the "maintenance_command" table.
+	MaintenanceCommandTable = &schema.Table{
+		Name:       "maintenance_command",
+		Comment:    "分站维护指令去重记录",
+		Columns:    MaintenanceCommandColumns,
+		PrimaryKey: []*schema.Column{MaintenanceCommandColumns[0]},
+	}
+	// MaintenanceEventColumns holds the columns for the "maintenance_event" table.
+	MaintenanceEventColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "messages", Type: field.TypeJSON, Nullable: true, Comment: "维护多语言纯文案；当前计划更新，日志和事件保留原快照"},
+		{Name: "rotation_cursor", Type: field.TypeInt64, Comment: "已完成Salt快照分页的最大管理员ID", Default: 0},
+		{Name: "rotation_users", Type: field.TypeJSON, Nullable: true, Comment: "当前页管理员会话摘要快照，发送前持久化，不记录日志"},
+		{Name: "rotation_last_page", Type: field.TypeBool, Comment: "当前快照是末页，分段完成后仍保留此标记", Default: false},
+		{Name: "rotation_ready", Type: field.TypeBool, Comment: "当前页快照已保存，重试不得重新读取覆盖", Default: false},
+		{Name: "logout_completed", Type: field.TypeBool, Comment: "本事件所有管理员Salt已处理，才允许发送退出提醒", Default: true},
+		{Name: "operator_code", Type: field.TypeString, Size: 64, Comment: "只提醒该分站后台"},
+		{Name: "revision", Type: field.TypeInt64, Comment: "生成事件时的维护版本"},
+		{Name: "kind", Type: field.TypeString, Size: 32, Comment: "maintenance_warning、maintenance_started、maintenance_ended、force_logout"},
+		{Name: "starts_at", Type: field.TypeTime, Comment: "关联维护开始时间"},
+		{Name: "ends_at", Type: field.TypeTime, Comment: "关联维护结束时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "事件产生UTC时间"},
+		{Name: "acknowledged", Type: field.TypeBool, Comment: "opmess接受发布后置true，不代表浏览器收到", Default: false},
+	}
+	// MaintenanceEventTable holds the schema information for the "maintenance_event" table.
+	MaintenanceEventTable = &schema.Table{
+		Name:       "maintenance_event",
+		Comment:    "分站维护待通知事件",
+		Columns:    MaintenanceEventColumns,
+		PrimaryKey: []*schema.Column{MaintenanceEventColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "maintenanceevent_acknowledged_id",
+				Unique:  false,
+				Columns: []*schema.Column{MaintenanceEventColumns[13], MaintenanceEventColumns[0]},
+			},
+			{
+				Name:    "maintenanceevent_operator_code_revision_kind",
+				Unique:  false,
+				Columns: []*schema.Column{MaintenanceEventColumns[7], MaintenanceEventColumns[8], MaintenanceEventColumns[9]},
+			},
+		},
+	}
 	// OperatorColumns holds the columns for the "operator" table.
 	OperatorColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
@@ -122,6 +174,31 @@ var (
 			},
 		},
 	}
+	// SysOperatorMaintenanceColumns holds the columns for the "sys_operator_maintenance" table.
+	SysOperatorMaintenanceColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "messages", Type: field.TypeJSON, Nullable: true, Comment: "维护多语言纯文案；当前计划更新，日志和事件保留原快照"},
+		{Name: "operator_code", Type: field.TypeString, Unique: true, Size: 64, Comment: "本站base管理的分站编码"},
+		{Name: "revision", Type: field.TypeInt64, Comment: "总站递增维护版本，0为事务内新建占位，旧版本不可覆盖", Default: 0},
+		{Name: "action", Type: field.TypeString, Size: 16, Comment: "apply设置、open开放、kick单独踢线"},
+		{Name: "starts_at", Type: field.TypeTime, Comment: "计划开始UTC时间"},
+		{Name: "ends_at", Type: field.TypeTime, Comment: "计划结束UTC时间，仅自动模式到期恢复开放"},
+		{Name: "is_active", Type: field.TypeBool, Comment: "后台维护开关，开始置true，手动或自动开放置false", Default: false},
+		{Name: "auto_open", Type: field.TypeBool, Comment: "true到结束时间自动开放，false须手动开放，历史计划默认手动", Default: false},
+		{Name: "notify_before", Type: field.TypeBool, Comment: "提前120秒提醒分站管理员，与会员踢线无关", Default: false},
+		{Name: "started", Type: field.TypeBool, Comment: "本版本开始踢线已处理完成", Default: false},
+		{Name: "notified", Type: field.TypeBool, Comment: "本版本提前提醒事件已写入待通知表", Default: false},
+		{Name: "ended", Type: field.TypeBool, Comment: "本版本已开放并保存结束事件，不表示浏览器已收到", Default: false},
+		{Name: "sender_id", Type: field.TypeInt64, Comment: "总站设置管理员ID"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "本分站维护版本保存UTC时间"},
+	}
+	// SysOperatorMaintenanceTable holds the schema information for the "sys_operator_maintenance" table.
+	SysOperatorMaintenanceTable = &schema.Table{
+		Name:       "sys_operator_maintenance",
+		Comment:    "分站后台维护状态",
+		Columns:    SysOperatorMaintenanceColumns,
+		PrimaryKey: []*schema.Column{SysOperatorMaintenanceColumns[0]},
+	}
 	// OperatorRegionColumns holds the columns for the "operator_region" table.
 	OperatorRegionColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
@@ -163,6 +240,7 @@ var (
 		{Name: "sms_login_limit", Type: field.TypeInt64, Comment: "短信登录阈值，范围 0～100，默认 0 表示不限制；当前仅保存配置", Default: 0},
 		{Name: "member_password_error_limit", Type: field.TypeInt64, Comment: "会员密码错误次数上限，范围 0～100，默认 0 表示不限制", Default: 0},
 		{Name: "ip_member_register_limit", Type: field.TypeInt64, Comment: "同一 IP 最多注册会员数，范围 0～100，默认 0 表示不限制", Default: 0},
+		{Name: "agent_member_limit", Type: field.TypeInt64, Comment: "代理可管理的会员数上限，默认 0 表示不限制", Default: 0},
 		{Name: "register_captcha_mode", Type: field.TypeInt64, Comment: "注册页智能验证，默认 0 不验证，1 拖拽验证，2 图形验证", Default: 0},
 		{Name: "login_captcha_mode", Type: field.TypeInt64, Comment: "登录页智能验证，默认 0 不验证，1 拖拽验证，2 图形验证", Default: 0},
 		{Name: "updated_by", Type: field.TypeInt64, Comment: "最后修改人的登录用户 ID，由后端身份取得；默认 0 表示系统初始化", Default: 0},
@@ -177,7 +255,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "operator_site_setting_operator_operator",
-				Columns:    []*schema.Column{OperatorSiteSettingColumns[12]},
+				Columns:    []*schema.Column{OperatorSiteSettingColumns[13]},
 				RefColumns: []*schema.Column{OperatorColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -186,22 +264,31 @@ var (
 			{
 				Name:    "uk_operator_site_setting_operator",
 				Unique:  true,
-				Columns: []*schema.Column{OperatorSiteSettingColumns[12]},
+				Columns: []*schema.Column{OperatorSiteSettingColumns[13]},
 			},
 		},
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		MaintenanceCommandTable,
+		MaintenanceEventTable,
 		OperatorTable,
 		OperatorAgentLineTable,
 		OperatorDomainTable,
 		OperatorLanguageTable,
+		SysOperatorMaintenanceTable,
 		OperatorRegionTable,
 		OperatorSiteSettingTable,
 	}
 )
 
 func init() {
+	MaintenanceCommandTable.Annotation = &entsql.Annotation{
+		Table: "maintenance_command",
+	}
+	MaintenanceEventTable.Annotation = &entsql.Annotation{
+		Table: "maintenance_event",
+	}
 	OperatorTable.Annotation = &entsql.Annotation{
 		Table: "operator",
 	}
@@ -219,6 +306,9 @@ func init() {
 	}
 	OperatorLanguageTable.Annotation.Checks = map[string]string{
 		"operator_language_status_range": "status IN (1, 2)",
+	}
+	SysOperatorMaintenanceTable.Annotation = &entsql.Annotation{
+		Table: "sys_operator_maintenance",
 	}
 	OperatorRegionTable.ForeignKeys[0].RefTable = OperatorTable
 	OperatorRegionTable.Annotation = &entsql.Annotation{

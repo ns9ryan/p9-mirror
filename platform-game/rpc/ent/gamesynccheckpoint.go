@@ -16,36 +16,37 @@ import (
 type GameSyncCheckpoint struct {
 	config `json:"-"`
 	// ID of the ent.
+	// Primary key | 主键ID
 	ID int64 `json:"id,omitempty"`
-	// SyncScope holds the value of the "sync_scope" field.
-	SyncScope string `json:"sync_scope,omitempty"`
-	// CheckpointValue holds the value of the "checkpoint_value" field.
-	CheckpointValue string `json:"checkpoint_value,omitempty"`
-	// RemoteTotal holds the value of the "remote_total" field.
-	RemoteTotal int64 `json:"remote_total,omitempty"`
-	// LocalTotal holds the value of the "local_total" field.
-	LocalTotal int64 `json:"local_total,omitempty"`
-	// CreatedCount holds the value of the "created_count" field.
-	CreatedCount int64 `json:"created_count,omitempty"`
-	// UpdatedCount holds the value of the "updated_count" field.
-	UpdatedCount int64 `json:"updated_count,omitempty"`
-	// DeletedCount holds the value of the "deleted_count" field.
-	DeletedCount int64 `json:"deleted_count,omitempty"`
-	// FailedCount holds the value of the "failed_count" field.
-	FailedCount int64 `json:"failed_count,omitempty"`
-	// SyncStatus holds the value of the "sync_status" field.
-	SyncStatus int64 `json:"sync_status,omitempty"`
-	// LastErrorMessage holds the value of the "last_error_message" field.
-	LastErrorMessage string `json:"last_error_message,omitempty"`
-	// LastSuccessAt holds the value of the "last_success_at" field.
-	LastSuccessAt time.Time `json:"last_success_at,omitempty"`
-	// LastSyncAt holds the value of the "last_sync_at" field.
-	LastSyncAt time.Time `json:"last_sync_at,omitempty"`
-	// CreatedAt holds the value of the "created_at" field.
+	// Created At | 创建时间
 	CreatedAt time.Time `json:"created_at,omitempty"`
-	// UpdatedAt holds the value of the "updated_at" field.
+	// Updated At | 更新时间
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
-	// Progress holds the value of the "progress" field.
+	// 同步范围
+	SyncScope string `json:"sync_scope,omitempty"`
+	// 检查点值
+	CheckpointValue string `json:"checkpoint_value,omitempty"`
+	// 远程总数
+	RemoteTotal int64 `json:"remote_total,omitempty"`
+	// 本地总数
+	LocalTotal int64 `json:"local_total,omitempty"`
+	// 创建数量
+	CreatedCount int64 `json:"created_count,omitempty"`
+	// 更新数量
+	UpdatedCount int64 `json:"updated_count,omitempty"`
+	// 删除数量
+	DeletedCount int64 `json:"deleted_count,omitempty"`
+	// 失败数量
+	FailedCount int64 `json:"failed_count,omitempty"`
+	// 同步状态
+	SyncStatus int64 `json:"sync_status,omitempty"`
+	// 最后错误信息
+	LastErrorMessage string `json:"last_error_message,omitempty"`
+	// 最后成功时间
+	LastSuccessAt time.Time `json:"last_success_at,omitempty"`
+	// 最后同步时间
+	LastSyncAt time.Time `json:"last_sync_at,omitempty"`
+	// 同步进度
 	Progress     int64 `json:"progress,omitempty"`
 	selectValues sql.SelectValues
 }
@@ -59,7 +60,7 @@ func (*GameSyncCheckpoint) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case gamesynccheckpoint.FieldSyncScope, gamesynccheckpoint.FieldCheckpointValue, gamesynccheckpoint.FieldLastErrorMessage:
 			values[i] = new(sql.NullString)
-		case gamesynccheckpoint.FieldLastSuccessAt, gamesynccheckpoint.FieldLastSyncAt, gamesynccheckpoint.FieldCreatedAt, gamesynccheckpoint.FieldUpdatedAt:
+		case gamesynccheckpoint.FieldCreatedAt, gamesynccheckpoint.FieldUpdatedAt, gamesynccheckpoint.FieldLastSuccessAt, gamesynccheckpoint.FieldLastSyncAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -82,6 +83,18 @@ func (_m *GameSyncCheckpoint) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
+		case gamesynccheckpoint.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case gamesynccheckpoint.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
 		case gamesynccheckpoint.FieldSyncScope:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sync_scope", values[i])
@@ -154,18 +167,6 @@ func (_m *GameSyncCheckpoint) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.LastSyncAt = value.Time
 			}
-		case gamesynccheckpoint.FieldCreatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field created_at", values[i])
-			} else if value.Valid {
-				_m.CreatedAt = value.Time
-			}
-		case gamesynccheckpoint.FieldUpdatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
-			} else if value.Valid {
-				_m.UpdatedAt = value.Time
-			}
 		case gamesynccheckpoint.FieldProgress:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field progress", values[i])
@@ -208,6 +209,12 @@ func (_m *GameSyncCheckpoint) String() string {
 	var builder strings.Builder
 	builder.WriteString("GameSyncCheckpoint(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("sync_scope=")
 	builder.WriteString(_m.SyncScope)
 	builder.WriteString(", ")
@@ -243,12 +250,6 @@ func (_m *GameSyncCheckpoint) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("last_sync_at=")
 	builder.WriteString(_m.LastSyncAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("created_at=")
-	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("updated_at=")
-	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("progress=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Progress))

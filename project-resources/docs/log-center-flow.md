@@ -1,64 +1,108 @@
-# Log Center 全链路
+# Log Center 上报与查询流程
+
+总站和各分站分别部署 Log Center RPC，各自连接本站 MongoDB。Kafka 集群可以共用，每站使用独立的 Topic 和消费组。Doris 可共用，按 `operator_code` 区分站点。Core API 通过本站 RPC 查询，查询范围受调用者权限和当前实例连接的数据库共同限制。
 
 ```mermaid
 flowchart LR
-    Request["后台写请求"] --> Admin["API 验权后从本服务 Catalog 取分类"]
-    Admin -->|"gRPC metadata + 已验证身份"| CRM["业务 RPC 显式开始审计"]
-    CRM --> Tx["写事务内采集前后快照"]
-    Tx -->|"业务返回结果 + 实际目标"| SDK
-    subgraph Report["业务上报 · gRPC"]
-        SDK["总站 / 分站业务<br/>SDK 收集身份、站点、Trace ID、IP 和耗时<br/>读取 API 分类，汇总目标、快照和结果"]
-        Reserve["ReserveEventIds<br/>验证服务身份和来源，生成 eventId、traceId 和 ticket"]
-        Send["ReportEvent / BatchReportEvents<br/>验证服务身份、来源、站点和 ticket，递归清洗敏感数据"]
-        Ack["返回 eventId、traceId 和 accepted"]
-        SDK -->|"来源和预分配数量"| Reserve
-        Reserve -->|"保存预分配凭证"| SDK
-        SDK -->|"携带原凭证上报"| Send
-        Ack -->|"未确认或响应丢失，复用原事件重试"| SDK
-    end
-
-    Kafka["Kafka<br/>log-center.audit-events.v1"]
-    Send -->|"同步发布，等待 acks=all"| Kafka
-    Kafka -->|"Broker 确认后 accepted=true"| Ack
-
-    subgraph Consume["独立消费与入库"]
-        PGWorker["PG 消费者<br/>OPERATION / LOGIN"]
-        DorisWorker["Doris 消费者<br/>OPERATION / LOGIN / BEHAVIOR"]
-        PG["PostgreSQL · log_center.public.audit_events<br/>普通表，event_id 主键去重"]
-        Doris["Doris · ns9_statistics.audit_events<br/>UTC 月分区，event_id / operator_code Hash 分桶<br/>按 event_id、operator_code、event_time 幂等"]
-        PGWorker -->|"事务批量写入"| PG
-        DorisWorker -->|"严格模式批量导入"| Doris
-        PG -->|"提交成功"| PGWorker
-        Doris -->|"导入确认"| DorisWorker
-    end
-
-    Kafka -->|"组 log-center-postgres-v1"| PGWorker
-    Kafka -->|"组 log-center-doris-v1"| DorisWorker
-    PGWorker -->|"入库成功后提交 Offset"| Kafka
-    DorisWorker -->|"入库成功后提交 Offset"| Kafka
-
-    subgraph Read["日志查询 · HTTP"]
-        Caller["curl / Postman / 管理端"]
-        API["总站或分站 Core API<br/>校验查询权限和站点范围"]
-        Caller -->|"HTTP + 各自的登录 Token"| API
-        API -->|"返回结果，eventId 为字符串"| Caller
-    end
-    API -->|"查询服务身份和站点范围"| RPC["Log Center 查询 RPC"]
-    RPC -->|"列表优先查 PostgreSQL"| PG
-    RPC -->|"列表无匹配或查询详情"| Doris
+    SDK["业务服务 / 审计 SDK"] --> RPC["本站 Log Center RPC 上报入口"]
+    RPC --> Queue["本站 Kafka Topic 或进程内队列"]
+    Queue --> Worker["摄取消费者"]
+    Catalog[("api_event_catalog")] --> Worker
+    Worker --> Mongo[("本站 MongoDB · audit_events")]
+    Worker -->|"Kafka 模式下记录永久拒绝原因"| Reject[("ingest_rejections")]
+    Worker -->|"持久化后提交 Kafka offset"| Queue
+    Mongo -->|"按 ID 读取待写快照"| Replay["Doris 补写任务"]
+    Replay --> Doris[("Doris · audit_events 和 api_events")]
+    Replay -->|"两表写完后标记完成"| Mongo
+    Core["Core API · 登录和路由鉴权"] --> Query["本站 Log Center 查询 RPC"]
+    Query --> Mongo
 ```
 
-- **上报入口**默认监听 `127.0.0.1:19089`。各服务使用独立凭证从本机回环地址上报。预分配签名密钥由 RPC 服务端持有，用来生成和校验 `ticket`。`accepted=true` 表示 Kafka 已确认，入库进度由各消费者组单独推进。
-- **消费失败**时保留当前批次并重试。重启会从已提交的 Offset 继续，重复投递由各数据库的唯一键去重。无效消息会记录分区和 Offset，并阻止当前批次推进。
-- **列表入口**为 总站或分站 Core API 的 `GET /core/log/audit/events`。Core 校验登录身份和接口权限，使用独立服务凭据将查询范围传给 Log Center RPC。列表优先查 PostgreSQL，完整筛选无结果时查 Doris。详情入口使用同样的身份校验和独立的接口权限。
+## 从上报到可查询
 
+1. **接收请求**。业务服务通过 `LogCenterRpc` 调用 `ReportEvent` 或 `BatchReportEvents`。RPC 校验来源、站点和事件内容，验证预分配凭证或为目录事件分配 ID。内存队列接收或 Kafka 确认后返回 `accepted=true`。此时事件可能尚不可查。
+2. **解析目录**。启用上报时，RPC 初始化本站 `api_event_catalog` 索引并补齐默认目录。消费者按目录 ID 或来源与动作键查找缓存及 MongoDB，核对启用状态、来源、事件类型和动作，补充分类并应用目标规则。目录不匹配会产生 `catalog_mismatch`。
+3. **保存事件**。以事件 ID 为 MongoDB 主键，首次写入后即可查询。同 ID 同指纹重放沿用原记录和补写进度，同 ID 不同指纹记为 `event_id_conflict`。Kafka 模式按 Topic、分区和 offset 保存永久拒绝原因，批次持久化后才提交 offset。内存模式没有 Kafka 拒绝记录和 offset，进程退出可能丢失尚未落库的消息。
+4. **补写 Doris**。RPC 进程内另一个任务按 `_id` 升序批量读取 `doris_written=false` 的事件，从 `event_json` 还原快照。先写审计表，再写明细表，两表均成功后更新 MongoDB。失败时保留待写状态并退避重试，已入库事件仍可查询。
+5. **查询**。Core 校验身份和路由权限，将调用者范围传给 `ListEvents` 或 `GetEvent`。内部汇总使用 `SummarizeEvents`。三者均读取本站 MongoDB。列表默认查北京时间当月及前两个月至请求时刻，详情按 ID 查询，不套用列表默认时间窗口。
 
-## 后台会员写操作
+排查已接收但查不到的事件时，先核对 RPC 所属站点、查询权限和时间窗口，再核对消费进度及 Kafka 拒绝记录。若 MongoDB 已有事件而 Doris 缺失，检查补写状态和两张表的写入错误。
 
-1. `operator-admin-api` 调用 Core 校验 token 和路由权限。显式接入审计的写接口通过 `ForwardRequestClassification` 查自己的 Catalog，将分类合并到已有 gRPC metadata。
-2. 以修改联系方式为例，API 根据路由生成 `member.contact.update`，读取 `api.memberUpdateContact` 作为词条 key，并从会员一级菜单解析 `MemberManage`。CRM 从 incoming metadata 取这三项，从可信身份上下文取操作人、站点和客户端 IP。
-3. CRM 通过 `audit.Start` 创建事务可读的快照容器。DAO 在写事务内读取旧值并采集前快照，记录实际写入的值作为后快照。CRM 在返回时以 `DoneTarget` 提交结果、目标类型和 ID。修改联系方式的目标类型复用 `member.Label`，目标 ID 来自会员 ID。
-4. SDK 预分配事件 ID，使用同一预分配凭证上报和重试。`descriptionKey` 随 `fields.audit.descriptionKey` 进入 Kafka，两个消费者提取后写入各自的 `audit_events.description_key`。历史事件没有词条 key 时该列可为空。
-5. Log Center 查询 RPC 返回原始 `descriptionKey`、目标和快照。Core 将词条翻译为 `actionLabel`、仅在列表按快照生成 `changeDescription` 是后续查询展示工作。当前查询链路已透传 `descriptionKey`。
+## MongoDB 写入与查询
 
-当前覆盖 22 个后台会员写接口。缺少上游动作分类的 CRM 调用跳过这条审计链路。调用代码见 [Go 业务 SDK](../../log-center/README.md#go-业务-sdk)，接口范围见 [审计接口清单](../../log-center/audit-endpoints.md)。
+应用使用 Go MongoDB Driver，下面用 mongosh 展示等价操作。示例变量由程序传入。
+
+```javascript
+// 首写。eventDoc 包含 _id、fingerprint、source、event_json、detail、ingested_at。
+db.audit_events.findOneAndUpdate(
+  { _id: eventId },
+  { $setOnInsert: { ...eventDoc, doris_written: false } },
+  { upsert: true, returnDocument: "after" }
+)
+
+// Doris 两表写完后标记完成。
+db.audit_events.updateMany(
+  { _id: { $in: eventIds } },
+  { $set: { doris_written: true } }
+)
+```
+
+```javascript
+// 分站列表，时间范围含 from、不含 to。多取一条判断 hasMore。
+db.audit_events.find({
+  "detail.operator_code": operatorCode,
+  "detail.occurred_at": { $gte: from, $lt: to }
+}).sort({ "detail.occurred_at": -1, _id: -1 })
+  .skip((page - 1) * pageSize).limit(pageSize + 1)
+
+// 分站详情。
+db.audit_events.find({ _id: eventId, "detail.operator_code": operatorCode }).limit(1)
+
+// 按行为动作汇总。
+db.audit_events.aggregate([
+  { $match: {
+    "detail.event_type": "BEHAVIOR",
+    "detail.action_key": { $gt: "" },
+    "detail.operator_code": operatorCode,
+    "detail.occurred_at": { $gte: from, $lt: to }
+  } },
+  { $group: { _id: "$detail.action_key", count: { $sum: 1 } } }
+])
+```
+
+## Doris 写入 SQL
+
+应用按批为每张表执行一次多行 `INSERT`。下面只展示每张表的一组占位符。两表均以 `event_id, operator_code, event_time` 为唯一键。
+
+```sql
+INSERT INTO audit_events (
+  event_id, operator_code, event_time, event_type, source, trace_id,
+  outcome, payload, before_snapshot, after_snapshot, menu_code, module_code, action_key
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+INSERT INTO api_events (
+  event_id, operator_code, event_time, event_type, trace_id, outcome,
+  actor_id, actor_account, actor_type, action_key, description_key, menu_code,
+  module_code, target_type, target_id, account, subject_type, login_type,
+  client_ip, location, device_type, udid, session_id, catalog_id, action_name, fail_reason
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+```
+
+## Doris 查询 SQL
+
+下面用于下游查询或核对数据。Core API 的查询走 MongoDB。
+
+```sql
+SELECT event_id, event_time, event_type, action_key, outcome
+FROM audit_events
+WHERE operator_code = ? AND event_time >= ? AND event_time < ?
+ORDER BY event_time DESC, event_id DESC
+LIMIT ?;
+
+SELECT event_id, event_time, account, actor_id, action_key, target_id
+FROM api_events
+WHERE event_id = ? AND operator_code = ? AND event_time = ?;
+```
+
+[查询接口](log-center-api.md) · [部署与排查](../../log-center/deploy/README.md)
+

@@ -14,12 +14,20 @@ import (
 )
 
 type (
-	DeleteOperatorGameRequest             = platform_game.DeleteOperatorGameRequest
-	DeleteOperatorGameResp                = platform_game.DeleteOperatorGameResp
-	GetOperatorGameAllocationListRequest  = platform_game.GetOperatorGameAllocationListRequest
-	GetOperatorGameAllocationListResp     = platform_game.GetOperatorGameAllocationListResp
-	PublishOperatorGameAllocationRequest  = platform_game.PublishOperatorGameAllocationRequest
-	PublishOperatorGameAllocationResponse = platform_game.PublishOperatorGameAllocationResponse
+	BatchUpdateOperatorResourceStatusRequest = platform_game.BatchUpdateOperatorResourceStatusRequest
+	BatchUpdateOperatorResourceStatusResp    = platform_game.BatchUpdateOperatorResourceStatusResp
+	DeleteOperatorGameRequest                = platform_game.DeleteOperatorGameRequest
+	DeleteOperatorGameResp                   = platform_game.DeleteOperatorGameResp
+	GetOperatorGameAllocationListRequest     = platform_game.GetOperatorGameAllocationListRequest
+	GetOperatorGameAllocationListResp        = platform_game.GetOperatorGameAllocationListResp
+	GetOperatorResourceListRequest           = platform_game.GetOperatorResourceListRequest
+	GetOperatorResourceListResp              = platform_game.GetOperatorResourceListResp
+	InitializeGameResourceAllocationRequest  = platform_game.InitializeGameResourceAllocationRequest
+	InitializeGameResourceAllocationResp     = platform_game.InitializeGameResourceAllocationResp
+	PublishOperatorGameAllocationRequest     = platform_game.PublishOperatorGameAllocationRequest
+	PublishOperatorGameAllocationResponse    = platform_game.PublishOperatorGameAllocationResponse
+	SaveOperatorResourceAllocationRequest    = platform_game.SaveOperatorResourceAllocationRequest
+	SaveOperatorResourceAllocationResp       = platform_game.SaveOperatorResourceAllocationResp
 
 	OperatorGameAllocationService interface {
 		// 获取分站游戏分配列表
@@ -28,6 +36,14 @@ type (
 		PublishOperatorGameAllocation(ctx context.Context, in *PublishOperatorGameAllocationRequest, opts ...grpc.CallOption) (*PublishOperatorGameAllocationResponse, error)
 		// 根据opcode删除分站游戏分配
 		DeleteOperatorGame(ctx context.Context, in *DeleteOperatorGameRequest, opts ...grpc.CallOption) (*DeleteOperatorGameResp, error)
+		// 获取分站资源分配列表（通用，支持所有资源类型）
+		GetOperatorResourceAllocationList(ctx context.Context, in *GetOperatorResourceListRequest, opts ...grpc.CallOption) (*GetOperatorResourceListResp, error)
+		// 批量修改分站资源分配状态（通用，支持所有资源类型）
+		BatchUpdateOperatorResourceAllocationStatus(ctx context.Context, in *BatchUpdateOperatorResourceStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorResourceStatusResp, error)
+		// 保存分站资源分配（通用，支持所有资源类型）
+		SaveOperatorResourceAllocation(ctx context.Context, in *SaveOperatorResourceAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorResourceAllocationResp, error)
+		// 初始化分站游戏资源分配（查出所有游戏及其关联资源）
+		InitializeGameResourceAllocation(ctx context.Context, in *InitializeGameResourceAllocationRequest, opts ...grpc.CallOption) (*InitializeGameResourceAllocationResp, error)
 	}
 
 	defaultOperatorGameAllocationService struct {
@@ -57,4 +73,28 @@ func (m *defaultOperatorGameAllocationService) PublishOperatorGameAllocation(ctx
 func (m *defaultOperatorGameAllocationService) DeleteOperatorGame(ctx context.Context, in *DeleteOperatorGameRequest, opts ...grpc.CallOption) (*DeleteOperatorGameResp, error) {
 	client := platform_game.NewOperatorGameAllocationServiceClient(m.cli.Conn())
 	return client.DeleteOperatorGame(ctx, in, opts...)
+}
+
+// 获取分站资源分配列表（通用，支持所有资源类型）
+func (m *defaultOperatorGameAllocationService) GetOperatorResourceAllocationList(ctx context.Context, in *GetOperatorResourceListRequest, opts ...grpc.CallOption) (*GetOperatorResourceListResp, error) {
+	client := platform_game.NewOperatorGameAllocationServiceClient(m.cli.Conn())
+	return client.GetOperatorResourceAllocationList(ctx, in, opts...)
+}
+
+// 批量修改分站资源分配状态（通用，支持所有资源类型）
+func (m *defaultOperatorGameAllocationService) BatchUpdateOperatorResourceAllocationStatus(ctx context.Context, in *BatchUpdateOperatorResourceStatusRequest, opts ...grpc.CallOption) (*BatchUpdateOperatorResourceStatusResp, error) {
+	client := platform_game.NewOperatorGameAllocationServiceClient(m.cli.Conn())
+	return client.BatchUpdateOperatorResourceAllocationStatus(ctx, in, opts...)
+}
+
+// 保存分站资源分配（通用，支持所有资源类型）
+func (m *defaultOperatorGameAllocationService) SaveOperatorResourceAllocation(ctx context.Context, in *SaveOperatorResourceAllocationRequest, opts ...grpc.CallOption) (*SaveOperatorResourceAllocationResp, error) {
+	client := platform_game.NewOperatorGameAllocationServiceClient(m.cli.Conn())
+	return client.SaveOperatorResourceAllocation(ctx, in, opts...)
+}
+
+// 初始化分站游戏资源分配（查出所有游戏及其关联资源）
+func (m *defaultOperatorGameAllocationService) InitializeGameResourceAllocation(ctx context.Context, in *InitializeGameResourceAllocationRequest, opts ...grpc.CallOption) (*InitializeGameResourceAllocationResp, error) {
+	client := platform_game.NewOperatorGameAllocationServiceClient(m.cli.Conn())
+	return client.InitializeGameResourceAllocation(ctx, in, opts...)
 }

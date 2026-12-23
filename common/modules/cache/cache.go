@@ -252,6 +252,10 @@ func (dataSet *DataSetCache) SetCache(key string, val any) {
 	dataSet.Cache.Set(key, val, dataSet.Expiration)
 }
 
+func (dataSet *DataSetCache) DelCache(key string) {
+	dataSet.Cache.Delete(key)
+}
+
 type Callback func(params map[string]any) (any, error)
 type CallbackMapString func(keys []string, params map[string]any) (map[string]interface{}, error)
 type CallbackMapInt func(keys []int, params map[string]interface{}) (map[int]interface{}, error)

@@ -36,6 +36,7 @@ const (
 	Core_GetMenuAuthority_FullMethodName      = "/core.Core/getMenuAuthority"
 	Core_UpdateApiAuthority_FullMethodName    = "/core.Core/updateApiAuthority"
 	Core_GetApiAuthority_FullMethodName       = "/core.Core/getApiAuthority"
+	Core_GetMenuAPIs_FullMethodName           = "/core.Core/getMenuAPIs"
 	Core_Ping_FullMethodName                  = "/core.Core/ping"
 	Core_RegisterCatalog_FullMethodName       = "/core.Core/registerCatalog"
 	Core_CreateI18N_FullMethodName            = "/core.Core/createI18n"
@@ -80,6 +81,9 @@ const (
 	Core_UpdateUserPassword_FullMethodName    = "/core.Core/updateUserPassword"
 	Core_BindUserRoles_FullMethodName         = "/core.Core/bindUserRoles"
 	Core_UpdateUserIpWhitelist_FullMethodName = "/core.Core/updateUserIpWhitelist"
+	Core_SessionVersions_FullMethodName       = "/core.Core/sessionVersions"
+	Core_RevokeUserSession_FullMethodName     = "/core.Core/revokeUserSession"
+	Core_RevokeUserSessions_FullMethodName    = "/core.Core/revokeUserSessions"
 )
 
 // CoreClient is the client API for Core service.
@@ -122,6 +126,8 @@ type CoreClient interface {
 	UpdateApiAuthority(ctx context.Context, in *ApiAuthReq, opts ...grpc.CallOption) (*Empty, error)
 	// group: authority
 	GetApiAuthority(ctx context.Context, in *RoleIdReq, opts ...grpc.CallOption) (*ApiAuthResp, error)
+	// group: authority
+	GetMenuAPIs(ctx context.Context, in *GetMenuAPIsReq, opts ...grpc.CallOption) (*GetMenuAPIsResp, error)
 	// group: base
 	Ping(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Empty, error)
 	// group: catalog
@@ -214,6 +220,15 @@ type CoreClient interface {
 	BindUserRoles(ctx context.Context, in *BindRolesReq, opts ...grpc.CallOption) (*Empty, error)
 	// group: user
 	UpdateUserIpWhitelist(ctx context.Context, in *UpdateUserIpWhitelistReq, opts ...grpc.CallOption) (*Empty, error)
+	// 认证agent服务凭据，分页读取当前踢线任务的目标会话，不执行计划。
+	// group: maintenance
+	SessionVersions(ctx context.Context, in *SessionVersionsReq, opts ...grpc.CallOption) (*SessionVersionsResp, error)
+	// 认证agent并核对当前任务，按用户和旧Salt条件修改，不管理维护计划或事件。
+	// group: maintenance
+	RevokeUserSession(ctx context.Context, in *RevokeUserSessionReq, opts ...grpc.CallOption) (*RevokeUserSessionResp, error)
+	// 认证agent并核对有效任务，最多200人同事务批量改盐；旧摘要不匹配跳过，失败整批回滚。
+	// group: maintenance
+	RevokeUserSessions(ctx context.Context, in *RevokeUserSessionsReq, opts ...grpc.CallOption) (*RevokeUserSessionsResp, error)
 }
 
 type coreClient struct {
@@ -388,6 +403,16 @@ func (c *coreClient) GetApiAuthority(ctx context.Context, in *RoleIdReq, opts ..
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ApiAuthResp)
 	err := c.cc.Invoke(ctx, Core_GetApiAuthority_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *coreClient) GetMenuAPIs(ctx context.Context, in *GetMenuAPIsReq, opts ...grpc.CallOption) (*GetMenuAPIsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMenuAPIsResp)
+	err := c.cc.Invoke(ctx, Core_GetMenuAPIs_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -834,6 +859,36 @@ func (c *coreClient) UpdateUserIpWhitelist(ctx context.Context, in *UpdateUserIp
 	return out, nil
 }
 
+func (c *coreClient) SessionVersions(ctx context.Context, in *SessionVersionsReq, opts ...grpc.CallOption) (*SessionVersionsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SessionVersionsResp)
+	err := c.cc.Invoke(ctx, Core_SessionVersions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *coreClient) RevokeUserSession(ctx context.Context, in *RevokeUserSessionReq, opts ...grpc.CallOption) (*RevokeUserSessionResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeUserSessionResp)
+	err := c.cc.Invoke(ctx, Core_RevokeUserSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *coreClient) RevokeUserSessions(ctx context.Context, in *RevokeUserSessionsReq, opts ...grpc.CallOption) (*RevokeUserSessionsResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeUserSessionsResp)
+	err := c.cc.Invoke(ctx, Core_RevokeUserSessions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CoreServer is the server API for Core service.
 // All implementations must embed UnimplementedCoreServer
 // for forward compatibility.
@@ -874,6 +929,8 @@ type CoreServer interface {
 	UpdateApiAuthority(context.Context, *ApiAuthReq) (*Empty, error)
 	// group: authority
 	GetApiAuthority(context.Context, *RoleIdReq) (*ApiAuthResp, error)
+	// group: authority
+	GetMenuAPIs(context.Context, *GetMenuAPIsReq) (*GetMenuAPIsResp, error)
 	// group: base
 	Ping(context.Context, *Empty) (*Empty, error)
 	// group: catalog
@@ -966,6 +1023,15 @@ type CoreServer interface {
 	BindUserRoles(context.Context, *BindRolesReq) (*Empty, error)
 	// group: user
 	UpdateUserIpWhitelist(context.Context, *UpdateUserIpWhitelistReq) (*Empty, error)
+	// 认证agent服务凭据，分页读取当前踢线任务的目标会话，不执行计划。
+	// group: maintenance
+	SessionVersions(context.Context, *SessionVersionsReq) (*SessionVersionsResp, error)
+	// 认证agent并核对当前任务，按用户和旧Salt条件修改，不管理维护计划或事件。
+	// group: maintenance
+	RevokeUserSession(context.Context, *RevokeUserSessionReq) (*RevokeUserSessionResp, error)
+	// 认证agent并核对有效任务，最多200人同事务批量改盐；旧摘要不匹配跳过，失败整批回滚。
+	// group: maintenance
+	RevokeUserSessions(context.Context, *RevokeUserSessionsReq) (*RevokeUserSessionsResp, error)
 	mustEmbedUnimplementedCoreServer()
 }
 
@@ -1026,6 +1092,9 @@ func (UnimplementedCoreServer) UpdateApiAuthority(context.Context, *ApiAuthReq) 
 }
 func (UnimplementedCoreServer) GetApiAuthority(context.Context, *RoleIdReq) (*ApiAuthResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetApiAuthority not implemented")
+}
+func (UnimplementedCoreServer) GetMenuAPIs(context.Context, *GetMenuAPIsReq) (*GetMenuAPIsResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMenuAPIs not implemented")
 }
 func (UnimplementedCoreServer) Ping(context.Context, *Empty) (*Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Ping not implemented")
@@ -1158,6 +1227,15 @@ func (UnimplementedCoreServer) BindUserRoles(context.Context, *BindRolesReq) (*E
 }
 func (UnimplementedCoreServer) UpdateUserIpWhitelist(context.Context, *UpdateUserIpWhitelistReq) (*Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateUserIpWhitelist not implemented")
+}
+func (UnimplementedCoreServer) SessionVersions(context.Context, *SessionVersionsReq) (*SessionVersionsResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SessionVersions not implemented")
+}
+func (UnimplementedCoreServer) RevokeUserSession(context.Context, *RevokeUserSessionReq) (*RevokeUserSessionResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeUserSession not implemented")
+}
+func (UnimplementedCoreServer) RevokeUserSessions(context.Context, *RevokeUserSessionsReq) (*RevokeUserSessionsResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeUserSessions not implemented")
 }
 func (UnimplementedCoreServer) mustEmbedUnimplementedCoreServer() {}
 func (UnimplementedCoreServer) testEmbeddedByValue()              {}
@@ -1482,6 +1560,24 @@ func _Core_GetApiAuthority_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CoreServer).GetApiAuthority(ctx, req.(*RoleIdReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Core_GetMenuAPIs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMenuAPIsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CoreServer).GetMenuAPIs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Core_GetMenuAPIs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CoreServer).GetMenuAPIs(ctx, req.(*GetMenuAPIsReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2278,6 +2374,60 @@ func _Core_UpdateUserIpWhitelist_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Core_SessionVersions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SessionVersionsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CoreServer).SessionVersions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Core_SessionVersions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CoreServer).SessionVersions(ctx, req.(*SessionVersionsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Core_RevokeUserSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeUserSessionReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CoreServer).RevokeUserSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Core_RevokeUserSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CoreServer).RevokeUserSession(ctx, req.(*RevokeUserSessionReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Core_RevokeUserSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeUserSessionsReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CoreServer).RevokeUserSessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Core_RevokeUserSessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CoreServer).RevokeUserSessions(ctx, req.(*RevokeUserSessionsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Core_ServiceDesc is the grpc.ServiceDesc for Core service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2352,6 +2502,10 @@ var Core_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "getApiAuthority",
 			Handler:    _Core_GetApiAuthority_Handler,
+		},
+		{
+			MethodName: "getMenuAPIs",
+			Handler:    _Core_GetMenuAPIs_Handler,
 		},
 		{
 			MethodName: "ping",
@@ -2528,6 +2682,18 @@ var Core_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "updateUserIpWhitelist",
 			Handler:    _Core_UpdateUserIpWhitelist_Handler,
+		},
+		{
+			MethodName: "sessionVersions",
+			Handler:    _Core_SessionVersions_Handler,
+		},
+		{
+			MethodName: "revokeUserSession",
+			Handler:    _Core_RevokeUserSession_Handler,
+		},
+		{
+			MethodName: "revokeUserSessions",
+			Handler:    _Core_RevokeUserSessions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

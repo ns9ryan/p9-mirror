@@ -22,20 +22,32 @@ const (
 
 // Server 节点WebSocket服务
 type Server struct {
-	httpServer *http.Server        // HTTP服务
-	svcCtx     *svc.ServiceContext // 服务上下文
+	httpServer   *http.Server        // HTTP服务
+	svcCtx       *svc.ServiceContext // 服务上下文
+	serviceCtx   context.Context     // 服务客户端连接的生命周期。
+	stopServices context.CancelFunc  // 退出时断开服务连接。
+	noticeCtx    context.Context     // 通知客户端连接生命周期。
+	stopNotices  context.CancelFunc  // 退出时取消通知握手和读取。
 }
 
 // NewServer 创建节点WebSocket服务
 func NewServer(svcCtx *svc.ServiceContext) *Server {
+	serviceCtx, stopServices := context.WithCancel(context.Background())
+	noticeCtx, stopNotices := context.WithCancel(context.Background())
 	// 创建WebSocket服务
 	server := &Server{
-		svcCtx: svcCtx, // 服务上下文
+		svcCtx:       svcCtx,       // 服务上下文
+		serviceCtx:   serviceCtx,   // 服务连接共用退出信号。
+		stopServices: stopServices, // 关闭服务连接。
+		noticeCtx:    noticeCtx,    // 独立通知连接退出信号。
+		stopNotices:  stopNotices,  // 取消通知握手和读取。
 	}
 
 	// 注册节点WebSocket路由
 	mux := http.NewServeMux()
 	mux.HandleFunc(nodeWebSocketPath, server.handleNode)
+	mux.HandleFunc("/ws/service", server.handleService)
+	mux.HandleFunc("/ws/notice", server.handleNotice)
 
 	// 创建HTTP服务
 	server.httpServer = &http.Server{
@@ -56,9 +68,12 @@ func (s *Server) Start() error {
 func (s *Server) Stop() error {
 	// 停止HTTP服务, 不再接收新的节点连接
 	err := s.httpServer.Close()
+	s.stopServices() // HTTP Close 不会关闭已升级的 WS，单独取消服务连接。
+	s.stopNotices()  // 取消通知连接，包含尚未登记的握手连接。
 
 	// 主动断开当前全部节点连接
 	s.svcCtx.Connections.DisconnectAll()
+	s.svcCtx.NoticeConnections.DisconnectAll() // 关闭独立的通知连接，不写节点状态。
 
 	return err
 }

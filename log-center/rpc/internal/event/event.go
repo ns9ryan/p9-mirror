@@ -1,3 +1,4 @@
+// 本文件负责审计事件构造和 ID 预分配。
 // Package event prepares sanitized log events before storage or publication.
 package event
 
@@ -34,6 +35,7 @@ type Builder struct {
 // supplied one. This fallback span is never recorded or exported.
 var fallbackTracer = trace.NewTracerProvider(trace.WithSampler(trace.NeverSample())).Tracer("p9/log-center/event")
 
+// NewBuilder 创建具有指定节点号的审计事件 ID 构造器。
 func NewBuilder(nodeID int64) (*Builder, error) {
 	if nodeID < 0 || nodeID > maxNodeID {
 		return nil, fmt.Errorf("EventNodeID must be between 0 and %d, got %d", maxNodeID, nodeID)
@@ -41,6 +43,7 @@ func NewBuilder(nodeID int64) (*Builder, error) {
 	return &Builder{ids: snowflake{nodeID: nodeID}}, nil
 }
 
+// Reserve 为上报方预分配审计事件 ID。
 func (b *Builder) Reserve(ctx context.Context, traceID string) (int64, string, error) {
 	id, err := b.ids.next()
 	if err != nil {
@@ -49,6 +52,7 @@ func (b *Builder) Reserve(ctx context.Context, traceID string) (int64, string, e
 	return id, resolveTraceID(ctx, traceID), nil
 }
 
+// Prepare 校验上报事件参数并组装持久化载荷。
 func Prepare(input Input) (Event, error) {
 	var result Event
 	var envelope struct {
@@ -78,6 +82,7 @@ func Prepare(input Input) (Event, error) {
 	return result, nil
 }
 
+// resolveTraceID 从上下文或请求中选取可用的链路追踪 ID。
 func resolveTraceID(ctx context.Context, incoming string) string {
 	if id, err := oteltrace.TraceIDFromHex(incoming); err == nil {
 		return id.String()

@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
 	"oa.98ent.com/p9/core/rpc/types/core"
@@ -25,7 +26,15 @@ func NewExportI18nLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Export
 	}
 }
 
-func (l *ExportI18nLogic) ExportI18N(in *core.ExportI18NReq) (*core.ExportI18NResp, error) {
+func (l *ExportI18nLogic) ExportI18N(in *core.ExportI18NReq) (result *core.ExportI18NResp, err error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "i18n.export", &err, func(businessErr error) audit.Operation {
+		if businessErr != nil {
+			return audit.Operation{}
+		}
+		return audit.Operation{After: map[string]any{
+			"affectedCount": len(result.GetI18NItems()),
+		}}
+	})()
 	list, err := l.svcCtx.Deps.ExportI18ns(l.ctx, in.GetLang(), in.GetI18NCode(), in.GetI18NGroup())
 	if err != nil {
 		return nil, xerr.RpcErr(err)

@@ -1,0 +1,36 @@
+syntax = "v1"
+
+// BTgaming single-wallet callbacks, mounted at /btgaming. Every call carries an auth_code (md5 of the sorted
+// body fields and our md5 key, trans_details/betform_details excluded) and must come from an allowed IP.
+// Answers are always HTTP 200 {"status":{"code","message","datetime"},"data":{balance,currency,tran_id}}:
+// 1000 ok, 5001 bad auth/IP, 5002 bad parameter, 5101 insufficient balance, 5105 unknown transaction,
+// 5106 already processed, 5201 other failure. /transfer picks the operation with transfer_type:
+// start (bet), end (settle), refund (cancel a start whose end never came), reward (standalone bonus).
+// Amounts are decimal strings; trans_details and betform_details are JSON strings.
+type (
+	BtgamingReq {
+		TranID        string `json:"tran_id,optional"`
+		Username      string `json:"username,optional"`
+		Amount        string `json:"amount,optional"`
+		Currency      string `json:"currency,optional"`
+		TransferType  string `json:"transfer_type,optional"`
+		GameType      string `json:"game_type,optional"`
+		GameCode      string `json:"game_code,optional"`
+		TransDetails  string `json:"trans_details,optional"`
+		BetformDetail string `json:"betform_details,optional"`
+		AuthCode      string `json:"auth_code,optional"`
+	}
+)
+
+@server (
+	prefix:  /btgaming
+	group:   btgaming
+	timeout: 30s
+)
+service gateway {
+	@handler GetUserBalance
+	post /get_user_balance (BtgamingReq)
+
+	@handler Transfer
+	post /transfer (BtgamingReq)
+}

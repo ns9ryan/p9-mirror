@@ -18,8 +18,9 @@ import (
 const maxFixedLevels = 100
 
 // withMemberUpdateTx 校验操作员和会员，并在事务内执行会员更新。
+// 代理身份调用时自动校验会员必须属于该代理（直属下级名下会员）。
 func (s *Service) withMemberUpdateTx(ctx context.Context, id int64, update func(*ent.Tx, *ent.Member) error) error {
-	_, ok := ctxdata.OperatorClaimsFromCtx(ctx)
+	_, ok := ctxdata.OperatorOrAgentClaimsFromCtx(ctx)
 	if !ok {
 		return xerr.Unauthorized("common.unauthorized")
 	}
@@ -38,6 +39,10 @@ func (s *Service) withMemberUpdateTx(ctx context.Context, id int64, update func(
 	}
 	if err != nil {
 		return err
+	}
+	// 范围校验：代理身份调用时，会员必须属于该代理
+	if scopeID := agentScopeFromCtx(ctx); scopeID > 0 && record.AgentID != scopeID {
+		return xerr.BadRequest("common.invalidParam")
 	}
 	if err = update(tx, record); err != nil {
 		return err

@@ -220,3 +220,21 @@ message GetInitializationDataResponse {
   // 当前分配的管理后台信息
   repeated AdminInitializationInfo admins = 6;
 }
+
+// 分站时区信息
+message OperatorTimezoneInfo {
+  // 分站业务编码
+  string code = 1;
+  // IANA 时区编码
+  string timezone_code = 2;
+}
+
+// 获取所有已发布分站时区请求
+message ListPublishedTimezonesRequest {
+}
+
+// 获取所有已发布分站时区响应
+message ListPublishedTimezonesResponse {
+  // 已发布分站时区列表
+  repeated OperatorTimezoneInfo list = 1;
+}

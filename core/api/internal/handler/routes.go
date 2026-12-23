@@ -408,6 +408,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Path:    "/authority/api/role",
 					Handler: authority.GetApiAuthorityHandler(serverCtx),
 				},
+				{
+					// 预览勾选菜单将开通的接口
+					Method:  http.MethodPost,
+					Path:    "/authority/menu/apis",
+					Handler: authority.GetMenuAPIsHandler(serverCtx),
+				},
 			}...,
 		),
 		rest.WithPrefix("/core"),

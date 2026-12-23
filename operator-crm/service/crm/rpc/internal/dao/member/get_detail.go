@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/ent/agentuser"
 	entmember "oa.98ent.com/p9/operator-crm/ent/member"
@@ -110,7 +111,10 @@ func (s *Service) GetDetail(ctx context.Context, memberID int64) (*ent.Member, e
 	if err != nil {
 		return nil, fmt.Errorf("查询会员详情失败: %w", err)
 	}
-
+	// 范围校验：代理身份调用时，会员必须属于该代理
+	if scopeID := agentScopeFromCtx(ctx); scopeID > 0 && m.AgentID != scopeID {
+		return nil, xerr.NotFound("common.notFound")
+	}
 	return m, nil
 }
 
@@ -139,6 +143,19 @@ func (s *Service) GetMemberGlobalIDAndCode(ctx context.Context, operatorCode str
 		return "", "", fmt.Errorf("查询会员全局ID和编码失败: member_id=%d, err=%w", memberID, err)
 	}
 	return m.GlobalID.String(), m.Code, nil
+}
+
+// 通过 memberID 查询会员，校验会员存在且属于当前厅
+func (s *Service) GetMemberByID(ctx context.Context, operatorCode string, memberID int64) (*ent.Member, error) {
+	m, err := s.db.Member.Query().
+		Where(entmember.IDEQ(memberID)).
+		Where(entmember.OperatorCodeEQ(operatorCode)).
+		Only(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("查询会员失败: member_id=%d, err=%w", memberID, err)
+	}
+
+	return m, nil
 }
 
 // 通过 memberCode 查询会员详情

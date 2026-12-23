@@ -11,14 +11,16 @@ message SyncPublishedDataRequest {
 
 // SyncPublishedDataResp 同步已发布数据响应
 message SyncPublishedDataResp {
-    bool success = 1;
-    string message = 2;
-    
+    bool success = 1;  // 是否成功
+    string message = 2;  // 返回信息
+
     // 各表的同步统计信息
-    SyncStatistic category_stat = 3;
-    SyncStatistic game_stat = 4;
-    SyncStatistic provider_stat = 5;
-    SyncStatistic channel_stat = 6;
+    SyncStatistic category_stat = 3;  // 分类同步统计
+    SyncStatistic game_stat = 4;  // 游戏同步统计
+    SyncStatistic provider_stat = 5;  // 厠商同步统计
+    SyncStatistic channel_stat = 6;  // 渠道同步统计
+    SyncStatistic homepage_layout_stat = 7;  // 首页版面配置同步统计
+    SyncStatistic tag_stat = 8;  // 标签同步统计
 }
 
 // SyncStatistic 同步统计信息
@@ -36,9 +38,9 @@ message DeleteOperatorDataRequest {
 
 // DeleteOperatorDataResponse 删除分站数据响应
 message DeleteOperatorDataResponse {
-    bool success = 1;
-    string message = 2;
-    
+    bool success = 1;  // 是否成功
+    string message = 2;  // 返回信息
+
     // 各表的删除统计信息
     int64 category_deleted = 3;  // 删除的分类数
     int64 provider_deleted = 4;  // 删除的供应商数

@@ -54,9 +54,34 @@ func IDLTE(id int64) predicate.GameCategory {
 	return predicate.GameCategory(sql.FieldLTE(FieldID, id))
 }
 
-// OpCode applies equality check predicate on the "op_code" field. It's identical to OpCodeEQ.
-func OpCode(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldEQ(FieldOpCode, v))
+// OperatorCode applies equality check predicate on the "operator_code" field. It's identical to OperatorCodeEQ.
+func OperatorCode(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldOperatorCode, v))
+}
+
+// CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
+func CreatedAt(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
+func UpdatedAt(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// UserCode applies equality check predicate on the "user_code" field. It's identical to UserCodeEQ.
+func UserCode(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldUserCode, v))
+}
+
+// UserName applies equality check predicate on the "user_name" field. It's identical to UserNameEQ.
+func UserName(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldUserName, v))
+}
+
+// Name applies equality check predicate on the "name" field. It's identical to NameEQ.
+func Name(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldName, v))
 }
 
 // CategoryCode applies equality check predicate on the "category_code" field. It's identical to CategoryCodeEQ.
@@ -74,79 +99,364 @@ func Status(v int64) predicate.GameCategory {
 	return predicate.GameCategory(sql.FieldEQ(FieldStatus, v))
 }
 
-// CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
-func CreatedAt(v time.Time) predicate.GameCategory {
+// OperatorCodeEQ applies the EQ predicate on the "operator_code" field.
+func OperatorCodeEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldOperatorCode, v))
+}
+
+// OperatorCodeNEQ applies the NEQ predicate on the "operator_code" field.
+func OperatorCodeNEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNEQ(FieldOperatorCode, v))
+}
+
+// OperatorCodeIn applies the In predicate on the "operator_code" field.
+func OperatorCodeIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIn(FieldOperatorCode, vs...))
+}
+
+// OperatorCodeNotIn applies the NotIn predicate on the "operator_code" field.
+func OperatorCodeNotIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotIn(FieldOperatorCode, vs...))
+}
+
+// OperatorCodeGT applies the GT predicate on the "operator_code" field.
+func OperatorCodeGT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGT(FieldOperatorCode, v))
+}
+
+// OperatorCodeGTE applies the GTE predicate on the "operator_code" field.
+func OperatorCodeGTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGTE(FieldOperatorCode, v))
+}
+
+// OperatorCodeLT applies the LT predicate on the "operator_code" field.
+func OperatorCodeLT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLT(FieldOperatorCode, v))
+}
+
+// OperatorCodeLTE applies the LTE predicate on the "operator_code" field.
+func OperatorCodeLTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLTE(FieldOperatorCode, v))
+}
+
+// OperatorCodeContains applies the Contains predicate on the "operator_code" field.
+func OperatorCodeContains(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContains(FieldOperatorCode, v))
+}
+
+// OperatorCodeHasPrefix applies the HasPrefix predicate on the "operator_code" field.
+func OperatorCodeHasPrefix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasPrefix(FieldOperatorCode, v))
+}
+
+// OperatorCodeHasSuffix applies the HasSuffix predicate on the "operator_code" field.
+func OperatorCodeHasSuffix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasSuffix(FieldOperatorCode, v))
+}
+
+// OperatorCodeEqualFold applies the EqualFold predicate on the "operator_code" field.
+func OperatorCodeEqualFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEqualFold(FieldOperatorCode, v))
+}
+
+// OperatorCodeContainsFold applies the ContainsFold predicate on the "operator_code" field.
+func OperatorCodeContainsFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContainsFold(FieldOperatorCode, v))
+}
+
+// CreatedAtEQ applies the EQ predicate on the "created_at" field.
+func CreatedAtEQ(v time.Time) predicate.GameCategory {
 	return predicate.GameCategory(sql.FieldEQ(FieldCreatedAt, v))
 }
 
-// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
-func UpdatedAt(v time.Time) predicate.GameCategory {
+// CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
+func CreatedAtNEQ(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtIn applies the In predicate on the "created_at" field.
+func CreatedAtIn(vs ...time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
+func CreatedAtNotIn(vs ...time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtGT applies the GT predicate on the "created_at" field.
+func CreatedAtGT(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGT(FieldCreatedAt, v))
+}
+
+// CreatedAtGTE applies the GTE predicate on the "created_at" field.
+func CreatedAtGTE(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGTE(FieldCreatedAt, v))
+}
+
+// CreatedAtLT applies the LT predicate on the "created_at" field.
+func CreatedAtLT(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLT(FieldCreatedAt, v))
+}
+
+// CreatedAtLTE applies the LTE predicate on the "created_at" field.
+func CreatedAtLTE(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLTE(FieldCreatedAt, v))
+}
+
+// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
+func UpdatedAtEQ(v time.Time) predicate.GameCategory {
 	return predicate.GameCategory(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// OpCodeEQ applies the EQ predicate on the "op_code" field.
-func OpCodeEQ(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldEQ(FieldOpCode, v))
+// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
+func UpdatedAtNEQ(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNEQ(FieldUpdatedAt, v))
 }
 
-// OpCodeNEQ applies the NEQ predicate on the "op_code" field.
-func OpCodeNEQ(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldNEQ(FieldOpCode, v))
+// UpdatedAtIn applies the In predicate on the "updated_at" field.
+func UpdatedAtIn(vs ...time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIn(FieldUpdatedAt, vs...))
 }
 
-// OpCodeIn applies the In predicate on the "op_code" field.
-func OpCodeIn(vs ...string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldIn(FieldOpCode, vs...))
+// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
+func UpdatedAtNotIn(vs ...time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotIn(FieldUpdatedAt, vs...))
 }
 
-// OpCodeNotIn applies the NotIn predicate on the "op_code" field.
-func OpCodeNotIn(vs ...string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldNotIn(FieldOpCode, vs...))
+// UpdatedAtGT applies the GT predicate on the "updated_at" field.
+func UpdatedAtGT(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGT(FieldUpdatedAt, v))
 }
 
-// OpCodeGT applies the GT predicate on the "op_code" field.
-func OpCodeGT(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldGT(FieldOpCode, v))
+// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
+func UpdatedAtGTE(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGTE(FieldUpdatedAt, v))
 }
 
-// OpCodeGTE applies the GTE predicate on the "op_code" field.
-func OpCodeGTE(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldGTE(FieldOpCode, v))
+// UpdatedAtLT applies the LT predicate on the "updated_at" field.
+func UpdatedAtLT(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLT(FieldUpdatedAt, v))
 }
 
-// OpCodeLT applies the LT predicate on the "op_code" field.
-func OpCodeLT(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldLT(FieldOpCode, v))
+// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
+func UpdatedAtLTE(v time.Time) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// OpCodeLTE applies the LTE predicate on the "op_code" field.
-func OpCodeLTE(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldLTE(FieldOpCode, v))
+// UserCodeEQ applies the EQ predicate on the "user_code" field.
+func UserCodeEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldUserCode, v))
 }
 
-// OpCodeContains applies the Contains predicate on the "op_code" field.
-func OpCodeContains(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldContains(FieldOpCode, v))
+// UserCodeNEQ applies the NEQ predicate on the "user_code" field.
+func UserCodeNEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNEQ(FieldUserCode, v))
 }
 
-// OpCodeHasPrefix applies the HasPrefix predicate on the "op_code" field.
-func OpCodeHasPrefix(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldHasPrefix(FieldOpCode, v))
+// UserCodeIn applies the In predicate on the "user_code" field.
+func UserCodeIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIn(FieldUserCode, vs...))
 }
 
-// OpCodeHasSuffix applies the HasSuffix predicate on the "op_code" field.
-func OpCodeHasSuffix(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldHasSuffix(FieldOpCode, v))
+// UserCodeNotIn applies the NotIn predicate on the "user_code" field.
+func UserCodeNotIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotIn(FieldUserCode, vs...))
 }
 
-// OpCodeEqualFold applies the EqualFold predicate on the "op_code" field.
-func OpCodeEqualFold(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldEqualFold(FieldOpCode, v))
+// UserCodeGT applies the GT predicate on the "user_code" field.
+func UserCodeGT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGT(FieldUserCode, v))
 }
 
-// OpCodeContainsFold applies the ContainsFold predicate on the "op_code" field.
-func OpCodeContainsFold(v string) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldContainsFold(FieldOpCode, v))
+// UserCodeGTE applies the GTE predicate on the "user_code" field.
+func UserCodeGTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGTE(FieldUserCode, v))
+}
+
+// UserCodeLT applies the LT predicate on the "user_code" field.
+func UserCodeLT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLT(FieldUserCode, v))
+}
+
+// UserCodeLTE applies the LTE predicate on the "user_code" field.
+func UserCodeLTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLTE(FieldUserCode, v))
+}
+
+// UserCodeContains applies the Contains predicate on the "user_code" field.
+func UserCodeContains(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContains(FieldUserCode, v))
+}
+
+// UserCodeHasPrefix applies the HasPrefix predicate on the "user_code" field.
+func UserCodeHasPrefix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasPrefix(FieldUserCode, v))
+}
+
+// UserCodeHasSuffix applies the HasSuffix predicate on the "user_code" field.
+func UserCodeHasSuffix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasSuffix(FieldUserCode, v))
+}
+
+// UserCodeEqualFold applies the EqualFold predicate on the "user_code" field.
+func UserCodeEqualFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEqualFold(FieldUserCode, v))
+}
+
+// UserCodeContainsFold applies the ContainsFold predicate on the "user_code" field.
+func UserCodeContainsFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContainsFold(FieldUserCode, v))
+}
+
+// UserNameEQ applies the EQ predicate on the "user_name" field.
+func UserNameEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldUserName, v))
+}
+
+// UserNameNEQ applies the NEQ predicate on the "user_name" field.
+func UserNameNEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNEQ(FieldUserName, v))
+}
+
+// UserNameIn applies the In predicate on the "user_name" field.
+func UserNameIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIn(FieldUserName, vs...))
+}
+
+// UserNameNotIn applies the NotIn predicate on the "user_name" field.
+func UserNameNotIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotIn(FieldUserName, vs...))
+}
+
+// UserNameGT applies the GT predicate on the "user_name" field.
+func UserNameGT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGT(FieldUserName, v))
+}
+
+// UserNameGTE applies the GTE predicate on the "user_name" field.
+func UserNameGTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGTE(FieldUserName, v))
+}
+
+// UserNameLT applies the LT predicate on the "user_name" field.
+func UserNameLT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLT(FieldUserName, v))
+}
+
+// UserNameLTE applies the LTE predicate on the "user_name" field.
+func UserNameLTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLTE(FieldUserName, v))
+}
+
+// UserNameContains applies the Contains predicate on the "user_name" field.
+func UserNameContains(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContains(FieldUserName, v))
+}
+
+// UserNameHasPrefix applies the HasPrefix predicate on the "user_name" field.
+func UserNameHasPrefix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasPrefix(FieldUserName, v))
+}
+
+// UserNameHasSuffix applies the HasSuffix predicate on the "user_name" field.
+func UserNameHasSuffix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasSuffix(FieldUserName, v))
+}
+
+// UserNameEqualFold applies the EqualFold predicate on the "user_name" field.
+func UserNameEqualFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEqualFold(FieldUserName, v))
+}
+
+// UserNameContainsFold applies the ContainsFold predicate on the "user_name" field.
+func UserNameContainsFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContainsFold(FieldUserName, v))
+}
+
+// NameEQ applies the EQ predicate on the "name" field.
+func NameEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEQ(FieldName, v))
+}
+
+// NameNEQ applies the NEQ predicate on the "name" field.
+func NameNEQ(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNEQ(FieldName, v))
+}
+
+// NameIn applies the In predicate on the "name" field.
+func NameIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIn(FieldName, vs...))
+}
+
+// NameNotIn applies the NotIn predicate on the "name" field.
+func NameNotIn(vs ...string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotIn(FieldName, vs...))
+}
+
+// NameGT applies the GT predicate on the "name" field.
+func NameGT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGT(FieldName, v))
+}
+
+// NameGTE applies the GTE predicate on the "name" field.
+func NameGTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldGTE(FieldName, v))
+}
+
+// NameLT applies the LT predicate on the "name" field.
+func NameLT(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLT(FieldName, v))
+}
+
+// NameLTE applies the LTE predicate on the "name" field.
+func NameLTE(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldLTE(FieldName, v))
+}
+
+// NameContains applies the Contains predicate on the "name" field.
+func NameContains(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContains(FieldName, v))
+}
+
+// NameHasPrefix applies the HasPrefix predicate on the "name" field.
+func NameHasPrefix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasPrefix(FieldName, v))
+}
+
+// NameHasSuffix applies the HasSuffix predicate on the "name" field.
+func NameHasSuffix(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldHasSuffix(FieldName, v))
+}
+
+// NameIsNil applies the IsNil predicate on the "name" field.
+func NameIsNil() predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIsNull(FieldName))
+}
+
+// NameNotNil applies the NotNil predicate on the "name" field.
+func NameNotNil() predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotNull(FieldName))
+}
+
+// NameEqualFold applies the EqualFold predicate on the "name" field.
+func NameEqualFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldEqualFold(FieldName, v))
+}
+
+// NameContainsFold applies the ContainsFold predicate on the "name" field.
+func NameContainsFold(v string) predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldContainsFold(FieldName, v))
+}
+
+// NameI18nIsNil applies the IsNil predicate on the "name_i18n" field.
+func NameI18nIsNil() predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldIsNull(FieldNameI18n))
+}
+
+// NameI18nNotNil applies the NotNil predicate on the "name_i18n" field.
+func NameI18nNotNil() predicate.GameCategory {
+	return predicate.GameCategory(sql.FieldNotNull(FieldNameI18n))
 }
 
 // CategoryCodeEQ applies the EQ predicate on the "category_code" field.
@@ -292,86 +602,6 @@ func StatusLT(v int64) predicate.GameCategory {
 // StatusLTE applies the LTE predicate on the "status" field.
 func StatusLTE(v int64) predicate.GameCategory {
 	return predicate.GameCategory(sql.FieldLTE(FieldStatus, v))
-}
-
-// CreatedAtEQ applies the EQ predicate on the "created_at" field.
-func CreatedAtEQ(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldEQ(FieldCreatedAt, v))
-}
-
-// CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
-func CreatedAtNEQ(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldNEQ(FieldCreatedAt, v))
-}
-
-// CreatedAtIn applies the In predicate on the "created_at" field.
-func CreatedAtIn(vs ...time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldIn(FieldCreatedAt, vs...))
-}
-
-// CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
-func CreatedAtNotIn(vs ...time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldNotIn(FieldCreatedAt, vs...))
-}
-
-// CreatedAtGT applies the GT predicate on the "created_at" field.
-func CreatedAtGT(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldGT(FieldCreatedAt, v))
-}
-
-// CreatedAtGTE applies the GTE predicate on the "created_at" field.
-func CreatedAtGTE(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldGTE(FieldCreatedAt, v))
-}
-
-// CreatedAtLT applies the LT predicate on the "created_at" field.
-func CreatedAtLT(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldLT(FieldCreatedAt, v))
-}
-
-// CreatedAtLTE applies the LTE predicate on the "created_at" field.
-func CreatedAtLTE(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldLTE(FieldCreatedAt, v))
-}
-
-// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
-func UpdatedAtEQ(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldEQ(FieldUpdatedAt, v))
-}
-
-// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
-func UpdatedAtNEQ(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldNEQ(FieldUpdatedAt, v))
-}
-
-// UpdatedAtIn applies the In predicate on the "updated_at" field.
-func UpdatedAtIn(vs ...time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldIn(FieldUpdatedAt, vs...))
-}
-
-// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
-func UpdatedAtNotIn(vs ...time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldNotIn(FieldUpdatedAt, vs...))
-}
-
-// UpdatedAtGT applies the GT predicate on the "updated_at" field.
-func UpdatedAtGT(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldGT(FieldUpdatedAt, v))
-}
-
-// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
-func UpdatedAtGTE(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldGTE(FieldUpdatedAt, v))
-}
-
-// UpdatedAtLT applies the LT predicate on the "updated_at" field.
-func UpdatedAtLT(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldLT(FieldUpdatedAt, v))
-}
-
-// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
-func UpdatedAtLTE(v time.Time) predicate.GameCategory {
-	return predicate.GameCategory(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
 // And groups predicates with the AND operator between them.

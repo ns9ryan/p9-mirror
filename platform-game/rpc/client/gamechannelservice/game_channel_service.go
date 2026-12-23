@@ -20,6 +20,8 @@ type (
 	GetGameChannelResp                 = platform_game.GetGameChannelResp
 	GetPublishedGameChannelListRequest = platform_game.GetPublishedGameChannelListRequest
 	GetPublishedGameChannelListResp    = platform_game.GetPublishedGameChannelListResp
+	PinTopGameChannelRequest           = platform_game.PinTopGameChannelRequest
+	PinTopGameChannelResp              = platform_game.PinTopGameChannelResp
 	UpdateGameChannelRequest           = platform_game.UpdateGameChannelRequest
 	UpdateGameChannelResp              = platform_game.UpdateGameChannelResp
 
@@ -32,6 +34,8 @@ type (
 		UpdateGameChannel(ctx context.Context, in *UpdateGameChannelRequest, opts ...grpc.CallOption) (*UpdateGameChannelResp, error)
 		// 获取已发布的游戏渠道列表（供分站同步）
 		GetPublishedGameChannelList(ctx context.Context, in *GetPublishedGameChannelListRequest, opts ...grpc.CallOption) (*GetPublishedGameChannelListResp, error)
+		// 游戏渠道置顶
+		PinTopGameChannel(ctx context.Context, in *PinTopGameChannelRequest, opts ...grpc.CallOption) (*PinTopGameChannelResp, error)
 	}
 
 	defaultGameChannelService struct {
@@ -67,4 +71,10 @@ func (m *defaultGameChannelService) UpdateGameChannel(ctx context.Context, in *U
 func (m *defaultGameChannelService) GetPublishedGameChannelList(ctx context.Context, in *GetPublishedGameChannelListRequest, opts ...grpc.CallOption) (*GetPublishedGameChannelListResp, error) {
 	client := platform_game.NewGameChannelServiceClient(m.cli.Conn())
 	return client.GetPublishedGameChannelList(ctx, in, opts...)
+}
+
+// 游戏渠道置顶
+func (m *defaultGameChannelService) PinTopGameChannel(ctx context.Context, in *PinTopGameChannelRequest, opts ...grpc.CallOption) (*PinTopGameChannelResp, error) {
+	client := platform_game.NewGameChannelServiceClient(m.cli.Conn())
+	return client.PinTopGameChannel(ctx, in, opts...)
 }

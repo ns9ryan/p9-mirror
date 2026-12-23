@@ -1,13 +1,16 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 
 	"oa.98ent.com/p9/platform-operator/rpc/internal/config"
+	"oa.98ent.com/p9/platform-operator/rpc/internal/dispatchws"
 	agentlineallocationserviceServer "oa.98ent.com/p9/platform-operator/rpc/internal/server/agentlineallocationservice"
 	basicresourceallocationserviceServer "oa.98ent.com/p9/platform-operator/rpc/internal/server/basicresourceallocationservice"
 	languageallocationserviceServer "oa.98ent.com/p9/platform-operator/rpc/internal/server/languageallocationservice"
+	maintenanceserver "oa.98ent.com/p9/platform-operator/rpc/internal/server/maintenanceservice"
 	operatoradminserviceServer "oa.98ent.com/p9/platform-operator/rpc/internal/server/operatoradminservice"
 	operatordomainserviceServer "oa.98ent.com/p9/platform-operator/rpc/internal/server/operatordomainservice"
 	operatornodeserviceServer "oa.98ent.com/p9/platform-operator/rpc/internal/server/operatornodeservice"
@@ -19,6 +22,7 @@ import (
 	"oa.98ent.com/p9/platform-operator/rpc/pb/platformoperatorrpc"
 
 	"github.com/zeromicro/go-zero/core/conf"
+	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
@@ -40,6 +44,8 @@ func main() {
 	ctx.MustMigrate()
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
+		platformoperatorrpc.RegisterMaintenanceServiceServer(grpcServer, maintenanceserver.NewMaintenanceServiceServer(ctx)) // 本站维护计划及日志。
+
 		// Ping 服务
 		platformoperatorrpc.RegisterPingServiceServer(grpcServer, pingserviceServer.NewPingServiceServer(ctx))
 
@@ -76,6 +82,23 @@ func main() {
 		}
 	})
 	defer s.Stop()
+
+	// 独立 WS 仅在启用时后台连接；供新增任务调用使用，原 gRPC 调用保持不变。
+	if c.DispatchWS.Enabled {
+		// 只验证并构造本人新增WS客户端，真正网络连接在下方后台Run中进行。
+		client, err := dispatchws.NewClient(c.DispatchWS)
+		if err != nil {
+			logx.Errorw("调度 WS 配置无效，连接未启用", logx.Field("error", err))
+		} else {
+			ctx.DispatchWS = client // 供 Logic 调用 SubmitTask，复用当前连接。
+			wsCtx, stopWS := context.WithCancel(context.Background())
+			defer stopWS()
+			go client.Run(wsCtx) // 后台限次重连；退出时随上下文取消，不增加原RPC的依赖等待。
+		}
+	}
+
+	stopMaintenance := ctx.StartMaintenance() // 复用已配置的WS，离线不阻止原RPC启动。
+	defer stopMaintenance()
 
 	fmt.Printf("Starting rpc server at %s...\n", c.ListenOn)
 	s.Start()

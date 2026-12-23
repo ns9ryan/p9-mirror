@@ -1,0 +1,35 @@
+syntax = "v1"
+
+// ViA (live casino) seamless wallet callbacks. ViA calls two bare paths: GET /balance/player?vendorPlayerId= and
+// POST /v2/balance/change. The legacy gateway never checked ViA's "authorization" header (md5 of vendor_id + api_key)
+// and this one does not either.
+// POST /v2/balance/change body: {orderType BET|TIP|BONUS, vendorPlayerId, transactionId, orderId, transactionAmount
+// (signed), transactionBehavior, betOrder{gameCode, bet, validBet, drawId}, tipOrder{gameCode}, bonusOrder{...}}.
+// BET behaviors: BET takes the stake, SETTLE pays out, VOID_CANCEL cancels (or voids the win when the amount is
+// negative), RESETTLE changes a payout by transactionAmount, CANCELLED cancels an open bet. A transaction is identified by
+// transactionId; a call that comes again gets the balance its first answer left.
+// Answers: HTTP 200 {code:0, data:{balance, transactionTime}, message:"SUCCESS", serverTime}; failures are HTTP 400
+// {code, message, serverTime} with 1005 no player, 1011 insufficient balance, 1016 balance update failed, 1004 bad body,
+// 1006 lock failed, 1029 balance query failed.
+type (
+	ViaBalanceReq {
+		VendorPlayerId string `form:"vendorPlayerId,optional"`
+	}
+	ViaChangeReq {
+		TransactionId string `json:"transactionId,optional"`
+	}
+)
+
+@server (
+	group:   via
+	timeout: 30s
+)
+service gateway {
+	@doc "Player balance"
+	@handler Balance
+	get /balance/player (ViaBalanceReq)
+
+	@doc "Change a player's balance: bet, settle, cancel, tip or bonus"
+	@handler BalanceChange
+	post /v2/balance/change (ViaChangeReq)
+}

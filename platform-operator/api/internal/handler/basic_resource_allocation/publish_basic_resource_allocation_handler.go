@@ -12,7 +12,6 @@ import (
 	"oa.98ent.com/p9/platform-operator/api/internal/types"
 )
 
-// PublishBasicResourceAllocation 发布基础资源分配到指定分站
 func PublishBasicResourceAllocationHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req types.PublishBasicResourceAllocationRequest

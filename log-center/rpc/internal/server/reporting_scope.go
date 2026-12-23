@@ -1,3 +1,4 @@
+// 本文件负责上报来源与站点约束。
 package server
 
 import (
@@ -15,6 +16,7 @@ import (
 
 var serviceName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
 
+// ReportingScope 为审计上报请求校验来源及站点范围。
 // ReportingScope validates request sources and sites on the loopback reporting endpoint.
 func ReportingScope(configured map[string]config.ReporterConf, enabled bool) (grpc.UnaryServerInterceptor, error) {
 	if enabled && len(configured) == 0 {

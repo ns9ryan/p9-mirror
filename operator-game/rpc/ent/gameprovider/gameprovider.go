@@ -5,6 +5,7 @@ package gameprovider
 import (
 	"time"
 
+	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 )
 
@@ -13,22 +14,32 @@ const (
 	Label = "game_provider"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldOpCode holds the string denoting the op_code field in the database.
-	FieldOpCode = "op_code"
-	// FieldProviderCode holds the string denoting the provider_code field in the database.
-	FieldProviderCode = "provider_code"
-	// FieldChannelCode holds the string denoting the channel_code field in the database.
-	FieldChannelCode = "channel_code"
-	// FieldLogoURL holds the string denoting the logo_url field in the database.
-	FieldLogoURL = "logo_url"
-	// FieldSortNo holds the string denoting the sort_no field in the database.
-	FieldSortNo = "sort_no"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
+	// FieldOperatorCode holds the string denoting the operator_code field in the database.
+	FieldOperatorCode = "operator_code"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldUserCode holds the string denoting the user_code field in the database.
+	FieldUserCode = "user_code"
+	// FieldUserName holds the string denoting the user_name field in the database.
+	FieldUserName = "user_name"
+	// FieldProviderCode holds the string denoting the provider_code field in the database.
+	FieldProviderCode = "provider_code"
+	// FieldName holds the string denoting the name field in the database.
+	FieldName = "name"
+	// FieldChannelCode holds the string denoting the channel_code field in the database.
+	FieldChannelCode = "channel_code"
+	// FieldAbbreviation holds the string denoting the abbreviation field in the database.
+	FieldAbbreviation = "abbreviation"
+	// FieldLogoURL holds the string denoting the logo_url field in the database.
+	FieldLogoURL = "logo_url"
+	// FieldSettings holds the string denoting the settings field in the database.
+	FieldSettings = "settings"
+	// FieldSortNo holds the string denoting the sort_no field in the database.
+	FieldSortNo = "sort_no"
+	// FieldStatus holds the string denoting the status field in the database.
+	FieldStatus = "status"
 	// Table holds the table name of the gameprovider in the database.
 	Table = "game_provider"
 )
@@ -36,14 +47,19 @@ const (
 // Columns holds all SQL columns for gameprovider fields.
 var Columns = []string{
 	FieldID,
-	FieldOpCode,
-	FieldProviderCode,
-	FieldChannelCode,
-	FieldLogoURL,
-	FieldSortNo,
-	FieldStatus,
+	FieldOperatorCode,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+	FieldUserCode,
+	FieldUserName,
+	FieldProviderCode,
+	FieldName,
+	FieldChannelCode,
+	FieldAbbreviation,
+	FieldLogoURL,
+	FieldSettings,
+	FieldSortNo,
+	FieldStatus,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -56,11 +72,44 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+// Note that the variables below are initialized by the runtime
+// package on the initialization of the application. Therefore,
+// it should be imported in the main as follows:
+//
+//	import _ "oa.98ent.com/p9/operator-game/rpc/ent/runtime"
 var (
+	Hooks        [2]ent.Hook
+	Interceptors [2]ent.Interceptor
+	// OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	OperatorCodeValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
+	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
+	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultUserCode holds the default value on creation for the "user_code" field.
+	DefaultUserCode string
+	// UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	UserCodeValidator func(string) error
+	// DefaultUserName holds the default value on creation for the "user_name" field.
+	DefaultUserName string
+	// UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	UserNameValidator func(string) error
+	// ProviderCodeValidator is a validator for the "provider_code" field. It is called by the builders before save.
+	ProviderCodeValidator func(string) error
+	// NameValidator is a validator for the "name" field. It is called by the builders before save.
+	NameValidator func(string) error
+	// ChannelCodeValidator is a validator for the "channel_code" field. It is called by the builders before save.
+	ChannelCodeValidator func(string) error
+	// AbbreviationValidator is a validator for the "abbreviation" field. It is called by the builders before save.
+	AbbreviationValidator func(string) error
+	// LogoURLValidator is a validator for the "logo_url" field. It is called by the builders before save.
+	LogoURLValidator func(string) error
+	// DefaultStatus holds the default value on creation for the "status" field.
+	DefaultStatus int64
+	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	StatusValidator func(int64) error
 )
 
 // OrderOption defines the ordering options for the GameProvider queries.
@@ -71,9 +120,29 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByOpCode orders the results by the op_code field.
-func ByOpCode(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOpCode, opts...).ToFunc()
+// ByOperatorCode orders the results by the operator_code field.
+func ByOperatorCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOperatorCode, opts...).ToFunc()
+}
+
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUpdatedAt orders the results by the updated_at field.
+func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
+}
+
+// ByUserCode orders the results by the user_code field.
+func ByUserCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserCode, opts...).ToFunc()
+}
+
+// ByUserName orders the results by the user_name field.
+func ByUserName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserName, opts...).ToFunc()
 }
 
 // ByProviderCode orders the results by the provider_code field.
@@ -81,9 +150,19 @@ func ByProviderCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProviderCode, opts...).ToFunc()
 }
 
+// ByName orders the results by the name field.
+func ByName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
 // ByChannelCode orders the results by the channel_code field.
 func ByChannelCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChannelCode, opts...).ToFunc()
+}
+
+// ByAbbreviation orders the results by the abbreviation field.
+func ByAbbreviation(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAbbreviation, opts...).ToFunc()
 }
 
 // ByLogoURL orders the results by the logo_url field.
@@ -99,14 +178,4 @@ func BySortNo(opts ...sql.OrderTermOption) OrderOption {
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
-}
-
-// ByCreatedAt orders the results by the created_at field.
-func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
-}
-
-// ByUpdatedAt orders the results by the updated_at field.
-func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }

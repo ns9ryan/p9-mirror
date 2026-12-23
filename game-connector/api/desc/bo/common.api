@@ -1,0 +1,49 @@
+syntax = "v1"
+
+// Shared back-office types. Wire format (see internal/backoffice/bo):
+//   request   {"code":0,"action":0,"param":{...},"credential":{"token":"..."},"condition":{...}}
+//   success   HTTP 200 {"code":1,"msg":"success","data":...}      list: {"code":1,"msg":"success","list":[...],"count":N,"condition":{"page_index":0,"page_size":10}}
+//   failure   HTTP 500 {"code":<n>,"msg":"...","data":null}
+//   no/invalid token on a protected route: HTTP 401 {"code":10002,"msg":"unauthorized"}
+// Every request field is optional at the binding level: the logic reports missing values itself.
+type (
+	BoCredential {
+		Token string `json:"token,optional"`
+	}
+	BoCondition {
+		PageIndex int64 `json:"page_index,optional"`
+		PageSize  int64 `json:"page_size,optional"`
+	}
+	BoResp {
+		Code int         `json:"code"`
+		Msg  string      `json:"msg"`
+		Data interface{} `json:"data"`
+	}
+	BoListResp {
+		Code      int         `json:"code"`
+		Msg       string      `json:"msg"`
+		List      interface{} `json:"list"`
+		Count     int64       `json:"count"`
+		Condition BoCondition `json:"condition"`
+	}
+	// BoListReq is the request of every "list" route.
+	BoListReq {
+		Code       int          `json:"code,optional"`
+		Action     int          `json:"action,optional"`
+		Count      int64        `json:"count,optional"`
+		Credential BoCredential `json:"credential,optional"`
+		Condition  BoCondition  `json:"condition,optional"`
+	}
+	// BoDeleteParam: a single id and/or a batch of ids.
+	BoDeleteParam {
+		Id  int64   `json:"id,optional"`
+		Ids []int64 `json:"ids,optional"`
+	}
+	BoDeleteReq {
+		Code       int           `json:"code,optional"`
+		Action     int           `json:"action,optional"`
+		Param      BoDeleteParam `json:"param,optional"`
+		Credential BoCredential  `json:"credential,optional"`
+	}
+)
+

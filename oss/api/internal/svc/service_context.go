@@ -6,11 +6,13 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 
 	"oa.98ent.com/p9/oss/api/internal/config"
 	"oa.98ent.com/p9/oss/api/internal/convert"
 	"oa.98ent.com/p9/oss/api/internal/locales"
 	"oa.98ent.com/p9/oss/api/internal/middleware"
+	"oa.98ent.com/p9/oss/api/internal/uploadlimit"
 	shared "oa.98ent.com/p9/oss/common/config"
 	"oa.98ent.com/p9/oss/common/oss"
 	"oa.98ent.com/p9/oss/rpc/ossclient"
@@ -19,6 +21,7 @@ import (
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/coreclient"
 
+	"github.com/redis/go-redis/v9"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/rest"
 	"github.com/zeromicro/go-zero/zrpc"
@@ -27,6 +30,9 @@ import (
 )
 
 type ServiceContext struct {
+	ImageFallback      uploadlimit.LocalWindow // 本实例所有图片请求共用的故障限流窗口。
+	imageRedisOnce     sync.Once               // 图片首次请求时初始化；不增加启动连接。
+	imageRedis         *redis.Client           // 连接配置变化需重启，额度沿用当前Upload快照。
 	Config             config.Config
 	Client             *oss.Client
 	Oss                ossclient.Oss

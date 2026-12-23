@@ -10,7 +10,7 @@ require (
 	github.com/zeromicro/go-zero v1.10.3
 	google.golang.org/grpc v1.84.0
 	google.golang.org/protobuf v1.36.12
-	oa.98ent.com/p9/common v1.0.3
+	oa.98ent.com/p9/common v1.0.15
 	oa.98ent.com/p9/core v1.1.8
 )
 

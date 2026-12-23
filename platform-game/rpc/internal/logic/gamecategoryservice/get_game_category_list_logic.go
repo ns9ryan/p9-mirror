@@ -46,6 +46,8 @@ func (l *GetGameCategoryListLogic) GetGameCategoryList(in *platform_game.GetGame
 		in.GetIsDeleted(),
 		in.GetStatus(),
 		in.GetCategoryCode(),
+		in.GetName(),
+		in.GetLang(),
 		offset,
 		pageSize,
 	)

@@ -37,7 +37,7 @@ func NewMemberSummaryDao(db *ent.Client, sqlDB *sql.DB) *MemberSummaryDao {
 }
 
 // GetMemberSummary 获取会员概览统计
-func (d *MemberSummaryDao) GetMemberSummary(ctx context.Context, opCode, agentID string) (*MemberSummaryStat, error) {
+func (d *MemberSummaryDao) GetMemberSummary(ctx context.Context, opCode, agentID, timezone string) (*MemberSummaryStat, error) {
 	stat := &MemberSummaryStat{}
 
 	// 获取总会员数
@@ -47,10 +47,15 @@ func (d *MemberSummaryDao) GetMemberSummary(ctx context.Context, opCode, agentID
 		return nil, err
 	}
 	stat.TotalMembers = totalMembers
-
-	// 获取今日新增
-	now := time.Now()
-	todayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	// 加载时区
+	loc, err := time.LoadLocation(timezone)
+	if err != nil {
+		logx.Errorf("[GetMemberSummary] load location failed: %v, use UTC", err)
+		loc = time.UTC
+	}
+	// 获取今日新增（按用户时区计算）
+	now := time.Now().In(loc)
+	todayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
 	todayEnd := todayStart.AddDate(0, 0, 1)
 	todayNewMembers, err := d.getNewMembersCountByTimeRange(ctx, opCode, agentID, todayStart, todayEnd)
 	if err != nil {

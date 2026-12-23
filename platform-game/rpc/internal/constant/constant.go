@@ -66,22 +66,60 @@ const (
 )
 
 const (
-	SyncScopeCategory     = "CATEGORY"
-	SyncScopeProvider     = "PROVIDER"
-	SyncScopeChannel      = "CHANNEL"
-	SyncScopeGame         = "GAME"
-	SyncScopeGameCurrency = "CURRENCY"
+	SyncScopeCategory = "CATEGORY"
+	SyncScopeProvider = "PROVIDER"
+	SyncScopeChannel  = "CHANNEL"
+	SyncScopeGame     = "GAME"
 )
 
 const (
-	CategoryBiz     = "game.category"
-	ProviderBiz     = "game.provider"
-	ChannelBiz      = "game.channel"
-	GameCurrencyBiz = "game.currency"
+	CategoryBiz           = "game.category"
+	ProviderBiz           = "game.provider"
+	ChannelBiz            = "game.channel"
+	GameHomepageLayoutBiz = "game.homepagelayout"
 )
 
 const (
 	SyncActionCreate = "create"
 	SyncActionUpdate = "update"
 	SyncActionNoop   = "noop"
+)
+
+// 分站资源分配类型
+const (
+	ResourceTypeGame           = "game"
+	ResourceTypeCategory       = "category"
+	ResourceTypeChannel        = "channel"
+	ResourceTypeProvider       = "provider"
+	ResourceTypeTag            = "tag"
+	ResourceTypeHomepageLayout = "homepage_layout"
+)
+
+const (
+	OpenStatus  = 1
+	CloseStatus = 2
+)
+
+// 首页版面分类图标
+const (
+	// 热门
+	HomepageLayoutHotIcon = "HOT"
+	// 扑克
+	HomepageLayoutPokerIcon = "POKER"
+	// 老虎机
+	HomepageLayoutSlotsIcon = "SLOTS"
+	// 轮盘
+	HomepageLayoutRouletteIcon = "ROULETTE"
+	// 骰子
+	HomepageLayoutDiceIcon = "DICE"
+	// 棋牌
+	HomepageLayoutCardsIcon = "CARDS"
+	// 体育
+	HomepageLayoutSportsIcon = "SPORTS"
+	// AI/电竞
+	HomepageLayoutEsportsIcon = "ESPORTS"
+	// 彩票
+	HomepageLayoutLotteryIcon = "LOTTERY"
+	// 奖池
+	HomepageLayoutJackpotIcon = "JACKPOT"
 )

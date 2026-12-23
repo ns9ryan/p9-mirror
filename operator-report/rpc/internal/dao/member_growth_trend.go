@@ -28,6 +28,7 @@ type MemberGrowthTrendParam struct {
 	EndDate     time.Time // 结束日期
 	Granularity string    // 粒度：day、hour
 	Type        string    // 统计类型：register、login、retention1d、retention2d、retention3d、retention7d、retention15d、retention30d、retention60d
+	Timezone    string    // 用户时区
 }
 
 // GrowthTrendItem 增长趋势项
@@ -46,16 +47,19 @@ func (d *MemberGrowthTrendDao) GetGrowthTrend(ctx context.Context, param MemberG
 	var result []*GrowthTrendItem
 	var err error
 
+	// 获取用户时区的 location（从 startDate 中提取）
+	loc := param.StartDate.Location()
+
 	switch param.Type {
 	case "register":
-		result, err = d.getRegisterTrend(ctx, param)
+		result, err = d.getRegisterTrend(ctx, param, loc)
 		if err != nil {
 			return nil, err
 		}
 		// 填充缺失的时间数据
 		result = d.fillMissingTimeData(result, param.StartDate, param.EndDate, param.Granularity, "register")
 	case "login":
-		result, err = d.getLoginTrend(ctx, param)
+		result, err = d.getLoginTrend(ctx, param, loc)
 		if err != nil {
 			return nil, err
 		}
@@ -83,36 +87,25 @@ func (d *MemberGrowthTrendDao) GetGrowthTrend(ctx context.Context, param MemberG
 }
 
 // getRegisterTrend 获取注册数趋势
-func (d *MemberGrowthTrendDao) getRegisterTrend(ctx context.Context, param MemberGrowthTrendParam) ([]*GrowthTrendItem, error) {
+func (d *MemberGrowthTrendDao) getRegisterTrend(ctx context.Context, param MemberGrowthTrendParam, loc *time.Location) ([]*GrowthTrendItem, error) {
 	query := d.db.DwdMemberRegisterEvent.Query()
 
 	// 条件过滤
-	logx.Infof("[getRegisterTrend] 查询参数 - OpCode: %s, AgentID: %s, Source: %s, StartDate: %v, EndDate: %v",
-		param.OpCode, param.AgentID, param.Source, param.StartDate, param.EndDate)
 
 	if param.OpCode != "" {
-		logx.Infof("[getRegisterTrend] 添加 OpCode 条件: %s", param.OpCode)
 		query = query.Where(dwdmemberregisterevent.OpCodeEQ(param.OpCode))
 	}
 	if param.AgentID != "" {
-		logx.Infof("[getRegisterTrend] 添加 AgentID 条件: %s", param.AgentID)
 		query = query.Where(dwdmemberregisterevent.AgentIDEQ(param.AgentID))
 	}
 	if param.Source != "" {
-		logx.Infof("[getRegisterTrend] 添加 Source 条件: %s", param.Source)
 		query = query.Where(dwdmemberregisterevent.RegisterSourceEQ(param.Source))
 	}
 	if !param.StartDate.IsZero() {
-		logx.Infof("[getRegisterTrend] 添加 StartDate 条件: %v", param.StartDate)
 		query = query.Where(dwdmemberregisterevent.RegisterTimeGTE(param.StartDate))
-	} else {
-		logx.Errorf("[getRegisterTrend] StartDate 为零值，跳过开始日期条件")
 	}
 	if !param.EndDate.IsZero() {
-		logx.Infof("[getRegisterTrend] 添加 EndDate 条件: %v", param.EndDate)
 		query = query.Where(dwdmemberregisterevent.RegisterTimeLTE(param.EndDate))
-	} else {
-		logx.Errorf("[getRegisterTrend] EndDate 为零值，跳过结束日期条件")
 	}
 
 	// 按注册时间排序
@@ -126,38 +119,39 @@ func (d *MemberGrowthTrendDao) getRegisterTrend(ctx context.Context, param Membe
 		return nil, err
 	}
 	logx.Infof("[getRegisterTrend] 查询成功，返回 %d 条注册事件", len(events))
-	if len(events) > 0 {
-		logx.Infof("[getRegisterTrend] 事件样本: %s", utils.JSON(events[0]))
-	}
 
-	return d.aggregateRegisterEvents(events, param.Granularity), nil
+	return d.aggregateRegisterEvents(events, param.Granularity, loc), nil
 }
 
 // aggregateRegisterEvents 聚合注册事件数据
 // 返回新增数（count 字段）
-func (d *MemberGrowthTrendDao) aggregateRegisterEvents(events []*ent.DwdMemberRegisterEvent, granularity string) []*GrowthTrendItem {
+func (d *MemberGrowthTrendDao) aggregateRegisterEvents(events []*ent.DwdMemberRegisterEvent, granularity string, loc *time.Location) []*GrowthTrendItem {
 	var result []*GrowthTrendItem
 
 	if granularity == "hour" {
 		// 按小时聚合
-		result = d.aggregateRegisterEventsByHour(events)
+		result = d.aggregateRegisterEventsByHour(events, loc)
 	} else {
 		// 按日期聚合
-		result = d.aggregateRegisterEventsByDate(events)
+		result = d.aggregateRegisterEventsByDate(events, loc)
 	}
+
+
 
 	return result
 }
 
 // aggregateRegisterEventsByDate 按日期聚合注册事件
-func (d *MemberGrowthTrendDao) aggregateRegisterEventsByDate(events []*ent.DwdMemberRegisterEvent) []*GrowthTrendItem {
+func (d *MemberGrowthTrendDao) aggregateRegisterEventsByDate(events []*ent.DwdMemberRegisterEvent, loc *time.Location) []*GrowthTrendItem {
 	// 按日期聚合，计算新增数
 	dateMap := make(map[string]map[string]bool) // date -> {userId -> bool}
 	dateOrder := []string{}
 	seenDate := make(map[string]bool)
 
 	for _, event := range events {
-		dateStr := event.RegisterTime.Format("2006-01-02")
+		// 转换到用户时区后再格式化
+		eventTimeInTZ := event.RegisterTime.In(loc)
+		dateStr := eventTimeInTZ.Format("2006-01-02")
 		if dateMap[dateStr] == nil {
 			dateMap[dateStr] = make(map[string]bool)
 			if !seenDate[dateStr] {
@@ -183,14 +177,16 @@ func (d *MemberGrowthTrendDao) aggregateRegisterEventsByDate(events []*ent.DwdMe
 }
 
 // aggregateRegisterEventsByHour 按小时聚合注册事件
-func (d *MemberGrowthTrendDao) aggregateRegisterEventsByHour(events []*ent.DwdMemberRegisterEvent) []*GrowthTrendItem {
+func (d *MemberGrowthTrendDao) aggregateRegisterEventsByHour(events []*ent.DwdMemberRegisterEvent, loc *time.Location) []*GrowthTrendItem {
 	// 按小时聚合，计算新增数
 	hourMap := make(map[string]map[string]bool) // hour -> {userId -> bool}
 	hourOrder := []string{}
 	seenHour := make(map[string]bool)
 
 	for _, event := range events {
-		hourStr := event.RegisterTime.Format("2006-01-02 15:00")
+		// 转换到用户时区后再格式化
+		eventTimeInTZ := event.RegisterTime.In(loc)
+		hourStr := eventTimeInTZ.Format("2006-01-02 15:00")
 		if hourMap[hourStr] == nil {
 			hourMap[hourStr] = make(map[string]bool)
 			if !seenHour[hourStr] {
@@ -216,36 +212,24 @@ func (d *MemberGrowthTrendDao) aggregateRegisterEventsByHour(events []*ent.DwdMe
 }
 
 // getLoginTrend 获取登录数趋势
-func (d *MemberGrowthTrendDao) getLoginTrend(ctx context.Context, param MemberGrowthTrendParam) ([]*GrowthTrendItem, error) {
+func (d *MemberGrowthTrendDao) getLoginTrend(ctx context.Context, param MemberGrowthTrendParam, loc *time.Location) ([]*GrowthTrendItem, error) {
 	query := d.db.DwdMemberLoginEvent.Query()
 
 	// 条件过滤
-	logx.Infof("[getLoginTrend] 查询参数 - OpCode: %s, AgentID: %s, Source: %s, StartDate: %v, EndDate: %v",
-		param.OpCode, param.AgentID, param.Source, param.StartDate, param.EndDate)
-
 	if param.OpCode != "" {
-		logx.Infof("[getLoginTrend] 添加 OpCode 条件: %s", param.OpCode)
 		query = query.Where(dwdmemberloginevent.OpCodeEQ(param.OpCode))
 	}
 	if param.AgentID != "" {
-		logx.Infof("[getLoginTrend] 添加 AgentID 条件: %s", param.AgentID)
 		query = query.Where(dwdmemberloginevent.AgentIDEQ(param.AgentID))
 	}
 	if param.Source != "" {
-		logx.Infof("[getLoginTrend] 添加 Source 条件: %s", param.Source)
 		query = query.Where(dwdmemberloginevent.LoginSourceEQ(param.Source))
 	}
 	if !param.StartDate.IsZero() {
-		logx.Infof("[getLoginTrend] 添加 StartDate 条件: %v", param.StartDate)
 		query = query.Where(dwdmemberloginevent.LoginTimeGTE(param.StartDate))
-	} else {
-		logx.Errorf("[getLoginTrend] StartDate 为零值，跳过开始日期条件")
 	}
 	if !param.EndDate.IsZero() {
-		logx.Infof("[getLoginTrend] 添加 EndDate 条件: %v", param.EndDate)
 		query = query.Where(dwdmemberloginevent.LoginTimeLTE(param.EndDate))
-	} else {
-		logx.Errorf("[getLoginTrend] EndDate 为零值，跳过结束日期条件")
 	}
 
 	// 按登录时间排序
@@ -259,37 +243,38 @@ func (d *MemberGrowthTrendDao) getLoginTrend(ctx context.Context, param MemberGr
 		return nil, err
 	}
 	logx.Infof("[getLoginTrend] 查询成功，返回 %d 条登录事件", len(events))
-	if len(events) > 0 {
-		logx.Infof("[getLoginTrend] 事件样本: %s", utils.JSON(events[0]))
-	}
 
-	return d.aggregateLoginEvents(events, param.Granularity), nil
+	return d.aggregateLoginEvents(events, param.Granularity, loc), nil
 }
 
 // aggregateLoginEvents 聚合登录事件数据
-func (d *MemberGrowthTrendDao) aggregateLoginEvents(events []*ent.DwdMemberLoginEvent, granularity string) []*GrowthTrendItem {
+func (d *MemberGrowthTrendDao) aggregateLoginEvents(events []*ent.DwdMemberLoginEvent, granularity string, loc *time.Location) []*GrowthTrendItem {
 	var result []*GrowthTrendItem
 
 	if granularity == "hour" {
 		// 按小时聚合
-		result = d.aggregateLoginEventsByHour(events)
+		result = d.aggregateLoginEventsByHour(events, loc)
 	} else {
 		// 按日期聚合
-		result = d.aggregateLoginEventsByDate(events)
+		result = d.aggregateLoginEventsByDate(events, loc)
 	}
+
+
 
 	return result
 }
 
 // aggregateLoginEventsByHour 按小时聚合登录事件
-func (d *MemberGrowthTrendDao) aggregateLoginEventsByHour(events []*ent.DwdMemberLoginEvent) []*GrowthTrendItem {
+func (d *MemberGrowthTrendDao) aggregateLoginEventsByHour(events []*ent.DwdMemberLoginEvent, loc *time.Location) []*GrowthTrendItem {
 	// 按小时聚合，计算登录数（distinct user_id）
 	hourMap := make(map[string]map[string]bool) // hour -> {userId -> bool}
 	hourOrder := []string{}
 	seenHour := make(map[string]bool)
 
 	for _, event := range events {
-		hourStr := event.LoginTime.Format("2006-01-02 15:00")
+		// 转换到用户时区后再格式化
+		eventTimeInTZ := event.LoginTime.In(loc)
+		hourStr := eventTimeInTZ.Format("2006-01-02 15:00")
 		if hourMap[hourStr] == nil {
 			hourMap[hourStr] = make(map[string]bool)
 			if !seenHour[hourStr] {
@@ -315,14 +300,16 @@ func (d *MemberGrowthTrendDao) aggregateLoginEventsByHour(events []*ent.DwdMembe
 }
 
 // aggregateLoginEventsByDate 按日期聚合登录事件
-func (d *MemberGrowthTrendDao) aggregateLoginEventsByDate(events []*ent.DwdMemberLoginEvent) []*GrowthTrendItem {
+func (d *MemberGrowthTrendDao) aggregateLoginEventsByDate(events []*ent.DwdMemberLoginEvent, loc *time.Location) []*GrowthTrendItem {
 	// 按日期聚合，计算登录数（distinct user_id）
 	dateMap := make(map[string]map[string]bool) // date -> {userId -> bool}
 	dateOrder := []string{}
 	seenDate := make(map[string]bool)
 
 	for _, event := range events {
-		dateStr := event.LoginTime.Format("2006-01-02")
+		// 转换到用户时区后再格式化
+		eventTimeInTZ := event.LoginTime.In(loc)
+		dateStr := eventTimeInTZ.Format("2006-01-02")
 		if dateMap[dateStr] == nil {
 			dateMap[dateStr] = make(map[string]bool)
 			if !seenDate[dateStr] {
@@ -375,7 +362,7 @@ func (d *MemberGrowthTrendDao) getRetentionTrend(ctx context.Context, param Memb
 	}
 
 	query := fmt.Sprintf(`
-	SELECT 
+	SELECT
 		DATE_FORMAT(register_date, '%%Y-%%m-%%d') as date,
 		%s
 	FROM mv_user_retention_daily
@@ -403,10 +390,15 @@ func (d *MemberGrowthTrendDao) getRetentionTrend(ctx context.Context, param Memb
 
 	query += " ORDER BY register_date ASC"
 
-	logx.Infof("[getRetentionTrend] Type: %s, SQL Query: %s", param.Type, query)
-	logx.Infof("[getRetentionTrend] Query Args: %v", args)
-	logx.Infof("[getRetentionTrend] Param - OpCode: %s, AgentID: %s, StartDate: %v, EndDate: %v",
-		param.OpCode, param.AgentID, param.StartDate, param.EndDate)
+	// 记录 UTC 时间范围用于调试
+	logx.Infof("[getRetentionTrend] Type: %s, Timezone: %s", param.Type, param.Timezone)
+	logx.Infof("[getRetentionTrend] 数据库查询时间范围 (UTC) - 起始: %s (Unix: %d), 结束: %s (Unix: %d)",
+		param.StartDate.UTC().Format("2006-01-02 15:04:05 UTC"), param.StartDate.Unix(),
+		param.EndDate.UTC().Format("2006-01-02 15:04:05 UTC"), param.EndDate.Unix())
+	logx.Infof("[getRetentionTrend] 用户时区范围 - 起始: %s, 结束: %s",
+		param.StartDate.Format("2006-01-02 15:04:05 MST"), param.EndDate.Format("2006-01-02 15:04:05 MST"))
+	logx.Debugf("[getRetentionTrend] SQL Query: %s", query)
+	logx.Debugf("[getRetentionTrend] Query Args: %v", args)
 
 	var results []*GrowthTrendItem
 
@@ -482,7 +474,7 @@ func (d *MemberGrowthTrendDao) getRetentionRateTrend(ctx context.Context, param 
 	}
 
 	query := fmt.Sprintf(`
-	SELECT 
+	SELECT
 		DATE_FORMAT(register_date, '%%Y-%%m-%%d') as date,
 		total_new_users,
 		%s
@@ -511,10 +503,15 @@ func (d *MemberGrowthTrendDao) getRetentionRateTrend(ctx context.Context, param 
 
 	query += " ORDER BY register_date ASC"
 
-	logx.Infof("[getRetentionRateTrend] Type: %s, SQL Query: %s", param.Type, query)
-	logx.Infof("[getRetentionRateTrend] Query Args: %v", args)
-	logx.Infof("[getRetentionRateTrend] Param - OpCode: %s, AgentID: %s, StartDate: %v, EndDate: %v",
-		param.OpCode, param.AgentID, param.StartDate, param.EndDate)
+	// 记录 UTC 时间范围用于调试
+	logx.Infof("[getRetentionRateTrend] Type: %s, Timezone: %s", param.Type, param.Timezone)
+	logx.Infof("[getRetentionRateTrend] 数据库查询时间范围 (UTC) - 起始: %s (Unix: %d), 结束: %s (Unix: %d)",
+		param.StartDate.UTC().Format("2006-01-02 15:04:05 UTC"), param.StartDate.Unix(),
+		param.EndDate.UTC().Format("2006-01-02 15:04:05 UTC"), param.EndDate.Unix())
+	logx.Infof("[getRetentionRateTrend] 用户时区范围 - 起始: %s, 结束: %s",
+		param.StartDate.Format("2006-01-02 15:04:05 MST"), param.EndDate.Format("2006-01-02 15:04:05 MST"))
+	logx.Debugf("[getRetentionRateTrend] SQL Query: %s", query)
+	logx.Debugf("[getRetentionRateTrend] Query Args: %v", args)
 
 	var results []*GrowthTrendItem
 
@@ -588,6 +585,9 @@ func (d *MemberGrowthTrendDao) fillMissingTimeData(items []*GrowthTrendItem, sta
 
 // fillMissingHours 填充缺失的小时数据
 func (d *MemberGrowthTrendDao) fillMissingHours(items []*GrowthTrendItem, startDate, endDate time.Time, trendType string) []*GrowthTrendItem {
+	logx.Infof("[fillMissingHours] 开始填充 - 输入: %d 条数据, 时间范围: [%v, %v], 时区: %v",
+		len(items), startDate, endDate, startDate.Location())
+
 	// 建立小时到数据的映射
 	hourMap := make(map[string]*GrowthTrendItem)
 	for _, item := range items {
@@ -602,52 +602,72 @@ func (d *MemberGrowthTrendDao) fillMissingHours(items []*GrowthTrendItem, startD
 	// 到 endDate 23:59 结束
 	endTime := time.Date(endDate.Year(), endDate.Month(), endDate.Day(), 23, 59, 59, 0, endDate.Location())
 
+	hoursMatched := 0
+	hoursAdded := 0
+
 	for !currentHour.After(endTime) {
 		hourStr := currentHour.Format("2006-01-02 15:00")
 
 		if item, exists := hourMap[hourStr]; exists {
 			result = append(result, item)
+			hoursMatched++
 		} else {
 			// 填充缺失的小时：count为0
 			result = append(result, &GrowthTrendItem{
 				Date:  hourStr,
 				Count: 0,
 			})
+			hoursAdded++
 		}
 
 		currentHour = currentHour.Add(time.Hour)
 	}
+
+	logx.Infof("[fillMissingHours] 完成 - 总计: %d 条, 匹配: %d, 填充: %d",
+		len(result), hoursMatched, hoursAdded)
 
 	return result
 }
 
 // fillMissingDates 填充缺失的日期数据
 func (d *MemberGrowthTrendDao) fillMissingDates(items []*GrowthTrendItem, startDate, endDate time.Time, trendType string) []*GrowthTrendItem {
+	logx.Infof("[fillMissingDates] 开始填充 - 输入: %d 条数据, 时间范围: [%v, %v], 时区: %v",
+		len(items), startDate, endDate, startDate.Location())
+
 	// 建立日期到数据的映射
 	dateMap := make(map[string]*GrowthTrendItem)
 	for _, item := range items {
 		dateMap[item.Date] = item
+		logx.Debugf("[fillMissingDates] 聚合数据: %s -> count=%d", item.Date, item.Count)
 	}
 
 	// 生成日期范围内的所有日期
 	var result []*GrowthTrendItem
 	currentDate := startDate
 
+	datesMatched := 0
+	datesFilled := 0
+
 	for !currentDate.After(endDate) {
 		dateStr := currentDate.Format("2006-01-02")
 
 		if item, exists := dateMap[dateStr]; exists {
 			result = append(result, item)
+			datesMatched++
+			logx.Debugf("[fillMissingDates] 匹配: %s -> count=%d", dateStr, item.Count)
 		} else {
 			// 填充缺失的日期：count为0
 			result = append(result, &GrowthTrendItem{
 				Date:  dateStr,
 				Count: 0,
 			})
+			datesFilled++
 		}
 
 		currentDate = currentDate.AddDate(0, 0, 1)
 	}
+
+	logx.Infof("[fillMissingDates] 完成 - 总计: %d 条, 匹配: %d, 填充: %d", len(result), datesMatched, datesFilled)
 
 	return result
 }

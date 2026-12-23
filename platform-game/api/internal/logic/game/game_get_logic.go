@@ -59,6 +59,6 @@ func (l *GameGetLogic) GameGet(req *types.GameGetReq) (resp *types.GameResp, err
 	// 转换 proto 消息为 API 响应类型
 	resp = logic.GameProtoToResponse(l.ctx, grpcResp.Data)
 
-	l.Infof("[API GameGet] query success: id=%d, source_id=%d", req.ID, grpcResp.Data.SourceId)
+	l.Infof("[API GameGet] query success: id=%d", req.ID)
 	return resp, nil
 }

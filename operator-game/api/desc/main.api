@@ -13,8 +13,10 @@ import "ping.api"
 import "category.api"
 import "channel.api"
 import "game.api"
+import "tag.api"
 import "provider.api"
 import "publish_data.api"
+import "homepage_layout.api"
 
 // 通用响应类型
 type Response {

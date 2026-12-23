@@ -27,6 +27,8 @@ message AddMemberDepositOrderReq {
 message AddMemberDepositOrderResp {
   // 新建订单ID
   int64 id = 1;
+  // 订单号
+  string order_no = 2;
 }
 
 // ClaimMemberDepositOrderReq 领取审核请求
@@ -230,6 +232,8 @@ message ListMemberDepositOrdersReq {
   repeated int32 statuses = 15;
   // 会员编码模糊搜索（member.code Contains），空=不限；由 API 层将 member_id 整数转换为字符串后传入
   optional string member_code = 16;
+  // 代理 ID 精确过滤，0 不限；代理身份调用时受数据范围限制（只能命中自己的 agent_id）
+  optional int64 agent_id = 17;
 }
 
 // ListMemberDepositOrdersResp 存款订单列表响应
@@ -240,29 +244,39 @@ message ListMemberDepositOrdersResp {
 
 // MemberDepositOrderItem 存款订单详情项（用于详情接口）
 message MemberDepositOrderItem {
+  // 订单 ID
   int64 id = 1;
+  // 会员 ID
   int64 member_id = 2;
   // 代理类型 1 现金 2 信用
   int32 agent_type = 4;
+  // 代理线路代码
   string agent_line_code = 5;
+  // 代理 ID
   int64 agent_id = 8;
   // 订单状态 1 待审核 2 冻结 3 解冻 4 通过 5 拒绝
   int32 status = 9;
+  // 存款金额（最小货币单位）
   int64 deposit_amount = 10;
+  // 存款货币
   string deposit_currency = 11;
   // 审核阶段数
   int32 audit_stages = 12;
+  // 费率（小数，如 0.015 表示 1.5%）
   double fee_rate = 13;
-  // 奖金比例（已乘以 10000 存储，如 1.5% 存为 150）
+  // 奖金比例（已乘以 10000 存储，如 1.5% 存为 15000）
   int64 bonus_rate = 14;
   // 洗码倍数（整数，前端直接传入，不放大）
   int64 rollover_multiplier = 15;
+  // 手续费金额（最小货币单位）
   int64 fee_amount = 16;
+  // 奖金金额（最小货币单位）
   int64 bonus_amount = 17;
+  // 实收金额（最小货币单位）
   int64 received_amount = 18;
   // 存款方式： 1 加密货币 2 人工入账
   int32 deposit_type = 19;
-  // 费率模式
+  // 费率模式 1 按比例收费 2 固定金额
   int32 fee_mode = 22;
   // 创建人类型 1:管理员 2:代理
   int32 creator_utype = 24;
@@ -270,6 +284,7 @@ message MemberDepositOrderItem {
   int64 creator_uid = 25;
   // 创建时间 unix 秒
   int64 created_at = 26;
+  // 备注
   optional string notes = 28;
   // 订单号
   string order_no = 29;
@@ -289,8 +304,10 @@ message MemberDepositOrderItem {
 
 // GetMemberTodayDepositReq 获取会员今日有效充值金额请求
 message GetMemberTodayDepositReq {
-  // 会员ID
+  // 会员ID，与 member_code 二选一
   int64 member_id = 1;
+  // 会员编号，与 member_id 二选一
+  optional string member_code = 2;
 }
 
 // GetMemberTodayDepositResp 获取会员今日有效充值金额响应
@@ -303,8 +320,10 @@ message GetMemberTodayDepositResp {
 
 // GetMemberDepositStatReq 按时间范围统计会员充值金额和次数请求
 message GetMemberDepositStatReq {
-  // 会员ID，必填
+  // 会员ID，与 member_code 二选一
   int64 member_id = 1;
+  // 会员编号，与 member_id 二选一
+  optional string member_code = 4;
   // 统计起始时间 unix 秒（含），0 不限
   int64 time_start = 2;
   // 统计结束时间 unix 秒（含），0 不限

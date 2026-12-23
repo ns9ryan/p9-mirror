@@ -1,3 +1,4 @@
+// 本文件负责审计查询的 RPC 业务逻辑。
 package logic
 
 import (
@@ -19,10 +20,12 @@ type AuditQueryLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// NewAuditQueryLogic 创建绑定当前请求上下文的审计查询逻辑。
 func NewAuditQueryLogic(ctx context.Context, svcCtx *svc.ServiceContext) *AuditQueryLogic {
 	return &AuditQueryLogic{ctx: ctx, svcCtx: svcCtx}
 }
 
+// scopedFilter 校验调用者并解析授权范围内的筛选参数。
 func scopedFilter(filters map[string]string, realm, site string) (query.Filter, error) {
 	if !(realm == string(sdk.Platform) && site == "" || realm == string(sdk.Operator) && site != "") {
 		return query.Filter{}, status.Error(codes.PermissionDenied, "invalid caller scope")
@@ -30,6 +33,7 @@ func scopedFilter(filters map[string]string, realm, site string) (query.Filter, 
 	return query.ParseScopedFilter(filters, &query.Claims{Realm: realm, SiteCode: site})
 }
 
+// ListEvents 按调用者授权范围读取审计列表。
 func (l *AuditQueryLogic) ListEvents(in *logcenter.ListEventsRequest) (*logcenter.ListEventsResponse, error) {
 	f, err := scopedFilter(in.GetFilters(), in.GetCallerRealm(), in.GetCallerSiteCode())
 	if err != nil {
@@ -45,6 +49,7 @@ func (l *AuditQueryLogic) ListEvents(in *logcenter.ListEventsRequest) (*logcente
 	return query.ToListEventsResponse(page), nil
 }
 
+// GetEvent 按事件 ID 和授权站点读取审计详情。
 func (l *AuditQueryLogic) GetEvent(in *logcenter.GetEventRequest) (*logcenter.AuditEvent, error) {
 	f, err := scopedFilter(map[string]string{"eventId": strconv.FormatInt(in.GetEventId(), 10), "siteCode": in.GetSiteCode(), "eventType": in.GetEventType()}, in.GetCallerRealm(), in.GetCallerSiteCode())
 	if err != nil {
@@ -64,6 +69,7 @@ func (l *AuditQueryLogic) GetEvent(in *logcenter.GetEventRequest) (*logcenter.Au
 	return query.ToListEventsResponse(page).Items[0], nil
 }
 
+// SummarizeEvents 按授权站点和请求时间范围汇总事件。
 func (l *AuditQueryLogic) SummarizeEvents(in *logcenter.SummarizeEventsRequest) (*logcenter.SummarizeEventsResponse, error) {
 	scope, err := scopedFilter(map[string]string{"siteCode": in.GetSiteCode()}, in.GetCallerRealm(), in.GetCallerSiteCode())
 	if err != nil {

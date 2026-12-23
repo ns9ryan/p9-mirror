@@ -50,7 +50,7 @@ func (l *GetGameChannelLogic) GetGameChannel(in *platformgame.GetGameChannelRequ
 	resp := &platformgame.GetGameChannelResp{
 		Code:    constant.CodeSuccess,
 		Message: "success",
-		Data:    logic.ChannelModelToProto(channel),
+		Data:    logic.ChannelModelToProto(l.ctx, l.svcCtx.DAOManager.GameChannel, l.svcCtx.DAOManager.GameCategory, channel),
 	}
 
 	l.Infof("[RPC GetGameChannel] success: id=%d", channel.ID)

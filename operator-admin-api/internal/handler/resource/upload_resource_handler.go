@@ -25,6 +25,7 @@ func UploadResourceHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		l := resource.NewUploadResourceLogic(r.Context(), svcCtx)
 		resp, err := l.UploadResource(form)
 		if err != nil {
+			resourceupload.SetRetryAfter(w, err) // 保留OSS图片限流的等待秒数。
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)

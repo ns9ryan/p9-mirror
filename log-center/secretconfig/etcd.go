@@ -1,3 +1,4 @@
+// 本文件负责Etcd 凭据的加载和校验。
 package secretconfig
 
 import (

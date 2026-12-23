@@ -7,6 +7,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/rest"
 	"github.com/zeromicro/go-zero/zrpc"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/rpc/client/nicknameservice"
 
 	"oa.98ent.com/p9/common/i18n"
@@ -27,6 +28,7 @@ import (
 
 // ServiceContext 服务上下文
 type ServiceContext struct {
+	LogCenterRpc audit.Reporter // 统一操作审计；未配置时沿用原业务处理。
 	// 服务配置
 	Nicknames nicknameservice.NicknameService
 	Config    config.Config // 服务配置

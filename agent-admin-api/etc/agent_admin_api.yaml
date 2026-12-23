@@ -20,3 +20,26 @@ CrmRpc:
     Hosts:
       - 127.0.0.1:12379
     Key: crm-rpc
+
+# 审计日志 RPC配置
+LogCenterRpc:
+  Etcd:
+    Hosts:
+      - 192.168.10.220:2379
+    Key: log-center-rpc-node01
+
+# 会员钱包 RPC 配置
+MemberWalletRpc:
+  Etcd:
+    Hosts:
+      - 192.168.10.220:2379
+    Key: member-wallet01-rpc
+
+# 后台基础服务 RPC配置
+OperatorBaseRpc:
+  Etcd:
+    Hosts:
+      - 192.168.10.220:2379
+    Key: operator-base-rpc-node01
+
+

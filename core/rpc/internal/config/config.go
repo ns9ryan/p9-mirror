@@ -7,7 +7,8 @@ import (
 
 type Config struct {
 	zrpc.RpcServerConf
-	DB struct {
+	LogCenterRpc zrpc.RpcClientConf `json:",optional"`
+	DB           struct {
 		Driver string
 		DSN    string
 	}
@@ -22,9 +23,10 @@ type Config struct {
 		RefreshSecret string
 		RefreshExpire int64
 	}
-	PartnerMode string
-	APIPrefix   string
-	InitToken   string
+	PartnerMode           string
+	APIPrefix             string
+	InitToken             string
+	MaintenanceSecretHash string `json:",optional"` // agent到本站Core维护RPC的服务密钥SHA-256。
 }
 
 // IsDebug 是否为调试模式

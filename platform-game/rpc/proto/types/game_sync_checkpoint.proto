@@ -6,41 +6,43 @@ option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
 
 // GameSyncCheckpointInfo 游戏同步检查点信息
 message GameSyncCheckpointInfo {
-    int64 id = 1;
-    string sync_scope = 2;
-    string checkpoint_value = 3;
-    int64 remote_total = 4;
-    int64 local_total = 5;
-    int64 created_count = 6;
-    int64 updated_count = 7;
-    int64 deleted_count = 8;
-    int64 failed_count = 9;
-    int32 sync_status =10;
+    int64 id = 1;  // 检查点ID
+    string sync_scope = 2;  // 同步范围
+    string checkpoint_value = 3;  // 检查点值
+    int64 remote_total = 4;  // 远程总数
+    int64 local_total = 5;  // 本地总数
+    int64 created_count = 6;  // 新增记录数
+    int64 updated_count = 7;  // 更新记录数
+    int64 deleted_count = 8;  // 删除记录数
+    int64 failed_count = 9;  // 失败记录数
+    int32 sync_status =10;  // 同步状态(0=未开始, 1=进行中, 2=程成功, 3=失败)
     int32 progress = 11;  // 进度百分比 0-100
-    int64 last_sync_at = 12;
-    int64 last_success_at = 13;
-    string last_error = 14;
-    int64 created_at = 15;
-    int64 updated_at = 16;
+    int64 last_sync_at = 12;  // 最后同步时间戳
+    int64 last_success_at = 13;  // 最后成功时间戳
+    string last_error = 14;  // 最后错误信息
+    int64 created_at = 15;  // 创建时间戳
+    int64 updated_at = 16;  // 更新时间戳
+    string user_code = 17;  // 操作员代码
+    string user_name = 18;  // 操作员名称
 }
 
 // GetGameSyncCheckpointRequest 获取单个同步检查点请求
 message GetGameSyncCheckpointRequest {
-    int64 id = 1;
+    int64 id = 1;  // 检查点ID
     string sync_scope = 2;  // 同步范围，为空则获取最近一条
 }
 
 // GetGameSyncCheckpointResp 获取单个同步检查点响应
 message GetGameSyncCheckpointResp {
-    int32 code = 1;
-    string message = 2;
-    GameSyncCheckpointInfo data = 3;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    GameSyncCheckpointInfo data = 3;  // 检查点信息
 }
 
 // GetGameSyncCheckpointListRequest 获取同步检查点列表请求
 message GetGameSyncCheckpointListRequest {
-    int32 page = 1;
-    int32 page_size = 2;
+    int32 page = 1;  // 页码
+    int32 page_size = 2;  // 每页大小
     string sync_scope = 3;     // 可选：按 sync_scope 筛选
     int64 start_time = 4;      // 可选：按时间区间筛选（秒）
     int64 end_time = 5;        // 可选：按时间区间筛选（秒）
@@ -48,21 +50,10 @@ message GetGameSyncCheckpointListRequest {
 
 // GetGameSyncCheckpointListResp 获取同步检查点列表响应
 message GetGameSyncCheckpointListResp {
-    int32 code = 1;
-    string message = 2;
-    repeated GameSyncCheckpointInfo items = 3;
-    int64 total = 4;
-    int32 page = 5;
-    int32 page_size = 6;
-}
-
-// GetI18nNameMapRequest 获取多语言映射文件name_map请求
-message GetI18nNameMapRequest {
-}
-
-// GetI18nNameMapResp 获取多语言映射文件name_map响应
-message GetI18nNameMapResp {
-    int32 code = 1;
-    string message = 2;
-    map<string, string> data = 3;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    repeated GameSyncCheckpointInfo items = 3;  // 检查点信息列表
+    int64 total = 4;  // 总数
+    int32 page = 5;  // 当前页码
+    int32 page_size = 6;  // 每页大小
 }

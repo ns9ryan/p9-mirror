@@ -1,0 +1,35 @@
+syntax = "v1"
+
+// ATG Seamless V2 wallet callbacks. Every call posts {"data": "<base64 AES-128-CBC json>"} with the
+// headers "token" (md5(operator + timestamp + data)) and "timestamp" (an expiry, unix seconds).
+// The handlers verify both, decrypt, and answer HTTP 200 with
+//   {"status":"success","data":{"balance":..}} or {"status":"success","data":{"balanceOld":..,"balance":..}}
+//   {"status":"fail","data":{"message":".."}}
+type (
+	AtgEnvelope {
+		Data string `json:"data,optional"`
+	}
+)
+
+@server (
+	prefix:     /atg
+	group:      atg
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Balance
+	post /balance (AtgEnvelope)
+
+	@doc "Debit a bet"
+	@handler Betting
+	post /betting (AtgEnvelope)
+
+	@doc "Credit a win"
+	@handler Settlement
+	post /settlement (AtgEnvelope)
+
+	@doc "Return a stake (lottery tie / rollback)"
+	@handler Refund
+	post /refund (AtgEnvelope)
+}

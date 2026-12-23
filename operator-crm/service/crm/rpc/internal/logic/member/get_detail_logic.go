@@ -33,7 +33,7 @@ func NewGetDetailLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetDeta
 // GetDetail 获取会员详情
 func (l *GetDetailLogic) GetDetail(in *memberpb.GetMemberDetailRequest) (*memberpb.GetMemberDetailResponse, error) {
 	// 校验分站运营身份和当前厅
-	claim, ok := ctxdata.OperatorClaimsFromCtx(l.ctx)
+	claim, ok := ctxdata.OperatorOrAgentClaimsFromCtx(l.ctx)
 	if !ok {
 		return nil, xerr.RpcErr(xerr.Unauthorized(i18n.Unauthorized))
 	}

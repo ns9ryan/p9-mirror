@@ -187,7 +187,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 		),
 		rest.WithPrefix("/resource"),
 		rest.WithTimeout(60000*time.Millisecond),
-		rest.WithMaxBytes(270336),
+		rest.WithMaxBytes(33619968),
 	)
 
 	server.AddRoutes(

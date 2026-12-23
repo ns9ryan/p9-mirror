@@ -1,3 +1,4 @@
+// 本文件负责批量上报的 RPC 业务逻辑。
 package logic
 
 import (
@@ -15,6 +16,7 @@ type BatchReportEventsLogic struct {
 	logx.Logger
 }
 
+// NewBatchReportEventsLogic 创建绑定当前请求的批量上报逻辑。
 func NewBatchReportEventsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *BatchReportEventsLogic {
 	return &BatchReportEventsLogic{
 		ctx:    ctx,
@@ -23,6 +25,7 @@ func NewBatchReportEventsLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 	}
 }
 
+// BatchReportEvents 处理批量事件上报并返回各项接收结果。
 func (l *BatchReportEventsLogic) BatchReportEvents(in *logcenter.BatchReportEventsRequest) (*logcenter.BatchReportEventsResponse, error) {
 	reporting, err := l.svcCtx.Reporting()
 	if err != nil {

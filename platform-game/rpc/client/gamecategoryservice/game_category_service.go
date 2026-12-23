@@ -20,6 +20,8 @@ type (
 	GetGameCategoryResp                 = platform_game.GetGameCategoryResp
 	GetPublishedGameCategoryListRequest = platform_game.GetPublishedGameCategoryListRequest
 	GetPublishedGameCategoryListResp    = platform_game.GetPublishedGameCategoryListResp
+	PinTopGameCategoryRequest           = platform_game.PinTopGameCategoryRequest
+	PinTopGameCategoryResp              = platform_game.PinTopGameCategoryResp
 	UpdateGameCategoryRequest           = platform_game.UpdateGameCategoryRequest
 	UpdateGameCategoryResp              = platform_game.UpdateGameCategoryResp
 
@@ -32,6 +34,8 @@ type (
 		UpdateGameCategory(ctx context.Context, in *UpdateGameCategoryRequest, opts ...grpc.CallOption) (*UpdateGameCategoryResp, error)
 		// 获取已发布的游戏分类列表（供分站同步）
 		GetPublishedGameCategoryList(ctx context.Context, in *GetPublishedGameCategoryListRequest, opts ...grpc.CallOption) (*GetPublishedGameCategoryListResp, error)
+		// 游戏分类置顶
+		PinTopGameCategory(ctx context.Context, in *PinTopGameCategoryRequest, opts ...grpc.CallOption) (*PinTopGameCategoryResp, error)
 	}
 
 	defaultGameCategoryService struct {
@@ -67,4 +71,10 @@ func (m *defaultGameCategoryService) UpdateGameCategory(ctx context.Context, in 
 func (m *defaultGameCategoryService) GetPublishedGameCategoryList(ctx context.Context, in *GetPublishedGameCategoryListRequest, opts ...grpc.CallOption) (*GetPublishedGameCategoryListResp, error) {
 	client := platform_game.NewGameCategoryServiceClient(m.cli.Conn())
 	return client.GetPublishedGameCategoryList(ctx, in, opts...)
+}
+
+// 游戏分类置顶
+func (m *defaultGameCategoryService) PinTopGameCategory(ctx context.Context, in *PinTopGameCategoryRequest, opts ...grpc.CallOption) (*PinTopGameCategoryResp, error) {
+	client := platform_game.NewGameCategoryServiceClient(m.cli.Conn())
+	return client.PinTopGameCategory(ctx, in, opts...)
 }

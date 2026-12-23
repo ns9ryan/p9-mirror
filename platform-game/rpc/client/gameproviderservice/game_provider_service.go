@@ -20,6 +20,8 @@ type (
 	GetGameProviderResp                 = platform_game.GetGameProviderResp
 	GetPublishedGameProviderListRequest = platform_game.GetPublishedGameProviderListRequest
 	GetPublishedGameProviderListResp    = platform_game.GetPublishedGameProviderListResp
+	PinTopGameProviderRequest           = platform_game.PinTopGameProviderRequest
+	PinTopGameProviderResp              = platform_game.PinTopGameProviderResp
 	UpdateGameProviderRequest           = platform_game.UpdateGameProviderRequest
 	UpdateGameProviderResp              = platform_game.UpdateGameProviderResp
 
@@ -32,6 +34,8 @@ type (
 		UpdateGameProvider(ctx context.Context, in *UpdateGameProviderRequest, opts ...grpc.CallOption) (*UpdateGameProviderResp, error)
 		// 获取已发布的游戏供应商列表（供分站同步）
 		GetPublishedGameProviderList(ctx context.Context, in *GetPublishedGameProviderListRequest, opts ...grpc.CallOption) (*GetPublishedGameProviderListResp, error)
+		// 游戏供应商置顶
+		PinTopGameProvider(ctx context.Context, in *PinTopGameProviderRequest, opts ...grpc.CallOption) (*PinTopGameProviderResp, error)
 	}
 
 	defaultGameProviderService struct {
@@ -67,4 +71,10 @@ func (m *defaultGameProviderService) UpdateGameProvider(ctx context.Context, in 
 func (m *defaultGameProviderService) GetPublishedGameProviderList(ctx context.Context, in *GetPublishedGameProviderListRequest, opts ...grpc.CallOption) (*GetPublishedGameProviderListResp, error) {
 	client := platform_game.NewGameProviderServiceClient(m.cli.Conn())
 	return client.GetPublishedGameProviderList(ctx, in, opts...)
+}
+
+// 游戏供应商置顶
+func (m *defaultGameProviderService) PinTopGameProvider(ctx context.Context, in *PinTopGameProviderRequest, opts ...grpc.CallOption) (*PinTopGameProviderResp, error) {
+	client := platform_game.NewGameProviderServiceClient(m.cli.Conn())
+	return client.PinTopGameProvider(ctx, in, opts...)
 }

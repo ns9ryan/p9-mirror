@@ -1,0 +1,39 @@
+syntax = "v1"
+
+@server (
+	group: tag
+	middleware: Jwt,ActionLog,Authority
+	prefix: /operator-game/game-tag
+)
+service operator_game {
+	// ===== Game Tag APIs =====
+	@handler GameTagList
+	get /list (GameTagListReq) returns (GameTagListResp)
+}
+
+// ========== Game Tag ==========
+type GameTagInfo {
+	ID            int64    `json:"id" comment:"标签ID"`
+	Name          string   `json:"name" comment:"标签名称"`
+	MatchKeywords []string `json:"match_keywords,omitempty" comment:"匹配关键字列表"`
+	Status        int32    `json:"status" comment:"状态：1正常/2暂停"`
+	SortNo        int32    `json:"sort_no" comment:"排序号"`
+	CreatedAt     int64    `json:"created_at" comment:"创建时间戳（毫秒）"`
+	UpdatedAt     int64    `json:"updated_at" comment:"更新时间戳（毫秒）"`
+	UserCode      string   `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName      string   `json:"user_name,omitempty" comment:"操作员名称"`
+}
+
+type GameTagListReq {
+	Page     int64  `form:"page,optional" comment:"页码（默认1）"`
+	PageSize int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
+	Name     string `form:"name,optional" comment:"标签名称（模糊搜索）"`
+	Status   int32  `form:"status,optional" comment:"状态筛选：1正常/2暂停"`
+}
+
+type GameTagListResp {
+	List     []GameTagInfo `json:"list" comment:"标签列表"`
+	Total    int64         `json:"total" comment:"总数"`
+	Page     int64         `json:"page" comment:"页码"`
+	PageSize int64         `json:"page_size" comment:"每页大小"`
+}

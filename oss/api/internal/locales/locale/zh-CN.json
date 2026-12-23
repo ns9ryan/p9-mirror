@@ -1,2 +1,7 @@
 {
+  "upload": {
+    "tooFrequent": "图片上传太频繁，请稍后重试。",
+    "dailyLimit": "今日图片上传额度已用完，请明天再试。",
+    "limitUnavailable": "图片上传额度检查暂时不可用，请稍后重试。"
+  }
 }

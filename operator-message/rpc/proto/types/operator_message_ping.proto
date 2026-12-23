@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package operator_message_ping;
+
+option go_package = "oa.98ent.com/p9/operator-message/rpc/pb/operatormessagerpc/pingpb";
+
+// 探活请求，无业务参数。
+message PingRequest {}
+
+// 探活响应，无业务数据；成功响应不代表通知已保存。
+message PingResponse {}

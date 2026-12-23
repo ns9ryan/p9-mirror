@@ -6,6 +6,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/service"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/platform-base/rpc/ent"
 	_ "oa.98ent.com/p9/platform-base/rpc/ent/runtime"
 	"oa.98ent.com/p9/platform-base/rpc/internal/cache/basedata"
@@ -14,10 +15,11 @@ import (
 )
 
 type ServiceContext struct {
-	BaseData  *basedata.Store
-	Nicknames *nicknamecache.Store
-	Config    config.Config
-	DB        *ent.Client // Ent数据库客户端
+	LogCenterRpc audit.Reporter // 统一操作审计；未配置时沿用原业务处理。
+	BaseData     *basedata.Store
+	Nicknames    *nicknamecache.Store
+	Config       config.Config
+	DB           *ent.Client // Ent数据库客户端
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {

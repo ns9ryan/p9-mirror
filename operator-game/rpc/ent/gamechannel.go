@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -16,21 +17,30 @@ import (
 type GameChannel struct {
 	config `json:"-"`
 	// ID of the ent.
+	// Primary key | 主键ID
 	ID int64 `json:"id,omitempty"`
-	// OpCode holds the value of the "op_code" field.
-	OpCode string `json:"op_code,omitempty"`
-	// ChannelCode holds the value of the "channel_code" field.
-	ChannelCode string `json:"channel_code,omitempty"`
-	// SortNo holds the value of the "sort_no" field.
-	SortNo int64 `json:"sort_no,omitempty"`
-	// LoadType holds the value of the "load_type" field.
-	LoadType int64 `json:"load_type,omitempty"`
-	// Status holds the value of the "status" field.
-	Status int64 `json:"status,omitempty"`
-	// 创建时间
+	// Operator Code | 分站编码
+	OperatorCode string `json:"operator_code,omitempty"`
+	// Created At | 创建时间
 	CreatedAt time.Time `json:"created_at,omitempty"`
-	// 更新时间
-	UpdatedAt    time.Time `json:"updated_at,omitempty"`
+	// Updated At | 更新时间
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// 操作员代码
+	UserCode string `json:"user_code,omitempty"`
+	// 操作员名称
+	UserName string `json:"user_name,omitempty"`
+	// 渠道编码
+	ChannelCode string `json:"channel_code,omitempty"`
+	// 游戏渠道名称
+	Name string `json:"name,omitempty"`
+	// 排序号
+	SortNo int64 `json:"sort_no,omitempty"`
+	// 加载类型
+	LoadType int64 `json:"load_type,omitempty"`
+	// 分类列表
+	CategoryList []string `json:"category_list,omitempty"`
+	// 状态 1-启用，2-禁用
+	Status       int64 `json:"status,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -39,9 +49,11 @@ func (*GameChannel) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case gamechannel.FieldCategoryList:
+			values[i] = new([]byte)
 		case gamechannel.FieldID, gamechannel.FieldSortNo, gamechannel.FieldLoadType, gamechannel.FieldStatus:
 			values[i] = new(sql.NullInt64)
-		case gamechannel.FieldOpCode, gamechannel.FieldChannelCode:
+		case gamechannel.FieldOperatorCode, gamechannel.FieldUserCode, gamechannel.FieldUserName, gamechannel.FieldChannelCode, gamechannel.FieldName:
 			values[i] = new(sql.NullString)
 		case gamechannel.FieldCreatedAt, gamechannel.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -66,17 +78,47 @@ func (_m *GameChannel) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
-		case gamechannel.FieldOpCode:
+		case gamechannel.FieldOperatorCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field op_code", values[i])
+				return fmt.Errorf("unexpected type %T for field operator_code", values[i])
 			} else if value.Valid {
-				_m.OpCode = value.String
+				_m.OperatorCode = value.String
+			}
+		case gamechannel.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case gamechannel.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
+		case gamechannel.FieldUserCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_code", values[i])
+			} else if value.Valid {
+				_m.UserCode = value.String
+			}
+		case gamechannel.FieldUserName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_name", values[i])
+			} else if value.Valid {
+				_m.UserName = value.String
 			}
 		case gamechannel.FieldChannelCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel_code", values[i])
 			} else if value.Valid {
 				_m.ChannelCode = value.String
+			}
+		case gamechannel.FieldName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field name", values[i])
+			} else if value.Valid {
+				_m.Name = value.String
 			}
 		case gamechannel.FieldSortNo:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -90,23 +132,19 @@ func (_m *GameChannel) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LoadType = value.Int64
 			}
+		case gamechannel.FieldCategoryList:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field category_list", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.CategoryList); err != nil {
+					return fmt.Errorf("unmarshal field category_list: %w", err)
+				}
+			}
 		case gamechannel.FieldStatus:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.Int64
-			}
-		case gamechannel.FieldCreatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field created_at", values[i])
-			} else if value.Valid {
-				_m.CreatedAt = value.Time
-			}
-		case gamechannel.FieldUpdatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
-			} else if value.Valid {
-				_m.UpdatedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -144,11 +182,26 @@ func (_m *GameChannel) String() string {
 	var builder strings.Builder
 	builder.WriteString("GameChannel(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("op_code=")
-	builder.WriteString(_m.OpCode)
+	builder.WriteString("operator_code=")
+	builder.WriteString(_m.OperatorCode)
+	builder.WriteString(", ")
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("user_code=")
+	builder.WriteString(_m.UserCode)
+	builder.WriteString(", ")
+	builder.WriteString("user_name=")
+	builder.WriteString(_m.UserName)
 	builder.WriteString(", ")
 	builder.WriteString("channel_code=")
 	builder.WriteString(_m.ChannelCode)
+	builder.WriteString(", ")
+	builder.WriteString("name=")
+	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
 	builder.WriteString("sort_no=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SortNo))
@@ -156,14 +209,11 @@ func (_m *GameChannel) String() string {
 	builder.WriteString("load_type=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LoadType))
 	builder.WriteString(", ")
+	builder.WriteString("category_list=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CategoryList))
+	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
-	builder.WriteString("created_at=")
-	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("updated_at=")
-	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -1,4 +1,11 @@
 {
+  "member": {
+    "emailAlreadyBound": "This email is already bound to another member. Use a different email.",
+    "phoneAlreadyBound": "This phone number is already bound to another member. Use a different phone number.",
+    "contactBindingCodeInvalid": "Verification code is invalid, expired, or does not match this change",
+    "contactBindingCodeTooFrequent": "Verification code requested too frequently. Try again shortly.",
+    "contactBindingCodeSendFailed": "Could not send verification code"
+  },
   "common": {
     "success": "Success",
     "invalid_request": "Invalid request",

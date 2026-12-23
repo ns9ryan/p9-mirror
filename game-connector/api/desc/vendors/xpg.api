@@ -1,0 +1,45 @@
+syntax = "v1"
+
+// XPG vendor wallet callbacks. XPG dictates both the paths and the response bodies, so the
+// handlers answer in XPG's own shapes instead of returning errors to go-zero:
+//   success        -> {"account": "...", "balance": <cents>}   (XpgBalanceRes)
+//   failure        -> HTTP 200 {"code": <n>, "message": "..."} (210 = request/user/duplicate/unknown error,
+//                     206 = insufficient balance)
+// XPG sends no signature we can verify (the legacy gateway has a TODO for it too).
+type (
+	XpgBalanceReq {
+		Account    string `json:"account,optional"`
+		MerchantId int64  `json:"merchant_id,optional"`
+	}
+	XpgBalanceRes {
+		Account string `json:"account"`
+		Balance int64  `json:"balance"`
+	}
+	XpgBetResultReq {
+		TradeNo     string `json:"trade_no,optional"`
+		GameId      int64  `json:"game_id,optional"`
+		MerchantId  int64  `json:"merchant_id,optional"`
+		Account     string `json:"account,optional"`
+		BetScore    int64  `json:"bet_score,optional"`
+		ChangeScore int64  `json:"change_score,optional"`
+		TagId       string `json:"tag_id,optional"`
+		Status      int64  `json:"status,optional"`
+	}
+)
+
+@server (
+	prefix:     /xpg
+	group:      xpg
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Player balance, in cents"
+	@handler Balance
+	post /balance (XpgBalanceReq) returns (XpgBalanceRes)
+
+	@doc "A finished round: bet and payout in one call; answers with the new balance"
+	@handler BetResult
+	post /bet_result (XpgBetResultReq) returns (XpgBalanceRes)
+}
+

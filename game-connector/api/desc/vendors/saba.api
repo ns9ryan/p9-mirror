@@ -1,0 +1,63 @@
+syntax = "v1"
+
+// SABA sportsbook wallet callbacks under /saba (POST). The body is {"key": <vendor id>, "message": {...}} (possibly gzip-compressed:
+// Content-Encoding: gzip), so these routes read the body themselves instead of binding JSON. Every answer is HTTP 200 JSON with a
+// string "status" ("0" ok, "101" parameters, "311" bad key, "502" insufficient funds, "504" no such ticket, "506" try again later,
+// "999" system error).
+// getbalance and adjustbalance; placebet, confirmbet, cancelbet (single bets); placebetparlay, confirmbetparlay; settle, resettle and
+// unsettle (one handler: the action in the message says which; one request can carry tickets of many players); placebet3rd,
+// confirmbet3rd (lottery, keno, table games); placebetent, settleent, cancelbetent, getticketinfo (Vgaming).
+@server (
+	prefix:  /saba
+	group:   saba
+	timeout: 30s
+)
+service gateway {
+	@handler GetBalance
+	post /getbalance
+
+	@handler AdjustBalance
+	post /adjustbalance
+
+	@handler PlaceBet
+	post /placebet
+
+	@handler ConfirmBet
+	post /confirmbet
+
+	@handler CancelBet
+	post /cancelbet
+
+	@handler PlaceBetParlay
+	post /placebetparlay
+
+	@handler ConfirmBetParlay
+	post /confirmbetparlay
+
+	@handler Settle
+	post /settle
+
+	@handler Resettle
+	post /resettle
+
+	@handler Unsettle
+	post /unsettle
+
+	@handler PlaceBet3rd
+	post /placebet3rd
+
+	@handler ConfirmBet3rd
+	post /confirmbet3rd
+
+	@handler PlaceBetEnt
+	post /placebetent
+
+	@handler SettleEnt
+	post /settleent
+
+	@handler CancelBetEnt
+	post /cancelbetent
+
+	@handler GetTicketInfo
+	post /getticketinfo
+}

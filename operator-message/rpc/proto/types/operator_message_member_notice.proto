@@ -1,0 +1,268 @@
+syntax = "proto3";
+
+package operator_message_member_notice;
+
+option go_package = "oa.98ent.com/p9/operator-message/rpc/pb/operatormessagerpc/membernoticepb";
+
+// 自动通知公共字段；调用方保证业务真实完成、会员属于目标分站，服务凭据放在gRPC metadata。
+// x-notice-secret为独立业务密钥；按source_code核对凭据及分站授权，事件及参数按固定模板校验，不接受管理员Token代替。
+message SubmitNoticeEventRequest {
+  string source_code = 1; // 已配置的业务服务来源，1～64位字母、数字、下划线或短横线。
+  string event_no = 2; // 同来源同分站的唯一事件编号，1～64位字母、数字、下划线或短横线；重试保持不变。
+  string operator_code = 3; // 已授权的接收分站编码，须属于当前业务调用方的允许范围。
+  int64 member_id = 4; // 接收会员数据库ID，须为正整数；不是管理员ID。
+  string event_type = 5; // 固定模板编码，如deposit_success；同一事件重试不得改类型或参数。
+  int64 scheduled_at = 6; // Unix毫秒，0立即；仅首次保存要求未来时间。
+  int64 expires_at = 7; // Unix毫秒，0不过期；正数须晚于发送时间。
+  // 每次只选择与event_type对应的一组业务参数；不需要的字段不传，需要但缺失则报参数错误。
+  oneof params {
+    MoneyNoticeParams money = 8; // 充值处理中、充值到账、提现审核中及提现已批准。
+    ReasonNoticeParams reason = 9; // 充值未通过、提现拒绝和代理申请拒绝；不需要金额币种。
+    TaskNoticeParams task = 10; // 任务可领取或到账；包含任务名及奖金。
+    ActivityNoticeParams activity = 11; // 活动及洗码返奖；时间字段按事件类型必填。
+    FeedbackNoticeParams feedback = 12; // 有奖反馈奖金实际到账。
+    AgentNoticeParams agent = 13; // 代理申请提交或批准；不允许传密码。
+  }
+}
+
+// 货币金额参数，不使用浮点数；实际业务币种由调用方明确提供，不默认人民币。
+message MoneyNoticeParams {
+  string amount = 1; // 最多64字节的正十进制字符串，不支持指数或千位分隔符。
+  string currency = 2; // 2～16位大写字母数字编码，以字母开头；该组必填。
+}
+
+// 审核拒绝参数；本组不需要也不接收金额及币种。
+message ReasonNoticeParams {
+  string reason = 1; // 1～500字的对客原因，不含内部异常、密码或控制字符；参数原文不自动翻译。
+}
+
+// 任务奖励参数；自动及手动实际到账共用task_credited，可领取使用task_claimable。
+message TaskNoticeParams {
+  string task_name = 1; // 1～100字的任务显示名，保留原文，不自动翻译。
+  string amount = 2; // 正十进制字符串，格式与MoneyNoticeParams一致。
+  string currency = 3; // 实际奖金币种，本组必填。
+}
+
+// 活动与洗码返奖参数；展示时间不等于通知scheduled_at，不由本服务执行奖励结算或领取。
+message ActivityNoticeParams {
+  string activity_name = 1; // 1～100字的活动显示名，保留原文。
+  string amount = 2; // 正十进制字符串，格式与MoneyNoticeParams一致。
+  string currency = 3; // 实际奖金币种，本组必填。
+  string settlement_time = 4; // 仅activity_scheduled必填，其他事件不传；带时区RFC3339秒精度。
+  string available_at = 5; // 仅activity_claim_scheduled、rebate_claim_scheduled必填；带时区RFC3339秒精度。
+}
+
+// 反馈奖励已入账后使用，不用于仅发放资格或审核通过阶段。
+message FeedbackNoticeParams {
+  string feedback_type = 1; // 1～100字的反馈类型显示名，保留原文。
+  string amount = 2; // 已到账的正十进制字符串金额。
+  string currency = 3; // 实际到账币种，本组必填。
+}
+
+// 代理申请提交或批准参数，拒绝使用ReasonNoticeParams。
+message AgentNoticeParams {
+  string agent_account = 1; // 1～100字的代理账号，不包含登录密码或验证码。
+}
+
+// 通知和会员待发送关系已在同一事务提交；不代表MQTT发布、前端收到或会员已读。
+message SubmitNoticeEventResponse {
+  int64 message_id = 1; // 原会员通知ID，后续查询使用该ID。
+  int64 saved_at = 2; // 首次保存Unix毫秒，重复调用仍返回首次时间。
+  bool is_duplicate = 3; // 同来源、分站、编号及内容已保存时为true；内容冲突返回AlreadyExists。
+  string event_no = 4; // 原事件编号，便于调用方对应待发送任务。
+}
+
+// 本站会员通知的一种语言文字。
+message NoticeText {
+  string language_code = 1; // 语言编码，每组不能重复。
+  string text = 2; // 原始标题或正文。
+}
+
+// 创建和去重检查共用请求，分站及发送管理员由API核实后通过上下文传递。
+message CreateMemberNoticeRequest {
+  string request_no = 1; // 同一分站、发送管理员的去重编号。
+  repeated int64 member_ids = 2; // API调用CRM核实的本站会员ID，最多1000个。
+  repeated NoticeText titles = 3; // 1～20种语言的标题，每种最多200字。
+  repeated NoticeText contents = 4; // 对应语言正文，每种最多20000字。
+  int64 scheduled_at = 5; // Unix毫秒，0立即处理。
+  int64 expires_at = 6; // Unix毫秒，0不过期。
+}
+
+// 通知及全部接收关系已提交，不代表MQTT或前端已收到。
+message CreateMemberNoticeResponse {
+  int64 message_id = 1; // 原通知ID。
+  int64 receiver_count = 2; // 已保存的接收会员数。
+  bool is_duplicate = 3; // 是否返回同编号同内容的原结果。
+}
+
+// 已保存请求重试时无需重新依赖CRM查询，不改变原接收范围。
+message CheckMemberNoticeResponse {
+  bool found = 1; // 是否存在同一分站、管理员、编号的通知。
+  CreateMemberNoticeResponse result = 2; // found为true时返回原创建结果。
+}
+
+// 内部收件查询范围，当前仅供后端联调；本RPC不校验会员登录Token。
+// 接入HTTP时必须由后端验证会员身份后填入，不能直接透传前端提交的身份字段。
+message MemberInboxIdentity {
+  string operator_code = 1; // 接收会员所属分站编码，非空且最多64字节。
+  int64 member_id = 2; // 接收会员数据库ID，须为正整数，不是管理员ID。
+}
+
+// 当前会员的一条有效收件，正文只在详情返回；ID与MQTT提醒的notice_id一致。
+message MemberNoticeInfo {
+  int64 id = 1; // member_notice主键，后续查询详情使用这个ID。
+  repeated NoticeText titles = 2; // 完整多语言标题，保留原文。
+  repeated NoticeText contents = 3; // 详情包含完整多语言正文，列表为空数组。
+  int64 created_at = 4; // 创建Unix毫秒，列表按创建时间和收件关系ID倒序。
+  int64 scheduled_at = 5; // 计划发送Unix毫秒，0表示立即；未到时间不展示。
+  int64 expires_at = 6; // 过期Unix毫秒，0表示不过期。
+  bool is_read = 7; // 当前会员的read_at有值时为true，与Broker确认无关。
+  int64 read_at = 8; // 当前会员首次阅读Unix毫秒，0表示未读。
+}
+
+// 会员内部收件列表，不向浏览器直接暴露身份参数。
+message ListMemberNoticesRequest {
+  MemberInboxIdentity identity = 1; // 后端确定的分站及会员，必填。
+  int64 page = 2; // 从1开始，非正数按1处理。
+  int64 page_size = 3; // 非正数按20处理，大于100按100处理。
+}
+
+// 只包含当前会员已到发送时间、未过期且未清空的通知。
+message ListMemberNoticesResponse {
+  repeated MemberNoticeInfo list = 1; // 当前页收件，列表不加载正文。
+  int64 total = 2; // 同一范围有效通知总数，不是当前页条数。
+}
+
+// 分站管理员查询本站创建的会员通知及投递汇总，分站来自认证上下文。
+message ListMemberNoticeRecordsRequest {
+  int64 page = 1; // 从1开始，非正数按1处理。
+  int64 page_size = 2; // 非正数按20处理，大于100按100处理。
+  string search_field = 3; // title标题、content正文；空值按title。
+  string keyword = 4; // 匹配任一语言文字，空值不筛选。
+  string language_code = 5; // 按标题或正文中包含的语言筛选，空值不筛选。
+  int64 status = 6; // 0全部、1待发送、2发送中、3已发送、4失败。
+  int64 created_from = 7; // time_field所选时间起点Unix毫秒，含边界，0不限制。
+  int64 created_to = 8; // time_field所选时间终点Unix毫秒，含边界，0不限制。
+  string time_field = 9; // created_at按创建时间、send_at按计划时间或立即创建时间；空值按created_at。
+}
+
+// 分站创建的一条会员通知及会员投递汇总。
+message MemberNoticeRecord {
+  int64 id = 1; // 会员通知主键。
+  string request_no = 2; // 创建请求编号。
+  repeated NoticeText titles = 3; // 多语言标题。
+  repeated NoticeText contents = 4; // 列表为每种语言前200字摘要，详情为完整正文。
+  bool contents_truncated = 5; // 是否有正文被截断。
+  int64 receiver_count = 6; // 创建时指定的会员数。
+  int64 broker_acked_count = 7; // Broker确认发布的会员数，不代表已读。
+  int64 read_count = 8; // 已写入首次阅读时间的会员数。
+  int64 status = 9; // 1待发送、2发送中、3已发送、4失败。
+  int64 sender_id = 10; // 创建通知的分站管理员ID；自动业务通知为0。
+  int64 created_at = 11; // 创建Unix毫秒。
+  int64 scheduled_at = 12; // 计划发送Unix毫秒，0表示立即。
+  int64 expires_at = 13; // 过期Unix毫秒，0表示不过期。
+  int64 last_operation_at = 14; // 已知创建、Broker确认、阅读或会员清空中最近的Unix毫秒，不含未记录时间的失败操作。
+  int64 failed_count = 15; // 终止或过期未获Broker确认的会员数。
+  string source_code = 16; // 自动通知业务来源，手动通知为空。
+  string event_no = 17; // 自动通知原事件编号，手动通知为空。
+  string event_type = 18; // 自动通知模板编码，手动通知为空。
+}
+
+// 分站会员通知投递记录列表。
+message ListMemberNoticeRecordsResponse {
+  repeated MemberNoticeRecord list = 1; // 当前页记录，空列表返回[]。
+  int64 total = 2; // 符合筛选条件的通知总数。
+}
+
+// 管理员查询本站单条原通知，分站来自认证上下文。
+message MemberNoticeRecordDetailRequest {
+  int64 id = 1; // 正整数，会员通知主键。
+}
+
+// 本站管理员软删除共享会员通知，站点和操作人来自已认证上下文。
+message DeleteMemberNoticeRequest {
+  int64 id = 1; // 正整数，member_notice主键；不存在或跨站返回NotFound。
+}
+
+// 正文软删除和待发送任务终止已在同一事务提交；已发出的MQTT提醒无法撤回。
+message DeleteMemberNoticeResponse {
+  int64 id = 1; // 已软删除的原通知ID，正文及历史关系仍保留。
+  int64 deleted_at = 2; // 首次删除Unix毫秒，重复删除不覆盖。
+  bool is_duplicate = 3; // true表示此前已删除，返回首次删除结果。
+}
+
+// 正文不截断，其他统计与发送记录列表相同。
+message MemberNoticeRecordDetailResponse {
+  MemberNoticeRecord notice = 1; // 包含完整正文，contents_truncated为false。
+}
+
+// 管理员分页查询原接收会员的投递状态。
+message ListMemberNoticeReceiversRequest {
+  int64 id = 1; // 正整数，会员通知主键。
+  int64 page = 2; // 非正数使用1。
+  int64 page_size = 3; // 非正数使用20，最大100。
+}
+
+// 单名会员的原投递和个人阅读状态。
+message MemberNoticeReceiver {
+  int64 member_id = 1; // 本站CRM会员数据库ID。
+  int64 status = 2; // 0待发送或重试、1Broker确认、2停止重试、3过期。
+  int64 attempt_count = 3; // 已发布尝试次数，含首次。
+  string error_message = 4; // 通用状态说明，不暴露底层错误。
+  int64 broker_acked_at = 5; // Broker确认Unix毫秒，0未确认。
+  int64 read_at = 6; // 首次阅读Unix毫秒，0未读。
+  int64 cleared_at = 7; // 会员个人清空Unix毫秒，0未清空。
+}
+
+// 原接收关系分页，不因会员清空而隐藏历史投递记录。
+message ListMemberNoticeReceiversResponse {
+  repeated MemberNoticeReceiver list = 1; // 按会员ID升序，空页返回[]。
+  int64 total = 2; // 本通知原接收关系总数。
+}
+
+// 内部查询指定会员的一条收件，不改变阅读状态。
+message MemberNoticeDetailRequest {
+  MemberInboxIdentity identity = 1; // 后端确定的分站及会员，必填。
+  int64 id = 2; // 正整数，通知主键，与MQTT的notice_id一致。
+}
+
+// 不属于该会员、未到时间、已过期或已清空均返回NotFound。
+message MemberNoticeDetailResponse {
+  MemberNoticeInfo notice = 1; // 该会员的通知详情，包含完整多语言标题、正文和个人阅读状态。
+}
+
+// 内部查询当前会员的未读数量，不写入个人状态。
+message MemberUnreadCountRequest {
+  MemberInboxIdentity identity = 1; // 后端确定的分站及会员，必填。
+}
+
+// 有效收件中read_at为空的数量；MQTT未确认或停止重试不会隐藏收件。
+message MemberUnreadCountResponse {
+  int64 count = 1; // 当前会员未读数，清空、过期及未到发送时间的通知不计入。
+}
+
+// 内部标记单条会员收件；接入HTTP时身份必须由后端认证结果提供。
+message ReadMemberNoticeRequest {
+  MemberInboxIdentity identity = 1; // 后端确定的分站及会员，必填，不在本RPC中校验登录Token。
+  int64 id = 2; // 正整数，member_notice主键，与MQTT提醒的notice_id一致。
+}
+
+// 单条已读结果，不可见或非本人通知返回NotFound，不恢复删除状态。
+message ReadMemberNoticeResponse {
+  int64 read_at = 1; // 首次阅读Unix毫秒，重复操作返回原时间。
+}
+
+// 内部批量已读，仅处理本条UPDATE开始时已可见的收件，不包含后续插入或尚未到期的通知。
+message ReadAllMemberNoticesRequest {
+  MemberInboxIdentity identity = 1; // 后端确定的分站及会员，必填，不接受浏览器直接指定身份。
+}
+
+// 内部清空本会员有效收件，不物理删除共享正文或接收记录。
+message ClearMemberNoticesRequest {
+  MemberInboxIdentity identity = 1; // 后端确定的分站及会员，必填，其他会员不受影响。
+}
+
+// 一条原子UPDATE全部成功后才返回数量，执行失败不会留下部分状态。
+message MemberNoticeActionResponse {
+  int64 count = 1; // 本次新标记已读或新清空的条数；无可处理记录或重复操作为0。
+}

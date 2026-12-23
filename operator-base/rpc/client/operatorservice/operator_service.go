@@ -45,6 +45,24 @@ type (
 		GetAllOperatorTimezoneInfo(ctx context.Context, in *operatorpb.GetAllOperatorTimezoneInfoRequest, opts ...grpc.CallOption) (*operatorpb.GetAllOperatorTimezoneInfoResponse, error)
 		// 获取分站信息
 		GetOperatorInfo(ctx context.Context, in *operatorpb.GetOperatorInfoRequest, opts ...grpc.CallOption) (*operatorpb.GetOperatorInfoResponse, error)
+		// 获取注册配置
+		GetRegisterConfig(ctx context.Context, in *operatorpb.GetRegisterConfigRequest, opts ...grpc.CallOption) (*operatorpb.GetRegisterConfigResponse, error)
+		// 获取登录配置
+		GetLoginConfig(ctx context.Context, in *operatorpb.GetLoginConfigRequest, opts ...grpc.CallOption) (*operatorpb.GetLoginConfigResponse, error)
+		// agent保存分站维护指令；维护业务在base处理，不修改Core管理员表。
+		ApplyMaintenance(ctx context.Context, in *operatorpb.ApplyMaintenanceReq, opts ...grpc.CallOption) (*operatorpb.ApplyMaintenanceResp, error)
+		// 推进到期任务并返回待执行或待提醒事件，空闲最长30秒补漏。
+		PollMaintenance(ctx context.Context, in *operatorpb.PollMaintenanceReq, opts ...grpc.CallOption) (*operatorpb.PollMaintenanceResp, error)
+		// opmess已受理的事件停止补发，不表示用户已读。
+		AcknowledgeMaintenance(ctx context.Context, in *operatorpb.AcknowledgeMaintenanceReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceActionResp, error)
+		// 公开只读查询分站维护状态。
+		MaintenanceStatus(ctx context.Context, in *operatorpb.MaintenanceStatusReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceStatusResp, error)
+		// 公开只读查询指定分站维护事件的时间及文案，不返回内部快照。
+		MaintenanceDetail(ctx context.Context, in *operatorpb.MaintenanceDetailReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceDetailResp, error)
+		// 保存当前页旧Salt快照，重复调用返回已保存结果。
+		PrepareMaintenanceRotation(ctx context.Context, in *operatorpb.PrepareMaintenanceRotationReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceEvent, error)
+		// 当前页Salt全部处理后推进分页；最后一页完成才允许发送退出提醒。
+		CompleteMaintenanceRotation(ctx context.Context, in *operatorpb.CompleteMaintenanceRotationReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceActionResp, error)
 	}
 
 	defaultOperatorService struct {
@@ -140,4 +158,58 @@ func (m *defaultOperatorService) GetAllOperatorTimezoneInfo(ctx context.Context,
 func (m *defaultOperatorService) GetOperatorInfo(ctx context.Context, in *operatorpb.GetOperatorInfoRequest, opts ...grpc.CallOption) (*operatorpb.GetOperatorInfoResponse, error) {
 	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
 	return client.GetOperatorInfo(ctx, in, opts...)
+}
+
+// 获取注册配置
+func (m *defaultOperatorService) GetRegisterConfig(ctx context.Context, in *operatorpb.GetRegisterConfigRequest, opts ...grpc.CallOption) (*operatorpb.GetRegisterConfigResponse, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.GetRegisterConfig(ctx, in, opts...)
+}
+
+// 获取登录配置
+func (m *defaultOperatorService) GetLoginConfig(ctx context.Context, in *operatorpb.GetLoginConfigRequest, opts ...grpc.CallOption) (*operatorpb.GetLoginConfigResponse, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.GetLoginConfig(ctx, in, opts...)
+}
+
+// agent保存分站维护指令；维护业务在base处理，不修改Core管理员表。
+func (m *defaultOperatorService) ApplyMaintenance(ctx context.Context, in *operatorpb.ApplyMaintenanceReq, opts ...grpc.CallOption) (*operatorpb.ApplyMaintenanceResp, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.ApplyMaintenance(ctx, in, opts...)
+}
+
+// 推进到期任务并返回待执行或待提醒事件，空闲最长30秒补漏。
+func (m *defaultOperatorService) PollMaintenance(ctx context.Context, in *operatorpb.PollMaintenanceReq, opts ...grpc.CallOption) (*operatorpb.PollMaintenanceResp, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.PollMaintenance(ctx, in, opts...)
+}
+
+// opmess已受理的事件停止补发，不表示用户已读。
+func (m *defaultOperatorService) AcknowledgeMaintenance(ctx context.Context, in *operatorpb.AcknowledgeMaintenanceReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceActionResp, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.AcknowledgeMaintenance(ctx, in, opts...)
+}
+
+// 公开只读查询分站维护状态。
+func (m *defaultOperatorService) MaintenanceStatus(ctx context.Context, in *operatorpb.MaintenanceStatusReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceStatusResp, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.MaintenanceStatus(ctx, in, opts...)
+}
+
+// 公开只读查询指定分站维护事件的时间及文案，不返回内部快照。
+func (m *defaultOperatorService) MaintenanceDetail(ctx context.Context, in *operatorpb.MaintenanceDetailReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceDetailResp, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.MaintenanceDetail(ctx, in, opts...)
+}
+
+// 保存当前页旧Salt快照，重复调用返回已保存结果。
+func (m *defaultOperatorService) PrepareMaintenanceRotation(ctx context.Context, in *operatorpb.PrepareMaintenanceRotationReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceEvent, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.PrepareMaintenanceRotation(ctx, in, opts...)
+}
+
+// 当前页Salt全部处理后推进分页；最后一页完成才允许发送退出提醒。
+func (m *defaultOperatorService) CompleteMaintenanceRotation(ctx context.Context, in *operatorpb.CompleteMaintenanceRotationReq, opts ...grpc.CallOption) (*operatorpb.MaintenanceActionResp, error) {
+	client := operatorbaserpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.CompleteMaintenanceRotation(ctx, in, opts...)
 }

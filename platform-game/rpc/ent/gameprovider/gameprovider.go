@@ -3,6 +3,9 @@
 package gameprovider
 
 import (
+	"time"
+
+	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 )
 
@@ -11,32 +14,36 @@ const (
 	Label = "game_provider"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldSourceID holds the string denoting the source_id field in the database.
-	FieldSourceID = "source_id"
-	// FieldProviderCode holds the string denoting the provider_code field in the database.
-	FieldProviderCode = "provider_code"
-	// FieldChannelCode holds the string denoting the channel_code field in the database.
-	FieldChannelCode = "channel_code"
-	// FieldSourceProviderCode holds the string denoting the source_provider_code field in the database.
-	FieldSourceProviderCode = "source_provider_code"
-	// FieldSourceLogoURL holds the string denoting the source_logo_url field in the database.
-	FieldSourceLogoURL = "source_logo_url"
-	// FieldLogoURL holds the string denoting the logo_url field in the database.
-	FieldLogoURL = "logo_url"
-	// FieldSourceSortNo holds the string denoting the source_sort_no field in the database.
-	FieldSourceSortNo = "source_sort_no"
-	// FieldSortNo holds the string denoting the sort_no field in the database.
-	FieldSortNo = "sort_no"
-	// FieldSourceStatus holds the string denoting the source_status field in the database.
-	FieldSourceStatus = "source_status"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
-	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
-	FieldDeletedAt = "deleted_at"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldUserCode holds the string denoting the user_code field in the database.
+	FieldUserCode = "user_code"
+	// FieldUserName holds the string denoting the user_name field in the database.
+	FieldUserName = "user_name"
+	// FieldProviderCode holds the string denoting the provider_code field in the database.
+	FieldProviderCode = "provider_code"
+	// FieldChannelCode holds the string denoting the channel_code field in the database.
+	FieldChannelCode = "channel_code"
+	// FieldName holds the string denoting the name field in the database.
+	FieldName = "name"
+	// FieldAbbreviation holds the string denoting the abbreviation field in the database.
+	FieldAbbreviation = "abbreviation"
+	// FieldDescription holds the string denoting the description field in the database.
+	FieldDescription = "description"
+	// FieldLogoURL holds the string denoting the logo_url field in the database.
+	FieldLogoURL = "logo_url"
+	// FieldSortNo holds the string denoting the sort_no field in the database.
+	FieldSortNo = "sort_no"
+	// FieldStatus holds the string denoting the status field in the database.
+	FieldStatus = "status"
+	// FieldSettings holds the string denoting the settings field in the database.
+	FieldSettings = "settings"
+	// FieldSource holds the string denoting the source field in the database.
+	FieldSource = "source"
+	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
+	FieldDeletedAt = "deleted_at"
 	// Table holds the table name of the gameprovider in the database.
 	Table = "game_provider"
 )
@@ -44,19 +51,21 @@ const (
 // Columns holds all SQL columns for gameprovider fields.
 var Columns = []string{
 	FieldID,
-	FieldSourceID,
-	FieldProviderCode,
-	FieldChannelCode,
-	FieldSourceProviderCode,
-	FieldSourceLogoURL,
-	FieldLogoURL,
-	FieldSourceSortNo,
-	FieldSortNo,
-	FieldSourceStatus,
-	FieldStatus,
-	FieldDeletedAt,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+	FieldUserCode,
+	FieldUserName,
+	FieldProviderCode,
+	FieldChannelCode,
+	FieldName,
+	FieldAbbreviation,
+	FieldDescription,
+	FieldLogoURL,
+	FieldSortNo,
+	FieldStatus,
+	FieldSettings,
+	FieldSource,
+	FieldDeletedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -69,9 +78,33 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+// Note that the variables below are initialized by the runtime
+// package on the initialization of the application. Therefore,
+// it should be imported in the main as follows:
+//
+//	import _ "oa.98ent.com/p9/platform-game/rpc/ent/runtime"
 var (
+	Hooks [1]ent.Hook
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt func() time.Time
+	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
+	DefaultUpdatedAt func() time.Time
+	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
+	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultUserCode holds the default value on creation for the "user_code" field.
+	DefaultUserCode string
+	// UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	UserCodeValidator func(string) error
+	// DefaultUserName holds the default value on creation for the "user_name" field.
+	DefaultUserName string
+	// UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	UserNameValidator func(string) error
+	// DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	DescriptionValidator func(string) error
 	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	StatusValidator func(int64) error
+	// DefaultSource holds the default value on creation for the "source" field.
+	DefaultSource map[string]interface{}
 )
 
 // OrderOption defines the ordering options for the GameProvider queries.
@@ -82,9 +115,24 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// BySourceID orders the results by the source_id field.
-func BySourceID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUpdatedAt orders the results by the updated_at field.
+func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
+}
+
+// ByUserCode orders the results by the user_code field.
+func ByUserCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserCode, opts...).ToFunc()
+}
+
+// ByUserName orders the results by the user_name field.
+func ByUserName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserName, opts...).ToFunc()
 }
 
 // ByProviderCode orders the results by the provider_code field.
@@ -97,14 +145,19 @@ func ByChannelCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChannelCode, opts...).ToFunc()
 }
 
-// BySourceProviderCode orders the results by the source_provider_code field.
-func BySourceProviderCode(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceProviderCode, opts...).ToFunc()
+// ByName orders the results by the name field.
+func ByName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
-// BySourceLogoURL orders the results by the source_logo_url field.
-func BySourceLogoURL(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceLogoURL, opts...).ToFunc()
+// ByAbbreviation orders the results by the abbreviation field.
+func ByAbbreviation(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAbbreviation, opts...).ToFunc()
+}
+
+// ByDescription orders the results by the description field.
+func ByDescription(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDescription, opts...).ToFunc()
 }
 
 // ByLogoURL orders the results by the logo_url field.
@@ -112,19 +165,9 @@ func ByLogoURL(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLogoURL, opts...).ToFunc()
 }
 
-// BySourceSortNo orders the results by the source_sort_no field.
-func BySourceSortNo(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceSortNo, opts...).ToFunc()
-}
-
 // BySortNo orders the results by the sort_no field.
 func BySortNo(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSortNo, opts...).ToFunc()
-}
-
-// BySourceStatus orders the results by the source_status field.
-func BySourceStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceStatus, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.
@@ -135,14 +178,4 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByDeletedAt orders the results by the deleted_at field.
 func ByDeletedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeletedAt, opts...).ToFunc()
-}
-
-// ByCreatedAt orders the results by the created_at field.
-func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
-}
-
-// ByUpdatedAt orders the results by the updated_at field.
-func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }

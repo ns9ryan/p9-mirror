@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
@@ -25,8 +26,21 @@ func NewDeleteApiLogic(ctx context.Context, svcCtx *svc.ServiceContext) *DeleteA
 	}
 }
 
-func (l *DeleteApiLogic) DeleteApi(in *core.IDsReq) (*core.Empty, error) {
-	if err := l.svcCtx.Deps.DeleteAPIs(l.ctx, utils.ResolveIDs(in.Id, in.Ids)); err != nil {
+func (l *DeleteApiLogic) DeleteApi(in *core.IDsReq) (_ *core.Empty, err error) {
+	ids := utils.ResolveIDs(in.GetId(), in.GetIds())
+	var deletedName string
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "api.delete", &err, func(error) audit.Operation {
+		if len(ids) == 1 {
+			operation := audit.Resource(audit.TargetAPI, ids[0])
+			if deletedName != "" {
+				operation.Before = map[string]any{"endpoint": deletedName}
+			}
+			return operation
+		}
+		return audit.Operation{}
+	})()
+	deletedName, err = l.svcCtx.Deps.DeleteAPIsWithName(l.ctx, ids)
+	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
 	return &core.Empty{}, nil

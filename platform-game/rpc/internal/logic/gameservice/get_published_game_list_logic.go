@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/svc"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-
-	"github.com/zeromicro/go-zero/core/logx"
 )
 
 type GetPublishedGameListLogic struct {
@@ -27,8 +27,8 @@ func NewGetPublishedGameListLogic(ctx context.Context, svcCtx *svc.ServiceContex
 // 获取已发布的游戏列表（供分站同步）
 func (l *GetPublishedGameListLogic) GetPublishedGameList(in *platform_game.GetPublishedGameListRequest) (*platform_game.GetPublishedGameListResp, error) {
 	// 验证请求参数
-	if in.OpCode == "" {
-		return nil, fmt.Errorf("op_code is required")
+	if in.OperatorCode == "" {
+		return nil, fmt.Errorf("operator_code is required")
 	}
 
 	if in.Page <= 0 {
@@ -41,10 +41,10 @@ func (l *GetPublishedGameListLogic) GetPublishedGameList(in *platform_game.GetPu
 	offset := (in.Page - 1) * in.PageSize
 	limit := in.PageSize
 
-	// 获取分站对应的所有游戏ID
-	gameCodes, err := l.svcCtx.DAOManager.OperatorGame.GetGameCodesByOpCode(l.ctx, in.OpCode)
+	// 获取分站对应的所有游戏代码
+	gameCodes, err := l.svcCtx.DAOManager.OperatorGameAllocation.FindCodesByOperatorCodeAndType(l.ctx, in.OperatorCode, constant.ResourceTypeGame)
 	if err != nil {
-		l.Errorf("GetGameCodesByOpCode failed: %v", err)
+		l.Errorf("FindCodesByOperatorCodeAndType failed: %v", err)
 		return nil, err
 	}
 
@@ -58,34 +58,20 @@ func (l *GetPublishedGameListLogic) GetPublishedGameList(in *platform_game.GetPu
 	// 转换为proto消息
 	items := make([]*platform_game.PublishedGameInfo, 0, len(games))
 	for _, game := range games {
-		// 转换category_id为category_code
-		categoryRecord, _ := l.svcCtx.DAOManager.GameCategory.GetGameCategoryBySourceId(l.ctx, game.CategoryID)
-		categoryCode := ""
-		if categoryRecord != nil {
-			categoryCode = categoryRecord.SourceCategoryCode
+		tagList, err := l.svcCtx.DAOManager.GameTag.GetTagNamesByGameCode(l.ctx, game.GameCode)
+		if err != nil {
+			// 记录错误但继续，不影响游戏信息的返回
+			logx.Errorf("[GetPublishedGameList] get tag names failed: %v", err)
+			tagList = []*platform_game.GameTag{}
 		}
-		providerRecord, _ := l.svcCtx.DAOManager.GameProvider.GetGameProviderBySourceId(l.ctx, game.ProviderID)
-		providerCode := ""
-		if providerRecord != nil {
-			providerCode = providerRecord.SourceProviderCode
-		}
-
-		channelRecord, _ := l.svcCtx.DAOManager.GameChannel.GetGameChannelBySourceId(l.ctx, game.ChannelID)
-		channelCode := ""
-		if channelRecord != nil {
-			channelCode = channelRecord.SourceChannelCode
-		}
-
-		currencyCodeList, _ := l.svcCtx.DAOManager.GameCurrency.GetCurrencyCodesByGameCode(l.ctx, game.SourceGameCode)
-
 		items = append(items, &platform_game.PublishedGameInfo{
 			Id:               game.ID,
-			SourceId:         game.SourceID,
-			GameCode:         game.SourceGameCode,
-			CategoryCode:     categoryCode,
-			ProviderCode:     providerCode,
-			ChannelCode:      channelCode,
-			CurrencyCodeList: currencyCodeList,
+			GameCode:         game.GameCode,
+			CategoryCode:     game.CategoryCode,
+			ProviderCode:     game.ProviderCode,
+			ChannelCode:      game.ChannelCode,
+			CurrencyCodeList: game.CurrencyList,
+			TagList:          tagList,
 			Name:             game.Name,
 			ProviderKey:      game.ProviderKey,
 			ImageUrl:         game.ImageURL,

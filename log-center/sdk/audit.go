@@ -1,3 +1,4 @@
+// 本文件负责审计 SDK 的身份、请求准备及发送。
 // Package sdk reports audit events from business services.
 package sdk
 
@@ -47,7 +48,7 @@ type identityKey struct{}
 
 var identifier = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
 
-// WithIdentity is for use by trusted authentication middleware.
+// WithIdentity 将可信认证中间件确认的身份写入审计上下文。
 func WithIdentity(ctx context.Context, identity Identity) context.Context {
 	return context.WithValue(ctx, identityKey{}, identity)
 }
@@ -60,6 +61,7 @@ type Client struct {
 	identity IdentityExtractor
 }
 
+// New 创建审计 SDK 客户端并设置身份提取器。
 func New(rpc pb.LogCenterClient, source string, extractor IdentityExtractor) (*Client, error) {
 	if rpc == nil || source == "" {
 		return nil, errors.New("audit SDK requires RPC client and source")
@@ -80,6 +82,7 @@ func New(rpc pb.LogCenterClient, source string, extractor IdentityExtractor) (*C
 	return &Client{rpc: rpc, source: source, identity: extractor}, nil
 }
 
+// claimsIdentity 从可信登录凭证提取操作人、站点和审计范围。
 func claimsIdentity(claims *ctxdata.Claims) Identity {
 	identity := Identity{Realm: Operator, SiteCode: claims.OperatorCode, IP: claims.ClientIP}
 	if claims.UserID > 0 {
@@ -109,6 +112,7 @@ type Operation struct {
 	traceID  string
 }
 
+// Begin 以当前时间开始一次审计操作。
 func (c *Client) Begin(ctx context.Context) (*Operation, error) {
 	return c.BeginAt(ctx, time.Now())
 }
@@ -174,18 +178,18 @@ type Pending struct {
 	request *pb.ReportEventRequest
 }
 
-// EventID returns the reserved identifier even when delivery is unconfirmed.
+// EventID 返回预分配的事件 ID，提交尚未确认时也可以读取。
 func (p *Pending) EventID() int64 {
 	return p.request.GetReservation().GetEventId()
 }
 
-// MarshalBinary saves the reserved event for retry after a process restart.
-// The result includes the audit snapshots and must be stored as audit data.
+// MarshalBinary 序列化待发送请求，以便进程重启后按原凭证重试。
+// 序列化数据包含审计快照，需按审计数据的访问权限保管。
 func (p *Pending) MarshalBinary() ([]byte, error) {
 	return proto.Marshal(p.request)
 }
 
-// Restore reconstructs an event saved by MarshalBinary for this client source.
+// Restore 从已保存的数据恢复待发送请求，并校验其来源与当前客户端一致。
 func (c *Client) Restore(data []byte) (*Pending, error) {
 	var request pb.ReportEventRequest
 	if err := proto.Unmarshal(data, &request); err != nil {
@@ -204,6 +208,7 @@ type Receipt struct {
 	Accepted bool   `json:"accepted"`
 }
 
+// Prepare 准备待发送审计事件并固化可重试的上报请求。
 func (o *Operation) Prepare(ctx context.Context, result Result) (*Pending, error) {
 	elapsed := time.Since(o.started).Milliseconds()
 	if result.EventType == "" {
@@ -302,6 +307,7 @@ func (o *Operation) Report(ctx context.Context, result Result) (Receipt, error) 
 	return receipt, nil
 }
 
+// Send 发送已准备的审计事件并返回接收凭证。
 func (p *Pending) Send(ctx context.Context) (Receipt, error) {
 	res, err := p.client.rpc.ReportEvent(reportingContext(ctx), p.request)
 	if err != nil {
@@ -314,11 +320,13 @@ func (p *Pending) Send(ctx context.Context) (Receipt, error) {
 	return Receipt{res.GetEventId(), res.GetTraceId(), res.GetAccepted()}, nil
 }
 
+// reportingContext 移除出站 gRPC 元数据，避免向日志服务转发用户凭证。
 func reportingContext(ctx context.Context) context.Context {
 	// 清空上游 gRPC 元数据，避免把用户凭证传给 Log Center。
 	return metadata.NewOutgoingContext(ctx, nil)
 }
 
+// snapshot 将业务快照编码为审计载荷。
 func snapshot(value any) ([]byte, error) {
 	if value == nil {
 		return nil, nil

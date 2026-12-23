@@ -1,62 +1,23 @@
+// 本文件负责摄取组件的启动、协调和资源关闭。
 package svc
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"sync"
 	"time"
 
 	"github.com/segmentio/kafka-go"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"oa.98ent.com/p9/log-center/internal/catalog"
 	"oa.98ent.com/p9/log-center/internal/ingest"
 	"oa.98ent.com/p9/log-center/rpc/internal/report"
 )
 
-type kafkaPublisher struct {
-	writer *kafka.Writer
-	slots  chan struct{}
-	mu     sync.Mutex
-	active sync.WaitGroup
-	closed bool
-}
-
-func (p *kafkaPublisher) WriteMessages(ctx context.Context, messages ...kafka.Message) error {
-	p.mu.Lock()
-	if p.closed {
-		p.mu.Unlock()
-		return status.Error(codes.Unavailable, "ingest is draining")
-	}
-	select {
-	case p.slots <- struct{}{}:
-		p.active.Add(1)
-		p.mu.Unlock()
-	default:
-		p.mu.Unlock()
-		return status.Error(codes.ResourceExhausted, "Kafka publisher is saturated")
-	}
-	defer func() { <-p.slots; p.active.Done() }()
-	return p.writer.WriteMessages(ctx, messages...)
-}
-
-func (p *kafkaPublisher) stop() <-chan struct{} {
-	p.mu.Lock()
-	p.closed = true
-	p.mu.Unlock()
-	done := make(chan struct{})
-	go func() {
-		p.active.Wait()
-		close(done)
-	}()
-	return done
-}
-
 type ingestRuntime struct {
 	doris           *ingest.Doris
 	memory          *ingest.MemoryQueue
 	reader          *kafka.Reader
+	writeTransport  *kafka.Transport
 	publisher       *kafkaPublisher
 	stopFetch       context.CancelFunc
 	stopWork        context.CancelFunc
@@ -64,7 +25,8 @@ type ingestRuntime struct {
 	shutdownTimeout time.Duration
 }
 
-func (s *ServiceContext) openIngest(dorisDSN string) error {
+// openIngest 初始化上报入口、消费者和 Doris 补写 worker。
+func (s *ServiceContext) openIngest() error {
 	c := s.Config.Ingest
 	r := &ingestRuntime{shutdownTimeout: c.ShutdownTimeout}
 	s.ingest = r
@@ -79,12 +41,13 @@ func (s *ServiceContext) openIngest(dorisDSN string) error {
 	if err := directory.SeedDefaults(startup); err != nil {
 		return fmt.Errorf("register audit catalog defaults (%T)", err)
 	}
-	r.doris, err = ingest.OpenDorisWithPool(startup, dorisDSN, c.DorisPoolSettings())
+	dorisOptions, err := c.Doris.ClientOptions()
 	if err != nil {
 		return err
 	}
-	if err := r.doris.Probe(startup); err != nil {
-		return errors.New("cannot probe Doris ingest schema")
+	r.doris, err = ingest.NewDorisWithConfig(dorisOptions, c.Doris.PoolSettings())
+	if err != nil {
+		return err
 	}
 	enrichment, err := ingest.LoadEnrichment(c.EnrichmentFile)
 	if err != nil {
@@ -97,38 +60,69 @@ func (s *ServiceContext) openIngest(dorisDSN string) error {
 	timeout := c.OperationTimeout
 	if kafkaMode {
 		k := c.Kafka
-		kafkaClient := &kafka.Client{Addr: kafka.TCP(k.Brokers...), Timeout: c.OperationTimeout}
-		if err := ensureIngestTopic(startup, kafkaClient, k.Topic); err != nil {
+		auth, err := k.Auth.SASLMechanism()
+		if err != nil {
 			return err
 		}
-		r.publisher = &kafkaPublisher{writer: report.NewKafkaWriter(k.Brokers, k.Topic), slots: make(chan struct{}, k.PublishConcurrency)}
-		r.reader = kafka.NewReader(kafka.ReaderConfig{Brokers: k.Brokers, Topic: k.Topic, GroupID: k.GroupID,
-			StartOffset: kafka.FirstOffset, CommitInterval: 0, QueueCapacity: c.BatchSize, MaxWait: c.FlushInterval})
+		kafkaClient := &kafka.Client{Addr: kafka.TCP(k.Brokers...), Timeout: c.OperationTimeout}
+		if err := ensureIngestTopic(startup, kafkaClient, k.Topic, auth); err != nil {
+			return err
+		}
+		writer := report.NewKafkaWriter(k.Brokers, k.Topic)
+		readerConfig := kafka.ReaderConfig{
+			Brokers: k.Brokers, Topic: k.Topic, GroupID: k.GroupID,
+			StartOffset: kafka.FirstOffset, CommitInterval: 0, QueueCapacity: c.BatchSize, MaxWait: c.FlushInterval,
+		}
+		// 匿名模式沿用驱动默认值。认证模式使用独立连接，不修改全局默认拨号器。
+		if auth != nil {
+			r.writeTransport = &kafka.Transport{SASL: auth}
+			writer.Transport = r.writeTransport
+			dialer := *kafka.DefaultDialer
+			dialer.SASLMechanism = auth
+			readerConfig.Dialer = &dialer
+		}
+		r.publisher = &kafkaPublisher{writer: writer, slots: make(chan struct{}, k.PublishConcurrency)}
+		r.reader = kafka.NewReader(readerConfig)
 		publisher, reader, timeout = r.publisher, r.reader, k.PublishTimeout
 	} else {
 		r.memory = ingest.NewMemoryQueue(c.Memory.QueueCapacity)
 		publisher, reader = r.memory, r.memory
 	}
-	s.reporting, err = report.New(s.Events, publisher, s.Config.Reporting.SigningKey, timeout)
+	// 同一站点的副本共用签名密钥，保证跨实例重试可以验证原预分配凭证。
+	s.reporting, err = report.New(s.Events, publisher, s.Config.SigningKey, timeout)
 	if err != nil {
 		return err
 	}
 	cachedDirectory := catalog.NewCache(directory, c.CatalogTTL)
-	worker := ingest.NewDualConsumer(reader, kafkaMode, s.mongo, r.doris, cachedDirectory, ingest.Settings{
+	settings := ingest.Settings{
 		BatchSize: c.BatchSize, BatchWait: c.FlushInterval, RetryDelay: c.RetryDelay,
 		OperationTimeout: c.OperationTimeout, Enrichment: enrichment,
-	}, c.MaxRetryDelay)
+	}
+	consumer := ingest.NewConsumer(reader, kafkaMode, s.mongo, cachedDirectory, settings, c.MaxRetryDelay)
+	backfill := ingest.NewDorisBackfill(s.mongo, r.doris, settings, c.MaxRetryDelay)
 	work, stopWork := context.WithCancel(context.Background())
 	fetch, stopFetch := context.WithCancel(work)
 	r.stopFetch, r.stopWork = stopFetch, stopWork
 	r.done = make(chan struct{})
 	go func() {
 		defer close(r.done)
-		worker.Run(fetch, work)
+		// 先让摄取处理完已接管的批次，再取消补写并等待它退出。
+		backfillCtx, stopBackfill := context.WithCancel(work)
+		backfillDone := make(chan struct{})
+		go func() {
+			defer close(backfillDone)
+			backfill.Run(backfillCtx)
+		}()
+		defer func() {
+			stopBackfill()
+			<-backfillDone
+		}()
+		consumer.Run(fetch, work)
 	}()
 	return nil
 }
 
+// close 停止上报和拉取，等待 worker 退出后关闭资源。
 func (r *ingestRuntime) close() error {
 	var result error
 	var published <-chan struct{}
@@ -168,6 +162,9 @@ func (r *ingestRuntime) close() error {
 		if published != nil {
 			<-published
 			err = errors.Join(err, r.publisher.writer.Close())
+		}
+		if r.writeTransport != nil {
+			r.writeTransport.CloseIdleConnections()
 		}
 		if r.doris != nil {
 			err = errors.Join(err, r.doris.Close())

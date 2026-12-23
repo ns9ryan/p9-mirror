@@ -7,7 +7,6 @@ import (
 	_ "embed"
 	"flag"
 	"fmt"
-	"net/http"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -54,65 +53,7 @@ func main() {
 	logx.Must(catalog.Register(ctx))
 	// 注册API路由
 	handler.RegisterHandlers(server, ctx)
-	// 调试模式下注册swagger接口文档路由
-	if c.IsDebug() {
-		registerSwagger(server)
-	}
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()
-}
-
-//go:embed swagger/platform_game.json
-var swaggerSpec []byte
-
-const swaggerUIHTML = `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <title>Platform Game API</title>
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
-</head>
-<body>
-  <div id="swagger-ui"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-  <script>
-    window.ui = SwaggerUIBundle({
-      url: "/swagger.json",
-      dom_id: "#swagger-ui",
-      presets: [SwaggerUIBundle.presets.apis],
-      layout: "BaseLayout"
-    });
-  </script>
-</body>
-</html>
-`
-
-func registerSwagger(server *rest.Server) {
-	server.AddRoutes([]rest.Route{
-		{
-			Method: http.MethodGet,
-			Path:   "/swagger.json",
-			Handler: func(w http.ResponseWriter, _ *http.Request) {
-				w.Header().Set("Content-Type", "application/json; charset=utf-8")
-				_, _ = w.Write(swaggerSpec)
-			},
-		},
-		{
-			Method: http.MethodGet,
-			Path:   "/swagger",
-			Handler: func(w http.ResponseWriter, _ *http.Request) {
-				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				_, _ = w.Write([]byte(swaggerUIHTML))
-			},
-		},
-		{
-			Method: http.MethodGet,
-			Path:   "/swagger/index.html",
-			Handler: func(w http.ResponseWriter, _ *http.Request) {
-				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				_, _ = w.Write([]byte(swaggerUIHTML))
-			},
-		},
-	})
 }

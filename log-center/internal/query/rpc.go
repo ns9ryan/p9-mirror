@@ -1,3 +1,4 @@
+// 本文件负责审计查询参数及 RPC 响应的转换。
 package query
 
 import (
@@ -11,6 +12,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
+// ParseScopedFilter 把 RPC 筛选参数解析为受调用者权限限制的查询条件。
 func ParseScopedFilter(filters map[string]string, claims *Claims) (Filter, error) {
 	values := make(url.Values, len(filters))
 	for key, value := range filters {
@@ -32,6 +34,7 @@ func ParseScopedFilter(filters map[string]string, claims *Claims) (Filter, error
 	return filter, nil
 }
 
+// ToListEventsResponse 把审计事件页转换成 RPC 响应。
 func ToListEventsResponse(page Page) *logcenter.ListEventsResponse {
 	result := &logcenter.ListEventsResponse{
 		Items: make([]*logcenter.AuditEvent, 0, len(page.Items)),
@@ -61,6 +64,7 @@ func ToListEventsResponse(page Page) *logcenter.ListEventsResponse {
 	return result
 }
 
+// FromListEventsResponse 从 RPC 响应恢复 SDK 使用的审计事件页。
 func FromListEventsResponse(response *logcenter.ListEventsResponse) Page {
 	result := Page{
 		Items: make([]Event, 0, len(response.GetItems())),

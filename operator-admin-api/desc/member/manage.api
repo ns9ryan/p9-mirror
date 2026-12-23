@@ -7,6 +7,12 @@ type (
 		MemberId int64 `json:"member_id" validate:"required,gt=0"`
 		Status   int64 `json:"status" validate:"required,oneof=1 2 3"`
 	}
+	ResetMemberLoginPasswordRequest {
+		MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	}
+	ResetMemberLoginPasswordResponse {
+		Password string `json:"password"`
+	}
 	ResetMemberAuthErrorsRequest {
 		MemberId int64  `json:"member_id" validate:"required,gt=0"`
 		Field    string `json:"field" validate:"required,oneof=sms_code_error_count email_code_error_count login_password_error_count withdrawal_password_error_count"`
@@ -343,6 +349,10 @@ service operator_admin_api {
 
 	@handler ResetAuthErrors
 	post /auth/errors/reset (ResetMemberAuthErrorsRequest) returns (EmptyResponse)
+
+	@doc "重置会员登录密码"
+	@handler ResetLoginPassword
+	post /password/reset (ResetMemberLoginPasswordRequest) returns (ResetMemberLoginPasswordResponse)
 
 	@handler UpdateRemark
 	post /remark/update (UpdateMemberRemarkRequest) returns (EmptyResponse)

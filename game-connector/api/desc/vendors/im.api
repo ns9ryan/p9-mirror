@@ -1,0 +1,75 @@
+syntax = "v1"
+
+// IM (IMOne / S9) Operator Wallet Model callbacks, served under both /im and /im/S9/imapi (POST): GetBalance, PlaceBet, SettleBet,
+// Refund, FreeRoundPlaceBet, FreeRoundWinResult, FreezeWithdrawal, GetApproval. The key exchange (GET /im/GetKey, POST /im/KeyAuth) is
+// under /im only. Auth is the IP allowlist (settings allowed_ips; empty allows all). Every answer is HTTP 200 JSON with an integer
+// Code (0 ok, 504 no such player, 510 insufficient amount, 512 insufficient fund, 531 invalid token, 545 transaction not found,
+// 612 invalid request, 999 system failure); PlaceBet is all-or-nothing, SettleBet and Refund answer each item on its own. The bodies are
+// read by the logic itself.
+@server (
+	prefix:  /im
+	group:   im
+	timeout: 30s
+)
+service gateway {
+	@handler GetBalance
+	post /GetBalance
+
+	@handler PlaceBet
+	post /PlaceBet
+
+	@handler SettleBet
+	post /SettleBet
+
+	@handler Refund
+	post /Refund
+
+	@handler FreeRoundPlaceBet
+	post /FreeRoundPlaceBet
+
+	@handler FreeRoundWinResult
+	post /FreeRoundWinResult
+
+	@handler FreezeWithdrawal
+	post /FreezeWithdrawal
+
+	@handler GetApproval
+	post /GetApproval
+
+	@handler GetKey
+	get /GetKey
+
+	@handler KeyAuth
+	post /KeyAuth
+}
+
+@server (
+	prefix:  /im/S9/imapi
+	group:   imapi
+	timeout: 30s
+)
+service gateway {
+	@handler GetBalance
+	post /GetBalance
+
+	@handler PlaceBet
+	post /PlaceBet
+
+	@handler SettleBet
+	post /SettleBet
+
+	@handler Refund
+	post /Refund
+
+	@handler FreeRoundPlaceBet
+	post /FreeRoundPlaceBet
+
+	@handler FreeRoundWinResult
+	post /FreeRoundWinResult
+
+	@handler FreezeWithdrawal
+	post /FreezeWithdrawal
+
+	@handler GetApproval
+	post /GetApproval
+}

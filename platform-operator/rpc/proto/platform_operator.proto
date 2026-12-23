@@ -5,6 +5,7 @@ package platform_operator;
 option go_package = "oa.98ent.com/p9/platform-operator/rpc/pb/platformoperatorrpc";
 
 import "types/platform_operator_ping.proto";
+import "types/platform_operator_maintenance.proto";
 import "types/platform_operator_operator.proto";
 import "types/platform_operator_operator_node.proto";
 import "types/platform_operator_profile.proto";
@@ -52,6 +53,9 @@ service OperatorService {
 
   // 删除分站
   rpc Delete(platform_operator_operator.DeleteOperatorRequest) returns (platform_operator_operator.DeleteOperatorResponse);
+
+  // 获取所有已发布分站时区
+  rpc ListPublishedTimezones(platform_operator_operator.ListPublishedTimezonesRequest) returns (platform_operator_operator.ListPublishedTimezonesResponse);
 }
 
 // 分站部署节点服务
@@ -157,4 +161,14 @@ service AgentLineAllocationService {
 
   // 保存代理子线路分配
   rpc Save(platform_operator_agent_line_allocation.SaveAgentLineAllocationsRequest) returns (platform_operator_agent_line_allocation.SaveAgentLineAllocationsResponse);
+}
+
+// 总站维护业务只操作本服务数据，后台经原任务WS下发。
+service MaintenanceService {
+  // 计划、操作日志和待下发任务同事务保存。
+  rpc Save(platform_operator_maintenance.MaintenanceSaveRequest) returns (platform_operator_maintenance.MaintenanceSaveResponse);
+  // 查询总站计划和最新任务状态，不冒充分站执行状态。
+  rpc Lookup(platform_operator_maintenance.MaintenanceLookupRequest) returns (platform_operator_maintenance.MaintenanceLookupResponse);
+  // 查询操作历史，只读数据库。
+  rpc Logs(platform_operator_maintenance.MaintenanceLogsRequest) returns (platform_operator_maintenance.MaintenanceLogsResponse);
 }

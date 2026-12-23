@@ -20,6 +20,34 @@ type GameSyncCheckpointCreate struct {
 	hooks    []Hook
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *GameSyncCheckpointCreate) SetCreatedAt(v time.Time) *GameSyncCheckpointCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *GameSyncCheckpointCreate) SetNillableCreatedAt(v *time.Time) *GameSyncCheckpointCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *GameSyncCheckpointCreate) SetUpdatedAt(v time.Time) *GameSyncCheckpointCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *GameSyncCheckpointCreate) SetNillableUpdatedAt(v *time.Time) *GameSyncCheckpointCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
 // SetSyncScope sets the "sync_scope" field.
 func (_c *GameSyncCheckpointCreate) SetSyncScope(v string) *GameSyncCheckpointCreate {
 	_c.mutation.SetSyncScope(v)
@@ -100,18 +128,6 @@ func (_c *GameSyncCheckpointCreate) SetLastSyncAt(v time.Time) *GameSyncCheckpoi
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *GameSyncCheckpointCreate) SetCreatedAt(v time.Time) *GameSyncCheckpointCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_c *GameSyncCheckpointCreate) SetUpdatedAt(v time.Time) *GameSyncCheckpointCreate {
-	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
 // SetProgress sets the "progress" field.
 func (_c *GameSyncCheckpointCreate) SetProgress(v int64) *GameSyncCheckpointCreate {
 	_c.mutation.SetProgress(v)
@@ -131,6 +147,7 @@ func (_c *GameSyncCheckpointCreate) Mutation() *GameSyncCheckpointMutation {
 
 // Save creates the GameSyncCheckpoint in the database.
 func (_c *GameSyncCheckpointCreate) Save(ctx context.Context) (*GameSyncCheckpoint, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -156,8 +173,26 @@ func (_c *GameSyncCheckpointCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *GameSyncCheckpointCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := gamesynccheckpoint.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := gamesynccheckpoint.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *GameSyncCheckpointCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GameSyncCheckpoint.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "GameSyncCheckpoint.updated_at"`)}
+	}
 	if _, ok := _c.mutation.SyncScope(); !ok {
 		return &ValidationError{Name: "sync_scope", err: errors.New(`ent: missing required field "GameSyncCheckpoint.sync_scope"`)}
 	}
@@ -190,12 +225,6 @@ func (_c *GameSyncCheckpointCreate) check() error {
 	}
 	if _, ok := _c.mutation.LastSyncAt(); !ok {
 		return &ValidationError{Name: "last_sync_at", err: errors.New(`ent: missing required field "GameSyncCheckpoint.last_sync_at"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GameSyncCheckpoint.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "GameSyncCheckpoint.updated_at"`)}
 	}
 	if _, ok := _c.mutation.Progress(); !ok {
 		return &ValidationError{Name: "progress", err: errors.New(`ent: missing required field "GameSyncCheckpoint.progress"`)}
@@ -231,6 +260,14 @@ func (_c *GameSyncCheckpointCreate) createSpec() (*GameSyncCheckpoint, *sqlgraph
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
+	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(gamesynccheckpoint.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(gamesynccheckpoint.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
 	}
 	if value, ok := _c.mutation.SyncScope(); ok {
 		_spec.SetField(gamesynccheckpoint.FieldSyncScope, field.TypeString, value)
@@ -280,14 +317,6 @@ func (_c *GameSyncCheckpointCreate) createSpec() (*GameSyncCheckpoint, *sqlgraph
 		_spec.SetField(gamesynccheckpoint.FieldLastSyncAt, field.TypeTime, value)
 		_node.LastSyncAt = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(gamesynccheckpoint.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
-	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(gamesynccheckpoint.FieldUpdatedAt, field.TypeTime, value)
-		_node.UpdatedAt = value
-	}
 	if value, ok := _c.mutation.Progress(); ok {
 		_spec.SetField(gamesynccheckpoint.FieldProgress, field.TypeInt64, value)
 		_node.Progress = value
@@ -313,6 +342,7 @@ func (_c *GameSyncCheckpointCreateBulk) Save(ctx context.Context) ([]*GameSyncCh
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*GameSyncCheckpointMutation)
 				if !ok {

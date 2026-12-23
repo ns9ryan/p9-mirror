@@ -37,6 +37,15 @@ func requireOperator(ctx context.Context) (context.Context, string, error) {
 	return ctxdata.WithOperatorCode(ctx, code), code, nil
 }
 
+// agentScopeFromCtx 调用方是代理身份时返回其 ID（作为数据范围限制），管理员返回 0（不限）。
+func agentScopeFromCtx(ctx context.Context) int64 {
+	c := ctxdata.ClaimsFromCtx(ctx)
+	if c != nil && c.UserType.IsAgent() {
+		return c.UserID
+	}
+	return 0
+}
+
 // claimsOperatorIDs 返回 (userID, userType)。
 // userType: 1=分站管理员 2=分站代理
 func claimsOperatorIDs(ctx context.Context) (int64, int8) {

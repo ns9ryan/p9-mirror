@@ -2,9 +2,10 @@ package operatorgameallocationservicelogic
 
 import (
 	"context"
-	"fmt"
+	"sort"
 	"sync"
 
+	"oa.98ent.com/p9/common/modules/cache"
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/svc"
 	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
@@ -28,8 +29,9 @@ func NewGetOperatorGameAllocationListLogic(ctx context.Context, svcCtx *svc.Serv
 }
 
 // 获取分站游戏分配列表
+// operators: 由 API 层传入的分站列表
 func (l *GetOperatorGameAllocationListLogic) GetOperatorGameAllocationList(in *platform_game.GetOperatorGameAllocationListRequest) (*platform_game.GetOperatorGameAllocationListResp, error) {
-	l.Infof("[RPC GetOperatorGameAllocationList] received req: page=%d, page_size=%d", in.Page, in.PageSize)
+	l.Infof("[RPC GetOperatorGameAllocationList] received req: operator_code=%s, page=%d, page_size=%d, operators_count=%d", in.OperatorCode, in.Page, in.PageSize, len(in.Operators))
 	if l.svcCtx == nil || l.svcCtx.DAOManager == nil {
 		l.Errorf("[RPC GetOperatorGameAllocationList] DAO Manager not available")
 		return &platform_game.GetOperatorGameAllocationListResp{
@@ -40,13 +42,17 @@ func (l *GetOperatorGameAllocationListLogic) GetOperatorGameAllocationList(in *p
 
 	page, pageSize := utils.HandlePage(int64(in.Page), int64(in.PageSize))
 
-	// 获取所有分站
-	operators, err := l.svcCtx.DAOManager.Operator.GetAllOperatorsByCode(l.ctx, in.OpCode)
-	if err != nil {
-		l.Errorf("[RPC GetOperatorGameAllocationList] query operators failed: %v", err)
+	// 使用入参传入的分站列表
+	operators := in.Operators
+	if operators == nil || len(operators) == 0 {
+		l.Infof("[RPC GetOperatorGameAllocationList] empty operators list")
 		return &platform_game.GetOperatorGameAllocationListResp{
-			Code:    constant.CodeInternalError,
-			Message: fmt.Sprintf("query failed: %v", err),
+			Code:     constant.CodeSuccess,
+			Message:  "success",
+			Items:    make([]*platform_game.OperatorGameAllocationInfo, 0),
+			Total:    0,
+			Page:     int32(page),
+			PageSize: int32(pageSize),
 		}, nil
 	}
 
@@ -67,16 +73,15 @@ func (l *GetOperatorGameAllocationListLogic) GetOperatorGameAllocationList(in *p
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 
-	for i := int64(offset); i < endOffset; i++ {
+	for _, operator := range operators {
 		wg.Add(1)
-		idx := i
-		go func() {
+		go func(operator *platform_game.OperatorInfo) {
 			defer wg.Done()
-			operator := operators[idx]
+			// operator := filteredOperators[idx]
 			cacheKey := "operator_game_allocation:" + operator.Code
 
 			// 先查询缓存
-			if cachedData, found := l.svcCtx.CacheManager.Get(cacheKey); found {
+			if cachedData, found := cache.OneSecondsCache.GetCache(cacheKey); found {
 				if info, ok := cachedData.(*platform_game.OperatorGameAllocationInfo); ok {
 					mu.Lock()
 					items = append(items, info)
@@ -86,41 +91,36 @@ func (l *GetOperatorGameAllocationListLogic) GetOperatorGameAllocationList(in *p
 			}
 
 			// 获取四种关联数据的数量
-			gameCount, _ := l.svcCtx.DAOManager.Operator.CountOperatorGamesByOpCode(l.ctx, operator.Code)
-			categoryCount, _ := l.svcCtx.DAOManager.Operator.CountOperatorGameCategoriesByOpCode(l.ctx, operator.Code)
-			channelCount, _ := l.svcCtx.DAOManager.Operator.CountOperatorGameChannelsByOpCode(l.ctx, operator.Code)
-			providerCount, _ := l.svcCtx.DAOManager.Operator.CountOperatorGameProvidersByOpCode(l.ctx, operator.Code)
+			gameCount, _ := l.svcCtx.DAOManager.OperatorGameAllocation.CountByOperatorCodeAndType(l.ctx, operator.Code, constant.ResourceTypeGame)
+			categoryCount, _ := l.svcCtx.DAOManager.OperatorGameAllocation.CountByOperatorCodeAndType(l.ctx, operator.Code, constant.ResourceTypeCategory)
+			channelCount, _ := l.svcCtx.DAOManager.OperatorGameAllocation.CountByOperatorCodeAndType(l.ctx, operator.Code, constant.ResourceTypeChannel)
+			providerCount, _ := l.svcCtx.DAOManager.OperatorGameAllocation.CountByOperatorCodeAndType(l.ctx, operator.Code, constant.ResourceTypeProvider)
 
 			info := &platform_game.OperatorGameAllocationInfo{
-				Id:                operator.ID,
-				OpCode:            operator.Code,
+				Id:                operator.Id,
+				OperatorCode:      operator.Code,
 				OpName:            operator.Name,
 				GameCount:         int32(gameCount),
 				GameCategoryCount: int32(categoryCount),
 				GameChannelCount:  int32(channelCount),
 				GameProviderCount: int32(providerCount),
-				UpdatedAt:         operator.UpdatedAt.UnixMilli(),
+				UpdatedAt:         operator.UpdatedAt,
 			}
 
 			// 缓存2s
-			l.svcCtx.CacheManager.Set(cacheKey, info, 2)
+			cache.OneSecondsCache.SetCache(cacheKey, info)
 
 			mu.Lock()
 			items = append(items, info)
 			mu.Unlock()
-		}()
+		}(operator)
 	}
 
 	wg.Wait()
-
-	// 按分站ID排序
-	for i := 0; i < len(items)-1; i++ {
-		for j := i + 1; j < len(items); j++ {
-			if items[i].Id < items[j].Id {
-				items[i], items[j] = items[j], items[i]
-			}
-		}
-	}
+	// 按照ID排序
+	sort.Slice(items, func(i, j int) bool {
+		return items[i].Id > items[j].Id
+	})
 
 	l.Infof("[RPC GetOperatorGameAllocationList] success: total=%d, returned=%d", total, len(items))
 	return &platform_game.GetOperatorGameAllocationListResp{

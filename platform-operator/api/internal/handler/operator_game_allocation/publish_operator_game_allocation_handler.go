@@ -12,7 +12,7 @@ import (
 	"oa.98ent.com/p9/platform-operator/api/internal/types"
 )
 
-// PublishOperatorGameAllocation 发布游戏资源分配到指定分站
+// 发布游戏资源分配到指定分站
 func PublishOperatorGameAllocationHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req types.PublishOperatorGameAllocationRequest

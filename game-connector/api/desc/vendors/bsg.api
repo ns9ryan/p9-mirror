@@ -1,0 +1,62 @@
+syntax = "v1"
+
+// BSG (Backseat) seamless wallet callbacks under /bsg/wallet, JSON in and out. Every call is signed: header Public-Key must be
+// the configured public key and header Signature = hex(HMAC-SHA256(private_key, "<METHOD>\n<wallet_base_url><path>\n<UPPER hex
+// MD5 of the body>")). Failures are an HTTP status with {code, message}: 400 ERROR_BAD_REQUEST, 401 ERROR_INVALID_PUBLIC_KEY /
+// ERROR_INVALID_SIGNATURE / ERROR_INVALID_SESSION, 500 ERROR_UNKNOWN_ERROR; an insufficient balance is HTTP 200
+// ERROR_TRANSACTION_INSUFFICIENT_FUNDS. Amounts and balances are integer minor units (150 = 1.50).
+// withdraw: the stake (a free-spins stake is not debited); needs a live launch session. deposit: a win; a round can be paid
+// several times, each later deposit re-settles the round to the running total. rollback: reverses a withdraw (and, when the
+// round was already paid, the payout first).
+type (
+	BsgBalanceReq {
+		Currency  string `json:"currency,optional"`
+		PlayerId  string `json:"playerId,optional"`
+		SessionId string `json:"sessionId,optional"`
+	}
+	BsgTxReq {
+		Amount              int64  `json:"amount,optional"`
+		Currency            string `json:"currency,optional"`
+		FreeSpinsCampaignId string `json:"freeSpinsCampaignId,optional"`
+		GameId              string `json:"gameId,optional"`
+		GameRoundId         string `json:"gameRoundId,optional"`
+		IsFeatureBuy        bool   `json:"isFeatureBuy,optional"`
+		IsFreeSpinsConsumed bool   `json:"isFreeSpinsConsumed,optional"`
+		IsGameRoundFinished bool   `json:"isGameRoundFinished,optional"`
+		PlayerId            string `json:"playerId,optional"`
+		SessionId           string `json:"sessionId,optional"`
+		TransactionId       string `json:"transactionId,optional"`
+	}
+	BsgRollbackReq {
+		GameId                string `json:"gameId,optional"`
+		GameRoundId           string `json:"gameRoundId,optional"`
+		PlayerId              string `json:"playerId,optional"`
+		SessionId             string `json:"sessionId,optional"`
+		TransactionId         string `json:"transactionId,optional"`
+		WithdrawTransactionId string `json:"withdrawTransactionId,optional"`
+	}
+)
+
+@server (
+	prefix:     /bsg
+	group:      bsg
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	// The player's balance
+	@handler Balance
+	post /wallet/balance (BsgBalanceReq)
+
+	// A stake
+	@handler Withdraw
+	post /wallet/withdraw (BsgTxReq)
+
+	// A win
+	@handler Deposit
+	post /wallet/deposit (BsgTxReq)
+
+	// Reverses a withdraw
+	@handler Rollback
+	post /wallet/rollback (BsgRollbackReq)
+}

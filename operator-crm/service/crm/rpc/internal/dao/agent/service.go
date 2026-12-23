@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 
+	commonCons "oa.98ent.com/p9/common/constants"
+
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
@@ -18,8 +20,8 @@ const (
 	registerSourceAdmin int64 = 3 // 管理员
 	registerSourceAgent int64 = 4 // 代理
 
-	maxLevel     int64 = 7   // 最大层级
-	maxShareRate int64 = 100 // 最大分享比例
+	maxLevel     int64 = 7                                     // 最大层级
+	maxShareRate int64 = commonCons.PercentageMultiplier * 100 // 最大分享比例
 )
 
 // Service 代理配置与开户。
@@ -52,6 +54,15 @@ func requireAgentClaims(ctx context.Context) (context.Context, *ctxdata.Claims, 
 		return ctx, nil, xerr.Unauthorized(i18n.Unauthorized)
 	}
 	return ctx, c, nil
+}
+
+// agentScopeFromCtx 调用方是代理身份时返回其 ID（作为直属下级范围限制），管理员返回 0（不限）。
+func agentScopeFromCtx(ctx context.Context) int64 {
+	c := ctxdata.ClaimsFromCtx(ctx)
+	if c != nil && c.UserType.IsAgent() {
+		return c.UserID
+	}
+	return 0
 }
 
 func mapEntErr(err error) error {

@@ -1,0 +1,90 @@
+syntax = "v1"
+
+type (
+	// 一种语言的通知文字。
+	NoticeText {
+		LanguageCode string `json:"language_code"` // 语言编码。
+		Text string `json:"text"` // 原始标题或正文。
+	}
+	// 当前登录管理员可查看的官方通知。
+	NoticeInfo {
+		Id int64 `json:"id"` // 分站本地通知ID。
+		MessageId int64 `json:"message_id"` // 总站通知ID。
+		Type string `json:"type"` // 当前official。
+		Titles []NoticeText `json:"titles"` // 多语言标题。
+		Contents []NoticeText `json:"contents"` // 多语言正文，列表为空数组。
+		ReceivedAt int64 `json:"received_at"` // 首次接收Unix毫秒。
+		ExpiresAt int64 `json:"expires_at"` // 有效期Unix毫秒，0永久。
+		IsRead bool `json:"is_read"` // 当前账号已读状态。
+		ReadAt int64 `json:"read_at"` // 首次阅读Unix毫秒，0未读。
+	}
+	// 分页查看本站有效且当前管理员未清空的通知，不接受站点或用户身份。
+	ListNoticesRequest {
+		Page int64 `json:"page,optional"` // 非正数用1。
+		PageSize int64 `json:"page_size,optional"` // 非正数用20，最大100。
+	}
+	// 通知分页，空列表返回[]。
+	ListNoticesResponse {
+		List []NoticeInfo `json:"list"` // 接收时间及ID倒序。
+		Total int64 `json:"total"` // 本站有效且当前管理员未清空的通知总数。
+	}
+	// 读取详情不自动更新已读状态。
+	NoticeDetailRequest {
+		Id int64 `form:"id"` // 正整数，本地通知ID。
+	}
+	// 当前账号的通知详情。
+	NoticeDetailResponse {
+		Notice NoticeInfo `json:"notice"` // 完整标题和正文。
+	}
+	// 只统计本站未过期、当前管理员未读且未清空的通知。
+	UnreadCountResponse {
+		Count int64 `json:"count"` // 当前管理员未读数。
+	}
+	// 按当前账号标记，不影响其他管理员。
+	ReadNoticeRequest {
+		Id int64 `json:"id"` // 正整数，本地通知ID。
+	}
+	// 幂等返回首次阅读时间。
+	ReadNoticeResponse {
+		ReadAt int64 `json:"read_at"` // Unix毫秒。
+	}
+	// 批量操作仅针对当前登录管理员，失败时整次回滚。
+	NoticeActionResponse {
+		Count int64 `json:"count"` // 本次新标记已读或新清空的有效通知数；重复操作为0。
+	}
+	// 用现有Authorization令牌建立通知专用HttpOnly Cookie，不新建登录账号。
+	NoticeSessionResponse {
+		ExpiresAt int64 `json:"expires_at"` // Cookie失效Unix秒，不延长原令牌有效期。
+	}
+)
+
+@server (
+	group: notice
+	prefix: /admin/notice
+)
+service operator_message {
+	@doc "分页查看本站通知，须本站管理员访问令牌及对应接口权限"
+	@handler ListNotices
+	post /list (ListNoticesRequest) returns (ListNoticesResponse)
+	@doc "查询本站通知详情，不隐式标记已读"
+	@handler NoticeDetail
+	get /detail (NoticeDetailRequest) returns (NoticeDetailResponse)
+	@doc "查询当前管理员未读数量"
+	@handler UnreadCount
+	get /unread returns (UnreadCountResponse)
+	@doc "记录当前管理员首次阅读时间"
+	@handler ReadNotice
+	post /read (ReadNoticeRequest) returns (ReadNoticeResponse)
+	@doc "全部已读：标记当前管理员的全部有效未读通知，保留首次阅读时间，不恢复已清空通知；无需参数"
+	@handler ReadAllNotices
+	post /read-all returns (NoticeActionResponse)
+	@doc "清空当前管理员已有的有效通知，保留正文及阅读时间，新接收通知不受影响；无需参数"
+	@handler ClearNotices
+	post /clear returns (NoticeActionResponse)
+	@doc "Authorization认证后写入通知专用HttpOnly Cookie；同源或配置允许的Origin"
+	@handler NoticeSession
+	post /session returns (NoticeSessionResponse)
+	@doc "通知WebSocket，Cookie认证；ready后补查列表，notice_created提醒查询；不代表已读"
+	@handler NoticeSocket
+	get /ws
+}

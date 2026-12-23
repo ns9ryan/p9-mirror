@@ -4,7 +4,6 @@
 package svc
 
 import (
-	"context"
 	"net/http"
 	"sync"
 	"time"
@@ -52,32 +51,21 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		logx.Errorf("[ServiceContext] ✗ 游戏 gRPC 客户端初始化失败: %v", err)
 		panic("failed to initialize 游戏 gRPC 客户端: " + err.Error())
 	}
+
 	var coreAuth coremiddleware.Client
 	var coreCli coreclient.Core
 
-	if c.CoreRpc.Target == "" {
-		logx.Error("[ServiceContext] ⚠ CoreRpc.Target 未配置，鉴权功能不可用")
-	} else {
-		ctx := context.Background()
-		if c.CoreRpc.Timeout > 0 {
-			var cancel context.CancelFunc
-			ctx, cancel = context.WithTimeout(ctx, time.Duration(c.CoreRpc.Timeout)*time.Second)
-			defer cancel()
-		}
+	// 创建 Core 客户端并初始化鉴权
+	coreClient := zrpc.MustNewClient(c.CoreRpc)
+	coreCli = coreclient.NewCore(coreClient)
 
-		// 创建 Core 客户端并初始化鉴权
-		// coreCli = coreclient.NewCore(zrpcClient)
-		coreClient := zrpc.MustNewClient(c.CoreRpc)
-		coreCli = coreclient.NewCore(coreClient)
+	// 设置Core多语言词典加载器
+	coreadapt.SetDictLoader(coreCli)
 
-		// 设置Core多语言词典加载器
-		coreadapt.SetDictLoader(coreCli)
+	// 创建Core认证适配器
+	coreAuth = coreadapt.Auth(coreCli)
 
-		// 创建Core认证适配器
-		coreAuth = coreadapt.Auth(coreCli)
-
-		logx.Info("[ServiceContext] ✓ Core 鉴权客户端初始化成功")
-	}
+	logx.Info("[ServiceContext] ✓ Core 鉴权客户端初始化成功")
 
 	logx.Info("[ServiceContext] ✓ ServiceContext 初始化完成")
 

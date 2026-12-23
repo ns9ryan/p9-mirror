@@ -130,7 +130,7 @@ func (s *Service) ListAgents(ctx context.Context, in *agentpb.ListAgentsReq) (*a
 		pageSize = maxPageSize
 	}
 	// 构建查询条件
-	preds, err := buildListPredicates(ctx, s.DB, in)
+	preds, err := s.buildListPredicates(ctx, s.DB, in)
 	if err != nil {
 		return nil, err
 	}
@@ -249,7 +249,7 @@ func (s *Service) ListAgents(ctx context.Context, in *agentpb.ListAgentsReq) (*a
 }
 
 // buildListPredicates 构建查询条件。
-func buildListPredicates(ctx context.Context, db *ent.Client, in *agentpb.ListAgentsReq) ([]predicate.AgentUser, error) {
+func (s *Service) buildListPredicates(ctx context.Context, db *ent.Client, in *agentpb.ListAgentsReq) ([]predicate.AgentUser, error) {
 	preds := make([]predicate.AgentUser, 0, 8)
 
 	if in.RegisterSource > 0 {
@@ -264,15 +264,29 @@ func buildListPredicates(ctx context.Context, db *ent.Client, in *agentpb.ListAg
 	if in.PayoutRestricted > 0 {
 		preds = append(preds, agentuser.PayoutRestrictedEQ(int64(in.PayoutRestricted)))
 	}
+	// 数据范围限制：代理身份调用时默认只查直属下级；
+	// 若请求指定了上级过滤（agentFilterParent），以指定上级为准，
+	// 但该上级必须是调用代理本人或其后代，越权时返回空集。
+	if scopeID := agentScopeFromCtx(ctx); scopeID > 0 {
+		if in.AgentFilterType == agentFilterParent && strings.TrimSpace(in.AgentKeyword) != "" {
+			pred, err := s.scopedParentPredicate(ctx, db, in, scopeID)
+			if err != nil {
+				return nil, err
+			}
+			preds = append(preds, pred)
+		} else {
+			preds = append(preds, agentuser.ParentIDEQ(scopeID))
+		}
+	}
 
 	if in.TimeFilterType > 0 && in.TimeStart > 0 && in.TimeEnd > 0 {
 		start := time.Unix(in.TimeStart, 0)
-		end := time.Unix(in.TimeEnd, 0)
+		end := time.Unix(in.TimeEnd, 0).Add(time.Second)
 		switch in.TimeFilterType {
 		case timeFilterRegister:
-			preds = append(preds, agentuser.RegisterAtGTE(start), agentuser.RegisterAtLTE(end))
+			preds = append(preds, agentuser.RegisterAtGTE(start), agentuser.RegisterAtLT(end))
 		case timeFilterLastLogin:
-			preds = append(preds, agentuser.LastLoginAtGTE(start), agentuser.LastLoginAtLTE(end))
+			preds = append(preds, agentuser.LastLoginAtGTE(start), agentuser.LastLoginAtLT(end))
 		}
 	}
 
@@ -280,12 +294,15 @@ func buildListPredicates(ctx context.Context, db *ent.Client, in *agentpb.ListAg
 		preds = append(preds, p)
 	}
 
-	agentPred, err := agentKeywordPredicate(ctx, db, in)
-	if err != nil {
-		return nil, err
-	}
-	if agentPred != nil {
-		preds = append(preds, agentPred)
+	// agentFilterParent 已由 scope 层处理（代理身份），避免重复追加
+	if scopeID := agentScopeFromCtx(ctx); scopeID <= 0 || in.AgentFilterType != agentFilterParent {
+		agentPred, err := agentKeywordPredicate(ctx, db, in)
+		if err != nil {
+			return nil, err
+		}
+		if agentPred != nil {
+			preds = append(preds, agentPred)
+		}
 	}
 
 	return preds, nil
@@ -411,4 +428,53 @@ func uniqueIDs(ids []int64) []int64 {
 		out = append(out, id)
 	}
 	return out
+}
+
+// scopedParentPredicate 代理身份指定上级过滤：
+// 解析请求中的上级（纯数字按 ID，否则按账号模糊匹配），校验每个候选上级
+// 必须是调用代理本人或其后代（通过祖先链判断），不在链路内的候选直接剔除。
+// 若无合法候选，返回恒假条件（空集）。
+func (s *Service) scopedParentPredicate(ctx context.Context, db *ent.Client, in *agentpb.ListAgentsReq, scopeID int64) (predicate.AgentUser, error) {
+	kw := strings.TrimSpace(in.AgentKeyword)
+
+	var candidates []int64
+	if id, isID := dao.ParsePureDigitsID(kw); isID {
+		candidates = []int64{id}
+	} else {
+		parents, err := db.AgentUser.Query().
+			Where(agentuser.AccountContainsFold(kw)).
+			Select(agentuser.FieldID).
+			All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range parents {
+			candidates = append(candidates, p.ID)
+		}
+	}
+	if len(candidates) == 0 {
+		return agentuser.IDEQ(0), nil // no match
+	}
+
+	// 校验：候选上级必须是 scopeID 本人或其后代，取其祖先链，链上出现 scopeID 即合法。
+	valid := make([]int64, 0, len(candidates))
+	for _, cand := range candidates {
+		chain, err := s.AncestorsByID(ctx, cand)
+		if err != nil {
+			continue // 目标不存在等原因，跳过该候选
+		}
+		for _, node := range chain {
+			if node.ID == scopeID {
+				valid = append(valid, cand)
+				break
+			}
+		}
+	}
+	if len(valid) == 0 {
+		return agentuser.IDEQ(0), nil // 越权或无匹配，空集
+	}
+	if len(valid) == 1 {
+		return agentuser.ParentIDEQ(valid[0]), nil
+	}
+	return agentuser.ParentIDIn(valid...), nil
 }

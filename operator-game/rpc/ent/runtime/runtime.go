@@ -2,7 +2,522 @@
 
 package runtime
 
-// The schema-stitching logic is generated in oa.98ent.com/p9/operator-game/rpc/ent/runtime.go
+import (
+	"time"
+
+	"oa.98ent.com/p9/operator-game/rpc/ent/game"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gamecategory"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gamechannel"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gamehomepagelayout"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gameprovider"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gametag"
+	"oa.98ent.com/p9/operator-game/rpc/ent/schema"
+	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
+)
+
+// The init function reads all schema descriptors with runtime code
+// (default values, validators, hooks and policies) and stitches it
+// to their package variables.
+func init() {
+	gameMixin := schema.Game{}.Mixin()
+	gameMixinHooks1 := gameMixin[1].Hooks()
+	gameMixinHooks3 := gameMixin[3].Hooks()
+	game.Hooks[0] = gameMixinHooks1[0]
+	game.Hooks[1] = gameMixinHooks3[0]
+	gameMixinInters1 := gameMixin[1].Interceptors()
+	gameInters := schema.Game{}.Interceptors()
+	game.Interceptors[0] = gameMixinInters1[0]
+	game.Interceptors[1] = gameInters[0]
+	gameMixinFields1 := gameMixin[1].Fields()
+	_ = gameMixinFields1
+	gameMixinFields2 := gameMixin[2].Fields()
+	_ = gameMixinFields2
+	gameMixinFields3 := gameMixin[3].Fields()
+	_ = gameMixinFields3
+	gameFields := schema.Game{}.Fields()
+	_ = gameFields
+	// gameDescOperatorCode is the schema descriptor for operator_code field.
+	gameDescOperatorCode := gameMixinFields1[0].Descriptor()
+	// game.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	game.OperatorCodeValidator = func() func(string) error {
+		validators := gameDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gameDescCreatedAt is the schema descriptor for created_at field.
+	gameDescCreatedAt := gameMixinFields2[0].Descriptor()
+	// game.DefaultCreatedAt holds the default value on creation for the created_at field.
+	game.DefaultCreatedAt = gameDescCreatedAt.Default.(func() time.Time)
+	// gameDescUpdatedAt is the schema descriptor for updated_at field.
+	gameDescUpdatedAt := gameMixinFields2[1].Descriptor()
+	// game.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	game.DefaultUpdatedAt = gameDescUpdatedAt.Default.(func() time.Time)
+	// game.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	game.UpdateDefaultUpdatedAt = gameDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// gameDescUserCode is the schema descriptor for user_code field.
+	gameDescUserCode := gameMixinFields3[0].Descriptor()
+	// game.DefaultUserCode holds the default value on creation for the user_code field.
+	game.DefaultUserCode = gameDescUserCode.Default.(string)
+	// game.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	game.UserCodeValidator = gameDescUserCode.Validators[0].(func(string) error)
+	// gameDescUserName is the schema descriptor for user_name field.
+	gameDescUserName := gameMixinFields3[1].Descriptor()
+	// game.DefaultUserName holds the default value on creation for the user_name field.
+	game.DefaultUserName = gameDescUserName.Default.(string)
+	// game.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	game.UserNameValidator = gameDescUserName.Validators[0].(func(string) error)
+	// gameDescGameCode is the schema descriptor for game_code field.
+	gameDescGameCode := gameFields[0].Descriptor()
+	// game.GameCodeValidator is a validator for the "game_code" field. It is called by the builders before save.
+	game.GameCodeValidator = func() func(string) error {
+		validators := gameDescGameCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(game_code string) error {
+			for _, fn := range fns {
+				if err := fn(game_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gameDescCategoryCode is the schema descriptor for category_code field.
+	gameDescCategoryCode := gameFields[1].Descriptor()
+	// game.CategoryCodeValidator is a validator for the "category_code" field. It is called by the builders before save.
+	game.CategoryCodeValidator = gameDescCategoryCode.Validators[0].(func(string) error)
+	// gameDescProviderCode is the schema descriptor for provider_code field.
+	gameDescProviderCode := gameFields[2].Descriptor()
+	// game.ProviderCodeValidator is a validator for the "provider_code" field. It is called by the builders before save.
+	game.ProviderCodeValidator = gameDescProviderCode.Validators[0].(func(string) error)
+	// gameDescChannelCode is the schema descriptor for channel_code field.
+	gameDescChannelCode := gameFields[3].Descriptor()
+	// game.ChannelCodeValidator is a validator for the "channel_code" field. It is called by the builders before save.
+	game.ChannelCodeValidator = gameDescChannelCode.Validators[0].(func(string) error)
+	// gameDescTagList is the schema descriptor for tag_list field.
+	gameDescTagList := gameFields[5].Descriptor()
+	// game.DefaultTagList holds the default value on creation for the tag_list field.
+	game.DefaultTagList = gameDescTagList.Default.([]*operator_game.GameTag)
+	// gameDescProviderKey is the schema descriptor for provider_key field.
+	gameDescProviderKey := gameFields[6].Descriptor()
+	// game.ProviderKeyValidator is a validator for the "provider_key" field. It is called by the builders before save.
+	game.ProviderKeyValidator = gameDescProviderKey.Validators[0].(func(string) error)
+	// gameDescName is the schema descriptor for name field.
+	gameDescName := gameFields[7].Descriptor()
+	// game.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	game.NameValidator = gameDescName.Validators[0].(func(string) error)
+	// gameDescImageURL is the schema descriptor for image_url field.
+	gameDescImageURL := gameFields[8].Descriptor()
+	// game.ImageURLValidator is a validator for the "image_url" field. It is called by the builders before save.
+	game.ImageURLValidator = gameDescImageURL.Validators[0].(func(string) error)
+	// gameDescStatus is the schema descriptor for status field.
+	gameDescStatus := gameFields[12].Descriptor()
+	// game.DefaultStatus holds the default value on creation for the status field.
+	game.DefaultStatus = gameDescStatus.Default.(int64)
+	// game.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	game.StatusValidator = gameDescStatus.Validators[0].(func(int64) error)
+	gamecategoryMixin := schema.GameCategory{}.Mixin()
+	gamecategoryMixinHooks1 := gamecategoryMixin[1].Hooks()
+	gamecategoryMixinHooks3 := gamecategoryMixin[3].Hooks()
+	gamecategory.Hooks[0] = gamecategoryMixinHooks1[0]
+	gamecategory.Hooks[1] = gamecategoryMixinHooks3[0]
+	gamecategoryMixinInters1 := gamecategoryMixin[1].Interceptors()
+	gamecategoryInters := schema.GameCategory{}.Interceptors()
+	gamecategory.Interceptors[0] = gamecategoryMixinInters1[0]
+	gamecategory.Interceptors[1] = gamecategoryInters[0]
+	gamecategoryMixinFields1 := gamecategoryMixin[1].Fields()
+	_ = gamecategoryMixinFields1
+	gamecategoryMixinFields2 := gamecategoryMixin[2].Fields()
+	_ = gamecategoryMixinFields2
+	gamecategoryMixinFields3 := gamecategoryMixin[3].Fields()
+	_ = gamecategoryMixinFields3
+	gamecategoryFields := schema.GameCategory{}.Fields()
+	_ = gamecategoryFields
+	// gamecategoryDescOperatorCode is the schema descriptor for operator_code field.
+	gamecategoryDescOperatorCode := gamecategoryMixinFields1[0].Descriptor()
+	// gamecategory.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	gamecategory.OperatorCodeValidator = func() func(string) error {
+		validators := gamecategoryDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gamecategoryDescCreatedAt is the schema descriptor for created_at field.
+	gamecategoryDescCreatedAt := gamecategoryMixinFields2[0].Descriptor()
+	// gamecategory.DefaultCreatedAt holds the default value on creation for the created_at field.
+	gamecategory.DefaultCreatedAt = gamecategoryDescCreatedAt.Default.(func() time.Time)
+	// gamecategoryDescUpdatedAt is the schema descriptor for updated_at field.
+	gamecategoryDescUpdatedAt := gamecategoryMixinFields2[1].Descriptor()
+	// gamecategory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	gamecategory.DefaultUpdatedAt = gamecategoryDescUpdatedAt.Default.(func() time.Time)
+	// gamecategory.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	gamecategory.UpdateDefaultUpdatedAt = gamecategoryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// gamecategoryDescUserCode is the schema descriptor for user_code field.
+	gamecategoryDescUserCode := gamecategoryMixinFields3[0].Descriptor()
+	// gamecategory.DefaultUserCode holds the default value on creation for the user_code field.
+	gamecategory.DefaultUserCode = gamecategoryDescUserCode.Default.(string)
+	// gamecategory.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	gamecategory.UserCodeValidator = gamecategoryDescUserCode.Validators[0].(func(string) error)
+	// gamecategoryDescUserName is the schema descriptor for user_name field.
+	gamecategoryDescUserName := gamecategoryMixinFields3[1].Descriptor()
+	// gamecategory.DefaultUserName holds the default value on creation for the user_name field.
+	gamecategory.DefaultUserName = gamecategoryDescUserName.Default.(string)
+	// gamecategory.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	gamecategory.UserNameValidator = gamecategoryDescUserName.Validators[0].(func(string) error)
+	// gamecategoryDescName is the schema descriptor for name field.
+	gamecategoryDescName := gamecategoryFields[0].Descriptor()
+	// gamecategory.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	gamecategory.NameValidator = gamecategoryDescName.Validators[0].(func(string) error)
+	// gamecategoryDescNameI18n is the schema descriptor for name_i18n field.
+	gamecategoryDescNameI18n := gamecategoryFields[1].Descriptor()
+	// gamecategory.DefaultNameI18n holds the default value on creation for the name_i18n field.
+	gamecategory.DefaultNameI18n = gamecategoryDescNameI18n.Default.(map[string]string)
+	// gamecategoryDescCategoryCode is the schema descriptor for category_code field.
+	gamecategoryDescCategoryCode := gamecategoryFields[2].Descriptor()
+	// gamecategory.CategoryCodeValidator is a validator for the "category_code" field. It is called by the builders before save.
+	gamecategory.CategoryCodeValidator = gamecategoryDescCategoryCode.Validators[0].(func(string) error)
+	// gamecategoryDescStatus is the schema descriptor for status field.
+	gamecategoryDescStatus := gamecategoryFields[4].Descriptor()
+	// gamecategory.DefaultStatus holds the default value on creation for the status field.
+	gamecategory.DefaultStatus = gamecategoryDescStatus.Default.(int64)
+	// gamecategory.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	gamecategory.StatusValidator = gamecategoryDescStatus.Validators[0].(func(int64) error)
+	gamechannelMixin := schema.GameChannel{}.Mixin()
+	gamechannelMixinHooks1 := gamechannelMixin[1].Hooks()
+	gamechannelMixinHooks3 := gamechannelMixin[3].Hooks()
+	gamechannel.Hooks[0] = gamechannelMixinHooks1[0]
+	gamechannel.Hooks[1] = gamechannelMixinHooks3[0]
+	gamechannelMixinInters1 := gamechannelMixin[1].Interceptors()
+	gamechannelInters := schema.GameChannel{}.Interceptors()
+	gamechannel.Interceptors[0] = gamechannelMixinInters1[0]
+	gamechannel.Interceptors[1] = gamechannelInters[0]
+	gamechannelMixinFields1 := gamechannelMixin[1].Fields()
+	_ = gamechannelMixinFields1
+	gamechannelMixinFields2 := gamechannelMixin[2].Fields()
+	_ = gamechannelMixinFields2
+	gamechannelMixinFields3 := gamechannelMixin[3].Fields()
+	_ = gamechannelMixinFields3
+	gamechannelFields := schema.GameChannel{}.Fields()
+	_ = gamechannelFields
+	// gamechannelDescOperatorCode is the schema descriptor for operator_code field.
+	gamechannelDescOperatorCode := gamechannelMixinFields1[0].Descriptor()
+	// gamechannel.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	gamechannel.OperatorCodeValidator = func() func(string) error {
+		validators := gamechannelDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gamechannelDescCreatedAt is the schema descriptor for created_at field.
+	gamechannelDescCreatedAt := gamechannelMixinFields2[0].Descriptor()
+	// gamechannel.DefaultCreatedAt holds the default value on creation for the created_at field.
+	gamechannel.DefaultCreatedAt = gamechannelDescCreatedAt.Default.(func() time.Time)
+	// gamechannelDescUpdatedAt is the schema descriptor for updated_at field.
+	gamechannelDescUpdatedAt := gamechannelMixinFields2[1].Descriptor()
+	// gamechannel.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	gamechannel.DefaultUpdatedAt = gamechannelDescUpdatedAt.Default.(func() time.Time)
+	// gamechannel.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	gamechannel.UpdateDefaultUpdatedAt = gamechannelDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// gamechannelDescUserCode is the schema descriptor for user_code field.
+	gamechannelDescUserCode := gamechannelMixinFields3[0].Descriptor()
+	// gamechannel.DefaultUserCode holds the default value on creation for the user_code field.
+	gamechannel.DefaultUserCode = gamechannelDescUserCode.Default.(string)
+	// gamechannel.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	gamechannel.UserCodeValidator = gamechannelDescUserCode.Validators[0].(func(string) error)
+	// gamechannelDescUserName is the schema descriptor for user_name field.
+	gamechannelDescUserName := gamechannelMixinFields3[1].Descriptor()
+	// gamechannel.DefaultUserName holds the default value on creation for the user_name field.
+	gamechannel.DefaultUserName = gamechannelDescUserName.Default.(string)
+	// gamechannel.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	gamechannel.UserNameValidator = gamechannelDescUserName.Validators[0].(func(string) error)
+	// gamechannelDescChannelCode is the schema descriptor for channel_code field.
+	gamechannelDescChannelCode := gamechannelFields[0].Descriptor()
+	// gamechannel.ChannelCodeValidator is a validator for the "channel_code" field. It is called by the builders before save.
+	gamechannel.ChannelCodeValidator = gamechannelDescChannelCode.Validators[0].(func(string) error)
+	// gamechannelDescName is the schema descriptor for name field.
+	gamechannelDescName := gamechannelFields[1].Descriptor()
+	// gamechannel.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	gamechannel.NameValidator = gamechannelDescName.Validators[0].(func(string) error)
+	// gamechannelDescCategoryList is the schema descriptor for category_list field.
+	gamechannelDescCategoryList := gamechannelFields[4].Descriptor()
+	// gamechannel.DefaultCategoryList holds the default value on creation for the category_list field.
+	gamechannel.DefaultCategoryList = gamechannelDescCategoryList.Default.([]string)
+	// gamechannelDescStatus is the schema descriptor for status field.
+	gamechannelDescStatus := gamechannelFields[5].Descriptor()
+	// gamechannel.DefaultStatus holds the default value on creation for the status field.
+	gamechannel.DefaultStatus = gamechannelDescStatus.Default.(int64)
+	// gamechannel.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	gamechannel.StatusValidator = gamechannelDescStatus.Validators[0].(func(int64) error)
+	gamehomepagelayoutMixin := schema.GameHomepageLayout{}.Mixin()
+	gamehomepagelayoutMixinHooks1 := gamehomepagelayoutMixin[1].Hooks()
+	gamehomepagelayoutMixinHooks3 := gamehomepagelayoutMixin[3].Hooks()
+	gamehomepagelayout.Hooks[0] = gamehomepagelayoutMixinHooks1[0]
+	gamehomepagelayout.Hooks[1] = gamehomepagelayoutMixinHooks3[0]
+	gamehomepagelayoutMixinInters1 := gamehomepagelayoutMixin[1].Interceptors()
+	gamehomepagelayoutInters := schema.GameHomepageLayout{}.Interceptors()
+	gamehomepagelayout.Interceptors[0] = gamehomepagelayoutMixinInters1[0]
+	gamehomepagelayout.Interceptors[1] = gamehomepagelayoutInters[0]
+	gamehomepagelayoutMixinFields1 := gamehomepagelayoutMixin[1].Fields()
+	_ = gamehomepagelayoutMixinFields1
+	gamehomepagelayoutMixinFields2 := gamehomepagelayoutMixin[2].Fields()
+	_ = gamehomepagelayoutMixinFields2
+	gamehomepagelayoutMixinFields3 := gamehomepagelayoutMixin[3].Fields()
+	_ = gamehomepagelayoutMixinFields3
+	gamehomepagelayoutFields := schema.GameHomepageLayout{}.Fields()
+	_ = gamehomepagelayoutFields
+	// gamehomepagelayoutDescOperatorCode is the schema descriptor for operator_code field.
+	gamehomepagelayoutDescOperatorCode := gamehomepagelayoutMixinFields1[0].Descriptor()
+	// gamehomepagelayout.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	gamehomepagelayout.OperatorCodeValidator = func() func(string) error {
+		validators := gamehomepagelayoutDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gamehomepagelayoutDescCreatedAt is the schema descriptor for created_at field.
+	gamehomepagelayoutDescCreatedAt := gamehomepagelayoutMixinFields2[0].Descriptor()
+	// gamehomepagelayout.DefaultCreatedAt holds the default value on creation for the created_at field.
+	gamehomepagelayout.DefaultCreatedAt = gamehomepagelayoutDescCreatedAt.Default.(func() time.Time)
+	// gamehomepagelayoutDescUpdatedAt is the schema descriptor for updated_at field.
+	gamehomepagelayoutDescUpdatedAt := gamehomepagelayoutMixinFields2[1].Descriptor()
+	// gamehomepagelayout.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	gamehomepagelayout.DefaultUpdatedAt = gamehomepagelayoutDescUpdatedAt.Default.(func() time.Time)
+	// gamehomepagelayout.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	gamehomepagelayout.UpdateDefaultUpdatedAt = gamehomepagelayoutDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// gamehomepagelayoutDescUserCode is the schema descriptor for user_code field.
+	gamehomepagelayoutDescUserCode := gamehomepagelayoutMixinFields3[0].Descriptor()
+	// gamehomepagelayout.DefaultUserCode holds the default value on creation for the user_code field.
+	gamehomepagelayout.DefaultUserCode = gamehomepagelayoutDescUserCode.Default.(string)
+	// gamehomepagelayout.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	gamehomepagelayout.UserCodeValidator = gamehomepagelayoutDescUserCode.Validators[0].(func(string) error)
+	// gamehomepagelayoutDescUserName is the schema descriptor for user_name field.
+	gamehomepagelayoutDescUserName := gamehomepagelayoutMixinFields3[1].Descriptor()
+	// gamehomepagelayout.DefaultUserName holds the default value on creation for the user_name field.
+	gamehomepagelayout.DefaultUserName = gamehomepagelayoutDescUserName.Default.(string)
+	// gamehomepagelayout.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	gamehomepagelayout.UserNameValidator = gamehomepagelayoutDescUserName.Validators[0].(func(string) error)
+	// gamehomepagelayoutDescCode is the schema descriptor for code field.
+	gamehomepagelayoutDescCode := gamehomepagelayoutFields[0].Descriptor()
+	// gamehomepagelayout.CodeValidator is a validator for the "code" field. It is called by the builders before save.
+	gamehomepagelayout.CodeValidator = gamehomepagelayoutDescCode.Validators[0].(func(string) error)
+	// gamehomepagelayoutDescStatus is the schema descriptor for status field.
+	gamehomepagelayoutDescStatus := gamehomepagelayoutFields[1].Descriptor()
+	// gamehomepagelayout.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	gamehomepagelayout.StatusValidator = gamehomepagelayoutDescStatus.Validators[0].(func(int64) error)
+	// gamehomepagelayoutDescSections is the schema descriptor for sections field.
+	gamehomepagelayoutDescSections := gamehomepagelayoutFields[2].Descriptor()
+	// gamehomepagelayout.DefaultSections holds the default value on creation for the sections field.
+	gamehomepagelayout.DefaultSections = gamehomepagelayoutDescSections.Default.([]*operator_game.Section)
+	gameproviderMixin := schema.GameProvider{}.Mixin()
+	gameproviderMixinHooks1 := gameproviderMixin[1].Hooks()
+	gameproviderMixinHooks3 := gameproviderMixin[3].Hooks()
+	gameprovider.Hooks[0] = gameproviderMixinHooks1[0]
+	gameprovider.Hooks[1] = gameproviderMixinHooks3[0]
+	gameproviderMixinInters1 := gameproviderMixin[1].Interceptors()
+	gameproviderInters := schema.GameProvider{}.Interceptors()
+	gameprovider.Interceptors[0] = gameproviderMixinInters1[0]
+	gameprovider.Interceptors[1] = gameproviderInters[0]
+	gameproviderMixinFields1 := gameproviderMixin[1].Fields()
+	_ = gameproviderMixinFields1
+	gameproviderMixinFields2 := gameproviderMixin[2].Fields()
+	_ = gameproviderMixinFields2
+	gameproviderMixinFields3 := gameproviderMixin[3].Fields()
+	_ = gameproviderMixinFields3
+	gameproviderFields := schema.GameProvider{}.Fields()
+	_ = gameproviderFields
+	// gameproviderDescOperatorCode is the schema descriptor for operator_code field.
+	gameproviderDescOperatorCode := gameproviderMixinFields1[0].Descriptor()
+	// gameprovider.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	gameprovider.OperatorCodeValidator = func() func(string) error {
+		validators := gameproviderDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gameproviderDescCreatedAt is the schema descriptor for created_at field.
+	gameproviderDescCreatedAt := gameproviderMixinFields2[0].Descriptor()
+	// gameprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
+	gameprovider.DefaultCreatedAt = gameproviderDescCreatedAt.Default.(func() time.Time)
+	// gameproviderDescUpdatedAt is the schema descriptor for updated_at field.
+	gameproviderDescUpdatedAt := gameproviderMixinFields2[1].Descriptor()
+	// gameprovider.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	gameprovider.DefaultUpdatedAt = gameproviderDescUpdatedAt.Default.(func() time.Time)
+	// gameprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	gameprovider.UpdateDefaultUpdatedAt = gameproviderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// gameproviderDescUserCode is the schema descriptor for user_code field.
+	gameproviderDescUserCode := gameproviderMixinFields3[0].Descriptor()
+	// gameprovider.DefaultUserCode holds the default value on creation for the user_code field.
+	gameprovider.DefaultUserCode = gameproviderDescUserCode.Default.(string)
+	// gameprovider.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	gameprovider.UserCodeValidator = gameproviderDescUserCode.Validators[0].(func(string) error)
+	// gameproviderDescUserName is the schema descriptor for user_name field.
+	gameproviderDescUserName := gameproviderMixinFields3[1].Descriptor()
+	// gameprovider.DefaultUserName holds the default value on creation for the user_name field.
+	gameprovider.DefaultUserName = gameproviderDescUserName.Default.(string)
+	// gameprovider.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	gameprovider.UserNameValidator = gameproviderDescUserName.Validators[0].(func(string) error)
+	// gameproviderDescProviderCode is the schema descriptor for provider_code field.
+	gameproviderDescProviderCode := gameproviderFields[0].Descriptor()
+	// gameprovider.ProviderCodeValidator is a validator for the "provider_code" field. It is called by the builders before save.
+	gameprovider.ProviderCodeValidator = gameproviderDescProviderCode.Validators[0].(func(string) error)
+	// gameproviderDescName is the schema descriptor for name field.
+	gameproviderDescName := gameproviderFields[1].Descriptor()
+	// gameprovider.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	gameprovider.NameValidator = gameproviderDescName.Validators[0].(func(string) error)
+	// gameproviderDescChannelCode is the schema descriptor for channel_code field.
+	gameproviderDescChannelCode := gameproviderFields[2].Descriptor()
+	// gameprovider.ChannelCodeValidator is a validator for the "channel_code" field. It is called by the builders before save.
+	gameprovider.ChannelCodeValidator = gameproviderDescChannelCode.Validators[0].(func(string) error)
+	// gameproviderDescAbbreviation is the schema descriptor for abbreviation field.
+	gameproviderDescAbbreviation := gameproviderFields[3].Descriptor()
+	// gameprovider.AbbreviationValidator is a validator for the "abbreviation" field. It is called by the builders before save.
+	gameprovider.AbbreviationValidator = gameproviderDescAbbreviation.Validators[0].(func(string) error)
+	// gameproviderDescLogoURL is the schema descriptor for logo_url field.
+	gameproviderDescLogoURL := gameproviderFields[4].Descriptor()
+	// gameprovider.LogoURLValidator is a validator for the "logo_url" field. It is called by the builders before save.
+	gameprovider.LogoURLValidator = gameproviderDescLogoURL.Validators[0].(func(string) error)
+	// gameproviderDescStatus is the schema descriptor for status field.
+	gameproviderDescStatus := gameproviderFields[7].Descriptor()
+	// gameprovider.DefaultStatus holds the default value on creation for the status field.
+	gameprovider.DefaultStatus = gameproviderDescStatus.Default.(int64)
+	// gameprovider.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	gameprovider.StatusValidator = gameproviderDescStatus.Validators[0].(func(int64) error)
+	gametagMixin := schema.GameTag{}.Mixin()
+	gametagMixinHooks1 := gametagMixin[1].Hooks()
+	gametagMixinHooks3 := gametagMixin[3].Hooks()
+	gametag.Hooks[0] = gametagMixinHooks1[0]
+	gametag.Hooks[1] = gametagMixinHooks3[0]
+	gametagMixinInters1 := gametagMixin[1].Interceptors()
+	gametagInters := schema.GameTag{}.Interceptors()
+	gametag.Interceptors[0] = gametagMixinInters1[0]
+	gametag.Interceptors[1] = gametagInters[0]
+	gametagMixinFields1 := gametagMixin[1].Fields()
+	_ = gametagMixinFields1
+	gametagMixinFields2 := gametagMixin[2].Fields()
+	_ = gametagMixinFields2
+	gametagMixinFields3 := gametagMixin[3].Fields()
+	_ = gametagMixinFields3
+	gametagFields := schema.GameTag{}.Fields()
+	_ = gametagFields
+	// gametagDescOperatorCode is the schema descriptor for operator_code field.
+	gametagDescOperatorCode := gametagMixinFields1[0].Descriptor()
+	// gametag.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	gametag.OperatorCodeValidator = func() func(string) error {
+		validators := gametagDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gametagDescCreatedAt is the schema descriptor for created_at field.
+	gametagDescCreatedAt := gametagMixinFields2[0].Descriptor()
+	// gametag.DefaultCreatedAt holds the default value on creation for the created_at field.
+	gametag.DefaultCreatedAt = gametagDescCreatedAt.Default.(func() time.Time)
+	// gametagDescUpdatedAt is the schema descriptor for updated_at field.
+	gametagDescUpdatedAt := gametagMixinFields2[1].Descriptor()
+	// gametag.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	gametag.DefaultUpdatedAt = gametagDescUpdatedAt.Default.(func() time.Time)
+	// gametag.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	gametag.UpdateDefaultUpdatedAt = gametagDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// gametagDescUserCode is the schema descriptor for user_code field.
+	gametagDescUserCode := gametagMixinFields3[0].Descriptor()
+	// gametag.DefaultUserCode holds the default value on creation for the user_code field.
+	gametag.DefaultUserCode = gametagDescUserCode.Default.(string)
+	// gametag.UserCodeValidator is a validator for the "user_code" field. It is called by the builders before save.
+	gametag.UserCodeValidator = gametagDescUserCode.Validators[0].(func(string) error)
+	// gametagDescUserName is the schema descriptor for user_name field.
+	gametagDescUserName := gametagMixinFields3[1].Descriptor()
+	// gametag.DefaultUserName holds the default value on creation for the user_name field.
+	gametag.DefaultUserName = gametagDescUserName.Default.(string)
+	// gametag.UserNameValidator is a validator for the "user_name" field. It is called by the builders before save.
+	gametag.UserNameValidator = gametagDescUserName.Validators[0].(func(string) error)
+	// gametagDescName is the schema descriptor for name field.
+	gametagDescName := gametagFields[1].Descriptor()
+	// gametag.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	gametag.NameValidator = func() func(string) error {
+		validators := gametagDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gametagDescNameI18n is the schema descriptor for name_i18n field.
+	gametagDescNameI18n := gametagFields[2].Descriptor()
+	// gametag.DefaultNameI18n holds the default value on creation for the name_i18n field.
+	gametag.DefaultNameI18n = gametagDescNameI18n.Default.(map[string]string)
+	// gametagDescMatchKeywords is the schema descriptor for match_keywords field.
+	gametagDescMatchKeywords := gametagFields[3].Descriptor()
+	// gametag.DefaultMatchKeywords holds the default value on creation for the match_keywords field.
+	gametag.DefaultMatchKeywords = gametagDescMatchKeywords.Default.([]string)
+	// gametagDescStatus is the schema descriptor for status field.
+	gametagDescStatus := gametagFields[4].Descriptor()
+	// gametag.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	gametag.StatusValidator = gametagDescStatus.Validators[0].(func(int64) error)
+}
 
 const (
 	Version = "v0.14.6"                                         // Version of ent codegen.

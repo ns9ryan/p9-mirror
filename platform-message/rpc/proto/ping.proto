@@ -4,6 +4,40 @@ package platform_message;
 
 option go_package = "oa.98ent.com/p9/platform-message/rpc/pb/message";
 
+// 一种语言的标题或正文。
+message NoticeText {
+  string language_code = 1; // 语言编码，同组不能重复。
+  string text = 2; // 标题最多 200 字，正文最多 20000 字，均不能为空。
+}
+
+// API 从分站服务查询的接收分站，不接受前端自行指定分站编码。
+message NoticeTarget {
+  int64 operator_id = 1; // 总站中的分站 ID，正整数。
+  string operator_code = 2; // 分站服务返回的编码。
+}
+
+// 创建官方通知，创建人从内部认证上下文读取。
+message CreateNoticeRequest {
+  string request_no = 1; // 同一管理员的幂等编号，重试沿用；1～64 位字母、数字、下划线或短横线。
+  string type = 2; // 当前只允许 official，不创建维护计划。
+  bool is_all = 3; // true 全部分站，此时 operator_ids 留空。
+  repeated int64 operator_ids = 4; // 原始指定分站 ID，非全部时必填，最多一万个，不能重复。
+  repeated NoticeText titles = 5; // 1～20 种语言的标题。
+  repeated NoticeText contents = 6; // 正文语言须与标题一一对应。
+  int64 scheduled_at = 7; // Unix 毫秒；0 立即，正数须晚于当前时间。
+  int64 expires_at = 8; // Unix 毫秒；0 永久，正数须晚于发送时间。
+  repeated NoticeTarget targets = 9; // API 已核对的分站列表，全部发送时保存此时的列表，最多一万个。
+}
+
+// 创建结果仅代表通知和投递记录已保存，不代表已发送或已读。
+message CreateNoticeResponse {
+  int64 message_id = 1; // 通知 ID。
+  int64 receiver_count = 2; // 实际保存的接收分站数量。
+  bool is_duplicate = 3; // true 表示返回相同请求编号对应的原通知。
+}
+
+
+
 message PingRequest {
 }
 
@@ -13,4 +47,69 @@ message PingResponse {
 
 service PingService {
   rpc Ping(PingRequest) returns (PingResponse);
+}
+
+// 总站通知服务，仅供已认证的内部调用方使用，不对公网开放。
+service NoticeService {
+  // 创建前检查幂等结果，重试不重新查询或改变接收分站列表。
+  rpc CheckCreate(CreateNoticeRequest) returns (CheckCreateResponse);
+  // 在一个事务中保存通知和各分站投递记录，重复请求返回原结果。
+  rpc Create(CreateNoticeRequest) returns (CreateNoticeResponse);
+  // 只读查询总站官方通知发送记录；认证身份来自API上下文，状态筛选先于分页。
+  rpc List(ListNoticesRequest) returns (ListNoticesResponse);
+}
+
+// 总站发送记录筛选，不接受调用者自报管理员或分站身份。
+message ListNoticesRequest {
+  int64 page = 1; // 非正数用1。
+  int64 page_size = 2; // 非正数用20，最大100。
+  string search_field = 3; // title或content；空值按title。
+  string keyword = 4; // 去除两端空白后最多200字；匹配任一语言的完整文字，忽略大小写。
+  string type = 5; // 空值或official；当前仅查询官方通知。
+  int64 status = 6; // 0全部、1待处理、2全部保存、3发送失败；过期但结果未知仍待确认。
+}
+
+// 当前页通知及符合条件总数，不跨服务补充名称。
+message ListNoticesResponse {
+  repeated NoticeRecord list = 1; // 创建时间、ID倒序；空数组由HTTP层保证。
+  int64 total = 2; // 筛选后的通知总数。
+}
+
+// 通知记录快照；名称由API复用已有Core和分站资料RPC补充。
+message NoticeRecord {
+  int64 id = 1; // 总站通知ID。
+  string type = 2; // 当前official。
+  repeated NoticeText titles = 3; // 完整多语言标题。
+  repeated NoticeText contents = 4; // 各语言正文前200字，不影响全文搜索。
+  bool contents_truncated = 5; // 任一语言正文超过200字时为true。
+  NoticeReceiverSummary receivers = 6; // 接收范围和前5个对象预览。
+  NoticeDeliverySummary delivery = 7; // 只读快照中的投递数量。
+  int64 status = 8; // 1仍有待处理、2全部保存、3无待处理且有失败；零接收也为3。
+  int64 sender_id = 9; // 创建时的总站管理员ID，不是查询者ID。
+  int64 created_at = 10; // 创建Unix毫秒。
+  int64 updated_at = 11; // 通知及投递记录最近更新时间，Unix毫秒。
+  int64 scheduled_at = 12; // 计划发送Unix毫秒，0立即。
+  int64 expires_at = 13; // 有效期Unix毫秒，0永久。
+}
+
+// 创建时的接收范围快照；预览有上限，避免列表装载全部分站。
+message NoticeReceiverSummary {
+  bool is_all = 1; // 创建时是否全部发送。
+  int64 count = 2; // 实际接收分站总数。
+  repeated NoticeTarget list = 3; // 按分站ID升序的前5个对象。
+  bool has_more = 4; // count大于预览数量时为true。
+}
+
+// 只表示分站是否保存通知，不查询个人已读状态。
+message NoticeDeliverySummary {
+  int64 pending_count = 1; // 待发送、待回执及重试数量，含已过期但保存结果未知的投递。
+  int64 sent_count = 2; // 已核验分站保存成功数量。
+  int64 failed_count = 3; // 永久失败与过期未送达数量之和。
+  int64 expired_count = 4; // failed_count中因过期未送达的数量。
+}
+
+// 幂等检查结果；未创建时 result 留空。
+message CheckCreateResponse {
+  bool found = 1; // 是否已有同一管理员和请求编号的通知。
+  CreateNoticeResponse result = 2; // 已存在时返回原创建结果。
 }

@@ -40,3 +40,9 @@ func (s *GameChannelServiceServer) UpdateGameChannel(ctx context.Context, in *op
 	l := gamechannelservicelogic.NewUpdateGameChannelLogic(ctx, s.svcCtx)
 	return l.UpdateGameChannel(in)
 }
+
+// 游戏渠道置顶
+func (s *GameChannelServiceServer) PinTopGameChannel(ctx context.Context, in *operator_game.PinTopGameChannelRequest) (*operator_game.PinTopGameChannelResp, error) {
+	l := gamechannelservicelogic.NewPinTopGameChannelLogic(ctx, s.svcCtx)
+	return l.PinTopGameChannel(in)
+}

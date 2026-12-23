@@ -1,0 +1,124 @@
+syntax = "v1"
+
+import "vendors/xpg.api"
+import "vendors/sg.api"
+import "vendors/dg.api"
+import "vendors/atg.api"
+import "vendors/cp.api"
+import "vendors/vg.api"
+import "vendors/top.api"
+import "vendors/betby.api"
+import "vendors/wm.api"
+import "vendors/btgaming.api"
+import "vendors/twoj.api"
+import "vendors/softswiss.api"
+import "vendors/pp.api"
+import "vendors/betcore.api"
+import "vendors/bng.api"
+import "vendors/bsg.api"
+import "vendors/cfa88.api"
+import "vendors/cosmoplay.api"
+import "vendors/cq9.api"
+import "vendors/dblive.api"
+import "vendors/digmaan.api"
+import "vendors/dragongaming.api"
+import "vendors/ezugi.api"
+import "vendors/fiveg.api"
+import "vendors/gl.api"
+import "vendors/heibao.api"
+import "vendors/im.api"
+import "vendors/jdb.api"
+import "vendors/jili.api"
+import "vendors/ka.api"
+import "vendors/kiron.api"
+import "vendors/lucifergaming.api"
+import "vendors/luckoai.api"
+import "vendors/mtlive.api"
+import "vendors/predix.api"
+import "vendors/relaxgaming.api"
+import "vendors/saba.api"
+import "vendors/sagaming.api"
+import "vendors/sevenstar.api"
+import "vendors/awc.api"
+import "vendors/spadegaming.api"
+import "vendors/spribe.api"
+import "vendors/tcg.api"
+import "vendors/tfgaming.api"
+import "vendors/top10.api"
+import "vendors/v8poker.api"
+import "vendors/via.api"
+import "vendors/vivo.api"
+import "vendors/wc.api"
+import "vendors/win568.api"
+import "vendors/winfinity.api"
+import "vendors/zhifeng.api"
+import "bo/users.api"
+import "bo/vendorconfig.api"
+import "bo/vendormaps.api"
+import "bo/wide.api"
+import "bo/game.api"
+
+info (
+	title:   "game-connector"
+	desc:    "Game vendor gateway: login/launch, vendor wallet callbacks, admin"
+	version: "v2"
+)
+
+// All request fields are optional on purpose: the legacy gateway bound JSON leniently and
+// reported missing values itself with its own messages (e.g. "Status cannot be empty").
+type (
+	LoginParam {
+		VenCode    string `json:"ven_code,optional"`
+		UserId     string `json:"user_id,optional"`
+		Username   string `json:"username,optional"`
+		Currency   string `json:"currency,optional"`
+		DeviceType int    `json:"device_type,optional"`
+		Language   string `json:"language,optional"`
+		Token      string `json:"token,optional"`
+		GameId     int64  `json:"game_id,optional"`
+		TableId    string `json:"table_id,optional"`
+		GameVenKey string `json:"game_ven_key,optional"`
+		BackUrl    string `json:"back_url,optional"`
+		Ip         string `json:"ip,optional"`
+	}
+	LoginCredential {
+		Did   int64  `json:"did,optional"`
+		Mode  int    `json:"mode,optional"`
+		Pid   int    `json:"pid,optional"`
+		Uid   int64  `json:"uid,optional"`
+		Token string `json:"token,optional"`
+	}
+	LoginReq {
+		Action     uint64          `json:"action,optional"`
+		Param      LoginParam      `json:"param,optional"`
+		Credential LoginCredential `json:"credential,optional"`
+	}
+	// Always HTTP 200. code 0 = success; see internal/core/launch for the failure codes.
+	LoginResp {
+		Code int         `json:"code"`
+		Msg  string      `json:"msg"`
+		Info interface{} `json:"info,omitempty"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/game-user
+	group:      user
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Enter a game: validate the player, then ask the vendor for a launch URL"
+	@handler Login
+	post /login (LoginReq) returns (LoginResp)
+}
+
+// Liveness/readiness probe. Plain text "ready", as the legacy gateway served it.
+@server (
+	group: ops
+)
+service gateway {
+	@handler Ready
+	get /ready
+}
+

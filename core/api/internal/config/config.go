@@ -13,8 +13,9 @@ type Config struct {
 	CROSConf struct {
 		Address string
 	}
-	I18n        i18n.Config
-	PartnerMode string
+	I18n         i18n.Config
+	PartnerMode  string
+	LogCenterRpc *zrpc.RpcClientConf `json:",optional"`
 }
 
 // GetI18nCode 获取i18n code码

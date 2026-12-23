@@ -61,6 +61,8 @@ func (s *Service) executeOperatorBaseTask(ctx context.Context, taskType string, 
 
 	// 根据任务类型执行任务
 	switch taskType {
+	case "APPLY_OPERATOR_MAINTENANCE":
+		return s.executeMaintenance(ctx, params)
 	case TypeCreateOperator:
 		logger.Infof("执行CREATE_OPERATOR任务")
 		return s.executeCreateOperator(ctx, params)

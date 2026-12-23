@@ -12,5 +12,6 @@ type Config struct {
 	// 总网游戏服务 gRPC 配置（用于同步已发布数据）
 	PlatformGameRpcConf zrpc.RpcClientConf `json:"platformGameRpcConf,optional" yaml:"PlatformGameRpcConf"`
 
-	CoreRpc zrpc.RpcClientConf `json:"coreRpc,optional" yaml:"CoreRpc"`
+	CoreRpc       zrpc.RpcClientConf `json:"coreRpc,optional" yaml:"CoreRpc"`
+	LogCenterRpc  zrpc.RpcClientConf `json:"logCenterRpc,optional" yaml:"LogCenterRpc"`
 }

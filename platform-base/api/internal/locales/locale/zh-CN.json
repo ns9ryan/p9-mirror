@@ -1,5 +1,6 @@
 {
 	"resource": {
+    "uploadLimit": "图片上传次数或今日额度已达上限，请稍后重试。",
 		"invalidFile": "图片格式、尺寸或大小不符合场景要求",
 		"uploadFailed": "图片上传失败"
 	},

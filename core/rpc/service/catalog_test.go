@@ -181,3 +181,50 @@ func TestRegisterCatalogFirstUpsertThenInsertOnly(t *testing.T) {
 		t.Fatalf("new i18n should be inserted: %+v", newI18n)
 	}
 }
+
+func TestRegisterCatalogBindsMenuAPIs(t *testing.T) {
+	d := testDeps(t, ModeOff)
+	ctx := context.Background()
+	menus := []RegisterMenuReq{
+		{Name: "User", Title: "menu.route.user", MenuType: model.MenuTypeMenu, Path: "/user", APIs: []APIRef{
+			{Method: "POST", Path: "/core/user/list"},
+			{Method: "GET", Path: "/core/user/missing"},
+		}},
+		{Name: "UserCreate", Title: "menu.route.userCreate", MenuType: model.MenuTypeButton, Permission: "user:create", ParentName: "User", APIs: []APIRef{
+			{Method: "POST", Path: "/core/user/create"},
+		}},
+	}
+	apis := []CreateAPIReq{
+		{Method: "POST", Path: "/core/user/list", Description: "api.userList", APIGroup: "user", ServiceName: "core-api"},
+		{Method: "POST", Path: "/core/user/create", Description: "api.userCreate", APIGroup: "user", ServiceName: "core-api"},
+	}
+	if err := d.RegisterCatalog(ctx, menus, apis, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	user, err := d.Client.Menu.Query().Where(menu.NameEQ("User")).WithApis().Only(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(user.Edges.Apis) != 1 || user.Edges.Apis[0].Path != "/core/user/list" {
+		t.Fatalf("user apis=%+v", user.Edges.Apis)
+	}
+	create, err := d.Client.Menu.Query().Where(menu.NameEQ("UserCreate")).WithApis().Only(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(create.Edges.Apis) != 1 || create.Edges.Apis[0].Path != "/core/user/create" {
+		t.Fatalf("create apis=%+v", create.Edges.Apis)
+	}
+
+	menus[0].APIs = []APIRef{{Method: "POST", Path: "/core/user/create"}}
+	if err := d.RegisterCatalog(ctx, menus, apis, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	user, err = d.Client.Menu.Query().Where(menu.NameEQ("User")).WithApis().Only(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(user.Edges.Apis) != 1 || user.Edges.Apis[0].Path != "/core/user/create" {
+		t.Fatalf("replaced apis=%+v", user.Edges.Apis)
+	}
+}

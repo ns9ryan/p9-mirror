@@ -69,15 +69,17 @@ func (x *SyncPublishedDataRequest) GetOpCode() string {
 // SyncPublishedDataResp 同步已发布数据响应
 type SyncPublishedDataResp struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
-	Success bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Message string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Success bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"` // 是否成功
+	Message string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`  // 返回信息
 	// 各表的同步统计信息
-	CategoryStat  *SyncStatistic `protobuf:"bytes,3,opt,name=category_stat,json=categoryStat,proto3" json:"category_stat,omitempty"`
-	GameStat      *SyncStatistic `protobuf:"bytes,4,opt,name=game_stat,json=gameStat,proto3" json:"game_stat,omitempty"`
-	ProviderStat  *SyncStatistic `protobuf:"bytes,5,opt,name=provider_stat,json=providerStat,proto3" json:"provider_stat,omitempty"`
-	ChannelStat   *SyncStatistic `protobuf:"bytes,6,opt,name=channel_stat,json=channelStat,proto3" json:"channel_stat,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CategoryStat       *SyncStatistic `protobuf:"bytes,3,opt,name=category_stat,json=categoryStat,proto3" json:"category_stat,omitempty"`                     // 分类同步统计
+	GameStat           *SyncStatistic `protobuf:"bytes,4,opt,name=game_stat,json=gameStat,proto3" json:"game_stat,omitempty"`                                 // 游戏同步统计
+	ProviderStat       *SyncStatistic `protobuf:"bytes,5,opt,name=provider_stat,json=providerStat,proto3" json:"provider_stat,omitempty"`                     // 厠商同步统计
+	ChannelStat        *SyncStatistic `protobuf:"bytes,6,opt,name=channel_stat,json=channelStat,proto3" json:"channel_stat,omitempty"`                        // 渠道同步统计
+	HomepageLayoutStat *SyncStatistic `protobuf:"bytes,7,opt,name=homepage_layout_stat,json=homepageLayoutStat,proto3" json:"homepage_layout_stat,omitempty"` // 首页版面配置同步统计
+	TagStat            *SyncStatistic `protobuf:"bytes,8,opt,name=tag_stat,json=tagStat,proto3" json:"tag_stat,omitempty"`                                    // 标签同步统计
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SyncPublishedDataResp) Reset() {
@@ -148,6 +150,20 @@ func (x *SyncPublishedDataResp) GetProviderStat() *SyncStatistic {
 func (x *SyncPublishedDataResp) GetChannelStat() *SyncStatistic {
 	if x != nil {
 		return x.ChannelStat
+	}
+	return nil
+}
+
+func (x *SyncPublishedDataResp) GetHomepageLayoutStat() *SyncStatistic {
+	if x != nil {
+		return x.HomepageLayoutStat
+	}
+	return nil
+}
+
+func (x *SyncPublishedDataResp) GetTagStat() *SyncStatistic {
+	if x != nil {
+		return x.TagStat
 	}
 	return nil
 }
@@ -269,8 +285,8 @@ func (x *DeleteOperatorDataRequest) GetOpCode() string {
 // DeleteOperatorDataResponse 删除分站数据响应
 type DeleteOperatorDataResponse struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
-	Success bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	Message string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Success bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"` // 是否成功
+	Message string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`  // 返回信息
 	// 各表的删除统计信息
 	CategoryDeleted int64 `protobuf:"varint,3,opt,name=category_deleted,json=categoryDeleted,proto3" json:"category_deleted,omitempty"` // 删除的分类数
 	ProviderDeleted int64 `protobuf:"varint,4,opt,name=provider_deleted,json=providerDeleted,proto3" json:"provider_deleted,omitempty"` // 删除的供应商数
@@ -358,14 +374,16 @@ const file_op_published_data_proto_rawDesc = "" +
 	"\n" +
 	"\x17op/published_data.proto\x12\roperator_game\"3\n" +
 	"\x18SyncPublishedDataRequest\x12\x17\n" +
-	"\aop_code\x18\x01 \x01(\tR\x06opCode\"\xcd\x02\n" +
+	"\aop_code\x18\x01 \x01(\tR\x06opCode\"\xd6\x03\n" +
 	"\x15SyncPublishedDataResp\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12A\n" +
 	"\rcategory_stat\x18\x03 \x01(\v2\x1c.operator_game.SyncStatisticR\fcategoryStat\x129\n" +
 	"\tgame_stat\x18\x04 \x01(\v2\x1c.operator_game.SyncStatisticR\bgameStat\x12A\n" +
 	"\rprovider_stat\x18\x05 \x01(\v2\x1c.operator_game.SyncStatisticR\fproviderStat\x12?\n" +
-	"\fchannel_stat\x18\x06 \x01(\v2\x1c.operator_game.SyncStatisticR\vchannelStat\"|\n" +
+	"\fchannel_stat\x18\x06 \x01(\v2\x1c.operator_game.SyncStatisticR\vchannelStat\x12N\n" +
+	"\x14homepage_layout_stat\x18\a \x01(\v2\x1c.operator_game.SyncStatisticR\x12homepageLayoutStat\x127\n" +
+	"\btag_stat\x18\b \x01(\v2\x1c.operator_game.SyncStatisticR\atagStat\"|\n" +
 	"\rSyncStatistic\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x12\x18\n" +
 	"\asuccess\x18\x02 \x01(\x03R\asuccess\x12\x16\n" +
@@ -406,11 +424,13 @@ var file_op_published_data_proto_depIdxs = []int32{
 	2, // 1: operator_game.SyncPublishedDataResp.game_stat:type_name -> operator_game.SyncStatistic
 	2, // 2: operator_game.SyncPublishedDataResp.provider_stat:type_name -> operator_game.SyncStatistic
 	2, // 3: operator_game.SyncPublishedDataResp.channel_stat:type_name -> operator_game.SyncStatistic
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	2, // 4: operator_game.SyncPublishedDataResp.homepage_layout_stat:type_name -> operator_game.SyncStatistic
+	2, // 5: operator_game.SyncPublishedDataResp.tag_stat:type_name -> operator_game.SyncStatistic
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_op_published_data_proto_init() }

@@ -1,0 +1,76 @@
+syntax = "v1"
+
+// Spribe seamless wallet callbacks under /spribe, JSON in and out (Games Integration API v1.10.1). Every call is signed: the
+// headers X-Spribe-Client-ID (the configured client id), X-Spribe-Client-TS (unix seconds, within 10 minutes of our clock) and
+// X-Spribe-Client-Signature = hex(HMAC-SHA256(client_secret, TS + callback_path_prefix + request URI + body)). Every answer is
+// HTTP 200 {code, message, data}: 200 ok, 401 user token invalid, 402 insufficient fund, 405 invalid amount (do not retry),
+// 408 transaction not found, 409 duplicate (data holds the first answer), 413 invalid signature, 500 failure.
+// Amounts are integers: fiat in 1/1000, crypto in 1e-8. auth exchanges the launch token for the player; info is the balance;
+// withdraw takes a stake; deposit pays a win (with no bet, as a zero-stake order); rollback reverses a withdraw;
+// playerNotificationCallback (the Aviator reality check) is only acknowledged.
+type (
+	SpribeAuthReq {
+		UserToken    string `json:"user_token,optional"`
+		SessionToken string `json:"session_token,optional"`
+		Platform     string `json:"platform,optional"`
+		Currency     string `json:"currency,optional"`
+	}
+	SpribeInfoReq {
+		UserId       string `json:"user_id,optional"`
+		SessionToken string `json:"session_token,optional"`
+		Currency     string `json:"currency,optional"`
+	}
+	SpribeTxReq {
+		UserId               string `json:"user_id,optional"`
+		Currency             string `json:"currency,optional"`
+		Amount               int64  `json:"amount,optional"`
+		Provider             string `json:"provider,optional"`
+		ProviderTxId         string `json:"provider_tx_id,optional"`
+		Game                 string `json:"game,optional"`
+		Action               string `json:"action,optional"`
+		ActionId             string `json:"action_id,optional"`
+		SessionToken         string `json:"session_token,optional"`
+		Platform             string `json:"platform,optional"`
+		WithdrawProviderTxId string `json:"withdraw_provider_tx_id,optional"`
+	}
+	SpribeRollbackReq {
+		UserId               string `json:"user_id,optional"`
+		Amount               int64  `json:"amount,optional"`
+		Provider             string `json:"provider,optional"`
+		RollbackProviderTxId string `json:"rollback_provider_tx_id,optional"`
+		ProviderTxId         string `json:"provider_tx_id,optional"`
+		Game                 string `json:"game,optional"`
+		SessionToken         string `json:"session_token,optional"`
+		Action               string `json:"action,optional"`
+		ActionId             string `json:"action_id,optional"`
+	}
+	SpribeNotificationReq {
+		UserId string `json:"user_id,optional"`
+	}
+)
+
+@server (
+	prefix:     /spribe
+	group:      spribe
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Auth
+	post /auth (SpribeAuthReq)
+
+	@handler Info
+	post /info (SpribeInfoReq)
+
+	@handler Withdraw
+	post /withdraw (SpribeTxReq)
+
+	@handler Deposit
+	post /deposit (SpribeTxReq)
+
+	@handler Rollback
+	post /rollback (SpribeRollbackReq)
+
+	@handler PlayerNotification
+	post /playerNotificationCallback (SpribeNotificationReq)
+}

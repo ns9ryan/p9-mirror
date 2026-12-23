@@ -124,8 +124,11 @@ func (c DorisDatabaseConfig) validate() error {
 }
 
 // dsn 生成MySQL连接地址
+// 数据库中存储的所有时间都是 UTC 时间，所以 DSN 中使用 loc=UTC
+// 这样数据库驱动在读取 datetime 字段时会正确地将其解释为 UTC 时间
+// 然后在应用层根据分站时区进行转换
 func (c DorisDatabaseConfig) dsn() string {
-	return fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=true&loc=Local",
+	return fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=true&loc=UTC",
 		c.Username,
 		c.Password,
 		c.Host,

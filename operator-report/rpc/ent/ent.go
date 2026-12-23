@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsdelta"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsidempotent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberloginevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberregisterevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/userretentiondaily"
@@ -75,9 +77,11 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			dwdmemberloginevent.Table:    dwdmemberloginevent.ValidColumn,
-			dwdmemberregisterevent.Table: dwdmemberregisterevent.ValidColumn,
-			userretentiondaily.Table:     userretentiondaily.ValidColumn,
+			activityorderstatsdelta.Table:      activityorderstatsdelta.ValidColumn,
+			activityorderstatsidempotent.Table: activityorderstatsidempotent.ValidColumn,
+			dwdmemberloginevent.Table:          dwdmemberloginevent.ValidColumn,
+			dwdmemberregisterevent.Table:       dwdmemberregisterevent.ValidColumn,
+			userretentiondaily.Table:           userretentiondaily.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

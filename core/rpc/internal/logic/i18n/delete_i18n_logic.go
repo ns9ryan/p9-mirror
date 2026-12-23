@@ -3,6 +3,7 @@ package i18n
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
@@ -25,8 +26,21 @@ func NewDeleteI18nLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Delete
 	}
 }
 
-func (l *DeleteI18nLogic) DeleteI18N(in *core.IDsReq) (*core.Empty, error) {
-	if err := l.svcCtx.Deps.DeleteI18ns(l.ctx, utils.ResolveIDs(in.Id, in.Ids)); err != nil {
+func (l *DeleteI18nLogic) DeleteI18N(in *core.IDsReq) (_ *core.Empty, err error) {
+	ids := utils.ResolveIDs(in.GetId(), in.GetIds())
+	var deletedName string
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "i18n.delete", &err, func(error) audit.Operation {
+		if len(ids) == 1 {
+			operation := audit.Resource("i18n_entry", ids[0])
+			if deletedName != "" {
+				operation.Before = map[string]any{"transKey": deletedName}
+			}
+			return operation
+		}
+		return audit.Operation{}
+	})()
+	deletedName, err = l.svcCtx.Deps.DeleteI18nsWithName(l.ctx, ids)
+	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
 	return &core.Empty{}, nil

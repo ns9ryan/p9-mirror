@@ -1,0 +1,93 @@
+syntax = "v1"
+
+type RegisterMemberRequest {
+	Password      string `json:"password"`
+	Username      string `json:"username,optional"`
+	PromoCode     string `json:"promo_code,optional"`
+	Email         string `json:"email,optional"`
+	PhoneCc       string `json:"phone_cc,optional"`
+	PhoneNo       string `json:"phone_no,optional"`
+	CaptchaID     string `json:"captcha_id,optional"`
+	CaptchaValue  string `json:"captcha_value,optional"`
+
+    PageUrl       string `json:"page_url"`
+    Channel       string `json:"channel"`
+}
+
+type RegisterMemberResponse {
+	Code         string `json:"code"`
+	Token        string `json:"token"`
+    RedirectUrl  string `json:"redirect_url"`
+}
+
+type AddAgentApplyRequest {
+	Account       string `json:"account"`
+	Realname      string `json:"realname"`
+	Mobile        string `json:"mobile"`
+	RegisterSource int32 `json:"register_source"` // 1=PC 2=App 3=Admin 4=Agent
+	ApplyShareRate int32 `json:"apply_share_rate"` // 0~100
+	MemberCode    string `json:"member_code"`
+	ApplyRemark   string `json:"apply_remark,optional"`
+}
+
+type AddAgentApplyResponse {
+	Id            int64  `json:"id"`
+	Account       string `json:"account"`
+	Realname      string `json:"realname"`
+	Mobile        string `json:"mobile"`
+	RegisterSource int32 `json:"register_source"`
+	ApplyShareRate int32 `json:"apply_share_rate"`
+	MemberAccount  string `json:"member_account"`
+	MemberCode    string `json:"member_code"`
+	MemberId      int64  `json:"member_id"`
+	AuditStatus   int32  `json:"audit_status"` // 1=待审 2=通过 3=手动拒 4=风控拒
+	RegisterAt    int64  `json:"register_at"`
+	ApplyRemark   string `json:"apply_remark,optional"`
+}
+
+type MemberLoginRequest {
+	Account   string `json:"account"`
+	Password  string `json:"password"`
+}
+
+type MemberTokenInfo {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+	Expire       int64  `json:"expire"`
+	RefreshExpire int64 `json:"refresh_expire"`
+}
+
+type MemberPublic {
+	Id               int64  `json:"id"`
+	Account          string `json:"account"`
+	Code             string `json:"code"`
+	Nickname         string `json:"nickname"`
+	Status           int32  `json:"status"`
+	OperatorCode     string `json:"operator_code"`
+	CreatedAt        int64  `json:"created_at"`
+	LastLoginAt      int64  `json:"last_login_at"`
+	Phone            string `json:"phone,optional"`
+	Email            string `json:"email,optional"`
+	MemberGlobalId   string `json:"member_global_id"`
+}
+
+type MemberLoginResponse {
+	Token  MemberTokenInfo `json:"token"`
+	Member MemberPublic    `json:"member"`
+}
+
+@server (
+	group:   member
+	prefix:  /member
+	timeout: 15s
+)
+service member_h5_api {
+	@handler RegisterMember
+	post /register (RegisterMemberRequest) returns (RegisterMemberResponse)
+
+	@handler Login
+	post /login (MemberLoginRequest) returns (MemberLoginResponse)
+
+	@handler AddAgentApply
+	post /agent/apply (AddAgentApplyRequest) returns (AddAgentApplyResponse)
+}

@@ -9,8 +9,8 @@ type BucketSpec struct {
 }
 
 type CompleteRequest struct {
-	Key   string `json:"key"`
-	Scene string `json:"scene,optional"`
+	Key   string `json:"key"`            // 申请预签名时返回的对象Key，不含域名。
+	Scene string `json:"scene,optional"` // 指定时必须与Key中的场景一致，省略时从Key解析。
 }
 
 type FileData struct {
@@ -60,21 +60,21 @@ type IDReq struct {
 }
 
 type PresignData struct {
-	PutURL       string            `json:"put_url"`
-	Method       string            `json:"method"`
-	Headers      map[string]string `json:"headers,optional"`
-	Key          string            `json:"key"`
-	URL          string            `json:"url"`
-	ExpiresIn    int               `json:"expires_in"`
-	Scene        string            `json:"scene"`
-	Visibility   string            `json:"visibility,optional,omitempty"`
-	URLExpiresIn int               `json:"url_expires_in,optional,omitempty"`
+	PutURL       string            `json:"put_url"`                           // 限时上传地址，客户端向此地址直传文件。
+	Method       string            `json:"method"`                            // 直传需要使用的HTTP方法。
+	Headers      map[string]string `json:"headers,optional"`                  // 直传时必须附带的签名请求头。
+	Key          string            `json:"key"`                               // OSS生成的对象Key，完成确认时原样提交。
+	URL          string            `json:"url"`                               // 对象访问地址，使用方式由visibility决定。
+	ExpiresIn    int               `json:"expires_in"`                        // PUT上传签名的有效期，单位秒。
+	Scene        string            `json:"scene"`                             // 实际使用的规范化场景名称。
+	Visibility   string            `json:"visibility,optional,omitempty"`     // public公开访问，private使用限时签名访问。
+	URLExpiresIn int               `json:"url_expires_in,optional,omitempty"` // 访问地址有效秒数，公开地址为0，可省略。
 }
 
 type PresignRequest struct {
-	Filename string `json:"filename"`
-	Size     int64  `json:"size"`
-	Scene    string `json:"scene,optional"`
+	Filename string `json:"filename"`       // 原文件名，用于检查后缀，不作为最终对象文件名。
+	Size     int64  `json:"size"`           // 申报文件大小，单位字节，必须为正数；完成确认仍检查实际大小。
+	Scene    string `json:"scene,optional"` // 省略时使用OSS默认场景，不接受桶名。
 }
 
 type ProviderListData struct {
@@ -98,11 +98,11 @@ type ProviderView struct {
 }
 
 type ResolveReq struct {
-	Key string `form:"key,optional"`
-	URL string `form:"url,optional"`
+	Key   string `form:"key,optional"`   // 对象Key，与URL同时提交时优先。
+	URL   string `form:"url,optional"`   // 已保存的永久地址。
+	Scene string `form:"scene,optional"` // 保存素材前可指定期望场景，同时核对Token中的站点归属。
 }
 
 type UploadForm struct {
-	Scene    string `form:"scene,optional"`
-	MinLevel *int64 `form:"min_level,optional"`
+	Scene string `form:"scene,optional"` // 图片用途名称，省略使用OSS默认场景，不接受客户端指定路径。
 }

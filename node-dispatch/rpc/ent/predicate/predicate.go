@@ -12,5 +12,8 @@ type DispatchTask func(*sql.Selector)
 // Node is the predicate function for node builders.
 type Node func(*sql.Selector)
 
+// NoticeTask is the predicate function for noticetask builders.
+type NoticeTask func(*sql.Selector)
+
 // OperatorNode is the predicate function for operatornode builders.
 type OperatorNode func(*sql.Selector)

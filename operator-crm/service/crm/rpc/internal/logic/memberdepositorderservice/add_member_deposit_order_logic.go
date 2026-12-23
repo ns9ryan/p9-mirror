@@ -3,6 +3,8 @@ package memberdepositorderservicelogic
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/i18n"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/svc"
@@ -26,7 +28,34 @@ func NewAddMemberDepositOrderLogic(ctx context.Context, svcCtx *svc.ServiceConte
 }
 
 // group: member_deposit_order 添加人工存款订单
-func (l *AddMemberDepositOrderLogic) AddMemberDepositOrder(in *memberdepositorderpb.AddMemberDepositOrderReq) (*memberdepositorderpb.AddMemberDepositOrderResp, error) {
+func (l *AddMemberDepositOrderLogic) AddMemberDepositOrder(in *memberdepositorderpb.AddMemberDepositOrderReq) (resp *memberdepositorderpb.AddMemberDepositOrderResp, err error) {
+	operatorCode := ctxdata.ClaimsFromCtx(l.ctx).OperatorCode
+	_, memberCode, mcErr := l.svcCtx.Member.GetMemberGlobalIDAndCode(l.ctx, operatorCode, in.GetMemberId())
+	if mcErr != nil {
+		l.Errorf("[审计] 查询会员编码失败，member_code 置为空串: member_id=%d err=%v", in.GetMemberId(), mcErr)
+		return nil, mcErr
+	}
+
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.deposit-order.create", &err, func(error) audit.Operation {
+		op := audit.Operation{
+			TargetType: audit.TargetMemberDepositOrder,
+		}
+		if err == nil && resp != nil {
+			op.TargetID = resp.OrderNo
+			op.After = map[string]any{
+				"orderId":         resp.Id,
+				"orderNo":         resp.OrderNo,
+				"memberId":        in.GetMemberId(),
+				"memberCode":      memberCode,
+				"depositType":     in.GetDepositType(),
+				"depositAmount":   in.GetDepositAmount(),
+				"depositCurrency": in.GetDepositCurrency(),
+				"bonusRate":       in.GetBonusRate(),
+			}
+		}
+		return op
+	})()
+
 	if in == nil {
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
@@ -54,7 +83,7 @@ func (l *AddMemberDepositOrderLogic) AddMemberDepositOrder(in *memberdepositorde
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
 
-	resp, err := l.svcCtx.Finance.AddMemberDepositOrder(l.ctx, in)
+	resp, err = l.svcCtx.Finance.AddMemberDepositOrder(l.ctx, in)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

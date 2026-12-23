@@ -70,19 +70,25 @@ func (s *Server) handleTaskResult(ctx context.Context, nodeCode string, data jso
 		return fmt.Errorf("解析任务执行结果失败: %w", err)
 	}
 
-	// 标记任务执行结果
-	if err := s.svcCtx.Task.MarkResult(ctx, task.MarkResultRequest{
+	// 保存任务结果并复用调度记录中的任务类型，避免回调前再次查询。
+	taskType, err := s.svcCtx.Task.MarkResult(ctx, task.MarkResultRequest{
 		TaskNo:       result.TaskNo,       // 任务编号
 		NodeCode:     nodeCode,            // 节点编码
 		Success:      result.Success,      // 是否执行成功
 		Result:       result.Result,       // 执行结果
 		ErrorMessage: result.ErrorMessage, // 失败原因
-	}); err != nil {
+	})
+	if err != nil {
 		return fmt.Errorf("更新任务执行结果失败: %w", err)
 	}
 
+	// 维护结果由platform-operator经同一任务WS查询，不进入原分站发布结果回调。
+	if taskType == "APPLY_OPERATOR_MAINTENANCE" {
+		return nil
+	}
+
 	// 回调任务完成通知
-	err := s.svcCtx.Callback.TaskResult(ctx, callback.TaskResultRequest{
+	err = s.svcCtx.Callback.TaskResult(ctx, callback.TaskResultRequest{
 		TaskNo: result.TaskNo, // 调度任务编号
 	})
 	if err != nil {

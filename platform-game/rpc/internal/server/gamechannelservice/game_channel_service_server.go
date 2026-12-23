@@ -46,3 +46,9 @@ func (s *GameChannelServiceServer) GetPublishedGameChannelList(ctx context.Conte
 	l := gamechannelservicelogic.NewGetPublishedGameChannelListLogic(ctx, s.svcCtx)
 	return l.GetPublishedGameChannelList(in)
 }
+
+// 游戏渠道置顶
+func (s *GameChannelServiceServer) PinTopGameChannel(ctx context.Context, in *platform_game.PinTopGameChannelRequest) (*platform_game.PinTopGameChannelResp, error) {
+	l := gamechannelservicelogic.NewPinTopGameChannelLogic(ctx, s.svcCtx)
+	return l.PinTopGameChannel(in)
+}

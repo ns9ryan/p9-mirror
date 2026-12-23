@@ -1,6 +1,7 @@
 package operator
 
 import (
+	"encoding/json"
 	"net/url"
 	"path"
 	"regexp"
@@ -8,13 +9,17 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
 	"oa.98ent.com/p9/operator-base/rpc/internal/config"
+	maintenance "oa.98ent.com/p9/operator-base/rpc/pb/operatorbaserpc/operatorpb"
 )
 
+// siteLogoKeyPattern 识别Logo的新旧站点目录，捕获分站编码，支持PNG、JPG和JPEG对象引用。
 var siteLogoKeyPattern = regexp.MustCompile(
-	`^(?:logo/([a-zA-Z0-9][a-zA-Z0-9_-]{0,63})|([a-zA-Z0-9][a-zA-Z0-9_-]{0,63})/logo)/[0-9]{8}/[0-9a-f]{32}\.(?:png|jpg)$`,
+	`^(?:logo/([a-zA-Z0-9][a-zA-Z0-9_-]{0,63})|([a-zA-Z0-9][a-zA-Z0-9_-]{0,63})/logo)/[0-9]{8}/[0-9a-f]{32}\.(?:png|jpg|jpeg)$`,
 )
 
+// defaultLogoKeyPattern 兼容defaults下原有公共默认Logo，不要求包含分站编码。
 var defaultLogoKeyPattern = regexp.MustCompile(`^defaults/[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(?:png|jpg)$`)
 
 // LogoValue 返回数据库保存值和对外访问地址，不调用 RPC、不读写数据库。
@@ -127,4 +132,18 @@ func siteLogoKeyOwner(key string) (string, bool) {
 		return parts[1], true
 	}
 	return parts[2], true
+}
+
+// readMaintenanceMessages 状态及事件共用解码；旧记录的NULL和空文案返回空数组，不写库。
+func readMaintenanceMessages(data json.RawMessage) ([]*maintenance.MaintenanceText, error) {
+	result := make([]*maintenance.MaintenanceText, 0)
+	if len(data) > 0 {
+		if err := json.Unmarshal(data, &result); err != nil {
+			return nil, err
+		}
+	}
+	if result == nil {
+		result = make([]*maintenance.MaintenanceText, 0)
+	}
+	return result, nil
 }

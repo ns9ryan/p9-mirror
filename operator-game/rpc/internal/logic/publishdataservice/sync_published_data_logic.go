@@ -2,10 +2,12 @@ package publishdataservicelogic
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"sync"
+	"time"
 
-	"oa.98ent.com/p9/common/i18n"
-	"oa.98ent.com/p9/core/rpc/coreclient"
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/operator-game/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
 	pg "oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
@@ -29,81 +31,166 @@ func NewSyncPublishedDataLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 
 // 同步已发布的游戏数据到分站
 func (l *SyncPublishedDataLogic) SyncPublishedData(in *operator_game.SyncPublishedDataRequest) (*operator_game.SyncPublishedDataResp, error) {
+	return l.handle(in)
+}
+
+// 异步处理
+func (l *SyncPublishedDataLogic) handle(in *operator_game.SyncPublishedDataRequest) (*operator_game.SyncPublishedDataResp, error) {
 	opCode := in.OpCode
 	if opCode == "" {
+		l.Errorf("[RPC] 分站代码为空")
 		return &operator_game.SyncPublishedDataResp{
 			Success: false,
 			Message: "分站代码不能为空",
 		}, nil
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	ctx = ctxdata.WithOperatorCode(ctx, opCode)
 
 	resp := &operator_game.SyncPublishedDataResp{
 		Success: true,
 		Message: "同步成功",
 	}
-	l.Infof("开始同步已发布的游戏数据到分站: %s", opCode)
+
+	startTime := time.Now()
+	var categoryTime, providerTime, channelTime, gameTime, tagTime, homepageTime time.Duration
+
+	l.Infof("[RPC] ========== 开始同步已发布的游戏数据 ==========")
+	l.Infof("[RPC] 分站代码: %s", opCode)
 
 	// 1. 同步游戏分类
-	categoryResp, err := l.syncPublishedGameCategory(opCode)
+	l.Infof("[RPC] [1/6] 开始同步游戏分类...")
+	step1Start := time.Now()
+	categoryResp, err := l.syncPublishedGameCategory(ctx)
+	categoryTime = time.Since(step1Start)
 	if err != nil {
-		l.Errorf("同步游戏分类失败: %v", err)
+		l.Errorf("[RPC] 同步游戏分类失败: %v", err)
 		categoryResp = &operator_game.SyncStatistic{
 			Failed:       1,
 			FailedReason: err.Error(),
 		}
 	}
 	resp.CategoryStat = categoryResp
+	l.Infof("[RPC] [1/6] 游戏分类同步完成: 总计=%d, 成功=%d, 失败=%d, 耗时=%v", categoryResp.Total, categoryResp.Success, categoryResp.Failed, categoryTime)
 
 	// 2. 同步游戏供应商
-	providerResp, err := l.syncPublishedGameProvider(opCode)
+	l.Infof("[RPC] [2/6] 开始同步游戏供应商...")
+	step2Start := time.Now()
+	providerResp, err := l.syncPublishedGameProvider(ctx)
+	providerTime = time.Since(step2Start)
 	if err != nil {
-		l.Errorf("同步游戏供应商失败: %v", err)
+		l.Errorf("[RPC] 同步游戏供应商失败: %v", err)
 		providerResp = &operator_game.SyncStatistic{
 			Failed:       1,
 			FailedReason: err.Error(),
 		}
 	}
 	resp.ProviderStat = providerResp
+	l.Infof("[RPC] [2/6] 游戏供应商同步完成: 总计=%d, 成功=%d, 失败=%d, 耗时=%v", providerResp.Total, providerResp.Success, providerResp.Failed, providerTime)
 
 	// 3. 同步游戏渠道
-	channelResp, err := l.syncPublishedGameChannel(opCode)
+	l.Infof("[RPC] [3/6] 开始同步游戏渠道...")
+	step3Start := time.Now()
+	channelResp, err := l.syncPublishedGameChannel(ctx)
+	channelTime = time.Since(step3Start)
 	if err != nil {
-		l.Errorf("同步游戏渠道失败: %v", err)
+		l.Errorf("[RPC] 同步游戏渠道失败: %v", err)
 		channelResp = &operator_game.SyncStatistic{
 			Failed:       1,
 			FailedReason: err.Error(),
 		}
 	}
 	resp.ChannelStat = channelResp
+	l.Infof("[RPC] [3/6] 游戏渠道同步完成: 总计=%d, 成功=%d, 失败=%d, 耗时=%v", channelResp.Total, channelResp.Success, channelResp.Failed, channelTime)
 
 	// 4. 同步游戏
-	gameResp, err := l.syncPublishedGame(opCode)
+	l.Infof("[RPC] [4/6] 开始同步游戏...")
+	step4Start := time.Now()
+	gameResp, err := l.syncPublishedGame(ctx)
+	gameTime = time.Since(step4Start)
 	if err != nil {
-		l.Errorf("同步游戏失败: %v", err)
+		l.Errorf("[RPC] 同步游戏失败: %v", err)
 		gameResp = &operator_game.SyncStatistic{
 			Failed:       1,
 			FailedReason: err.Error(),
 		}
 	}
 	resp.GameStat = gameResp
+	l.Infof("[RPC] [4/6] 游戏同步完成: 总计=%d, 成功=%d, 失败=%d, 耗时=%v", gameResp.Total, gameResp.Success, gameResp.Failed, gameTime)
 
-	// 同步多语言数据
-	l.syncI18nNameMap()
+	// 5-6. 并行同步游戏标签和首页版面
+	l.Infof("[RPC] [5-6/6] 开始并行同步游戏标签和首页版面...")
+	step56Start := time.Now()
 
-	l.Infof("[同步总结] 分站代码: %s, 分类(成功:%d, 失败:%d), 供应商(成功:%d, 失败:%d), 渠道(成功:%d, 失败:%d), 游戏(成功:%d, 失败:%d)",
+	var tagResp, homepageResp *operator_game.SyncStatistic
+	var tagErr, homepageErr error
+	var wg sync.WaitGroup
+
+	// 并行同步游戏标签
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		tagResp, tagErr = l.syncPublishedGameTag(ctx)
+	}()
+
+	// 并行同步首页版面
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		homepageResp, homepageErr = l.syncPublishedGameHomepageLayout(ctx)
+	}()
+
+	wg.Wait()
+	parallelTime := time.Since(step56Start)
+	tagTime = parallelTime
+	homepageTime = parallelTime
+
+	// 处理游戏标签结果
+	if tagErr != nil {
+		l.Errorf("[RPC] 同步游戏标签失败: %v", tagErr)
+		tagResp = &operator_game.SyncStatistic{
+			Failed:       1,
+			FailedReason: tagErr.Error(),
+		}
+	}
+	resp.TagStat = tagResp
+	l.Infof("[RPC] [5/6] 游戏标签同步完成: 总计=%d, 成功=%d, 失败=%d", tagResp.Total, tagResp.Success, tagResp.Failed)
+
+	// 处理首页版面结果
+	if homepageErr != nil {
+		l.Errorf("[RPC] 同步首页版面失败: %v", homepageErr)
+		homepageResp = &operator_game.SyncStatistic{
+			Failed:       1,
+			FailedReason: homepageErr.Error(),
+		}
+	}
+	resp.HomepageLayoutStat = homepageResp
+	l.Infof("[RPC] [6/6] 首页版面同步完成: 总计=%d, 成功=%d, 失败=%d, 耗时=%v", homepageResp.Total, homepageResp.Success, homepageResp.Failed, homepageTime)
+	l.Infof("[RPC] [5-6/6] 并行同步完成, 耗时=%v", parallelTime)
+
+	totalTime := time.Since(startTime)
+	l.Infof("[RPC] ========== 同步完成 ==========")
+	l.Infof("[RPC] [汇总] 分站: %s | 分类(总:%d/成:%d/失:%d/耗时:%v) | 供应商(总:%d/成:%d/失:%d/耗时:%v) | 渠道(总:%d/成:%d/失:%d/耗时:%v) | 游戏(总:%d/成:%d/失:%d/耗时:%v) | 标签(总:%d/成:%d/失:%d/耗时:%v) | 首页(总:%d/成:%d/失:%d/耗时:%v) | 总耗时: %v",
 		opCode,
-		resp.CategoryStat.Success, resp.CategoryStat.Failed,
-		resp.ProviderStat.Success, resp.ProviderStat.Failed,
-		resp.ChannelStat.Success, resp.ChannelStat.Failed,
-		resp.GameStat.Success, resp.GameStat.Failed,
+		resp.CategoryStat.Total, resp.CategoryStat.Success, resp.CategoryStat.Failed, categoryTime,
+		resp.ProviderStat.Total, resp.ProviderStat.Success, resp.ProviderStat.Failed, providerTime,
+		resp.ChannelStat.Total, resp.ChannelStat.Success, resp.ChannelStat.Failed, channelTime,
+		resp.GameStat.Total, resp.GameStat.Success, resp.GameStat.Failed, gameTime,
+		resp.TagStat.Total, resp.TagStat.Success, resp.TagStat.Failed, tagTime,
+		resp.HomepageLayoutStat.Total, resp.HomepageLayoutStat.Success, resp.HomepageLayoutStat.Failed, homepageTime,
+		totalTime,
 	)
-
-	return resp, nil
+	return &operator_game.SyncPublishedDataResp{
+		Success: true,
+		Message: "同步完成",
+	}, nil
 }
 
 // 同步游戏分类
-func (l *SyncPublishedDataLogic) syncPublishedGameCategory(opCode string) (*operator_game.SyncStatistic, error) {
+func (l *SyncPublishedDataLogic) syncPublishedGameCategory(ctx context.Context) (*operator_game.SyncStatistic, error) {
 	stat := &operator_game.SyncStatistic{}
+	opCode := ctxdata.OperatorCodeFromCtx(ctx)
 	l.Infof("[分类同步] 开始同步分站 %s 的游戏分类", opCode)
 
 	// 调用platform-game RPC获取已发布的游戏分类
@@ -113,12 +200,12 @@ func (l *SyncPublishedDataLogic) syncPublishedGameCategory(opCode string) (*oper
 
 	for {
 		req := &pg.GetPublishedGameCategoryListRequest{
-			OpCode:   opCode,
-			Page:     page,
-			PageSize: pageSize,
+			OperatorCode: opCode,
+			Page:         page,
+			PageSize:     pageSize,
 		}
 
-		categoryResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameCategoryServiceClient().GetPublishedGameCategoryList(l.ctx, req)
+		categoryResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameCategoryServiceClient().GetPublishedGameCategoryList(ctx, req)
 		if err != nil {
 			l.Errorf("[分类同步] 获取分类列表失败: %v", err)
 			return stat, fmt.Errorf("获取已发布游戏分类列表失败: %w", err)
@@ -145,21 +232,39 @@ func (l *SyncPublishedDataLogic) syncPublishedGameCategory(opCode string) (*oper
 
 	// 同步到数据库
 	l.Infof("[分类同步] 开始同步 %d 个分类到数据库", len(allItems))
+	concurrency := 10
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
 	for _, item := range allItems {
-		_, err := l.svcCtx.DAOManager.GameCategory.GetOrUpdateGameCategory(l.ctx,
-			opCode, item.CategoryCode, item.SortNo, int64(item.Status))
-		if err != nil {
-			l.Errorf("[分类同步] 同步分类失败: code=%s, err=%v", item.CategoryCode, err)
-			stat.Failed++
-			continue
-		}
-		l.Debugf("[分类同步] 成功同步分类: code=%s", item.CategoryCode)
-		stat.Success++
+		wg.Add(1)
+		sem <- struct{}{}
+
+		go func(item *pg.PublishedGameCategoryInfo) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			_, err := l.svcCtx.DAOManager.GameCategory.GetOrUpdateGameCategory(ctx, item.CategoryCode, item.Name, item.NameI18N, item.SortNo, int64(item.Status))
+			if err != nil {
+				l.Errorf("[分类同步] 同步分类失败: code=%s, err=%v", item.CategoryCode, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[分类同步] 成功同步分类: code=%s", item.CategoryCode)
+			mu.Lock()
+			stat.Success++
+			mu.Unlock()
+		}(item)
 	}
+
+	wg.Wait()
 
 	// 删除不在发布列表中的分类
 	l.Infof("[分类同步] 准备删除不存在的分类")
-	deleteCount, err := l.svcCtx.DAOManager.GameCategory.DeleteGameCategoryNotIn(l.ctx, opCode, publishedCategoryCodeSet)
+	deleteCount, err := l.svcCtx.DAOManager.GameCategory.DeleteGameCategoryNotIn(ctx, publishedCategoryCodeSet)
 	if err != nil {
 		l.Errorf("[分类同步] 删除过期分类失败: %v", err)
 	} else if deleteCount > 0 {
@@ -172,7 +277,8 @@ func (l *SyncPublishedDataLogic) syncPublishedGameCategory(opCode string) (*oper
 }
 
 // 同步游戏供应商
-func (l *SyncPublishedDataLogic) syncPublishedGameProvider(opCode string) (*operator_game.SyncStatistic, error) {
+func (l *SyncPublishedDataLogic) syncPublishedGameProvider(ctx context.Context) (*operator_game.SyncStatistic, error) {
+	opCode := ctxdata.OperatorCodeFromCtx(ctx)
 	stat := &operator_game.SyncStatistic{}
 	l.Infof("[供应商同步] 开始同步分站 %s 的游戏供应商", opCode)
 	// 调用platform-game RPC获取已发布的游戏供应商
@@ -182,12 +288,12 @@ func (l *SyncPublishedDataLogic) syncPublishedGameProvider(opCode string) (*oper
 
 	for {
 		req := &pg.GetPublishedGameProviderListRequest{
-			OpCode:   opCode,
-			Page:     page,
-			PageSize: pageSize,
+			OperatorCode: opCode,
+			Page:         page,
+			PageSize:     pageSize,
 		}
 
-		providerResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameProviderServiceClient().GetPublishedGameProviderList(l.ctx, req)
+		providerResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameProviderServiceClient().GetPublishedGameProviderList(ctx, req)
 		if err != nil {
 			l.Errorf("[供应商同步] 获取供应商列表失败: %v", err)
 			return stat, fmt.Errorf("获取已发布游戏供应商列表失败: %w", err)
@@ -214,21 +320,47 @@ func (l *SyncPublishedDataLogic) syncPublishedGameProvider(opCode string) (*oper
 
 	// 同步到数据库
 	l.Infof("[供应商同步] 开始同步 %d 个供应商到数据库", len(allItems))
+	concurrency := 10
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
 	for _, item := range allItems {
-		_, err := l.svcCtx.DAOManager.GameProvider.GetOrUpdateGameProvider(l.ctx,
-			opCode, item.ProviderCode, item.ChannelCode, &item.LogoUrl, item.SortNo, int64(item.Status))
-		if err != nil {
-			l.Errorf("[供应商同步] 同步供应商失败: code=%s, err=%v", item.ProviderCode, err)
-			stat.Failed++
-			continue
-		}
-		l.Debugf("[供应商同步] 成功同步供应商: code=%s", item.ProviderCode)
-		stat.Success++
+		wg.Add(1)
+		sem <- struct{}{}
+
+		go func(item *pg.PublishedGameProviderInfo) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			operatorSettings := &operator_game.GameProviderSettings{
+				AllowedCountries: []string{},
+				BlockedCountries: []string{},
+			}
+			if item.Settings != nil {
+				operatorSettings.AllowedCountries = item.Settings.AllowedCountries
+				operatorSettings.BlockedCountries = item.Settings.BlockedCountries
+			}
+			_, err := l.svcCtx.DAOManager.GameProvider.GetOrUpdateGameProvider(ctx, item.ProviderCode, item.ChannelCode, item.Name, &item.LogoUrl, item.SortNo, int64(item.Status), item.Abbreviation, operatorSettings)
+			if err != nil {
+				l.Errorf("[供应商同步] 同步供应商失败: code=%s, err=%v", item.ProviderCode, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[供应商同步] 成功同步供应商: code=%s", item.ProviderCode)
+			mu.Lock()
+			stat.Success++
+			mu.Unlock()
+		}(item)
 	}
+
+	wg.Wait()
 
 	// 删除不在发布列表中的供应商
 	l.Infof("[供应商同步] 准备删除不存在的供应商")
-	deleteCount, err := l.svcCtx.DAOManager.GameProvider.DeleteGameProviderNotIn(l.ctx, opCode, publishedProviderCodeSet)
+	deleteCount, err := l.svcCtx.DAOManager.GameProvider.DeleteGameProviderNotIn(ctx, publishedProviderCodeSet)
 	if err != nil {
 		l.Errorf("[供应商同步] 删除过期供应商失败: %v", err)
 	} else if deleteCount > 0 {
@@ -241,7 +373,8 @@ func (l *SyncPublishedDataLogic) syncPublishedGameProvider(opCode string) (*oper
 }
 
 // 同步游戏渠道
-func (l *SyncPublishedDataLogic) syncPublishedGameChannel(opCode string) (*operator_game.SyncStatistic, error) {
+func (l *SyncPublishedDataLogic) syncPublishedGameChannel(ctx context.Context) (*operator_game.SyncStatistic, error) {
+	opCode := ctxdata.OperatorCodeFromCtx(ctx)
 	stat := &operator_game.SyncStatistic{}
 	l.Infof("[渠道同步] 开始同步分站 %s 的游戏渠道", opCode)
 
@@ -252,12 +385,12 @@ func (l *SyncPublishedDataLogic) syncPublishedGameChannel(opCode string) (*opera
 
 	for {
 		req := &pg.GetPublishedGameChannelListRequest{
-			OpCode:   opCode,
-			Page:     page,
-			PageSize: pageSize,
+			OperatorCode: opCode,
+			Page:         page,
+			PageSize:     pageSize,
 		}
 
-		channelResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameChannelServiceClient().GetPublishedGameChannelList(l.ctx, req)
+		channelResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameChannelServiceClient().GetPublishedGameChannelList(ctx, req)
 		if err != nil {
 			l.Errorf("[渠道同步] 获取渠道列表失败: %v", err)
 			return stat, fmt.Errorf("获取已发布游戏渠道列表失败: %w", err)
@@ -284,21 +417,39 @@ func (l *SyncPublishedDataLogic) syncPublishedGameChannel(opCode string) (*opera
 
 	// 同步到数据库
 	l.Infof("[渠道同步] 开始同步 %d 个渠道到数据库", len(allItems))
+	concurrency := 10
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
 	for _, item := range allItems {
-		_, err := l.svcCtx.DAOManager.GameChannel.GetOrUpdateGameChannel(l.ctx,
-			opCode, item.ChannelCode, item.SortNo, item.LoadType, int64(item.Status))
-		if err != nil {
-			l.Errorf("[渠道同步] 同步渠道失败: code=%s, err=%v", item.ChannelCode, err)
-			stat.Failed++
-			continue
-		}
-		l.Debugf("[渠道同步] 成功同步渠道: code=%s", item.ChannelCode)
-		stat.Success++
+		wg.Add(1)
+		sem <- struct{}{}
+
+		go func(item *pg.PublishedGameChannelInfo) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			_, err := l.svcCtx.DAOManager.GameChannel.GetOrUpdateGameChannel(ctx, item.ChannelCode, item.Name, item.SortNo, item.LoadType, int64(item.Status), item.CategoryCodeList)
+			if err != nil {
+				l.Errorf("[渠道同步] 同步渠道失败: code=%s, err=%v", item.ChannelCode, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[渠道同步] 成功同步渠道: code=%s", item.ChannelCode)
+			mu.Lock()
+			stat.Success++
+			mu.Unlock()
+		}(item)
 	}
+
+	wg.Wait()
 
 	// 删除不在发布列表中的渠道
 	l.Infof("[渠道同步] 准备删除不存在的渠道")
-	deleteCount, err := l.svcCtx.DAOManager.GameChannel.DeleteGameChannelNotIn(l.ctx, opCode, publishedChannelCodeSet)
+	deleteCount, err := l.svcCtx.DAOManager.GameChannel.DeleteGameChannelNotIn(ctx, publishedChannelCodeSet)
 	if err != nil {
 		l.Errorf("[渠道同步] 删除过期渠道失败: %v", err)
 	} else if deleteCount > 0 {
@@ -311,23 +462,29 @@ func (l *SyncPublishedDataLogic) syncPublishedGameChannel(opCode string) (*opera
 }
 
 // 同步游戏
-func (l *SyncPublishedDataLogic) syncPublishedGame(opCode string) (*operator_game.SyncStatistic, error) {
+func (l *SyncPublishedDataLogic) syncPublishedGame(ctx context.Context) (*operator_game.SyncStatistic, error) {
 	stat := &operator_game.SyncStatistic{}
+	opCode := ctxdata.OperatorCodeFromCtx(ctx)
 	l.Infof("[游戏同步] 开始同步分站 %s 的游戏", opCode)
 
-	// 调用platform-game RPC获取已发布的游戏
+	startTime := time.Now()
+
+	// 步骤1: 调用platform-game RPC获取已发布的游戏
+	l.Infof("[游戏同步] [步骤1] 开始获取已发布游戏列表...")
+	step1Start := time.Now()
+
 	pageSize := int32(1000)
 	page := int32(1)
 	var allItems []*pg.PublishedGameInfo
 
 	for {
 		req := &pg.GetPublishedGameListRequest{
-			OpCode:   opCode,
-			Page:     page,
-			PageSize: pageSize,
+			OperatorCode: opCode,
+			Page:         page,
+			PageSize:     pageSize,
 		}
 
-		gameResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameServiceClient().GetPublishedGameList(l.ctx, req)
+		gameResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameServiceClient().GetPublishedGameList(ctx, req)
 		if err != nil {
 			l.Errorf("[游戏同步] 获取游戏列表失败: %v", err)
 			return stat, fmt.Errorf("获取已发布游戏列表失败: %w", err)
@@ -343,12 +500,12 @@ func (l *SyncPublishedDataLogic) syncPublishedGame(opCode string) (*operator_gam
 	}
 
 	stat.Total = int64(len(allItems))
-	l.Infof("[游戏同步] 共获取 %d 个游戏", stat.Total)
+	l.Infof("[游戏同步] [步骤1完成] 共获取 %d 个游戏, 耗时: %v", stat.Total, time.Since(step1Start))
 
-	// 同步游戏到数据库
-	l.Infof("[游戏同步] 开始同步游戏, 共 %d 项", len(allItems))
+	// 步骤2: 收集返回的游戏编码
+	l.Infof("[游戏同步] [步骤2] 开始收集游戏编码集合...")
+	step2Start := time.Now()
 
-	// 收集返回的游戏编码
 	publishedGameCodeSet := make(map[string]bool)
 	for _, item := range allItems {
 		publishedGameCodeSet[item.GameCode] = true
@@ -363,74 +520,200 @@ func (l *SyncPublishedDataLogic) syncPublishedGame(opCode string) (*operator_gam
 		}
 		return codes
 	}())
+	l.Infof("[游戏同步] [步骤2完成] 已收集 %d 个游戏编码, 耗时: %v", len(publishedGameCodeSet), time.Since(step2Start))
 
-	l.Infof("[游戏同步] 开始同步 %d 个游戏到数据库", len(allItems))
+	// 步骤3: 并发同步游戏到数据库
+	l.Infof("[游戏同步] [步骤3] 开始并发同步 %d 个游戏到数据库(并发数: 10)...", len(allItems))
+	step3Start := time.Now()
+
+	concurrency := 10
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
 	for _, item := range allItems {
-		name := item.Name
-		imageURL := item.ImageUrl
+		wg.Add(1)
+		sem <- struct{}{}
 
-		_, err := l.svcCtx.DAOManager.Game.GetOrUpdateGame(l.ctx,
-			opCode, item.SourceId,
-			item.GameCode, item.ProviderKey, item.CategoryCode, item.ProviderCode, item.ChannelCode,
-			&name, &imageURL, item.SortNo, item.SupportsEmbed, item.SupportsRedirect, int64(item.Status), item.CurrencyCodeList)
-		if err != nil {
-			l.Errorf("[游戏同步] 同步游戏失败: code=%s, err=%v", item.GameCode, err)
-			stat.Failed++
-			continue
-		}
-		l.Debugf("[游戏同步] 成功同步游戏: code=%s", item.GameCode)
-		stat.Success++
+		go func(item *pg.PublishedGameInfo) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			name := item.Name
+			imageURL := item.ImageUrl
+			tagList := make([]*operator_game.GameTag, 0, len(item.TagList))
+			for _, tag := range item.TagList {
+				tagList = append(tagList, &operator_game.GameTag{
+					Id:       tag.Id,
+					Name:     tag.Name,
+					NameI18N: tag.NameI18N,
+				})
+			}
+
+			_, err := l.svcCtx.DAOManager.Game.GetOrUpdateGame(ctx, item.GameCode, item.ProviderKey, item.CategoryCode, item.ProviderCode, item.ChannelCode,
+				&name, &imageURL, item.SortNo, item.SupportsEmbed, item.SupportsRedirect, int64(item.Status), item.CurrencyCodeList, tagList)
+			if err != nil {
+				l.Errorf("[游戏同步] 同步游戏失败: code=%s, err=%v", item.GameCode, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[游戏同步] 成功同步游戏: code=%s", item.GameCode)
+			mu.Lock()
+			stat.Success++
+			mu.Unlock()
+		}(item)
 	}
+
+	wg.Wait()
+	l.Infof("[游戏同步] [步骤3完成] 并发同步完成, 成功: %d, 失败: %d, 耗时: %v", stat.Success, stat.Failed, time.Since(step3Start))
+
+	// 步骤4: 删除不在发布列表中的游戏
+	l.Infof("[游戏同步] [步骤4] 开始删除不存在的游戏...")
+	step4Start := time.Now()
+
+	deleteCount, err := l.svcCtx.DAOManager.Game.DeleteGameNotIn(ctx, publishedGameCodeSet)
+	if err != nil {
+		l.Errorf("[游戏同步] 删除过期游戏失败: %v", err)
+	} else if deleteCount > 0 {
+		l.Infof("[游戏同步] [步骤4完成] 已删除 %d 个过期游戏, 耗时: %v", deleteCount, time.Since(step4Start))
+	} else {
+		l.Infof("[游戏同步] [步骤4完成] 没有需要删除的游戏, 耗时: %v", time.Since(step4Start))
+	}
+
+	totalTime := time.Since(startTime)
+	l.Infof("[游戏同步] 完成, 总计: %d, 成功: %d, 失败: %d, 已删除: %d, 总耗时: %v", stat.Total, stat.Success, stat.Failed, deleteCount, totalTime)
+	return stat, nil
+}
+
+// 同步游戏标签
+func (l *SyncPublishedDataLogic) syncPublishedGameTag(ctx context.Context) (*operator_game.SyncStatistic, error) {
+	opCode := ctxdata.OperatorCodeFromCtx(ctx)
+	stat := &operator_game.SyncStatistic{}
+	l.Infof("[游戏标签同步] 开始同步分站 %s 的游戏标签", opCode)
+
+	tagResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameTagServiceClient().GetPublishedGameTagList(ctx, nil)
+	if err != nil {
+		l.Errorf("[游戏标签同步] 获取游戏标签列表失败: %v", err)
+		return stat, fmt.Errorf("获取已发布游戏标签列表失败: %w", err)
+	}
+	allItems := tagResp.Items
+
+	stat.Total = int64(len(allItems))
+	l.Infof("[游戏标签同步] 共获取 %d 个游戏标签", stat.Total)
+
+	// 同步到数据库
+	l.Infof("[游戏标签同步] 开始同步 %d 个游戏标签到数据库", len(allItems))
+	concurrency := 10
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
+	for _, item := range allItems {
+		wg.Add(1)
+		sem <- struct{}{}
+
+		go func(item *pg.PublishedGameTagInfo) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			_, err := l.svcCtx.DAOManager.GameTag.GetOrUpdateGameTag(ctx, item.Id, item.Name, item.NameI18N, int64(item.Status), item.SortNo, item.MatchKeywords)
+			if err != nil {
+				l.Errorf("[游戏标签同步] 同步游戏标签失败: id=%d, err=%v", item.Id, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[游戏标签同步] 成功同步游戏标签: id=%d", item.Id)
+			mu.Lock()
+			stat.Success++
+			mu.Unlock()
+		}(item)
+	}
+
+	wg.Wait()
+
+	return stat, nil
+}
+
+// 同步首页版面
+func (l *SyncPublishedDataLogic) syncPublishedGameHomepageLayout(ctx context.Context) (*operator_game.SyncStatistic, error) {
+	opCode := ctxdata.OperatorCodeFromCtx(ctx)
+	stat := &operator_game.SyncStatistic{}
+	l.Infof("[首页版面同步] 开始同步分站 %s 的首页版面", opCode)
+
+	homepageLayoutResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameHomepageLayoutServiceClient().GetPublishedGameHomepageLayoutList(ctx, nil)
+	if err != nil {
+		l.Errorf("[首页版面同步] 获取首页版面列表失败: %v", err)
+		return stat, fmt.Errorf("获取已发布首页版面列表失败: %w", err)
+	}
+	allItems := homepageLayoutResp.Items
+
+	stat.Total = int64(len(allItems))
+	l.Infof("[首页版面同步] 共获取 %d 个首页版面", stat.Total)
+
+	// 收集返回的渠道编码
+	publishedCodeSet := make(map[string]bool)
+	for _, item := range allItems {
+		publishedCodeSet[item.Code] = true
+	}
+	l.Debugf("[首页版面同步] 已发布的首页版面编码集合: %v", publishedCodeSet)
+
+	// 同步到数据库
+	l.Infof("[首页版面同步] 开始同步 %d 个首页版面到数据库", len(allItems))
+	concurrency := 10
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+
+	for _, item := range allItems {
+		wg.Add(1)
+		sem <- struct{}{}
+
+		go func(item *pg.PublishedGameHomepageLayoutInfo) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			sectionsStr := item.Sections
+			var sections []*operator_game.Section
+			err := json.Unmarshal([]byte(sectionsStr), &sections)
+			if err != nil {
+				l.Errorf("[首页版面同步] 解析 sections JSON 失败: code=%s, err=%v", item.Code, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[首页版面同步] sections JSON: %s", sectionsStr)
+			err = l.svcCtx.DAOManager.GameHomepageLayout.GetOrUpdateGameHomepageLayout(ctx, item.Code, int64(item.Status), sections)
+			if err != nil {
+				l.Errorf("[首页版面同步] 同步首页版面失败: code=%s, err=%v", item.Code, err)
+				mu.Lock()
+				stat.Failed++
+				mu.Unlock()
+				return
+			}
+			l.Debugf("[首页版面同步] 成功同步首页版面: code=%s", item.Code)
+			mu.Lock()
+			stat.Success++
+			mu.Unlock()
+		}(item)
+	}
+
+	wg.Wait()
 
 	// 删除不在发布列表中的游戏
 	l.Infof("[游戏同步] 准备删除不存在的游戏")
-	deleteCount, err := l.svcCtx.DAOManager.Game.DeleteGameNotIn(l.ctx, opCode, publishedGameCodeSet)
+	deleteCount, err := l.svcCtx.DAOManager.GameHomepageLayout.DeleteGameNotIn(ctx, publishedCodeSet)
 	if err != nil {
 		l.Errorf("[游戏同步] 删除过期游戏失败: %v", err)
 	} else if deleteCount > 0 {
 		l.Infof("[游戏同步] 已删除 %d 个过期游戏", deleteCount)
 	}
 
-	l.Infof("[游戏同步] 完成, 成功: %d, 失败: %d, 已删除: %d", stat.Success, stat.Failed, deleteCount)
+	l.Infof("[首页版面同步] 完成, 成功: %d, 失败: %d", stat.Success, stat.Failed)
+
 	return stat, nil
-}
-
-// 同步多语言名称映射
-func (l *SyncPublishedDataLogic) syncI18nNameMap() {
-	// 调用platform-game RPC获取多语言名称映射
-	i18nResp, err := l.svcCtx.PlatformGameGrpcClient.GetGameSyncCheckpointServiceClient().
-		GetI18NNameMap(l.ctx, &pg.GetI18NNameMapRequest{})
-	if err != nil {
-		l.Errorf("同步多语言名称映射失败: %v", err)
-		return
-	}
-
-	if i18nResp.Code != 0 {
-		l.Errorf("获取多语言名称映射失败: code=%d, message=%s", i18nResp.Code, i18nResp.Message)
-		return
-	}
-
-	l.Infof("成功同步多语言名称映射, 共 %d 条记录", len(i18nResp.Data))
-
-	// 记录多语言数据
-	l.svcCtx.Core.RegisterCatalog(context.Background(), AppendGameI18nItems(i18nResp.Data))
-	l.Infof("[API GameSyncCheckpointGet] i18n name map registered successfully")
-}
-
-func AppendGameI18nItems(nameMap map[string]string) *coreclient.RegisterCatalogReq {
-	var out []*coreclient.I18NItem
-	for key, value := range nameMap {
-		out = append(out,
-			&coreclient.I18NItem{
-				I18NCode:  i18n.CodeOperator,
-				I18NGroup: "game",
-				TransKey:  key + ".name",
-				Lang:      i18n.LangZH,
-				Value:     value,
-			},
-		)
-	}
-	return &coreclient.RegisterCatalogReq{
-		I18N: out,
-	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/constants"
@@ -28,7 +29,7 @@ func NewCreatePaidDepositOrderLogic(ctx context.Context, svcCtx *svc.ServiceCont
 }
 
 // group: member_deposit_order 正式入款（直接写入支付成功终态，幂等）
-func (l *CreatePaidDepositOrderLogic) CreatePaidDepositOrder(in *memberdepositorderpb.CreatePaidDepositOrderReq) (*memberdepositorderpb.CreatePaidDepositOrderResp, error) {
+func (l *CreatePaidDepositOrderLogic) CreatePaidDepositOrder(in *memberdepositorderpb.CreatePaidDepositOrderReq) (resp *memberdepositorderpb.CreatePaidDepositOrderResp, err error) {
 	if in == nil {
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
@@ -49,7 +50,45 @@ func (l *CreatePaidDepositOrderLogic) CreatePaidDepositOrder(in *memberdepositor
 		return nil, xerr.BadRequest(i18n.InvalidParam)
 	}
 
-	resp, err := l.svcCtx.Finance.CreatePaidDepositOrder(l.ctx, in)
+	// 同步查询 memberCode 供审计快照使用，失败降级为空串
+	var memberCode string
+	if claims := ctxdata.ClaimsFromCtx(l.ctx); claims != nil {
+		_, code, mcErr := l.svcCtx.Member.GetMemberGlobalIDAndCode(l.ctx, claims.OperatorCode, in.MemberId)
+		if mcErr != nil {
+			l.Errorf("[审计] 查询会员编码失败，member_code 置为空串: member_id=%d err=%v", in.MemberId, mcErr)
+			return nil, mcErr
+		} else {
+			memberCode = code
+		}
+	}
+
+	feeAmount := int64(0)
+	if in.FeeAmount != nil {
+		feeAmount = *in.FeeAmount
+	}
+
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "member.deposit-order.create-paid", &err, func(error) audit.Operation {
+		op := audit.Operation{
+			TargetType: audit.TargetMemberDepositOrder,
+		}
+		if err == nil && resp != nil {
+			op.TargetID = resp.OrderNo
+			op.After = map[string]any{
+				"orderId":         resp.Id,
+				"orderNo":         resp.OrderNo,
+				"memberId":        in.MemberId,
+				"memberCode":      memberCode,
+				"depositType":     in.DepositType,
+				"depositAmount":   in.DepositAmount,
+				"feeAmount":       feeAmount,
+				"depositCurrency": in.DepositCurrency,
+				"created":         resp.Created,
+			}
+		}
+		return op
+	})()
+
+	resp, err = l.svcCtx.Finance.CreatePaidDepositOrder(l.ctx, in)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}
@@ -73,10 +112,6 @@ func (l *CreatePaidDepositOrderLogic) CreatePaidDepositOrder(in *memberdepositor
 				l.Errorf("[活动事件] 查询会员 global_id 失败，member_global_id 置为空串: member_id=%d err=%v", in.MemberId, gErr)
 			}
 			// 实际到账金额 = 存款金额 - 手续费（与 DAO 层计算保持一致）
-			feeAmount := int64(0)
-			if in.FeeAmount != nil {
-				feeAmount = *in.FeeAmount
-			}
 			actualReceivedAmount := in.DepositAmount - feeAmount
 			l.svcCtx.KafkaEventHandler.PublishDepositOrderApprovedEvent(
 				asyncCtx,

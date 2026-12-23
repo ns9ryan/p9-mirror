@@ -5,6 +5,8 @@ package ent
 import (
 	"time"
 
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsdelta"
+	"oa.98ent.com/p9/operator-report/rpc/ent/activityorderstatsidempotent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberloginevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/dwdmemberregisterevent"
 	"oa.98ent.com/p9/operator-report/rpc/ent/schema"
@@ -15,6 +17,100 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	activityorderstatsdeltaFields := schema.ActivityOrderStatsDelta{}.Fields()
+	_ = activityorderstatsdeltaFields
+	// activityorderstatsdeltaDescOperatorCode is the schema descriptor for operator_code field.
+	activityorderstatsdeltaDescOperatorCode := activityorderstatsdeltaFields[0].Descriptor()
+	// activityorderstatsdelta.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	activityorderstatsdelta.OperatorCodeValidator = func() func(string) error {
+		validators := activityorderstatsdeltaDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activityorderstatsdeltaDescUnclaimedAmount is the schema descriptor for unclaimed_amount field.
+	activityorderstatsdeltaDescUnclaimedAmount := activityorderstatsdeltaFields[2].Descriptor()
+	// activityorderstatsdelta.DefaultUnclaimedAmount holds the default value on creation for the unclaimed_amount field.
+	activityorderstatsdelta.DefaultUnclaimedAmount = activityorderstatsdeltaDescUnclaimedAmount.Default.(int64)
+	// activityorderstatsdeltaDescPendingAuditAmount is the schema descriptor for pending_audit_amount field.
+	activityorderstatsdeltaDescPendingAuditAmount := activityorderstatsdeltaFields[3].Descriptor()
+	// activityorderstatsdelta.DefaultPendingAuditAmount holds the default value on creation for the pending_audit_amount field.
+	activityorderstatsdelta.DefaultPendingAuditAmount = activityorderstatsdeltaDescPendingAuditAmount.Default.(int64)
+	// activityorderstatsdeltaDescRejectedAmount is the schema descriptor for rejected_amount field.
+	activityorderstatsdeltaDescRejectedAmount := activityorderstatsdeltaFields[4].Descriptor()
+	// activityorderstatsdelta.DefaultRejectedAmount holds the default value on creation for the rejected_amount field.
+	activityorderstatsdelta.DefaultRejectedAmount = activityorderstatsdeltaDescRejectedAmount.Default.(int64)
+	// activityorderstatsdeltaDescClaimedAmount is the schema descriptor for claimed_amount field.
+	activityorderstatsdeltaDescClaimedAmount := activityorderstatsdeltaFields[5].Descriptor()
+	// activityorderstatsdelta.DefaultClaimedAmount holds the default value on creation for the claimed_amount field.
+	activityorderstatsdelta.DefaultClaimedAmount = activityorderstatsdeltaDescClaimedAmount.Default.(int64)
+	// activityorderstatsdeltaDescClaimedOrderCount is the schema descriptor for claimed_order_count field.
+	activityorderstatsdeltaDescClaimedOrderCount := activityorderstatsdeltaFields[6].Descriptor()
+	// activityorderstatsdelta.DefaultClaimedOrderCount holds the default value on creation for the claimed_order_count field.
+	activityorderstatsdelta.DefaultClaimedOrderCount = activityorderstatsdeltaDescClaimedOrderCount.Default.(int64)
+	// activityorderstatsdeltaDescClaimMemberCount is the schema descriptor for claim_member_count field.
+	activityorderstatsdeltaDescClaimMemberCount := activityorderstatsdeltaFields[7].Descriptor()
+	// activityorderstatsdelta.DefaultClaimMemberCount holds the default value on creation for the claim_member_count field.
+	activityorderstatsdelta.DefaultClaimMemberCount = activityorderstatsdeltaDescClaimMemberCount.Default.(int64)
+	// activityorderstatsdeltaDescExpiredAmount is the schema descriptor for expired_amount field.
+	activityorderstatsdeltaDescExpiredAmount := activityorderstatsdeltaFields[8].Descriptor()
+	// activityorderstatsdelta.DefaultExpiredAmount holds the default value on creation for the expired_amount field.
+	activityorderstatsdelta.DefaultExpiredAmount = activityorderstatsdeltaDescExpiredAmount.Default.(int64)
+	// activityorderstatsdeltaDescRiskBlockedAmount is the schema descriptor for risk_blocked_amount field.
+	activityorderstatsdeltaDescRiskBlockedAmount := activityorderstatsdeltaFields[9].Descriptor()
+	// activityorderstatsdelta.DefaultRiskBlockedAmount holds the default value on creation for the risk_blocked_amount field.
+	activityorderstatsdelta.DefaultRiskBlockedAmount = activityorderstatsdeltaDescRiskBlockedAmount.Default.(int64)
+	activityorderstatsidempotentFields := schema.ActivityOrderStatsIdempotent{}.Fields()
+	_ = activityorderstatsidempotentFields
+	// activityorderstatsidempotentDescOperatorCode is the schema descriptor for operator_code field.
+	activityorderstatsidempotentDescOperatorCode := activityorderstatsidempotentFields[0].Descriptor()
+	// activityorderstatsidempotent.OperatorCodeValidator is a validator for the "operator_code" field. It is called by the builders before save.
+	activityorderstatsidempotent.OperatorCodeValidator = func() func(string) error {
+		validators := activityorderstatsidempotentDescOperatorCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operator_code string) error {
+			for _, fn := range fns {
+				if err := fn(operator_code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activityorderstatsidempotentDescOrderNo is the schema descriptor for order_no field.
+	activityorderstatsidempotentDescOrderNo := activityorderstatsidempotentFields[1].Descriptor()
+	// activityorderstatsidempotent.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
+	activityorderstatsidempotent.OrderNoValidator = func() func(string) error {
+		validators := activityorderstatsidempotentDescOrderNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(order_no string) error {
+			for _, fn := range fns {
+				if err := fn(order_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activityorderstatsidempotentDescMemberCode is the schema descriptor for member_code field.
+	activityorderstatsidempotentDescMemberCode := activityorderstatsidempotentFields[5].Descriptor()
+	// activityorderstatsidempotent.MemberCodeValidator is a validator for the "member_code" field. It is called by the builders before save.
+	activityorderstatsidempotent.MemberCodeValidator = activityorderstatsidempotentDescMemberCode.Validators[0].(func(string) error)
 	dwdmemberlogineventFields := schema.DwdMemberLoginEvent{}.Fields()
 	_ = dwdmemberlogineventFields
 	// dwdmemberlogineventDescOpCode is the schema descriptor for op_code field.

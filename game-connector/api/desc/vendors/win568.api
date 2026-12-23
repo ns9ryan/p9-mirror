@@ -1,0 +1,49 @@
+syntax = "v1"
+
+// 568WIN seamless wallet callbacks, JSON in and out, under /568win (POST): GetBalance, Deduct, Settle, Rollback, Cancel, Bonus,
+// GetBetStatus, ReturnStake. A call is refused unless it comes from an allowed IP (allowed_ips; empty allows all) and its
+// CompanyKey is the configured seamless_key.
+// Every answer is HTTP 200 JSON with ErrorCode/ErrorMessage: 0 ok, 1 no member, 2 IP not allowed, 3 system, 4 bad key,
+// 5 no balance, 6 bet not exist, 7 internal, 2001 already settled, 2002 already canceled, 2003 already rolled back,
+// 5003 duplicate ref.
+// A bet is keyed by its TransferCode (plus TransactionId when that differs). Deduct opens it (a raise on ProductType 3/7 grows
+// it); Settle pays WinLoss; Rollback reopens a settled or cancelled bet; Cancel voids it (IsCancelAll voids every bet of the
+// TransferCode); Bonus is a zero-stake order settled for the amount; ReturnStake lowers the stake of a running bet.
+// The logic reads the fields from the raw body (each call has its own); the type here names the player.
+type (
+	Win568Req {
+		Username string `json:"Username,optional"`
+	}
+)
+
+@server (
+	prefix:     "/568win"
+	group:      win568
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler GetBalance
+	post /GetBalance (Win568Req)
+
+	@handler Deduct
+	post /Deduct (Win568Req)
+
+	@handler Settle
+	post /Settle (Win568Req)
+
+	@handler Rollback
+	post /Rollback (Win568Req)
+
+	@handler Cancel
+	post /Cancel (Win568Req)
+
+	@handler Bonus
+	post /Bonus (Win568Req)
+
+	@handler GetBetStatus
+	post /GetBetStatus (Win568Req)
+
+	@handler ReturnStake
+	post /ReturnStake (Win568Req)
+}

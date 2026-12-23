@@ -1,0 +1,45 @@
+syntax = "v1"
+
+import "common.api"
+
+type (
+	VendorConfigParam {
+		Id       int64                  `json:"id,optional"`
+		Code     string                 `json:"code,optional"`
+		Settings map[string]interface{} `json:"settings,optional"`
+		Notes    string                 `json:"notes,optional"`
+	}
+	VendorConfigReq {
+		Code       int               `json:"code,optional"`
+		Action     int               `json:"action,optional"`
+		Param      VendorConfigParam `json:"param,optional"`
+		Credential BoCredential      `json:"credential,optional"`
+	}
+)
+
+// Vendor credentials and settings (t_vendor_config). Every change clears the Redis cache for the
+// affected code, so the gateway uses new credentials immediately.
+@server (
+	prefix:     /ns9/api/gvg/bo/vendor-config
+	group:      bovendorconfig
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Create a vendor config; code must be unique"
+	@handler Create
+	post /create (VendorConfigReq) returns (BoResp)
+
+	@doc "Delete one or several vendor configs by id"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Update a vendor config, found by id (preferred) or code; code, settings and notes are replaced"
+	@handler Update
+	post /update (VendorConfigReq) returns (BoResp)
+
+	@doc "Page through vendor configs, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+

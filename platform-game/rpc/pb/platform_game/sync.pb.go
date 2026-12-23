@@ -25,14 +25,14 @@ const (
 type SyncStats struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Total         int32                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`                                // 总数
-	CreateTotal   int32                  `protobuf:"varint,2,opt,name=create_total,json=createTotal,proto3" json:"create_total,omitempty"` // 新增
-	UpdateTotal   int32                  `protobuf:"varint,3,opt,name=update_total,json=updateTotal,proto3" json:"update_total,omitempty"` // 更新
-	DeleteTotal   int32                  `protobuf:"varint,4,opt,name=delete_total,json=deleteTotal,proto3" json:"delete_total,omitempty"` // 删除
-	Conflicts     int32                  `protobuf:"varint,5,opt,name=conflicts,proto3" json:"conflicts,omitempty"`                        // 冲突
-	DiffTotal     int32                  `protobuf:"varint,6,opt,name=diff_total,json=diffTotal,proto3" json:"diff_total,omitempty"`       // 差异总数
+	CreateTotal   int32                  `protobuf:"varint,2,opt,name=create_total,json=createTotal,proto3" json:"create_total,omitempty"` // 新增记录数
+	UpdateTotal   int32                  `protobuf:"varint,3,opt,name=update_total,json=updateTotal,proto3" json:"update_total,omitempty"` // 更新记录数
+	DeleteTotal   int32                  `protobuf:"varint,4,opt,name=delete_total,json=deleteTotal,proto3" json:"delete_total,omitempty"` // 删除记录数
+	Conflicts     int32                  `protobuf:"varint,5,opt,name=conflicts,proto3" json:"conflicts,omitempty"`                        // 冲突记录数
+	DiffTotal     int32                  `protobuf:"varint,6,opt,name=diff_total,json=diffTotal,proto3" json:"diff_total,omitempty"`       // 差异数量
 	RemoteTotal   int32                  `protobuf:"varint,7,opt,name=remote_total,json=remoteTotal,proto3" json:"remote_total,omitempty"` // 远程总数
 	LocalTotal    int32                  `protobuf:"varint,8,opt,name=local_total,json=localTotal,proto3" json:"local_total,omitempty"`    // 本地总数
-	NoopTotal     int32                  `protobuf:"varint,9,opt,name=noop_total,json=noopTotal,proto3" json:"noop_total,omitempty"`       // 无操作总数
+	NoopTotal     int32                  `protobuf:"varint,9,opt,name=noop_total,json=noopTotal,proto3" json:"noop_total,omitempty"`       // 无操作记录数
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -251,9 +251,9 @@ func (x *SyncDiff) GetConflictType() string {
 type SyncPreviewRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ObjectType    string                 `protobuf:"bytes,1,opt,name=object_type,json=objectType,proto3" json:"object_type,omitempty"` // category/provider/channel/game/currency
-	Page          int64                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int64                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	IsSkip        bool                   `protobuf:"varint,4,opt,name=is_skip,json=isSkip,proto3" json:"is_skip,omitempty"`
+	Page          int64                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`                              // 页码
+	PageSize      int64                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`      // 每页大小
+	IsSkip        bool                   `protobuf:"varint,4,opt,name=is_skip,json=isSkip,proto3" json:"is_skip,omitempty"`            // 是否跳过
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -319,10 +319,10 @@ func (x *SyncPreviewRequest) GetIsSkip() bool {
 // SyncPreviewResp 同步预检查响应
 type SyncPreviewResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Stats         *SyncStats             `protobuf:"bytes,3,opt,name=stats,proto3" json:"stats,omitempty"`
-	Diffs         []*SyncDiff            `protobuf:"bytes,4,rep,name=diffs,proto3" json:"diffs,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`      // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"` // 返回信息
+	Stats         *SyncStats             `protobuf:"bytes,3,opt,name=stats,proto3" json:"stats,omitempty"`     // 同步统计信息
+	Diffs         []*SyncDiff            `protobuf:"bytes,4,rep,name=diffs,proto3" json:"diffs,omitempty"`     // 差异项列表
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -389,7 +389,7 @@ func (x *SyncPreviewResp) GetDiffs() []*SyncDiff {
 type SyncRunRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ObjectType    string                 `protobuf:"bytes,1,opt,name=object_type,json=objectType,proto3" json:"object_type,omitempty"` // category/provider/channel/game/currency
-	SyncCols      []string               `protobuf:"bytes,2,rep,name=sync_cols,json=syncCols,proto3" json:"sync_cols,omitempty"`
+	SyncCols      []string               `protobuf:"bytes,2,rep,name=sync_cols,json=syncCols,proto3" json:"sync_cols,omitempty"`       // 要同步的列名
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -441,8 +441,8 @@ func (x *SyncRunRequest) GetSyncCols() []string {
 // SyncRunResp 同步执行响应
 type SyncRunResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`                                     // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`                                // 返回信息
 	CheckpointId  int64                  `protobuf:"varint,3,opt,name=checkpoint_id,json=checkpointId,proto3" json:"checkpoint_id,omitempty"` // 返回同步检查点ID，用于异步跟踪进度
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -499,159 +499,6 @@ func (x *SyncRunResp) GetCheckpointId() int64 {
 	return 0
 }
 
-// SyncAllRequest 全量同步请求
-type SyncAllRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AutoApply     bool                   `protobuf:"varint,1,opt,name=auto_apply,json=autoApply,proto3" json:"auto_apply,omitempty"` // 是否自动应用
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SyncAllRequest) Reset() {
-	*x = SyncAllRequest{}
-	mi := &file_types_sync_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SyncAllRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SyncAllRequest) ProtoMessage() {}
-
-func (x *SyncAllRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_sync_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SyncAllRequest.ProtoReflect.Descriptor instead.
-func (*SyncAllRequest) Descriptor() ([]byte, []int) {
-	return file_types_sync_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *SyncAllRequest) GetAutoApply() bool {
-	if x != nil {
-		return x.AutoApply
-	}
-	return false
-}
-
-// ExecuteV2SqlRequest 执行 v2sql 初始化脚本
-type ExecuteV2SqlRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 指定要执行的 SQL 文件名（相对于 v2sql 目录），为空表示执行目录下所有 .sql 文件，按文件名排序执行
-	File          string `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ExecuteV2SqlRequest) Reset() {
-	*x = ExecuteV2SqlRequest{}
-	mi := &file_types_sync_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ExecuteV2SqlRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ExecuteV2SqlRequest) ProtoMessage() {}
-
-func (x *ExecuteV2SqlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_types_sync_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ExecuteV2SqlRequest.ProtoReflect.Descriptor instead.
-func (*ExecuteV2SqlRequest) Descriptor() ([]byte, []int) {
-	return file_types_sync_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *ExecuteV2SqlRequest) GetFile() string {
-	if x != nil {
-		return x.File
-	}
-	return ""
-}
-
-// ExecuteV2SqlResp 执行结果
-type ExecuteV2SqlResp struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Code    int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	// 可选的执行输出或错误详情
-	Output        string `protobuf:"bytes,3,opt,name=output,proto3" json:"output,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ExecuteV2SqlResp) Reset() {
-	*x = ExecuteV2SqlResp{}
-	mi := &file_types_sync_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ExecuteV2SqlResp) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ExecuteV2SqlResp) ProtoMessage() {}
-
-func (x *ExecuteV2SqlResp) ProtoReflect() protoreflect.Message {
-	mi := &file_types_sync_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ExecuteV2SqlResp.ProtoReflect.Descriptor instead.
-func (*ExecuteV2SqlResp) Descriptor() ([]byte, []int) {
-	return file_types_sync_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *ExecuteV2SqlResp) GetCode() int32 {
-	if x != nil {
-		return x.Code
-	}
-	return 0
-}
-
-func (x *ExecuteV2SqlResp) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *ExecuteV2SqlResp) GetOutput() string {
-	if x != nil {
-		return x.Output
-	}
-	return ""
-}
-
 var File_types_sync_proto protoreflect.FileDescriptor
 
 const file_types_sync_proto_rawDesc = "" +
@@ -703,16 +550,7 @@ const file_types_sync_proto_rawDesc = "" +
 	"\vSyncRunResp\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12#\n" +
-	"\rcheckpoint_id\x18\x03 \x01(\x03R\fcheckpointId\"/\n" +
-	"\x0eSyncAllRequest\x12\x1d\n" +
-	"\n" +
-	"auto_apply\x18\x01 \x01(\bR\tautoApply\")\n" +
-	"\x13ExecuteV2SqlRequest\x12\x12\n" +
-	"\x04file\x18\x01 \x01(\tR\x04file\"X\n" +
-	"\x10ExecuteV2SqlResp\x12\x12\n" +
-	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12\x16\n" +
-	"\x06output\x18\x03 \x01(\tR\x06outputB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
+	"\rcheckpoint_id\x18\x03 \x01(\x03R\fcheckpointIdB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
 
 var (
 	file_types_sync_proto_rawDescOnce sync.Once
@@ -726,17 +564,14 @@ func file_types_sync_proto_rawDescGZIP() []byte {
 	return file_types_sync_proto_rawDescData
 }
 
-var file_types_sync_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_types_sync_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_types_sync_proto_goTypes = []any{
-	(*SyncStats)(nil),           // 0: platform_game.SyncStats
-	(*SyncDiff)(nil),            // 1: platform_game.SyncDiff
-	(*SyncPreviewRequest)(nil),  // 2: platform_game.SyncPreviewRequest
-	(*SyncPreviewResp)(nil),     // 3: platform_game.SyncPreviewResp
-	(*SyncRunRequest)(nil),      // 4: platform_game.SyncRunRequest
-	(*SyncRunResp)(nil),         // 5: platform_game.SyncRunResp
-	(*SyncAllRequest)(nil),      // 6: platform_game.SyncAllRequest
-	(*ExecuteV2SqlRequest)(nil), // 7: platform_game.ExecuteV2SqlRequest
-	(*ExecuteV2SqlResp)(nil),    // 8: platform_game.ExecuteV2SqlResp
+	(*SyncStats)(nil),          // 0: platform_game.SyncStats
+	(*SyncDiff)(nil),           // 1: platform_game.SyncDiff
+	(*SyncPreviewRequest)(nil), // 2: platform_game.SyncPreviewRequest
+	(*SyncPreviewResp)(nil),    // 3: platform_game.SyncPreviewResp
+	(*SyncRunRequest)(nil),     // 4: platform_game.SyncRunRequest
+	(*SyncRunResp)(nil),        // 5: platform_game.SyncRunResp
 }
 var file_types_sync_proto_depIdxs = []int32{
 	0, // 0: platform_game.SyncPreviewResp.stats:type_name -> platform_game.SyncStats
@@ -759,7 +594,7 @@ func file_types_sync_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_sync_proto_rawDesc), len(file_types_sync_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

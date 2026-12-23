@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	pwd "oa.98ent.com/p9/common/password"
 	"oa.98ent.com/p9/common/utils"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/operator-crm/ent"
@@ -213,8 +214,8 @@ func (s *Service) createUnderParent(ctx context.Context, fields *agentpb.AgentCr
 	if shareRate > parent.ShareRate {
 		return nil, xerr.BadRequest(i18n.AgentShareRateExceedParent)
 	}
-	// 生成密码哈希
-	hash, err := dao.HashPassword(password)
+	// 生成密码哈希（客户端提交的明文先做 SHA-256，再 bcrypt）
+	hash, err := dao.HashPassword(pwd.SHA256Hex(password))
 	if err != nil {
 		return nil, err
 	}
@@ -222,6 +223,14 @@ func (s *Service) createUnderParent(ctx context.Context, fields *agentpb.AgentCr
 	salt, err := utils.GenShortID()
 	if err != nil {
 		return nil, err
+	}
+	// 可选提现密码，非空时生成哈希
+	var withdrawHash string
+	if wp := strings.TrimSpace(fields.GetWithdrawPassword()); wp != "" {
+		withdrawHash, err = dao.HashPassword(wp)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	var registerIP *string
@@ -258,6 +267,9 @@ func (s *Service) createUnderParent(ctx context.Context, fields *agentpb.AgentCr
 			SetRemark(remark)
 		if registerIP != nil {
 			c.SetRegisterIP(*registerIP)
+		}
+		if withdrawHash != "" {
+			c.SetWithdrawPasswordHash(withdrawHash)
 		}
 		u, cerr := c.Save(ctx)
 		if cerr != nil {

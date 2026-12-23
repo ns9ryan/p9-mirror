@@ -63,6 +63,9 @@ type APIMutation struct {
 	addis_required *int16
 	service_name   *string
 	clearedFields  map[string]struct{}
+	menus          map[int64]struct{}
+	removedmenus   map[int64]struct{}
+	clearedmenus   bool
 	done           bool
 	oldValue       func(context.Context) (*API, error)
 	predicates     []predicate.API
@@ -480,6 +483,60 @@ func (m *APIMutation) ResetServiceName() {
 	m.service_name = nil
 }
 
+// AddMenuIDs adds the "menus" edge to the Menu entity by ids.
+func (m *APIMutation) AddMenuIDs(ids ...int64) {
+	if m.menus == nil {
+		m.menus = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.menus[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMenus clears the "menus" edge to the Menu entity.
+func (m *APIMutation) ClearMenus() {
+	m.clearedmenus = true
+}
+
+// MenusCleared reports if the "menus" edge to the Menu entity was cleared.
+func (m *APIMutation) MenusCleared() bool {
+	return m.clearedmenus
+}
+
+// RemoveMenuIDs removes the "menus" edge to the Menu entity by IDs.
+func (m *APIMutation) RemoveMenuIDs(ids ...int64) {
+	if m.removedmenus == nil {
+		m.removedmenus = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.menus, ids[i])
+		m.removedmenus[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMenus returns the removed IDs of the "menus" edge to the Menu entity.
+func (m *APIMutation) RemovedMenusIDs() (ids []int64) {
+	for id := range m.removedmenus {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MenusIDs returns the "menus" edge IDs in the mutation.
+func (m *APIMutation) MenusIDs() (ids []int64) {
+	for id := range m.menus {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMenus resets all changes to the "menus" edge.
+func (m *APIMutation) ResetMenus() {
+	m.menus = nil
+	m.clearedmenus = false
+	m.removedmenus = nil
+}
+
 // Where appends a list predicates to the APIMutation builder.
 func (m *APIMutation) Where(ps ...predicate.API) {
 	m.predicates = append(m.predicates, ps...)
@@ -747,49 +804,85 @@ func (m *APIMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *APIMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.menus != nil {
+		edges = append(edges, api.EdgeMenus)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *APIMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case api.EdgeMenus:
+		ids := make([]ent.Value, 0, len(m.menus))
+		for id := range m.menus {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *APIMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.removedmenus != nil {
+		edges = append(edges, api.EdgeMenus)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *APIMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case api.EdgeMenus:
+		ids := make([]ent.Value, 0, len(m.removedmenus))
+		for id := range m.removedmenus {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *APIMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.clearedmenus {
+		edges = append(edges, api.EdgeMenus)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *APIMutation) EdgeCleared(name string) bool {
+	switch name {
+	case api.EdgeMenus:
+		return m.clearedmenus
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *APIMutation) ClearEdge(name string) error {
+	switch name {
+	}
 	return fmt.Errorf("unknown API unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *APIMutation) ResetEdge(name string) error {
+	switch name {
+	case api.EdgeMenus:
+		m.ResetMenus()
+		return nil
+	}
 	return fmt.Errorf("unknown API edge %s", name)
 }
 
@@ -6521,6 +6614,9 @@ type MenuMutation struct {
 	roles         map[int64]struct{}
 	removedroles  map[int64]struct{}
 	clearedroles  bool
+	apis          map[int64]struct{}
+	removedapis   map[int64]struct{}
+	clearedapis   bool
 	done          bool
 	oldValue      func(context.Context) (*Menu, error)
 	predicates    []predicate.Menu
@@ -7288,6 +7384,60 @@ func (m *MenuMutation) ResetRoles() {
 	m.removedroles = nil
 }
 
+// AddAPIIDs adds the "apis" edge to the API entity by ids.
+func (m *MenuMutation) AddAPIIDs(ids ...int64) {
+	if m.apis == nil {
+		m.apis = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.apis[ids[i]] = struct{}{}
+	}
+}
+
+// ClearApis clears the "apis" edge to the API entity.
+func (m *MenuMutation) ClearApis() {
+	m.clearedapis = true
+}
+
+// ApisCleared reports if the "apis" edge to the API entity was cleared.
+func (m *MenuMutation) ApisCleared() bool {
+	return m.clearedapis
+}
+
+// RemoveAPIIDs removes the "apis" edge to the API entity by IDs.
+func (m *MenuMutation) RemoveAPIIDs(ids ...int64) {
+	if m.removedapis == nil {
+		m.removedapis = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.apis, ids[i])
+		m.removedapis[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedApis returns the removed IDs of the "apis" edge to the API entity.
+func (m *MenuMutation) RemovedApisIDs() (ids []int64) {
+	for id := range m.removedapis {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ApisIDs returns the "apis" edge IDs in the mutation.
+func (m *MenuMutation) ApisIDs() (ids []int64) {
+	for id := range m.apis {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetApis resets all changes to the "apis" edge.
+func (m *MenuMutation) ResetApis() {
+	m.apis = nil
+	m.clearedapis = false
+	m.removedapis = nil
+}
+
 // Where appends a list predicates to the MenuMutation builder.
 func (m *MenuMutation) Where(ps ...predicate.Menu) {
 	m.predicates = append(m.predicates, ps...)
@@ -7705,9 +7855,12 @@ func (m *MenuMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *MenuMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.roles != nil {
 		edges = append(edges, menu.EdgeRoles)
+	}
+	if m.apis != nil {
+		edges = append(edges, menu.EdgeApis)
 	}
 	return edges
 }
@@ -7722,15 +7875,24 @@ func (m *MenuMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case menu.EdgeApis:
+		ids := make([]ent.Value, 0, len(m.apis))
+		for id := range m.apis {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *MenuMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.removedroles != nil {
 		edges = append(edges, menu.EdgeRoles)
+	}
+	if m.removedapis != nil {
+		edges = append(edges, menu.EdgeApis)
 	}
 	return edges
 }
@@ -7745,15 +7907,24 @@ func (m *MenuMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case menu.EdgeApis:
+		ids := make([]ent.Value, 0, len(m.removedapis))
+		for id := range m.removedapis {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *MenuMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedroles {
 		edges = append(edges, menu.EdgeRoles)
+	}
+	if m.clearedapis {
+		edges = append(edges, menu.EdgeApis)
 	}
 	return edges
 }
@@ -7764,6 +7935,8 @@ func (m *MenuMutation) EdgeCleared(name string) bool {
 	switch name {
 	case menu.EdgeRoles:
 		return m.clearedroles
+	case menu.EdgeApis:
+		return m.clearedapis
 	}
 	return false
 }
@@ -7782,6 +7955,9 @@ func (m *MenuMutation) ResetEdge(name string) error {
 	switch name {
 	case menu.EdgeRoles:
 		m.ResetRoles()
+		return nil
+	case menu.EdgeApis:
+		m.ResetApis()
 		return nil
 	}
 	return fmt.Errorf("unknown Menu edge %s", name)

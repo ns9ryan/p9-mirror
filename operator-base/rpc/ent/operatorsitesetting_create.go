@@ -133,6 +133,20 @@ func (_c *OperatorSiteSettingCreate) SetNillableIPMemberRegisterLimit(v *int64) 
 	return _c
 }
 
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (_c *OperatorSiteSettingCreate) SetAgentMemberLimit(v int64) *OperatorSiteSettingCreate {
+	_c.mutation.SetAgentMemberLimit(v)
+	return _c
+}
+
+// SetNillableAgentMemberLimit sets the "agent_member_limit" field if the given value is not nil.
+func (_c *OperatorSiteSettingCreate) SetNillableAgentMemberLimit(v *int64) *OperatorSiteSettingCreate {
+	if v != nil {
+		_c.SetAgentMemberLimit(*v)
+	}
+	return _c
+}
+
 // SetRegisterCaptchaMode sets the "register_captcha_mode" field.
 func (_c *OperatorSiteSettingCreate) SetRegisterCaptchaMode(v int64) *OperatorSiteSettingCreate {
 	_c.mutation.SetRegisterCaptchaMode(v)
@@ -249,6 +263,10 @@ func (_c *OperatorSiteSettingCreate) defaults() {
 		v := operatorsitesetting.DefaultIPMemberRegisterLimit
 		_c.mutation.SetIPMemberRegisterLimit(v)
 	}
+	if _, ok := _c.mutation.AgentMemberLimit(); !ok {
+		v := operatorsitesetting.DefaultAgentMemberLimit
+		_c.mutation.SetAgentMemberLimit(v)
+	}
 	if _, ok := _c.mutation.RegisterCaptchaMode(); !ok {
 		v := operatorsitesetting.DefaultRegisterCaptchaMode
 		_c.mutation.SetRegisterCaptchaMode(v)
@@ -321,6 +339,9 @@ func (_c *OperatorSiteSettingCreate) check() error {
 		if err := operatorsitesetting.IPMemberRegisterLimitValidator(v); err != nil {
 			return &ValidationError{Name: "ip_member_register_limit", err: fmt.Errorf(`ent: validator failed for field "OperatorSiteSetting.ip_member_register_limit": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.AgentMemberLimit(); !ok {
+		return &ValidationError{Name: "agent_member_limit", err: errors.New(`ent: missing required field "OperatorSiteSetting.agent_member_limit"`)}
 	}
 	if _, ok := _c.mutation.RegisterCaptchaMode(); !ok {
 		return &ValidationError{Name: "register_captcha_mode", err: errors.New(`ent: missing required field "OperatorSiteSetting.register_captcha_mode"`)}
@@ -413,6 +434,10 @@ func (_c *OperatorSiteSettingCreate) createSpec() (*OperatorSiteSetting, *sqlgra
 	if value, ok := _c.mutation.IPMemberRegisterLimit(); ok {
 		_spec.SetField(operatorsitesetting.FieldIPMemberRegisterLimit, field.TypeInt64, value)
 		_node.IPMemberRegisterLimit = value
+	}
+	if value, ok := _c.mutation.AgentMemberLimit(); ok {
+		_spec.SetField(operatorsitesetting.FieldAgentMemberLimit, field.TypeInt64, value)
+		_node.AgentMemberLimit = value
 	}
 	if value, ok := _c.mutation.RegisterCaptchaMode(); ok {
 		_spec.SetField(operatorsitesetting.FieldRegisterCaptchaMode, field.TypeInt64, value)
@@ -600,6 +625,24 @@ func (u *OperatorSiteSettingUpsert) UpdateIPMemberRegisterLimit() *OperatorSiteS
 // AddIPMemberRegisterLimit adds v to the "ip_member_register_limit" field.
 func (u *OperatorSiteSettingUpsert) AddIPMemberRegisterLimit(v int64) *OperatorSiteSettingUpsert {
 	u.Add(operatorsitesetting.FieldIPMemberRegisterLimit, v)
+	return u
+}
+
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (u *OperatorSiteSettingUpsert) SetAgentMemberLimit(v int64) *OperatorSiteSettingUpsert {
+	u.Set(operatorsitesetting.FieldAgentMemberLimit, v)
+	return u
+}
+
+// UpdateAgentMemberLimit sets the "agent_member_limit" field to the value that was provided on create.
+func (u *OperatorSiteSettingUpsert) UpdateAgentMemberLimit() *OperatorSiteSettingUpsert {
+	u.SetExcluded(operatorsitesetting.FieldAgentMemberLimit)
+	return u
+}
+
+// AddAgentMemberLimit adds v to the "agent_member_limit" field.
+func (u *OperatorSiteSettingUpsert) AddAgentMemberLimit(v int64) *OperatorSiteSettingUpsert {
+	u.Add(operatorsitesetting.FieldAgentMemberLimit, v)
 	return u
 }
 
@@ -834,6 +877,27 @@ func (u *OperatorSiteSettingUpsertOne) AddIPMemberRegisterLimit(v int64) *Operat
 func (u *OperatorSiteSettingUpsertOne) UpdateIPMemberRegisterLimit() *OperatorSiteSettingUpsertOne {
 	return u.Update(func(s *OperatorSiteSettingUpsert) {
 		s.UpdateIPMemberRegisterLimit()
+	})
+}
+
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (u *OperatorSiteSettingUpsertOne) SetAgentMemberLimit(v int64) *OperatorSiteSettingUpsertOne {
+	return u.Update(func(s *OperatorSiteSettingUpsert) {
+		s.SetAgentMemberLimit(v)
+	})
+}
+
+// AddAgentMemberLimit adds v to the "agent_member_limit" field.
+func (u *OperatorSiteSettingUpsertOne) AddAgentMemberLimit(v int64) *OperatorSiteSettingUpsertOne {
+	return u.Update(func(s *OperatorSiteSettingUpsert) {
+		s.AddAgentMemberLimit(v)
+	})
+}
+
+// UpdateAgentMemberLimit sets the "agent_member_limit" field to the value that was provided on create.
+func (u *OperatorSiteSettingUpsertOne) UpdateAgentMemberLimit() *OperatorSiteSettingUpsertOne {
+	return u.Update(func(s *OperatorSiteSettingUpsert) {
+		s.UpdateAgentMemberLimit()
 	})
 }
 
@@ -1243,6 +1307,27 @@ func (u *OperatorSiteSettingUpsertBulk) AddIPMemberRegisterLimit(v int64) *Opera
 func (u *OperatorSiteSettingUpsertBulk) UpdateIPMemberRegisterLimit() *OperatorSiteSettingUpsertBulk {
 	return u.Update(func(s *OperatorSiteSettingUpsert) {
 		s.UpdateIPMemberRegisterLimit()
+	})
+}
+
+// SetAgentMemberLimit sets the "agent_member_limit" field.
+func (u *OperatorSiteSettingUpsertBulk) SetAgentMemberLimit(v int64) *OperatorSiteSettingUpsertBulk {
+	return u.Update(func(s *OperatorSiteSettingUpsert) {
+		s.SetAgentMemberLimit(v)
+	})
+}
+
+// AddAgentMemberLimit adds v to the "agent_member_limit" field.
+func (u *OperatorSiteSettingUpsertBulk) AddAgentMemberLimit(v int64) *OperatorSiteSettingUpsertBulk {
+	return u.Update(func(s *OperatorSiteSettingUpsert) {
+		s.AddAgentMemberLimit(v)
+	})
+}
+
+// UpdateAgentMemberLimit sets the "agent_member_limit" field to the value that was provided on create.
+func (u *OperatorSiteSettingUpsertBulk) UpdateAgentMemberLimit() *OperatorSiteSettingUpsertBulk {
+	return u.Update(func(s *OperatorSiteSettingUpsert) {
+		s.UpdateAgentMemberLimit()
 	})
 }
 

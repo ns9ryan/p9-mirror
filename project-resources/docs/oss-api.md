@@ -5,9 +5,9 @@ Base URL（本地）：`http://127.0.0.1:8020`
 JSON 字段：`snake_case`
 
 业务表只存 `**key**`。`url` 只用于当前展示；私有桶会过期，换链用 `GET /url/detail?key=`。  
-只传 `**scene**`（场景枚举），不要传桶名。不传 `scene` 则走服务端 `default_scene`（当前为 `public`）。未在 `upload.scenes` 里列出的值会失败。
+只传 `scene` 名称，不传桶名。未配置的合法新场景作为公开图片处理，支持PNG/JPEG并使用默认图片限制；名称以小写字母开头，允许数字、下划线和短横线，最多64字符。不传场景仍沿用 `default_scene`，原 `public` 普通文件协议保留。统一后台图片上传见 [说明](./resource-upload-api.md)。
 
-对象 key 规划：
+普通文件 key 规划（保留原流程）：
 
 - 有厅：`{operator_code}/{scene}/{yyyyMMdd}/{32位hex}{.ext}`  
   例：`demo/public/20260909/76d54945f0736f325ab51af53c0dfcb3.jpg`
@@ -123,6 +123,7 @@ JSON 字段：`snake_case`
 | `Authorization` | header | 配了 `core_rpc` 时必填 | string | `Bearer <access_token>`；并走 Casbin（启动 `RegisterCatalog` 写入 `sys_api`，超管自动有权） |
 | `key` | query | 推荐  | string | 对象 key                      |
 | `url` | query | 否   | string | 旧访问地址；与 `key` 同时传以 `key` 为准 |
+| `scene` | query | 否 | string | 保存图片前指定期望场景，同时核对Token所属站点；不重解码或检查对象存在 |
 
 
 ### 返回 `data`

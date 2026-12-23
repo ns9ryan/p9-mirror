@@ -32,16 +32,18 @@ func (l *GetMemberGrowthTrendLogic) GetMemberGrowthTrend(req *types.MemberGrowth
 	// 获取分站编码
 	opCode := ctxdata.OperatorCodeFromCtx(l.ctx)
 	if opCode == "" {
-		// 测试
-		opCode = "OP_TEST_001"
-		// l.Errorf("[GetMemberGrowthTrend] operator code not found in context")
-		// return &types.MemberGrowthTrendResponse{
-		// 	Code:    400,
-		// 	Message: "operator code not found",
-		// 	List:    []types.GrowthTrendStatItem{},
-		// }, nil
+		l.Errorf("[GetMemberGrowthTrend] operator code not found in context")
+		return &types.MemberGrowthTrendResponse{
+			Code:    400,
+			Message: "operator code not found",
+			List:    []types.GrowthTrendStatItem{},
+		}, nil
 	}
 
+	timezone := req.Timezone
+	if timezone == "" {
+		timezone = "UTC"
+	}
 	// 构建 RPC 请求
 	rpcReq := &operator_report.MemberGrowthTrendRequest{
 		StartDate:   req.StartDate,
@@ -50,6 +52,7 @@ func (l *GetMemberGrowthTrendLogic) GetMemberGrowthTrend(req *types.MemberGrowth
 		AgentId:     req.AgentId,
 		Source:      req.Source,
 		Type:        req.Type,
+		Timezone:    timezone,
 		OpCode:      opCode,
 	}
 

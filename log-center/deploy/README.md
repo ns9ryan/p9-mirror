@@ -1,10 +1,12 @@
 # Log Center 部署与故障排查
 
+总站和分站的新部署及隔离整改以 [MongoDB 分站独立部署要求](mongodb-site-isolation.md) 为准。
+
 ## 启动与模式
 
-1. 全新部署在 Doris 的 `ns9_statistics` 数据库执行 [Doris 建表脚本](../internal/ingest/bootstrap_doris.sql)。已有环境按编号应用尚未执行的增量迁移，核对三列唯一键、月分区和目录明细列。
+1. 全新部署在 Doris 的 `ns9_statistics` 数据库执行 [Doris 建表脚本](../internal/ingest/bootstrap_doris.sql)。已有环境对照当前 DDL 核对两张表的列、三列唯一键与月分区。
 2. 在 `SecretsEtcd.Key` 指定的 YAML 中配置 `doris_dsn` 和 `mongo_uri`。本机配置可用 `Ingest.MongoURI` 提供后备地址。启用上报时，RPC 在 `Ingest.MongoDatabase` 中幂等创建集合和索引，并补齐缺失的审计目录项。默认库名为 `log_center`。Doris 账号需能读写两张事件表。
-3. 配置 [RPC YAML](../rpc/etc/log_center.yaml) 中的 `Ingest.Mode` 和实例唯一的 `EventNodeID`。Kafka 模式启动时检查配置的 Topic。缺失时用 Kafka 集群的默认分区数和副本数创建，因此需要创建权限。也可预建 Topic 并为运行账号配置读写及消费组权限。内存模式使用 `Ingest.Memory.QueueCapacity`。Compose 启动包含统一 worker 的 RPC。
+3. 配置 [RPC YAML](../rpc/etc/log_center.yaml) 中的 `Ingest.Mode` 和实例唯一的 `EventNodeID`。Kafka 模式启动时检查配置的 Topic。缺失时用 Kafka 集群的默认分区数和副本数创建，因此需要创建权限。也可预建 Topic 并为运行账号配置读写及消费组权限。内存模式使用 `Ingest.Memory.QueueCapacity`。Compose 启动包含摄取和 Doris 补写 worker 的 RPC。
 4. 容器的停止宽限期应覆盖 `Ingest.ShutdownTimeout` 和 RPC 关闭时间。默认容器宽限期为 40 秒。纯内存模式超时或进程崩溃时，尚未写入 MongoDB 的事件无法恢复。
 
 本机 Docker Desktop 可通过以下命令启动 MongoDB。具名卷保留数据，端口仅绑定到本机。
@@ -15,23 +17,14 @@ docker run -d --name p9-log-center-mongodb --restart unless-stopped -p 127.0.0.1
 
 宿主机 RPC 使用 `mongodb://127.0.0.1:27017` 和本地 etcd `127.0.0.1:12379`。容器化 RPC 使用容器可达的 MongoDB 地址。
 
-## 从 PostgreSQL 迁移
+## 历史数据
 
-停止旧版消费后，在新版 RPC 首次初始化 MongoDB 审计目录前执行一次迁移。迁移命令从 etcd 读取旧版 `postgres_dsn`，以只读事务复制目录原 ID、规则和启用状态，以及已有保留边界和待补写 Doris 的事件。新版 RPC 使用原 Kafka 消费组和 offset。仅保存在历史 PG 或 Doris 的事件，如需在审计接口查询，须先导入 MongoDB。
+当前版本的审计接口统一读取 MongoDB。仅保存在旧数据源中的历史事件，需要完成离线导入和核对后才可通过审计接口查询。
 
-```powershell
-go run ./cmd/migrate-postgres
-go run ./cmd/migrate-postgres -apply -mongo-uri mongodb://127.0.0.1:27017
-```
+## 切换摄取模式
 
-第一条命令只统计待迁移数据。第二条写入目标 MongoDB 并保留源库数据。完成后 RPC 的凭据只需保留运行时使用的字段。
-
-## 从旧消费组切换
-
-1. 停止旧 PG 和 Doris 消费者并记录各组在 broker 上最终提交的每分区下一条 offset。旧版本停机时中止的批次由新组重放。旧 producer 可在协调 offset 的过程中继续写入。
-2. 在新组未运行时，将新组的每分区起点设为 `log-center-postgres-v1` 和 `log-center-doris-v1` 对应提交位置中的较小值。缺少提交位置时使用最早保留位置，并核查是否需要从归档补齐。核对重叠区间历史 Doris 键和 PG 的 `event_id / operator_code / occurred_at`，提前修复冲突键。
-3. 用新组启动 RPC，观察 lag、保留缺口、持久化拒绝、Doris 待写量和双库对账。旧消息中的分类快照及快照别名仍可读取。下线旧部署留存的消费者实例，避免继续消费。
-4. Kafka 切到内存前，先停 Kafka 新写入并消费、提交至各分区末尾。反向切换前先关闭内存接收并确认排空。
+- 从 Kafka 切到内存前，先停止 Kafka 新写入，再消费并提交至各分区末尾。
+- 从内存切到 Kafka 前，先停止内存队列接收并确认消息已排空。
 
 ## 批处理、字段与状态
 
@@ -48,8 +41,8 @@ go run ./cmd/migrate-postgres -apply -mongo-uri mongodb://127.0.0.1:27017
 | 目录暂时不可用 | 保留批次并重试，Kafka 不推进。 |
 | 单条永久校验失败 | 剔除该条，Kafka 拒绝结果按 topic、partition、offset 持久化后才能越过。 |
 | MongoDB 写入失败 | 批次重试，Kafka 不推进。已落库的单条事件按 ID 和指纹复用。 |
-| MongoDB 已写，Doris 待写 | 用 MongoDB 保存的事件快照重试 Doris 两张表，Kafka 不推进。 |
-| 双库确认后提交失败 | 重试提交，重放从 MongoDB 事件及补写状态恢复。 |
+| MongoDB 已写，Doris 待写 | 摄取 worker 可提交 Kafka offset，独立 worker 用 MongoDB 保存的事件快照重试 Doris 两张表。 |
+| MongoDB 确认后提交失败 | 重试提交，重放复用 MongoDB 事件及补写状态。 |
 | 停机 | 关闭入口、停止 Kafka 新拉取、flush 并提交已接管的批次。超时后 Kafka 未提交消息重放，MongoDB 待写 Doris 记录由 worker 恢复。 |
 
 MongoDB 事件记录承担长期 ID 去重，清理前需考虑 Kafka 重放窗口。
@@ -75,7 +68,7 @@ Core API 可通过 `LogCenterRpc.Endpoints` 直连本节点的 Log Center RPC。
 
 ## 总站与分站 Compose 部署
 
-总站和每个接入的分站各运行一个 `log-center-rpc`。每个节点的两个 Core 进程与本节点的日志 RPC 共用 `core-rpc` 的网络命名空间，因此都能访问 `127.0.0.1:19089`。各实例使用同一个 Kafka Topic、同一套审计 MongoDB 和 Doris。Kafka 模式下，各 RPC 实例的后台 worker 加入同一个消费组。按实例累计两库的连接池上限，避免六个分站同时接入后超出数据库连接预算。
+总站和每个接入的分站各运行自己的 `log-center-rpc`，使用本站专用的 MongoDB、Kafka Topic 和消费组。同一站点的 RPC 副本共用本站配置。Doris 补写端按发布方案部署，并按实际实例数核算连接池上限。站点网络、凭据和验收见 [MongoDB 分站独立部署要求](mongodb-site-isolation.md)。
 
 | 部署目录 | Core API 端口 | Core RPC 端口 | `EventNodeID` 示例 |
 | --- | --- | --- | --- |
@@ -185,22 +178,20 @@ make build-linux
 ./log_center_rpc -f rpc/etc/log_center.yaml
 ```
 
-后台 worker 由 RPC 进程启动。共用网络命名空间时，RPC 可监听 `127.0.0.1:19089`。独立容器部署时，可让 Log Center 与调用方加入同一个受控 Docker 网桥，并设置 `ListenOn: 0.0.0.0:19089`。调用方使用 Compose 服务名和端口（例如 `log-center-rpc:19089`），容器间调用无需发布宿主机端口。上报按来源和站点校验，查询权限由 Core API 校验。监控监听默认绑定回环地址。
+后台 worker 由 RPC 进程启动。共用网络命名空间时，RPC 可监听 `127.0.0.1:19089`。独立容器部署时，可让 Log Center 与调用方加入同一个受控 Docker 网桥，并设置 `ListenOn: 0.0.0.0:19089`。调用方使用 Compose 服务名和端口（例如 `log-center-rpc:19089`），容器间调用无需发布宿主机端口。上报按来源和站点校验，查询权限由 Core API 校验。
 
 ## 已有审计表升级
 
-已有库先暂停 Log Center RPC，再升级两边表结构。若旧库尚未添加分类列，先执行对应的 002 脚本。
+已有 Doris 集群升级前，先暂停 Log Center 上报和消费，再对照当前 DDL 核对现有表结构。
 
-- MongoDB 核对 `audit_events`、`ingest_rejections`、`api_event_catalog` 和 `audit_retention` 集合。目录上的 `source_action` 唯一索引与数值 `_id` 保证来源动作键和目录 ID 稳定。审计列表、详情和汇总均从 MongoDB 读取。只启用审计查询的 RPC 实例无需配置 `doris_dsn`。
-- Doris 确认旧表的 `light_schema_change` 已启用，再执行 `internal/ingest/migrations/003_doris_audit_events_storage.sql`。旧表的 `site_code` 已经是 NOT NULL。完成表名迁移后，对仍使用 `site_code` 的 `ns9_statistics.audit_events` 执行 `internal/ingest/migrations/004_doris_audit_events_operator_code.sql`。切换时暂停 RPC，执行 DDL 并核对列名、唯一键与分桶定义，再启动新版服务。脚本逐条重命名列和表，若中途失败，先用 `SHOW CREATE TABLE` 核对已完成的步骤，再执行剩余语句。
+- MongoDB 核对 `audit_events`、`ingest_rejections`和 `api_event_catalog` 集合。目录上的 `source_action` 唯一索引与数值 `_id` 保证来源动作键和目录 ID 稳定。审计列表、详情和汇总均从 MongoDB 读取。只启用审计查询的 RPC 实例无需配置 `doris_dsn`。
+- Doris 用 `SHOW CREATE TABLE` 核对 `audit_events` 和 `api_events` 的列和唯一键，并用 `SHOW PARTITIONS` 核对月分区。为已有环境应用经过验证的升级 DDL 后，再恢复上报和消费。
 
-新库直接使用两边的 001 建表脚本（按环境调整 Doris DDL 的分桶和副本数）。两边核对表名、字段和约束后启动新版进程。快照字段在 Kafka 和 HTTP 统一使用 `before_snapshot`、`after_snapshot`。新库还需应用两侧明细表和后续迁移。
+新环境使用 [Doris 建表脚本](../internal/ingest/bootstrap_doris.sql)，按环境调整分桶和副本数。MongoDB 集合和索引由 RPC 初始化。
 
-升级 PostgreSQL 与 Doris 明细表、查询授权和增强配置见[业务事件 SDK 与 DDL](../README.md#business-event-sdk-and-schema-upgrade)。
+事件 SDK 和 Doris DDL 见 [业务事件 SDK 与 DDL](../README.md#business-event-sdk-and-schema-upgrade)。
 
-### 保留边界
-
-MongoDB 的 `audit_retention` 集合通过 `_id: "singleton"` 记录 `retained_from`。迁移时只复制已设置的边界，边界可以向前推进。该字段是历史保留元数据，列表默认查询北京时间当月及前两个自然月。启动时会从已有 MongoDB 文档的事件原文补齐查询字段。
+列表默认查询北京时间当月及前两个自然月。启用查询时，RPC 会从已有 MongoDB 事件原文补齐缺失的查询字段。
 
 ## 监控
 
@@ -213,18 +204,13 @@ MongoDB 的 `audit_retention` 集合通过 `_id: "singleton"` 记录 `retained_f
 | Core API 读取 Etcd 失败 | 检查容器中的 `ETCD_ENDPOINTS` 覆盖值、挂载配置中的 Etcd 地址，以及账号对查询键的读取权限 |
 | 上报未确认 | 检查 RPC 日志、Broker、Topic 和 ISR。确认丢失的上报用原预分配凭证及原数据重试 |
 | Kafka 有消息、数据库无记录 | 检查统一消费组的已提交 Offset、积压和 `ingest_rejections` |
-| `write` 错误增长 | 检查连接、权限、表结构、PG SQLSTATE 和 Doris 错误号。数据库恢复后当前批次自动重试 |
+| `event_store` 或 `doris` 重试增长 | 检查 MongoDB 和 Doris 的连接、权限及结构。数据库恢复后当前批次自动重试 |
 | `commit` 错误增长 | 检查 Broker 和消费者组协调器。数据库可能已落盘，重启后重放由数据库唯一键去重 |
 | `invalid_envelope` 拒绝增长 | 用日志中的 Topic、分区和 Offset 定位消息。修复出错的写入方或消费者兼容性，再恢复消费。记录修复操作 |
 | 分站查询 403 或 404 | 检查令牌站点与事件 `siteCode` 是否一致。没有目标站点权限的详情按 404 处理 |
 | Doris 日期不符 | 检查上报毫秒时间和 `SHOW PARTITIONS FROM audit_events`，分区按 UTC 日期计算 |
 
 ```sql
--- 在 postgres_dsn 指向的站点数据库验证 PG 普通表和幂等键
-SELECT relkind FROM pg_class WHERE oid = 'public.audit_events'::regclass;
-SELECT pg_get_constraintdef(oid) FROM pg_constraint
-WHERE conrelid = 'public.audit_events'::regclass AND contype = 'p';
-
 -- 在 ns9_statistics 验证 Doris 月分区和分桶
 SHOW CREATE TABLE audit_events;
 SHOW PARTITIONS FROM audit_events;
@@ -234,6 +220,6 @@ SHOW PARTITIONS FROM audit_events;
 
 - **关键操作 Transactional Outbox**。业务事务提交与日志上报之间仍存在崩溃窗口。需要业务侧在同一事务中写 Outbox，再由可靠投递器按持久化的事件凭证重试。SDK 序列化待发送事件是实现工具，业务事务仍需负责原子性。
 - **死信与可审计恢复**。坏消息逐条剔除并记录位置与原因。审核补偿和恢复工具尚未实现。
-- **端到端对账与保留策略**。Kafka 可能重复投递，PG 以 `event_id` 去重，Doris 依赖 `event_id`、`operator_code` 和 `event_time` 保持稳定。超出 Kafka 保留时间的消息需要备份或对账来源。历史清理策略与可重放窗口仍需一起确定。
+- **端到端对账与保留策略**。Kafka 可能重复投递，MongoDB 以事件 ID 和指纹检查重复投递，Doris 依赖 `event_id`、`operator_code` 和 `event_time` 保持稳定。超出 Kafka 保留时间的消息需要备份或对账来源。历史清理策略与可重放窗口仍需一起确定。
 - **生产容量与故障演练**。隔离联调覆盖了短时断连和消费者重启。多副本再平衡、Broker 或节点故障、TLS/SASL 接入、密钥轮换与持续压力仍需在实际部署拓扑验证。
 - **Kafka 单副本**。目标 Topic 目前为 1 分区、1 副本，`min.insync.replicas=1`。现有 `acks=all` 只能取得该副本的确认，Broker 或磁盘故障期间缺少副本接管。

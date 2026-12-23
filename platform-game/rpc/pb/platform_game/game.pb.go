@@ -24,29 +24,28 @@ const (
 // GameInfo 游戏信息
 type GameInfo struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	Id               int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	SourceId         int64                  `protobuf:"varint,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
-	GameCode         string                 `protobuf:"bytes,3,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`
-	SourceGameCode   string                 `protobuf:"bytes,4,opt,name=source_game_code,json=sourceGameCode,proto3" json:"source_game_code,omitempty"`
-	Name             string                 `protobuf:"bytes,5,opt,name=name,proto3" json:"name,omitempty"`
-	Status           int32                  `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty"`
-	SourceStatus     int32                  `protobuf:"varint,7,opt,name=source_status,json=sourceStatus,proto3" json:"source_status,omitempty"`
-	CatId            int64                  `protobuf:"varint,8,opt,name=cat_id,json=catId,proto3" json:"cat_id,omitempty"`
-	VenId            int64                  `protobuf:"varint,9,opt,name=ven_id,json=venId,proto3" json:"ven_id,omitempty"`
-	ChanId           int64                  `protobuf:"varint,10,opt,name=chan_id,json=chanId,proto3" json:"chan_id,omitempty"`
-	CategoryNameKey  string                 `protobuf:"bytes,11,opt,name=category_name_key,json=categoryNameKey,proto3" json:"category_name_key,omitempty"`
-	ProviderNameKey  string                 `protobuf:"bytes,12,opt,name=provider_name_key,json=providerNameKey,proto3" json:"provider_name_key,omitempty"`
-	ChannelNameKey   string                 `protobuf:"bytes,13,opt,name=channel_name_key,json=channelNameKey,proto3" json:"channel_name_key,omitempty"`
-	ProviderKey      string                 `protobuf:"bytes,14,opt,name=provider_key,json=providerKey,proto3" json:"provider_key,omitempty"`
-	GameCurrencyInfo string                 `protobuf:"bytes,15,opt,name=game_currency_info,json=gameCurrencyInfo,proto3" json:"game_currency_info,omitempty"`
-	ImageUrl         string                 `protobuf:"bytes,16,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
-	SourceImageUrl   string                 `protobuf:"bytes,17,opt,name=source_image_url,json=sourceImageUrl,proto3" json:"source_image_url,omitempty"`
-	SortNo           int64                  `protobuf:"varint,18,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`
-	SupportsEmbed    bool                   `protobuf:"varint,19,opt,name=supports_embed,json=supportsEmbed,proto3" json:"supports_embed,omitempty"`
-	SupportsRedirect bool                   `protobuf:"varint,20,opt,name=supports_redirect,json=supportsRedirect,proto3" json:"supports_redirect,omitempty"`
-	IsDeleted        int32                  `protobuf:"varint,21,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"`
-	CreatedAt        int64                  `protobuf:"varint,22,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt        int64                  `protobuf:"varint,23,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Id               int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                       // 游戏ID
+	GameCode         string                 `protobuf:"bytes,2,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`                            // 游戏编码
+	Name             string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                                    // 游戏名称
+	Status           int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`                                               // 游戏状态(1=启用, 2=禁用)
+	CategoryCode     string                 `protobuf:"bytes,5,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`                // 分类编码
+	ProviderCode     string                 `protobuf:"bytes,6,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`                // 供应商编码
+	ChannelCode      string                 `protobuf:"bytes,7,opt,name=channel_code,json=channelCode,proto3" json:"channel_code,omitempty"`                   // 渠道编码
+	CategoryCodeInfo *GameCategoryCodeInfo  `protobuf:"bytes,8,opt,name=category_code_info,json=categoryCodeInfo,proto3" json:"category_code_info,omitempty"`  // 分类信息对象
+	ProviderName     string                 `protobuf:"bytes,9,opt,name=provider_name,json=providerName,proto3" json:"provider_name,omitempty"`                // 供应商名称
+	ChannelName      string                 `protobuf:"bytes,10,opt,name=channel_name,json=channelName,proto3" json:"channel_name,omitempty"`                  // 渠道名称
+	TagList          []*GameTag             `protobuf:"bytes,11,rep,name=tag_list,json=tagList,proto3" json:"tag_list,omitempty"`                              // 游戏标签列表
+	ProviderKey      string                 `protobuf:"bytes,12,opt,name=provider_key,json=providerKey,proto3" json:"provider_key,omitempty"`                  // 供应商密钥
+	CurrencyCodeList []string               `protobuf:"bytes,13,rep,name=currency_code_list,json=currencyCodeList,proto3" json:"currency_code_list,omitempty"` // 支持的币种代码列表
+	ImageUrl         string                 `protobuf:"bytes,14,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`                           // 游戏图片URL
+	SortNo           int64                  `protobuf:"varint,15,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`                                // 排序号
+	SupportsEmbed    bool                   `protobuf:"varint,16,opt,name=supports_embed,json=supportsEmbed,proto3" json:"supports_embed,omitempty"`           // 是否支持内嵌
+	SupportsRedirect bool                   `protobuf:"varint,17,opt,name=supports_redirect,json=supportsRedirect,proto3" json:"supports_redirect,omitempty"`  // 是否支持跳转
+	IsDeleted        int32                  `protobuf:"varint,18,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"`                       // 是否已删除(0=未删除, 1=已删除)
+	CreatedAt        int64                  `protobuf:"varint,19,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                       // 创建时间戳
+	UpdatedAt        int64                  `protobuf:"varint,20,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`                       // 更新时间戳
+	UserCode         string                 `protobuf:"bytes,21,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`                           // 操作员代码
+	UserName         string                 `protobuf:"bytes,22,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`                           // 操作员名称
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -88,23 +87,9 @@ func (x *GameInfo) GetId() int64 {
 	return 0
 }
 
-func (x *GameInfo) GetSourceId() int64 {
-	if x != nil {
-		return x.SourceId
-	}
-	return 0
-}
-
 func (x *GameInfo) GetGameCode() string {
 	if x != nil {
 		return x.GameCode
-	}
-	return ""
-}
-
-func (x *GameInfo) GetSourceGameCode() string {
-	if x != nil {
-		return x.SourceGameCode
 	}
 	return ""
 }
@@ -123,53 +108,53 @@ func (x *GameInfo) GetStatus() int32 {
 	return 0
 }
 
-func (x *GameInfo) GetSourceStatus() int32 {
+func (x *GameInfo) GetCategoryCode() string {
 	if x != nil {
-		return x.SourceStatus
-	}
-	return 0
-}
-
-func (x *GameInfo) GetCatId() int64 {
-	if x != nil {
-		return x.CatId
-	}
-	return 0
-}
-
-func (x *GameInfo) GetVenId() int64 {
-	if x != nil {
-		return x.VenId
-	}
-	return 0
-}
-
-func (x *GameInfo) GetChanId() int64 {
-	if x != nil {
-		return x.ChanId
-	}
-	return 0
-}
-
-func (x *GameInfo) GetCategoryNameKey() string {
-	if x != nil {
-		return x.CategoryNameKey
+		return x.CategoryCode
 	}
 	return ""
 }
 
-func (x *GameInfo) GetProviderNameKey() string {
+func (x *GameInfo) GetProviderCode() string {
 	if x != nil {
-		return x.ProviderNameKey
+		return x.ProviderCode
 	}
 	return ""
 }
 
-func (x *GameInfo) GetChannelNameKey() string {
+func (x *GameInfo) GetChannelCode() string {
 	if x != nil {
-		return x.ChannelNameKey
+		return x.ChannelCode
 	}
 	return ""
+}
+
+func (x *GameInfo) GetCategoryCodeInfo() *GameCategoryCodeInfo {
+	if x != nil {
+		return x.CategoryCodeInfo
+	}
+	return nil
+}
+
+func (x *GameInfo) GetProviderName() string {
+	if x != nil {
+		return x.ProviderName
+	}
+	return ""
+}
+
+func (x *GameInfo) GetChannelName() string {
+	if x != nil {
+		return x.ChannelName
+	}
+	return ""
+}
+
+func (x *GameInfo) GetTagList() []*GameTag {
+	if x != nil {
+		return x.TagList
+	}
+	return nil
 }
 
 func (x *GameInfo) GetProviderKey() string {
@@ -179,23 +164,16 @@ func (x *GameInfo) GetProviderKey() string {
 	return ""
 }
 
-func (x *GameInfo) GetGameCurrencyInfo() string {
+func (x *GameInfo) GetCurrencyCodeList() []string {
 	if x != nil {
-		return x.GameCurrencyInfo
+		return x.CurrencyCodeList
 	}
-	return ""
+	return nil
 }
 
 func (x *GameInfo) GetImageUrl() string {
 	if x != nil {
 		return x.ImageUrl
-	}
-	return ""
-}
-
-func (x *GameInfo) GetSourceImageUrl() string {
-	if x != nil {
-		return x.SourceImageUrl
 	}
 	return ""
 }
@@ -242,18 +220,33 @@ func (x *GameInfo) GetUpdatedAt() int64 {
 	return 0
 }
 
+func (x *GameInfo) GetUserCode() string {
+	if x != nil {
+		return x.UserCode
+	}
+	return ""
+}
+
+func (x *GameInfo) GetUserName() string {
+	if x != nil {
+		return x.UserName
+	}
+	return ""
+}
+
 // GetGameListRequest 获取游戏列表请求
 type GetGameListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	GameCode      string                 `protobuf:"bytes,3,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`
-	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	CategoryId    int64                  `protobuf:"varint,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	ProviderId    int64                  `protobuf:"varint,6,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	ChannelId     int64                  `protobuf:"varint,7,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
-	Status        int32                  `protobuf:"varint,8,opt,name=status,proto3" json:"status,omitempty"`
-	IsDeleted     int32                  `protobuf:"varint,9,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"` // 0=未删除(默认), 1=已删除, 其他=不过滤
+	Page          int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`                                     // 页码
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`             // 每页大小
+	GameCode      string                 `protobuf:"bytes,3,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`              // 游戏编码过滤
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`                                      // 游戏名称过滤
+	CategoryCode  string                 `protobuf:"bytes,5,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`  // 分类编码过滤
+	ProviderCode  string                 `protobuf:"bytes,6,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`  // 供应商编码过滤
+	ChannelCode   string                 `protobuf:"bytes,7,opt,name=channel_code,json=channelCode,proto3" json:"channel_code,omitempty"`     // 渠道编码过滤
+	TagIdList     []int64                `protobuf:"varint,8,rep,packed,name=tag_id_list,json=tagIdList,proto3" json:"tag_id_list,omitempty"` // 标签ID列表过滤
+	Status        int32                  `protobuf:"varint,9,opt,name=status,proto3" json:"status,omitempty"`                                 // 游戏状态过滤
+	IsDeleted     int32                  `protobuf:"varint,10,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"`         // 0=未删除(默认), 1=已删除, 其他=不过滤
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -316,25 +309,32 @@ func (x *GetGameListRequest) GetName() string {
 	return ""
 }
 
-func (x *GetGameListRequest) GetCategoryId() int64 {
+func (x *GetGameListRequest) GetCategoryCode() string {
 	if x != nil {
-		return x.CategoryId
+		return x.CategoryCode
 	}
-	return 0
+	return ""
 }
 
-func (x *GetGameListRequest) GetProviderId() int64 {
+func (x *GetGameListRequest) GetProviderCode() string {
 	if x != nil {
-		return x.ProviderId
+		return x.ProviderCode
 	}
-	return 0
+	return ""
 }
 
-func (x *GetGameListRequest) GetChannelId() int64 {
+func (x *GetGameListRequest) GetChannelCode() string {
 	if x != nil {
-		return x.ChannelId
+		return x.ChannelCode
 	}
-	return 0
+	return ""
+}
+
+func (x *GetGameListRequest) GetTagIdList() []int64 {
+	if x != nil {
+		return x.TagIdList
+	}
+	return nil
 }
 
 func (x *GetGameListRequest) GetStatus() int32 {
@@ -354,12 +354,12 @@ func (x *GetGameListRequest) GetIsDeleted() int32 {
 // GetGameListResp 游戏列表响应
 type GetGameListResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Items         []*GameInfo            `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
-	Total         int64                  `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                  `protobuf:"varint,5,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,6,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`                         // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`                    // 返回信息
+	Items         []*GameInfo            `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`                        // 游戏信息列表
+	Total         int64                  `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"`                       // 总数
+	Page          int32                  `protobuf:"varint,5,opt,name=page,proto3" json:"page,omitempty"`                         // 当前页码
+	PageSize      int32                  `protobuf:"varint,6,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"` // 每页大小
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -439,7 +439,7 @@ func (x *GetGameListResp) GetPageSize() int32 {
 // GetGameRequest 获取单个游戏请求
 type GetGameRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 游戏ID
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -484,9 +484,9 @@ func (x *GetGameRequest) GetId() int64 {
 // GetGameResp 获取单个游戏响应
 type GetGameResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Data          *GameInfo              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`      // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"` // 返回信息
+	Data          *GameInfo              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`       // 游戏信息
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -545,14 +545,14 @@ func (x *GetGameResp) GetData() *GameInfo {
 // UpdateGameRequest 更新游戏请求
 type UpdateGameRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	Id               int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name             string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	SortNo           int32                  `protobuf:"varint,3,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`
-	Status           int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`
-	ImageUrl         string                 `protobuf:"bytes,5,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
-	SupportsEmbed    int32                  `protobuf:"varint,6,opt,name=supports_embed,json=supportsEmbed,proto3" json:"supports_embed,omitempty"`
-	SupportsRedirect int32                  `protobuf:"varint,7,opt,name=supports_redirect,json=supportsRedirect,proto3" json:"supports_redirect,omitempty"`
-	ForceLogout      bool                   `protobuf:"varint,8,opt,name=force_logout,json=forceLogout,proto3" json:"force_logout,omitempty"`
+	Id               int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                     // 游戏ID
+	Name             string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                                                  // 游戏名称
+	SortNo           int32                  `protobuf:"varint,3,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`                               // 排序号
+	Status           int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`                                             // 游戏状态
+	ImageUrl         string                 `protobuf:"bytes,5,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`                          // 游戏图片URL
+	SupportsEmbed    int32                  `protobuf:"varint,6,opt,name=supports_embed,json=supportsEmbed,proto3" json:"supports_embed,omitempty"`          // 是否支持内嵌
+	SupportsRedirect int32                  `protobuf:"varint,7,opt,name=supports_redirect,json=supportsRedirect,proto3" json:"supports_redirect,omitempty"` // 是否支持跳转
+	ForceLogout      bool                   `protobuf:"varint,8,opt,name=force_logout,json=forceLogout,proto3" json:"force_logout,omitempty"`                // 是否强制退出
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -646,9 +646,8 @@ func (x *UpdateGameRequest) GetForceLogout() bool {
 // UpdateGameResp 更新游戏响应
 type UpdateGameResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
-	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Data          *GameInfo              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`      // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"` // 返回信息
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -697,60 +696,263 @@ func (x *UpdateGameResp) GetMessage() string {
 	return ""
 }
 
-func (x *UpdateGameResp) GetData() *GameInfo {
+// GetFilterOptionsRequest 获取筛选选项请求
+type GetFilterOptionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetFilterOptionsRequest) Reset() {
+	*x = GetFilterOptionsRequest{}
+	mi := &file_types_game_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetFilterOptionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetFilterOptionsRequest) ProtoMessage() {}
+
+func (x *GetFilterOptionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_proto_msgTypes[7]
 	if x != nil {
-		return x.Data
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetFilterOptionsRequest.ProtoReflect.Descriptor instead.
+func (*GetFilterOptionsRequest) Descriptor() ([]byte, []int) {
+	return file_types_game_proto_rawDescGZIP(), []int{7}
+}
+
+// GetFilterOptionsResp 获取筛选选项响应
+type GetFilterOptionsResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`                                       // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`                                  // 返回信息
+	CategoryCodes []string               `protobuf:"bytes,3,rep,name=category_codes,json=categoryCodes,proto3" json:"category_codes,omitempty"` // 分类code列表（按sort_no排序）
+	ProviderCodes []string               `protobuf:"bytes,4,rep,name=provider_codes,json=providerCodes,proto3" json:"provider_codes,omitempty"` // 厂商code列表（按sort_no排序）
+	ChannelCodes  []string               `protobuf:"bytes,5,rep,name=channel_codes,json=channelCodes,proto3" json:"channel_codes,omitempty"`    // 渠道code列表（按sort_no排序）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetFilterOptionsResp) Reset() {
+	*x = GetFilterOptionsResp{}
+	mi := &file_types_game_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetFilterOptionsResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetFilterOptionsResp) ProtoMessage() {}
+
+func (x *GetFilterOptionsResp) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetFilterOptionsResp.ProtoReflect.Descriptor instead.
+func (*GetFilterOptionsResp) Descriptor() ([]byte, []int) {
+	return file_types_game_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetFilterOptionsResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetFilterOptionsResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *GetFilterOptionsResp) GetCategoryCodes() []string {
+	if x != nil {
+		return x.CategoryCodes
 	}
 	return nil
+}
+
+func (x *GetFilterOptionsResp) GetProviderCodes() []string {
+	if x != nil {
+		return x.ProviderCodes
+	}
+	return nil
+}
+
+func (x *GetFilterOptionsResp) GetChannelCodes() []string {
+	if x != nil {
+		return x.ChannelCodes
+	}
+	return nil
+}
+
+// PinTopGameRequest 置顶游戏请求
+type PinTopGameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GameCode      string                 `protobuf:"bytes,1,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"` // 游戏编码
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PinTopGameRequest) Reset() {
+	*x = PinTopGameRequest{}
+	mi := &file_types_game_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinTopGameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinTopGameRequest) ProtoMessage() {}
+
+func (x *PinTopGameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PinTopGameRequest.ProtoReflect.Descriptor instead.
+func (*PinTopGameRequest) Descriptor() ([]byte, []int) {
+	return file_types_game_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PinTopGameRequest) GetGameCode() string {
+	if x != nil {
+		return x.GameCode
+	}
+	return ""
+}
+
+// PinTopGameResp 置顶游戏响应
+type PinTopGameResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`      // 返回状态码
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"` // 返回信息
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PinTopGameResp) Reset() {
+	*x = PinTopGameResp{}
+	mi := &file_types_game_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinTopGameResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinTopGameResp) ProtoMessage() {}
+
+func (x *PinTopGameResp) ProtoReflect() protoreflect.Message {
+	mi := &file_types_game_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PinTopGameResp.ProtoReflect.Descriptor instead.
+func (*PinTopGameResp) Descriptor() ([]byte, []int) {
+	return file_types_game_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *PinTopGameResp) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *PinTopGameResp) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
 }
 
 var File_types_game_proto protoreflect.FileDescriptor
 
 const file_types_game_proto_rawDesc = "" +
 	"\n" +
-	"\x10types/game.proto\x12\rplatform_game\"\xfa\x05\n" +
+	"\x10types/game.proto\x12\rplatform_game\x1a\x19types/game_category.proto\x1a\x14types/game_tag.proto\"\x90\x06\n" +
 	"\bGameInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
-	"\tsource_id\x18\x02 \x01(\x03R\bsourceId\x12\x1b\n" +
-	"\tgame_code\x18\x03 \x01(\tR\bgameCode\x12(\n" +
-	"\x10source_game_code\x18\x04 \x01(\tR\x0esourceGameCode\x12\x12\n" +
-	"\x04name\x18\x05 \x01(\tR\x04name\x12\x16\n" +
-	"\x06status\x18\x06 \x01(\x05R\x06status\x12#\n" +
-	"\rsource_status\x18\a \x01(\x05R\fsourceStatus\x12\x15\n" +
-	"\x06cat_id\x18\b \x01(\x03R\x05catId\x12\x15\n" +
-	"\x06ven_id\x18\t \x01(\x03R\x05venId\x12\x17\n" +
-	"\achan_id\x18\n" +
-	" \x01(\x03R\x06chanId\x12*\n" +
-	"\x11category_name_key\x18\v \x01(\tR\x0fcategoryNameKey\x12*\n" +
-	"\x11provider_name_key\x18\f \x01(\tR\x0fproviderNameKey\x12(\n" +
-	"\x10channel_name_key\x18\r \x01(\tR\x0echannelNameKey\x12!\n" +
-	"\fprovider_key\x18\x0e \x01(\tR\vproviderKey\x12,\n" +
-	"\x12game_currency_info\x18\x0f \x01(\tR\x10gameCurrencyInfo\x12\x1b\n" +
-	"\timage_url\x18\x10 \x01(\tR\bimageUrl\x12(\n" +
-	"\x10source_image_url\x18\x11 \x01(\tR\x0esourceImageUrl\x12\x17\n" +
-	"\asort_no\x18\x12 \x01(\x03R\x06sortNo\x12%\n" +
-	"\x0esupports_embed\x18\x13 \x01(\bR\rsupportsEmbed\x12+\n" +
-	"\x11supports_redirect\x18\x14 \x01(\bR\x10supportsRedirect\x12\x1d\n" +
+	"\tgame_code\x18\x02 \x01(\tR\bgameCode\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\x05R\x06status\x12#\n" +
+	"\rcategory_code\x18\x05 \x01(\tR\fcategoryCode\x12#\n" +
+	"\rprovider_code\x18\x06 \x01(\tR\fproviderCode\x12!\n" +
+	"\fchannel_code\x18\a \x01(\tR\vchannelCode\x12Q\n" +
+	"\x12category_code_info\x18\b \x01(\v2#.platform_game.GameCategoryCodeInfoR\x10categoryCodeInfo\x12#\n" +
+	"\rprovider_name\x18\t \x01(\tR\fproviderName\x12!\n" +
+	"\fchannel_name\x18\n" +
+	" \x01(\tR\vchannelName\x121\n" +
+	"\btag_list\x18\v \x03(\v2\x16.platform_game.GameTagR\atagList\x12!\n" +
+	"\fprovider_key\x18\f \x01(\tR\vproviderKey\x12,\n" +
+	"\x12currency_code_list\x18\r \x03(\tR\x10currencyCodeList\x12\x1b\n" +
+	"\timage_url\x18\x0e \x01(\tR\bimageUrl\x12\x17\n" +
+	"\asort_no\x18\x0f \x01(\x03R\x06sortNo\x12%\n" +
+	"\x0esupports_embed\x18\x10 \x01(\bR\rsupportsEmbed\x12+\n" +
+	"\x11supports_redirect\x18\x11 \x01(\bR\x10supportsRedirect\x12\x1d\n" +
 	"\n" +
-	"is_deleted\x18\x15 \x01(\x05R\tisDeleted\x12\x1d\n" +
+	"is_deleted\x18\x12 \x01(\x05R\tisDeleted\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x16 \x01(\x03R\tcreatedAt\x12\x1d\n" +
+	"created_at\x18\x13 \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x17 \x01(\x03R\tupdatedAt\"\x8e\x02\n" +
+	"updated_at\x18\x14 \x01(\x03R\tupdatedAt\x12\x1b\n" +
+	"\tuser_code\x18\x15 \x01(\tR\buserCode\x12\x1b\n" +
+	"\tuser_name\x18\x16 \x01(\tR\buserName\"\xba\x02\n" +
 	"\x12GetGameListRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1b\n" +
 	"\tgame_code\x18\x03 \x01(\tR\bgameCode\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1f\n" +
-	"\vcategory_id\x18\x05 \x01(\x03R\n" +
-	"categoryId\x12\x1f\n" +
-	"\vprovider_id\x18\x06 \x01(\x03R\n" +
-	"providerId\x12\x1d\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12#\n" +
+	"\rcategory_code\x18\x05 \x01(\tR\fcategoryCode\x12#\n" +
+	"\rprovider_code\x18\x06 \x01(\tR\fproviderCode\x12!\n" +
+	"\fchannel_code\x18\a \x01(\tR\vchannelCode\x12\x1e\n" +
+	"\vtag_id_list\x18\b \x03(\x03R\ttagIdList\x12\x16\n" +
+	"\x06status\x18\t \x01(\x05R\x06status\x12\x1d\n" +
 	"\n" +
-	"channel_id\x18\a \x01(\x03R\tchannelId\x12\x16\n" +
-	"\x06status\x18\b \x01(\x05R\x06status\x12\x1d\n" +
-	"\n" +
-	"is_deleted\x18\t \x01(\x05R\tisDeleted\"\xb5\x01\n" +
+	"is_deleted\x18\n" +
+	" \x01(\x05R\tisDeleted\"\xb5\x01\n" +
 	"\x0fGetGameListResp\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12-\n" +
@@ -772,11 +974,22 @@ const file_types_game_proto_rawDesc = "" +
 	"\timage_url\x18\x05 \x01(\tR\bimageUrl\x12%\n" +
 	"\x0esupports_embed\x18\x06 \x01(\x05R\rsupportsEmbed\x12+\n" +
 	"\x11supports_redirect\x18\a \x01(\x05R\x10supportsRedirect\x12!\n" +
-	"\fforce_logout\x18\b \x01(\bR\vforceLogout\"k\n" +
+	"\fforce_logout\x18\b \x01(\bR\vforceLogout\">\n" +
 	"\x0eUpdateGameResp\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12+\n" +
-	"\x04data\x18\x03 \x01(\v2\x17.platform_game.GameInfoR\x04dataB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x19\n" +
+	"\x17GetFilterOptionsRequest\"\xb7\x01\n" +
+	"\x14GetFilterOptionsResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12%\n" +
+	"\x0ecategory_codes\x18\x03 \x03(\tR\rcategoryCodes\x12%\n" +
+	"\x0eprovider_codes\x18\x04 \x03(\tR\rproviderCodes\x12#\n" +
+	"\rchannel_codes\x18\x05 \x03(\tR\fchannelCodes\"0\n" +
+	"\x11PinTopGameRequest\x12\x1b\n" +
+	"\tgame_code\x18\x01 \x01(\tR\bgameCode\">\n" +
+	"\x0ePinTopGameResp\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessageB4Z2oa.98ent.com/p9/platform-game/rpc/pb/platform_gameb\x06proto3"
 
 var (
 	file_types_game_proto_rawDescOnce sync.Once
@@ -790,25 +1003,32 @@ func file_types_game_proto_rawDescGZIP() []byte {
 	return file_types_game_proto_rawDescData
 }
 
-var file_types_game_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_types_game_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_types_game_proto_goTypes = []any{
-	(*GameInfo)(nil),           // 0: platform_game.GameInfo
-	(*GetGameListRequest)(nil), // 1: platform_game.GetGameListRequest
-	(*GetGameListResp)(nil),    // 2: platform_game.GetGameListResp
-	(*GetGameRequest)(nil),     // 3: platform_game.GetGameRequest
-	(*GetGameResp)(nil),        // 4: platform_game.GetGameResp
-	(*UpdateGameRequest)(nil),  // 5: platform_game.UpdateGameRequest
-	(*UpdateGameResp)(nil),     // 6: platform_game.UpdateGameResp
+	(*GameInfo)(nil),                // 0: platform_game.GameInfo
+	(*GetGameListRequest)(nil),      // 1: platform_game.GetGameListRequest
+	(*GetGameListResp)(nil),         // 2: platform_game.GetGameListResp
+	(*GetGameRequest)(nil),          // 3: platform_game.GetGameRequest
+	(*GetGameResp)(nil),             // 4: platform_game.GetGameResp
+	(*UpdateGameRequest)(nil),       // 5: platform_game.UpdateGameRequest
+	(*UpdateGameResp)(nil),          // 6: platform_game.UpdateGameResp
+	(*GetFilterOptionsRequest)(nil), // 7: platform_game.GetFilterOptionsRequest
+	(*GetFilterOptionsResp)(nil),    // 8: platform_game.GetFilterOptionsResp
+	(*PinTopGameRequest)(nil),       // 9: platform_game.PinTopGameRequest
+	(*PinTopGameResp)(nil),          // 10: platform_game.PinTopGameResp
+	(*GameCategoryCodeInfo)(nil),    // 11: platform_game.GameCategoryCodeInfo
+	(*GameTag)(nil),                 // 12: platform_game.GameTag
 }
 var file_types_game_proto_depIdxs = []int32{
-	0, // 0: platform_game.GetGameListResp.items:type_name -> platform_game.GameInfo
-	0, // 1: platform_game.GetGameResp.data:type_name -> platform_game.GameInfo
-	0, // 2: platform_game.UpdateGameResp.data:type_name -> platform_game.GameInfo
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	11, // 0: platform_game.GameInfo.category_code_info:type_name -> platform_game.GameCategoryCodeInfo
+	12, // 1: platform_game.GameInfo.tag_list:type_name -> platform_game.GameTag
+	0,  // 2: platform_game.GetGameListResp.items:type_name -> platform_game.GameInfo
+	0,  // 3: platform_game.GetGameResp.data:type_name -> platform_game.GameInfo
+	4,  // [4:4] is the sub-list for method output_type
+	4,  // [4:4] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_types_game_proto_init() }
@@ -816,13 +1036,15 @@ func file_types_game_proto_init() {
 	if File_types_game_proto != nil {
 		return
 	}
+	file_types_game_category_proto_init()
+	file_types_game_tag_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_game_proto_rawDesc), len(file_types_game_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1,18 +1,15 @@
+// 本文件负责审计查询参数解析和站点范围计算。
 package query
 
 import (
 	"errors"
-	"net/http"
 	"net/netip"
 	"net/url"
 	"regexp"
 	"strconv"
 	"time"
 
-	"github.com/zeromicro/go-zero/rest/httpx"
 	"go.opentelemetry.io/otel/trace"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 type Claims struct {
@@ -20,13 +17,9 @@ type Claims struct {
 	SiteCode string `json:"siteCode"`
 }
 
-type Handler struct {
-	Store         Store
-	ResolveClaims func(*http.Request) (*Claims, error)
-}
-
 var sitePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
 
+// OperatorCodeParam 读取分站查询参数并处理旧别名。
 func OperatorCodeParam(values url.Values) (string, error) {
 	code, legacy := values.Get("operatorCode"), values.Get("siteCode")
 	if code != "" && legacy != "" && code != legacy {
@@ -41,28 +34,7 @@ func OperatorCodeParam(values url.Values) (string, error) {
 	return code, nil
 }
 
-func (h Handler) claims(w http.ResponseWriter, r *http.Request) (*Claims, bool) {
-	w.Header().Set("Cache-Control", "no-store")
-	if h.Store == nil {
-		http.Error(w, "audit query unavailable", http.StatusServiceUnavailable)
-		return nil, false
-	}
-	if h.ResolveClaims == nil {
-		http.Error(w, "audit identity unavailable", http.StatusServiceUnavailable)
-		return nil, false
-	}
-	claims, err := h.ResolveClaims(r)
-	if err != nil || claims == nil {
-		code := http.StatusUnauthorized
-		if status.Code(err) == codes.PermissionDenied {
-			code = http.StatusForbidden
-		}
-		http.Error(w, "audit identity required", code)
-		return nil, false
-	}
-	return claims, true
-}
-
+// scopedSite 根据身份和请求参数确定允许访问的站点。
 func scopedSite(claims *Claims, requested string) (string, bool) {
 	if claims.Realm == "PLATFORM" {
 		return requested, true
@@ -73,82 +45,7 @@ func scopedSite(claims *Claims, requested string) (string, bool) {
 	return claims.SiteCode, true
 }
 
-func (h Handler) QueryEvents(w http.ResponseWriter, r *http.Request) {
-	claims, ok := h.claims(w, r)
-	if !ok {
-		return
-	}
-	q := r.URL.Query()
-	requested, err := OperatorCodeParam(q)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	site, ok := scopedSite(claims, requested)
-	if !ok {
-		http.Error(w, "site access denied", http.StatusForbidden)
-		return
-	}
-	if claims.Realm == "OPERATOR" && q.Get("realm") == "PLATFORM" {
-		http.Error(w, "site access denied", http.StatusForbidden)
-		return
-	}
-	filter, err := parseFilter(q)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	filter.SiteCode = site
-	result, err := h.Store.List(r.Context(), filter)
-	if err != nil {
-		http.Error(w, "query audit events failed", http.StatusInternalServerError)
-		return
-	}
-	for i := range result.Items {
-		result.Items[i].ChangeDescription = changeDescription(result.Items[i])
-	}
-	httpx.OkJsonCtx(r.Context(), w, result)
-}
-
-func (h Handler) GetEvent(w http.ResponseWriter, r *http.Request) {
-	claims, ok := h.claims(w, r)
-	if !ok {
-		return
-	}
-	requested, err := OperatorCodeParam(r.URL.Query())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	site, ok := scopedSite(claims, requested)
-	if !ok {
-		http.Error(w, "site access denied", http.StatusForbidden)
-		return
-	}
-	var path struct {
-		EventID string `path:"eventId"`
-	}
-	if err := httpx.ParsePath(r, &path); err != nil {
-		http.Error(w, "invalid eventId", http.StatusBadRequest)
-		return
-	}
-	id, err := parseID(path.EventID)
-	if err != nil {
-		http.Error(w, "invalid eventId", http.StatusBadRequest)
-		return
-	}
-	result, err := h.Store.Get(r.Context(), id, site)
-	switch {
-	case errors.Is(err, ErrNotFound):
-		http.Error(w, "event not found", http.StatusNotFound)
-	case err != nil:
-		http.Error(w, "get audit event failed", http.StatusInternalServerError)
-	default:
-		result.ChangeDescription = changeDescription(result)
-		httpx.OkJsonCtx(r.Context(), w, result)
-	}
-}
-
+// parseID 解析并校验请求中的审计事件 ID。
 func parseID(raw string) (int64, error) {
 	id, err := strconv.ParseInt(raw, 10, 64)
 	if err != nil || id <= 0 || strconv.FormatInt(id, 10) != raw {
@@ -157,6 +54,7 @@ func parseID(raw string) (int64, error) {
 	return id, nil
 }
 
+// parseFilter 将请求参数解析为经过校验的审计筛选条件。
 func parseFilter(q url.Values) (Filter, error) {
 	filter := Filter{Page: 1, Size: 20, ActorID: q.Get("actorId"), TargetID: q.Get("targetId"), Status: q.Get("status"), TraceID: q.Get("traceId")}
 	filter.Realm, filter.EventType = q.Get("realm"), q.Get("eventType")

@@ -68,6 +68,7 @@ core-api 默认 `http://192.168.0.15:18000`，前缀 `/admin`。JSON 字段以 `
   - [授权](#授权)
     - [POST /core/authority/menu/update](#post-adminauthoritymenuupdate)
     - [POST /core/authority/menu/role](#post-adminauthoritymenurole)
+    - [POST /core/authority/menu/apis](#post-adminauthoritymenuapis)
     - [POST /core/authority/api/update](#post-adminauthorityapiupdate)
     - [POST /core/authority/api/role](#post-adminauthorityapirole)
 - [二、RPC 初始化](#二rpc-初始化)
@@ -284,9 +285,10 @@ refresh token 过期仍返回 **401**，不要用 498 刷新，避免死循环�
 | 字段            | 类型       | 说明                                      |
 | ------------- | -------- | --------------------------------------- |
 | `permissions` | string[] | 当前用户按钮权限码（`GET /user/perm`）             |
-| `menu_ids`    | int64[]  | 角色已分配菜单 id（`POST /authority/menu/role`） |
-| `path`        | string   | 接口路径（API 授权项）                           |
-| `method`      | string   | HTTP 方法（API 授权项）                        |
+| `menu_ids`    | int64[]  | 角色已分配菜单 id（`POST /authority/menu/role`）；预览接口时为勾选的菜单 id |
+| `path`        | string   | 接口路径（API 授权项 / 菜单绑定预览）                 |
+| `method`      | string   | HTTP 方法（API 授权项 / 菜单绑定预览）                |
+| `description` | string   | 接口说明译文（`POST /authority/menu/apis`）       |
 
 
 ---
@@ -2177,17 +2179,19 @@ Query：`/core/role/detail?id=2`
 
 `role_id` 与 `id` 二选一（`role_id` 优先）。角色必须本租户。
 
+日常只配菜单：保存 `menu/update` 时，该角色 Casbin = 必选 API（`is_required=1`）∪ 勾中菜单在 `sys_menu_api` 上绑定的接口（**覆盖**）。勾选变化可调 `menu/apis` 预览。`api/update` 仍可手工改接口权限，再保存菜单会盖掉多勾的接口。网关鉴权仍走 Casbin。
+
 #### POST /core/authority/menu/update
 
-`is_system` 超管角色禁止减菜单。
+`is_system` 超管角色禁止减菜单。保存后按菜单绑定覆盖该角色当前分站 domain 的 Casbin 策略。
 
 **请求**
 
 
-| 字段         | 位置   | 必填  | 类型      | 说明                  |
-| ---------- | ---- | --- | ------- | ------------------- |
-| `role_id`  | json | 是   | int64   | 角色主键，必须本租户          |
-| `menu_ids` | json | 否   | int64[] | 全量替换该角色菜单；超管角色禁止减菜单 |
+| 字段         | 位置   | 必填  | 类型      | 说明                                                         |
+| ---------- | ---- | --- | ------- | ---------------------------------------------------------- |
+| `role_id`  | json | 是   | int64   | 角色主键，必须本租户                                                 |
+| `menu_ids` | json | 否   | int64[] | 全量替换该角色菜单，并同步 Casbin（必选 ∪ 绑定接口）；空数组表示只保留必选接口；超管角色禁止减菜单 |
 
 
 ```json
@@ -2234,9 +2238,40 @@ Query：`/core/role/detail?id=2`
 
 
 
+#### POST /core/authority/menu/apis
+
+预览勾选菜单将开通的接口（必选 API ∪ 这些菜单绑定的接口）。`description` 为 `api` 组词条按当前语言翻译后的文案，无译文时回传原 key。不写库、不改 Casbin。
+
+**请求**
+
+
+| 字段         | 位置   | 必填  | 类型      | 说明                         |
+| ---------- | ---- | --- | ------- | -------------------------- |
+| `menu_ids` | json | 否   | int64[] | 勾选的菜单 id（含按钮）；空则只返回必选接口 |
+
+
+```json
+{ "menu_ids": [10, 11] }
+```
+
+**响应**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": [
+    { "path": "/core/user/list", "method": "POST", "description": "后台用户列表" },
+    { "path": "/core/user/create", "method": "POST", "description": "创建后台用户" }
+  ]
+}
+```
+
+
+
 #### POST /core/authority/api/update
 
-按 `(role_code, v1)` 替换；合并 `is_required`；超管角色禁止减 API。
+按 `(role_code, domain)` 替换；合并 `is_required`；超管角色禁止减 API。日常以保存菜单为准，再调 `menu/update` 会覆盖本次手工勾选。
 
 **请求**
 
@@ -2399,6 +2434,7 @@ HTTP 对应：`POST /core/bootstrap/admin`、`POST /core/bootstrap/operator`（`
 业务服务**不要**在 core-rpc 里写死 path。各 HTTP 进程启动时调 RPC `registerCatalog`。四类数据（`menu` / `api` / `i18n_langs` / `i18n_dict`）首次成功写入后记入 `sys_init`；**尚未打标**时按下面规则 upsert（存量库升级会再同步一次），**已打标**后只插入缺失行，不覆盖运营改过的字段。已有记录仍会给各分站 `super_admin` 补菜单与 Casbin（增量，不替换已有授权）。
 
 - 菜单按 `name`：首次 upsert；已初始化后只插入新 `name`。`parent_name` 在本批写入后再挂父子；已初始化后只给**本批新建**的菜单设父节点
+- 菜单绑定 API：菜单与 API 写入后，按本批 `menus[].apis` 覆盖该菜单的 `sys_menu_api`（先清空再按 method+path 关联）；某条接口尚未入库则记日志跳过，不阻断启动。每次注册都会覆盖绑定，不受 `sys_init` 打标限制
 - API 按 `(method, path)`：首次 upsert；已初始化后只插入新接口
 - 多语言按 `(i18n_code, trans_key, lang)`：首次 upsert；已初始化后只插入新词条。短 key 会拼上 `i18n_group`（如 `menu` + `route.dashboard` → `menu.route.dashboard`）。站点编码写在每条 `I18nItem.i18n_code`（core-api 为 `platform`，promo-api 为 `promo`）；空则 `platform`
 - 支持的语言按 `lang`：首次幂等插入（已存在不改 `disabled` / `sort_no`，仅当 `name` 为空时回填）；已初始化后只插入新语言
@@ -2437,6 +2473,9 @@ core-api 启动时注册系统管理菜单、`/core/user|role|menu|api|authority
 | `sort`        | 否   | int32  | 排序，越小越前               |
 | `disabled`    | 否   | int32  | `1` 停用                |
 | `parent_name` | 否   | string | 父菜单的 `name`，本批写入后再挂父子 |
+| `apis`        | 否   | object[] | 本菜单绑定的接口；覆盖 `sys_menu_api` |
+| `apis[].path` | 是   | string | 已登记或本批将登记的接口 path   |
+| `apis[].method` | 是 | string | HTTP 方法               |
 
 
 `apis[]`（`CreateApiReq`）：
@@ -2493,7 +2532,10 @@ core-api 启动时注册系统管理菜单、`/core/user|role|menu|api|authority
       "path": "/promo/activity/list",
       "component": "promo/activity/list",
       "parent_name": "PromoCenter",
-      "sort": 21
+      "sort": 21,
+      "apis": [
+        { "method": "GET", "path": "/core/promo/list" }
+      ]
     }
   ],
   "apis": [

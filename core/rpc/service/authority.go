@@ -2,8 +2,11 @@ package service
 
 import (
 	"context"
+	"sort"
+	"strconv"
 	"strings"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	coreI18n "oa.98ent.com/p9/core/common/i18n"
@@ -30,7 +33,17 @@ type APIAuthReq struct {
 	Data   []APIAuthItem `json:"data"`
 }
 
+type MenuAPIItem struct {
+	Path        string `json:"path"`
+	Method      string `json:"method"`
+	Description string `json:"description"`
+}
+
 func (d *Deps) UpdateMenuAuthority(ctx context.Context, claims *ctxdata.Claims, req MenuAuthReq) error {
+	return d.UpdateMenuAuthorityWithAudit(ctx, claims, req, nil)
+}
+
+func (d *Deps) UpdateMenuAuthorityWithAudit(ctx context.Context, claims *ctxdata.Claims, req MenuAuthReq, snapshots *audit.Snapshots) error {
 	r, err := d.mustTenantRole(ctx, claims, req.RoleID)
 	if err != nil {
 		return err
@@ -42,7 +55,38 @@ func (d *Deps) UpdateMenuAuthority(ctx context.Context, claims *ctxdata.Claims, 
 	if len(req.MenuIDs) > 0 {
 		upd = upd.AddMenuIDs(req.MenuIDs...)
 	}
-	return upd.Exec(ctx)
+	load := func() (map[string]string, error) {
+		result, err := d.Client.Role.Query().Where(role.ID(r.ID)).QueryMenus().All(ctx)
+		names := make(map[string]string, len(result))
+		for _, item := range result {
+			name := item.Title
+			if name == "" {
+				name = item.Name
+			}
+			names[strconv.FormatInt(item.ID, 10)] = name
+		}
+		return names, err
+	}
+	var before map[string]string
+	var beforeErr error
+	if snapshots != nil {
+		before, beforeErr = load()
+	}
+	if err := upd.Exec(ctx); err != nil {
+		return err
+	}
+	if err := d.replaceRoleAPIsFromMenus(ctx, r, req.MenuIDs); err != nil {
+		return err
+	}
+	if snapshots == nil {
+		return nil
+	}
+	after, afterErr := load()
+	if beforeErr == nil && afterErr == nil {
+		snapshots.Before = map[string]any{"roleName": r.RoleName, "items": before}
+		snapshots.After = map[string]any{"roleName": r.RoleName, "items": after}
+	}
+	return nil
 }
 
 func (d *Deps) GetMenuAuthority(ctx context.Context, claims *ctxdata.Claims, roleID int64) ([]int64, error) {
@@ -54,6 +98,10 @@ func (d *Deps) GetMenuAuthority(ctx context.Context, claims *ctxdata.Claims, rol
 }
 
 func (d *Deps) UpdateAPIAuthority(ctx context.Context, claims *ctxdata.Claims, req APIAuthReq) error {
+	return d.UpdateAPIAuthorityWithAudit(ctx, claims, req, nil)
+}
+
+func (d *Deps) UpdateAPIAuthorityWithAudit(ctx context.Context, claims *ctxdata.Claims, req APIAuthReq, snapshots *audit.Snapshots) error {
 	r, err := d.mustTenantRole(ctx, claims, req.RoleID)
 	if err != nil {
 		return err
@@ -77,7 +125,86 @@ func (d *Deps) UpdateAPIAuthority(ctx context.Context, claims *ctxdata.Claims, r
 	for _, it := range seen {
 		policies = append(policies, []string{r.RoleCode, dom, it.Path, it.Method})
 	}
+	if snapshots == nil {
+		return d.ReplaceRoleAPIPolicies(r.RoleCode, dom, policies)
+	}
+	old, readErr := d.Enforcer.GetFilteredPolicy(0, r.RoleCode, dom)
+	if err := d.ReplaceRoleAPIPolicies(r.RoleCode, dom, policies); err != nil {
+		return err
+	}
+	if readErr == nil {
+		snapshot := func(items [][]string) map[string]any {
+			names := make(map[string]string, len(items))
+			for _, item := range items {
+				if len(item) >= 4 {
+					endpoint := item[3] + " " + item[2]
+					names[endpoint] = endpoint
+				}
+			}
+			return map[string]any{"roleName": r.RoleName, "items": names}
+		}
+		snapshots.Before, snapshots.After = snapshot(old), snapshot(policies)
+	}
+	return nil
+}
+
+func (d *Deps) GetMenuAPIs(ctx context.Context, menuIDs []int64) ([]MenuAPIItem, error) {
+	list, err := d.apisFromMenus(ctx, menuIDs)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]MenuAPIItem, 0, len(list))
+	for _, a := range list {
+		out = append(out, MenuAPIItem{Path: a.Path, Method: a.Method, Description: a.Description})
+	}
+	return out, nil
+}
+
+func (d *Deps) replaceRoleAPIsFromMenus(ctx context.Context, r *model.Role, menuIDs []int64) error {
+	list, err := d.apisFromMenus(ctx, menuIDs)
+	if err != nil {
+		return err
+	}
+	dom := casbinx.Domain(r.OperatorCode)
+	policies := make([][]string, 0, len(list))
+	for _, a := range list {
+		policies = append(policies, []string{r.RoleCode, dom, a.Path, a.Method})
+	}
 	return d.ReplaceRoleAPIPolicies(r.RoleCode, dom, policies)
+}
+
+func (d *Deps) apisFromMenus(ctx context.Context, menuIDs []int64) ([]*ent.API, error) {
+	seen := map[int64]*ent.API{}
+	add := func(rows []*ent.API) {
+		for _, a := range rows {
+			if a != nil {
+				seen[a.ID] = a
+			}
+		}
+	}
+	if len(menuIDs) > 0 {
+		bound, err := d.Client.API.Query().Where(api.HasMenusWith(menu.IDIn(menuIDs...))).All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		add(bound)
+	}
+	required, err := d.Client.API.Query().Where(api.IsRequiredEQ(1)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	add(required)
+	out := make([]*ent.API, 0, len(seen))
+	for _, a := range seen {
+		out = append(out, a)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Method != out[j].Method {
+			return out[i].Method < out[j].Method
+		}
+		return out[i].Path < out[j].Path
+	})
+	return out, nil
 }
 
 func (d *Deps) GetAPIAuthority(ctx context.Context, claims *ctxdata.Claims, roleID int64) ([]APIAuthItem, error) {

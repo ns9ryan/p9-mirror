@@ -1,0 +1,464 @@
+syntax = "proto3";
+
+package vendors;
+
+option go_package = "oa.98ent.com/p9/game-connector/rpc/pb/vendorgame;vendorgame";
+
+// ===============================
+// 游戏厂商服务定义（从 game-vendor-bo-service 迁移至 game-vendor-gateway）
+// ===============================
+// VendorGameService 厂商游戏服务
+// 3种查询方式:
+// action = 1, ven_code = "", 查询全部信息
+// action = 1, ven_code = "GL", 查询厂商全部信息
+// action = 2, ven_game_key = "xxx", 通过 ven_game_key = "xxx" 查询某一条
+service VendorGameService {
+  // GetGame 获取游戏列表
+  // 返回所有游戏表的数据，包括游戏ID、厂商信息、桌台信息等
+  rpc GetGame(GetGameRequest) returns (GetGameResponse);
+
+  // GetGameCategory 获取游戏分类
+  // 返回所有游戏表的数据，包括游戏ID、厂商信息、桌台信息等
+  rpc GetGameCategory(Empty) returns (GetGameCategoryResponse);
+
+  // GetGameGroup 获取游戏组
+  // 返回所有游戏表的数据，包括游戏ID、厂商信息、桌台信息等
+  rpc GetGameGroup(Empty) returns (GetGameGroupResponse);
+
+  // GetVendor 获取游戏厂商
+  // 返回所有游戏表的数据，包括游戏ID、厂商信息、桌台信息等
+  rpc GetVendor(Empty) returns (GetVendorResponse);
+
+  // GetVendorCurr 获取货币代码
+  // 返回游戏厂商货币代码
+  rpc GetVendorCurr(GetVendorCurrRequest) returns (GetVendorCurrResponse);
+
+  // GetVendorDevice 获取设备类型
+  // 返回游戏厂商设备类型
+  rpc GetVendorDevice(GetVendorDeviceRequest) returns (GetVendorDeviceResponse);
+
+  // GetVendorLang 获取语言代码
+  // 返回游戏厂商语言代码
+  rpc GetVendorLang(GetVendorLangRequest) returns (GetVendorLangResponse);
+
+  // GetGameDeleted 获取已删除游戏列表
+  // 返回 t_game_deleted 表的数据（游戏字段 + 删除字段）
+  rpc GetGameDeleted(GetGameRequest) returns (GetGameDeletedResponse);
+
+  // GetGameCategoryDeleted 获取已删除游戏分类
+  // 返回 t_game_category_deleted 表的数据（分类字段 + 删除字段）
+  rpc GetGameCategoryDeleted(Empty) returns (GetGameCategoryDeletedResponse);
+
+  // GetGameGroupDeleted 获取已删除游戏组
+  // 返回 t_game_group_deleted 表的数据（分组字段 + 删除字段）
+  rpc GetGameGroupDeleted(Empty) returns (GetGameGroupDeletedResponse);
+
+  // GetVendorDeleted 获取已删除游戏厂商
+  // 返回 t_game_vendor_deleted 表的数据（厂商字段 + 删除字段）
+  rpc GetVendorDeleted(Empty) returns (GetVendorDeletedResponse);
+
+  // GetVendorCodeDeleted 获取已删除厂商代码
+  // 返回厂商代码删除记录（厂商代码字段 + 删除字段）
+  rpc GetVendorCodeDeleted(GetVendorCodeRequest) returns (GetVendorCodeDeletedResponse);
+
+  // GetChannel 获取游戏渠道
+  // 返回 t_game_channel 表的数据
+  rpc GetChannel(Empty) returns (GetChannelResponse);
+
+  // GetChannelDeleted 获取已删除游戏渠道
+  // 返回 t_game_channel_deleted 表的数据（渠道字段 + 删除字段）
+  rpc GetChannelDeleted(Empty) returns (GetChannelDeletedResponse);
+}
+
+// GetGameRequest 获取游戏列表请求
+message GetGameRequest {
+  int32 action = 1;        // 动作类型，1表示查询
+  string ven_code = 2;     // 厂商名 ORANGE LUCKOAI BETBY GL
+  string ven_game_key = 3; // 厂商游戏键
+}
+
+// GetVendorCodeRequest 获取游戏厂商代码请求
+message GetVendorCodeRequest {
+  int32 action = 1;        // 动作类型，1表示查询
+  string ven_code = 2;     // 厂商名 ORANGE LUCKOAI BETBY GL
+}
+
+message GetVendorCurrRequest {
+  string ven_code = 1;
+  string ven_curr = 2;
+}
+
+message GetVendorDeviceRequest {
+  string ven_code = 1;
+  string ven_device = 2;
+}
+
+message GetVendorLangRequest {
+  string ven_code = 1;
+  string ven_lang = 2;
+}
+
+// GameInfo 游戏信息
+message GameInfo {
+  int64  id = 1;
+  int64  ven_id = 2;
+  int64  cat_id = 3;
+  int64  group_id = 4;
+  string ven_key = 5;
+  string code = 6;
+  string name = 7;
+  string image = 8;
+  int64  chan_id = 9;        // GameChannel id
+  uint32 load_type = 10;     // GameLoadType 1.Embed 2.Ext link 4.SDK DOM (来自所属渠道 GameChannel.load_type)
+}
+
+// GameDeletedInfo 游戏删除记录（对应 t_game_deleted 表，GameInfo 字段 + 删除字段）
+message GameDeletedInfo {
+  int64  id = 1;
+  int64  ven_id = 2;
+  int64  cat_id = 3;
+  int64  group_id = 4;
+  string ven_key = 5;
+  string code = 6;
+  string name = 7;
+  string image = 8;
+  uint32 delete_utype = 9;   // 删除人类型：1.系统用户 2.合作商用户 3.代理用户 4.游戏用户
+  int64  delete_uid = 10;    // 删除人ID
+  string delete_notes = 11;  // 删除备注
+  int64  delete_at = 12;     // 删除时间
+  int64  chan_id = 13;       // GameChannel id
+  uint32 load_type = 14;     // GameLoadType 1.Embed 2.Ext link 4.SDK DOM (来自所属渠道 GameChannel.load_type)
+}
+
+// VendorInfo 游戏厂商
+message VendorInfo {
+  int64 id = 1;
+  string code = 2;
+  string abbr = 3;
+  string name = 4;
+  uint32 status = 5;        // 1.Normal 2.Disabled
+  string notes = 6;
+  int64 weight = 7;
+  map<string, string> settings = 8;
+  map<string, string> extra = 9;
+  uint32 update_utype = 10;
+  int64 update_uid = 11;
+  int64 updates = 12;
+  int64 update_at = 13;
+  uint32 create_utype = 14;
+  int64 create_uid = 15;
+  int64 create_at = 16;
+  int64 chan_id = 17;        // GameChannel id
+  string logo = 18;          // 厂商Logo URL
+}
+
+// VendorDeletedInfo 游戏厂商删除记录（对应 t_game_vendor_deleted 表，VendorInfo 字段 + 删除字段）
+message VendorDeletedInfo {
+  int64 id = 1;
+  string code = 2;
+  string abbr = 3;
+  string name = 4;
+  uint32 status = 5;        // 1.Normal 2.Disabled
+  string notes = 6;
+  int64 weight = 7;
+  map<string, string> settings = 8;
+  map<string, string> extra = 9;
+  uint32 update_utype = 10;
+  int64 update_uid = 11;
+  int64 updates = 12;
+  int64 update_at = 13;
+  uint32 create_utype = 14;
+  int64 create_uid = 15;
+  int64 create_at = 16;
+  uint32 delete_utype = 17;  // 删除人类型：1.系统用户 2.合作商用户 3.代理用户 4.游戏用户
+  int64  delete_uid = 18;    // 删除人ID
+  string delete_notes = 19;  // 删除备注
+  int64  delete_at = 20;     // 删除时间
+  int64  chan_id = 21;       // GameChannel id
+  string logo = 22;          // 厂商Logo URL
+}
+
+// GameCategoryInfo 游戏分类
+message GameCategoryInfo {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+  repeated NameEntry names = 4;
+  int64 weight = 5;
+  uint32 status = 6;        // 1.Normal 2.Paused
+  uint32 channel = 7;
+  uint32 update_utype = 8;
+  int64 update_uid = 9;
+  int64 updates = 10;
+  int64 update_at = 11;
+  uint32 create_utype = 12;
+  int64 create_uid = 13;
+  int64 create_at = 14;
+}
+
+// GameCategoryDeletedInfo 游戏分类删除记录（对应 t_game_category_deleted 表，GameCategoryInfo 字段 + 删除字段）
+message GameCategoryDeletedInfo {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+  repeated NameEntry names = 4;
+  int64 weight = 5;
+  uint32 status = 6;        // 1.Normal 2.Paused
+  uint32 channel = 7;
+  uint32 update_utype = 8;
+  int64 update_uid = 9;
+  int64 updates = 10;
+  int64 update_at = 11;
+  uint32 create_utype = 12;
+  int64 create_uid = 13;
+  int64 create_at = 14;
+  uint32 delete_utype = 15;  // 删除人类型：1.系统用户 2.合作商用户 3.代理用户 4.游戏用户
+  int64  delete_uid = 16;    // 删除人ID
+  string delete_notes = 17;  // 删除备注
+  int64  delete_at = 18;     // 删除时间
+}
+
+// NameEntry 用于 names (多语言名称)
+// key = 语言代码: zh-CN 简体, zh-TW 繁体, en 英文; value = 该语言的名称
+// GameCategoryInfo.names 为单元素列表，例如:
+//   BD 棋牌 [{"zh-CN":"棋牌","zh-TW":"棋牌","en":"Board Game"}]
+//   VD 视讯 [{"zh-CN":"视讯","zh-TW":"視訊","en":"Live Video"}]
+//   SP 体育 [{"zh-CN":"体育","zh-TW":"體育","en":"Sports"}]
+//   GM 电子 [{"zh-CN":"电子","zh-TW":"電子","en":"Slots"}]
+//   LT 彩票 [{"zh-CN":"彩票","zh-TW":"彩票","en":"Lottery"}]
+//   FH 捕鱼 [{"zh-CN":"捕鱼","zh-TW":"捕魚","en":"Fishing"}]
+//   OT 其他 [{"zh-CN":"其他","zh-TW":"其他","en":"Others"}]
+message NameEntry {
+  map<string, string> values = 1;
+}
+
+// GameGroupInfo 游戏分组
+message GameGroupInfo {
+  int64 id = 1;
+  int64 cat_id = 2;
+  int64 ven_id = 3;
+  string code = 4;
+  string name = 5;
+  repeated string currencies = 6;
+  uint32 load_type = 7;
+  uint32 status = 8;        // 1.Normal 2.Paused
+  string notes = 9;
+  map<string, string> extra = 10;
+  int64 game_count = 11;
+  int64 weight = 12;
+  uint32 update_utype = 13;
+  int64 update_uid = 14;
+  int64 updates = 15;
+  int64 update_at = 16;
+  uint32 create_utype = 17;
+  int64 create_uid = 18;
+  int64 create_at = 19;
+}
+
+// GameGroupDeletedInfo 游戏分组删除记录（对应 t_game_group_deleted 表，GameGroupInfo 字段 + 删除字段）
+message GameGroupDeletedInfo {
+  int64 id = 1;
+  int64 cat_id = 2;
+  int64 ven_id = 3;
+  string code = 4;
+  string name = 5;
+  repeated string currencies = 6;
+  uint32 load_type = 7;
+  uint32 status = 8;        // 1.Normal 2.Paused
+  string notes = 9;
+  map<string, string> extra = 10;
+  int64 game_count = 11;
+  int64 weight = 12;
+  uint32 update_utype = 13;
+  int64 update_uid = 14;
+  int64 updates = 15;
+  int64 update_at = 16;
+  uint32 create_utype = 17;
+  int64 create_uid = 18;
+  int64 create_at = 19;
+  uint32 delete_utype = 20;  // 删除人类型：1.系统用户 2.合作商用户 3.代理用户 4.游戏用户
+  int64  delete_uid = 21;    // 删除人ID
+  string delete_notes = 22;  // 删除备注
+  int64  delete_at = 23;     // 删除时间
+}
+
+message VendorCodeInfo {
+  int64 id = 1;
+  string ven_code = 2;
+  string type = 3;
+  string param_code = 4;
+  string type_code = 5;
+  int64 create_at = 6;
+  int64 update_at = 7;
+}
+
+// VendorCodeDeletedInfo 厂商代码删除记录（VendorCodeInfo 字段 + 删除字段）
+message VendorCodeDeletedInfo {
+  int64 id = 1;
+  string ven_code = 2;
+  string type = 3;
+  string param_code = 4;
+  string type_code = 5;
+  int64 create_at = 6;
+  int64 update_at = 7;
+  uint32 delete_utype = 8;   // 删除人类型：1.系统用户 2.合作商用户 3.代理用户 4.游戏用户
+  int64  delete_uid = 9;     // 删除人ID
+  string delete_notes = 10;  // 删除备注
+  int64  delete_at = 11;     // 删除时间
+}
+
+// GameChannelInfo 游戏渠道
+message GameChannelInfo {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+  string currency = 4;
+  int64 weight = 5;
+  uint32 status = 6;        // 1.Normal 2.Disabled
+  map<string, string> extra = 7;
+  uint32 update_utype = 8;
+  int64 update_uid = 9;
+  int64 updates = 10;
+  int64 update_at = 11;
+  uint32 create_utype = 12;
+  int64 create_uid = 13;
+  int64 create_at = 14;
+  uint32 load_type = 15;    // GameLoadType 1.Embed 2.Ext link
+}
+
+// GameChannelDeletedInfo 游戏渠道删除记录（对应 t_game_channel_deleted 表，GameChannelInfo 字段 + 删除字段）
+message GameChannelDeletedInfo {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+  string currency = 4;
+  int64 weight = 5;
+  uint32 status = 6;        // 1.Normal 2.Disabled
+  map<string, string> extra = 7;
+  uint32 update_utype = 8;
+  int64 update_uid = 9;
+  int64 updates = 10;
+  int64 update_at = 11;
+  uint32 create_utype = 12;
+  int64 create_uid = 13;
+  int64 create_at = 14;
+  uint32 delete_utype = 15;  // 删除人类型：1.系统用户 2.合作商用户 3.代理用户 4.游戏用户
+  int64  delete_uid = 16;    // 删除人ID
+  string delete_notes = 17;  // 删除备注
+  int64  delete_at = 18;     // 删除时间
+  uint32 load_type = 19;     // GameLoadType 1.Embed 2.Ext link
+}
+
+// Empty 空消息用于无请求参数的接口调用
+message Empty {}
+
+// ===============================
+// 响应消息定义
+// ===============================
+
+// GetGameResponse 获取游戏列表响应
+message GetGameResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameInfo game_list = 3;
+}
+
+// GetGameCategoryResponse 获取游戏分类列表响应
+message GetGameCategoryResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameCategoryInfo category_list = 3;
+}
+
+// GetGameGroupResponse 获取游戏组列表响应
+message GetGameGroupResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameGroupInfo group_list = 3;
+}
+
+// GetVendorResponse 获取厂商列表响应
+message GetVendorResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated VendorInfo vendor_list = 3;
+}
+
+message GetVendorCurrResponse {
+  int64 code = 1;
+  string msg = 2;
+  string ven_curr = 3;
+}
+
+message GetVendorDeviceResponse {
+  int64 code = 1;
+  string msg = 2;
+  string ven_device = 3;
+}
+
+message GetVendorLangResponse {
+  int64 code = 1;
+  string msg = 2;
+  string ven_lang = 3;
+}
+
+// GetGameDeletedResponse 获取已删除游戏列表响应
+message GetGameDeletedResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameDeletedInfo game_list = 3;
+}
+
+// GetGameCategoryDeletedResponse 获取已删除游戏分类列表响应
+message GetGameCategoryDeletedResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameCategoryDeletedInfo category_list = 3;
+}
+
+// GetGameGroupDeletedResponse 获取已删除游戏组列表响应
+message GetGameGroupDeletedResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameGroupDeletedInfo group_list = 3;
+}
+
+// GetVendorDeletedResponse 获取已删除厂商列表响应
+message GetVendorDeletedResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated VendorDeletedInfo vendor_list = 3;
+}
+
+// GetVendorCodeDeletedResponse 获取已删除厂商代码列表响应
+message GetVendorCodeDeletedResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated VendorCodeDeletedInfo vendor_code_list = 3;
+}
+
+// GetChannelResponse 获取游戏渠道列表响应
+message GetChannelResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameChannelInfo channel_list = 3;
+}
+
+// GetChannelDeletedResponse 获取已删除游戏渠道列表响应
+message GetChannelDeletedResponse {
+  int64 code = 1;
+  string msg = 2;
+  repeated GameChannelDeletedInfo channel_list = 3;
+}
+
+// ===============================
+// 错误码定义
+// ===============================
+
+// ErrorCode 错误码枚举
+enum ErrorCode {
+  SUCCESS = 0;
+  PARAM_ERROR = 10001;
+  NOT_FOUND = 10002;
+  INTERNAL_ERROR = 10003;
+}

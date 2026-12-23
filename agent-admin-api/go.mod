@@ -7,9 +7,11 @@ require (
 	github.com/zeromicro/go-zero v1.10.3
 	oa.98ent.com/p9/common v1.0.15
 	oa.98ent.com/p9/core v1.2.3
+	oa.98ent.com/p9/log-center v0.0.0-00010101000000-000000000000
 	oa.98ent.com/p9/operator-crm v0.0.0-20261012073408-166a66054962
 )
 
+replace oa.98ent.com/p9/log-center => ../log-center
 replace oa.98ent.com/p9/operator-crm => ../operator-crm
 
 require (

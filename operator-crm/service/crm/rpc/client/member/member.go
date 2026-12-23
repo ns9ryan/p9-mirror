@@ -35,6 +35,8 @@ type (
 		UpdateStatus(ctx context.Context, in *memberpb.UpdateMemberStatusRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
 		// 清零会员指定验证项的错误次数
 		ResetAuthErrors(ctx context.Context, in *memberpb.ResetMemberAuthErrorsRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
+		// group: member 重置会员登录密码
+		ResetLoginPassword(ctx context.Context, in *memberpb.ResetMemberLoginPasswordRequest, opts ...grpc.CallOption) (*memberpb.ResetMemberLoginPasswordResponse, error)
 		// 更新会员备注
 		UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error)
 		// 设置会员的聊天禁用状态
@@ -49,6 +51,8 @@ type (
 		UpdateFixedLevels(ctx context.Context, in *memberpb.UpdateMemberFixedLevelsRequest, opts ...grpc.CallOption) (*memberpb.UpdateMemberLevelsResponse, error)
 		// ==================== 会员管理 ====================
 		Create(ctx context.Context, in *memberpb.CreateMemberRequest, opts ...grpc.CallOption) (*memberpb.CreateMemberResponse, error)
+		// 检查会员登录账号是否已存在
+		CheckMemberAccount(ctx context.Context, in *memberpb.CheckMemberAccountReq, opts ...grpc.CallOption) (*memberpb.CheckMemberAccountResp, error)
 		// 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。
 		Register(ctx context.Context, in *memberpb.RegisterMemberRequest, opts ...grpc.CallOption) (*memberpb.RegisterMemberResponse, error)
 		// 获取会员列表
@@ -134,6 +138,12 @@ func (m *defaultMember) ResetAuthErrors(ctx context.Context, in *memberpb.ResetM
 	return client.ResetAuthErrors(ctx, in, opts...)
 }
 
+// group: member 重置会员登录密码
+func (m *defaultMember) ResetLoginPassword(ctx context.Context, in *memberpb.ResetMemberLoginPasswordRequest, opts ...grpc.CallOption) (*memberpb.ResetMemberLoginPasswordResponse, error) {
+	client := crmrpc.NewMemberClient(m.cli.Conn())
+	return client.ResetLoginPassword(ctx, in, opts...)
+}
+
 // 更新会员备注
 func (m *defaultMember) UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest, opts ...grpc.CallOption) (*memberpb.MemberOperationResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
@@ -174,6 +184,12 @@ func (m *defaultMember) UpdateFixedLevels(ctx context.Context, in *memberpb.Upda
 func (m *defaultMember) Create(ctx context.Context, in *memberpb.CreateMemberRequest, opts ...grpc.CallOption) (*memberpb.CreateMemberResponse, error) {
 	client := crmrpc.NewMemberClient(m.cli.Conn())
 	return client.Create(ctx, in, opts...)
+}
+
+// 检查会员登录账号是否已存在
+func (m *defaultMember) CheckMemberAccount(ctx context.Context, in *memberpb.CheckMemberAccountReq, opts ...grpc.CallOption) (*memberpb.CheckMemberAccountResp, error) {
+	client := crmrpc.NewMemberClient(m.cli.Conn())
+	return client.CheckMemberAccount(ctx, in, opts...)
 }
 
 // 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。

@@ -4,29 +4,34 @@ package platform_game;
 
 option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
 
+import "types/game_provider.proto";
+
 // PublishedGameProviderInfo 已发布的游戏供应商信息
 message PublishedGameProviderInfo {
-    int64 id = 1;
-    string provider_code = 2;
-    string channel_code = 3;
-    string logo_url = 4;
-    int64 sort_no = 5;
-    int32 status = 6;
-    int64 created_at = 7;
-    int64 updated_at = 8;
+    int64 id = 1;  // 供应商ID
+    string provider_code = 2;  // 供应商编码
+    string channel_code = 3;  // 渠道编码
+    string name = 4;  // 厠商名称
+    string logo_url = 5;  // logo网址
+    int64 sort_no = 6;  // 排序号
+    int32 status = 7;  // 供应商状态(1=启用, 2=禁用)
+    int64 created_at = 8;  // 创建时间戳
+    int64 updated_at = 9;  // 更新时间戳
+    GameProviderSettings settings = 10;  // 供应商设置
+    string abbreviation = 11;  // 供应商简称
 }
 
 // GetPublishedGameProviderListRequest 获取已发布游戏供应商列表请求
 message GetPublishedGameProviderListRequest {
-    string op_code = 1;
-    int32 page = 2;
-    int32 page_size = 3;
+    string operator_code = 1;  // 分站代码
+    int32 page = 2;  // 页码
+    int32 page_size = 3;  // 每页大小
 }
 
 // GetPublishedGameProviderListResp 已发布游戏供应商列表响应
 message GetPublishedGameProviderListResp {
-    repeated PublishedGameProviderInfo items = 1;
-    int64 total = 2;
-    int32 page = 3;
-    int32 page_size = 4;
+    repeated PublishedGameProviderInfo items = 1;  // 供应商信息列表
+    int64 total = 2;  // 总数
+    int32 page = 3;  // 当前页码
+    int32 page_size = 4;  // 每页大小
 }

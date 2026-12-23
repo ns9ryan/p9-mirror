@@ -22,13 +22,6 @@ service platform_game {
 	// 游戏同步
 	@handler RunGame
 	post /games/run (SyncRunReq) returns (SyncRunResp)
-
-	// 游戏货币同步
-	@handler RunCurrency
-	post /currencies/run (SyncRunReq) returns (SyncRunResp)
-
-	@handler RunI18n
-	post /i18n/run (SyncRunReq) returns (SyncRunResp)
 }
 
 @server (
@@ -53,10 +46,6 @@ service platform_game {
 	// 游戏预览
 	@handler PreviewGame
 	post /games/preview (SyncPreviewReq) returns (SyncPreviewResp)
-
-	// 游戏货币预览
-	@handler PreviewCurrency
-	post /currencies/preview (SyncPreviewReq) returns (SyncPreviewResp)
 }
 
 

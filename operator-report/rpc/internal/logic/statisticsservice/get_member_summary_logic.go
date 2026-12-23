@@ -3,6 +3,7 @@ package statisticsservicelogic
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"oa.98ent.com/p9/operator-report/rpc/internal/svc"
 	"oa.98ent.com/p9/operator-report/rpc/pb/operator_report"
@@ -31,8 +32,23 @@ func (l *GetMemberSummaryLogic) GetMemberSummary(in *operator_report.MemberSumma
 		return nil, fmt.Errorf("op_code is required")
 	}
 
-	// 获取会员统计数据
-	stat, err := l.svcCtx.DAOManager.MemberSummary.GetMemberSummary(l.ctx, in.OpCode, in.AgentId)
+	// 处理时区参数
+	timezone := in.Timezone
+	if timezone == "" {
+		timezone = "Asia/Shanghai" // 默认使用 Asia/Shanghai
+	}
+	// 加载时区
+	_, err := time.LoadLocation(timezone)
+	if err != nil {
+		l.Errorf("[GetMemberSummary] invalid timezone: %s, error: %v", timezone, err)
+		return nil, fmt.Errorf("invalid timezone: %s", timezone)
+	}
+
+	l.Infof("[GetMemberSummary] request - opCode: %s, agentId: %s, timezone: %s",
+		in.OpCode, in.AgentId, timezone)
+
+	// 获取会员统计数据（按用户时区计算）
+	stat, err := l.svcCtx.DAOManager.MemberSummary.GetMemberSummary(l.ctx, in.OpCode, in.AgentId, timezone)
 	if err != nil {
 		l.Errorf("[GetMemberSummary] GetMemberSummary failed: %v", err)
 		return nil, err
@@ -53,13 +69,6 @@ func (l *GetMemberSummaryLogic) GetMemberSummary(in *operator_report.MemberSumma
 	if stat.Prev24hActiveMembers > 0 {
 		last24hActiveGrowthRate = float64(stat.Last24hActiveMembers-stat.Prev24hActiveMembers) / float64(stat.Prev24hActiveMembers) * 100
 	}
-
-	l.Infof("[GetMemberSummary] stat - totalMembers: %d, todayNewMembers: %d, yesterdayNewMembers: %d, "+
-		"last24hNewMembers: %d, prev24hNewMembers: %d, activeMembers: %d, todayActiveMembers: %d, "+
-		"yesterdayActiveMembers: %d, last24hActiveMembers: %d, prev24hActiveMembers: %d",
-		stat.TotalMembers, stat.TodayNewMembers, stat.YesterdayNewMembers,
-		stat.Last24hNewMembers, stat.Prev24hNewMembers, stat.ActiveMembers, stat.TodayActiveMembers,
-		stat.YesterdayActiveMembers, stat.Last24hActiveMembers, stat.Prev24hActiveMembers)
 
 	return &operator_report.MemberSummaryResponse{
 		Data: &operator_report.MemberSummary{

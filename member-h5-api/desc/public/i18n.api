@@ -1,0 +1,25 @@
+syntax = "v1"
+
+@server (
+	group: i18n
+	prefix: /public/i18n
+)
+service member_h5_api {
+	// ===== I18N APIs =====
+	@handler GetEnabledLangs
+	get /enabled-langs returns (I18NLangListResp)
+}
+
+// ========== I18N ==========
+type I18NLangInfoResp {
+	Id      int64  `json:"id" comment:"语言ID"`
+	Lang    string `json:"lang" comment:"语言代码"`
+	Name    string `json:"name" comment:"语言名称"`
+	SortNo  int32  `json:"sort_no" comment:"排序号"`
+	Disabled int32 `json:"disabled" comment:"是否禁用"`
+}
+
+type I18NLangListResp {
+	List  []I18NLangInfoResp `json:"list" comment:"语言列表"`
+	Total int64              `json:"total" comment:"总数"`
+}

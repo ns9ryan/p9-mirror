@@ -24,25 +24,25 @@ type AgentConfig struct {
 func (AgentConfig) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("max_share_rate").
-			Range(0, 100).
+			Range(0, 1000000).
 			SchemaType(map[string]string{
 				dialect.Postgres: "integer",
 			}).
-			Comment("最高占成比例，百分比，0~100（100=100%）"),
+			Comment("最高占成比例，百分比，0~100放大10000倍（1000000=100%）"),
 
 		field.Int64("apply_min_share_rate").
-			Range(0, 100).
+			Range(0, 1000000).
 			SchemaType(map[string]string{
 				dialect.Postgres: "integer",
 			}).
-			Comment("申请最低占成比例，百分比，0~100（100=100%）"),
+			Comment("申请最低占成比例，百分比，0~100放大10000倍（1000000=100%）"),
 
 		field.Int64("apply_max_share_rate").
-			Range(0, 100).
+			Range(0, 1000000).
 			SchemaType(map[string]string{
 				dialect.Postgres: "integer",
 			}).
-			Comment("申请最高占成比例，百分比，0~100（100=100%）"),
+			Comment("申请最高占成比例，百分比，0~100放大10000倍（1000000=100%）"),
 
 		field.Int64("cash_max_member_count").
 			NonNegative().

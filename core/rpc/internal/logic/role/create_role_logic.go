@@ -3,6 +3,7 @@ package role
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/logic"
@@ -27,7 +28,14 @@ func NewCreateRoleLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Create
 	}
 }
 
-func (l *CreateRoleLogic) CreateRole(in *core.CreateRoleReq) (*core.RoleInfo, error) {
+func (l *CreateRoleLogic) CreateRole(in *core.CreateRoleReq) (result *core.RoleInfo, err error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "role.create", &err, func(businessErr error) audit.Operation {
+		operation := audit.Resource(audit.TargetRole, result.GetId())
+		if businessErr == nil {
+			operation.After = map[string]any{"roleName": result.GetRoleName()}
+		}
+		return operation
+	})()
 	row, err := l.svcCtx.Deps.CreateRole(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.CreateRoleReq{
 		RoleCode: in.RoleCode, RoleName: in.RoleName, Description: in.Description, Status: int16(in.Status), SortNo: int(in.SortNo),
 	})

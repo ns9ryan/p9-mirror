@@ -32,7 +32,8 @@ func NewGameProviderListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *GameProviderListLogic) GameProviderList(req *types.GameProviderListReq) (resp *types.GameProviderListResp, err error) {
-	l.Infof("[API GameProviderList] received req: page=%d, page_size=%d", req.Page, req.PageSize)
+	l.Infof("[API GameProviderList] received req: page=%d, page_size=%d, provider_code=%s, channel_code=%s, name=%s, abbreviation=%s, allowed_country_code=%s, blocked_country_code=%s, status=%d, is_deleted=%d",
+		req.Page, req.PageSize, req.ProviderCode, req.ChannelCode, req.Name, req.Abbreviation, req.AllowedCountryCode, req.BlockedCountryCode, req.Status, req.IsDeleted)
 
 	if l.svcCtx == nil || l.svcCtx.GameGrpcClient == nil {
 		l.Error("[API GameProviderList] gRPC client not available")
@@ -40,11 +41,16 @@ func (l *GameProviderListLogic) GameProviderList(req *types.GameProviderListReq)
 	}
 
 	grpcReq := &platform_game.GetGameProviderListRequest{
-		Page:         int32(req.Page),
-		PageSize:     int32(req.PageSize),
-		ProviderCode: req.ProviderCode,
-		Status:       int32(req.Status),
-		IsDeleted:    int32(req.IsDeleted),
+		Page:               int32(req.Page),
+		PageSize:           int32(req.PageSize),
+		ProviderCode:       req.ProviderCode,
+		ChannelCode:        req.ChannelCode,
+		Name:               req.Name,
+		Abbreviation:       req.Abbreviation,
+		AllowedCountryCode: req.AllowedCountryCode,
+		BlockedCountryCode: req.BlockedCountryCode,
+		Status:             int32(req.Status),
+		IsDeleted:          int32(req.IsDeleted),
 	}
 
 	client := l.svcCtx.GameGrpcClient.GetGameProviderServiceClient()

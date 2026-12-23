@@ -191,3 +191,9 @@ func (s *AgentServiceServer) ListAgentOpLogs(ctx context.Context, in *agentpb.Li
 	l := agentservicelogic.NewListAgentOpLogsLogic(ctx, s.svcCtx)
 	return l.ListAgentOpLogs(in)
 }
+
+// group: agent 检查代理账号是否已存在
+func (s *AgentServiceServer) CheckAgentAccount(ctx context.Context, in *agentpb.CheckAgentAccountReq) (*agentpb.CheckAgentAccountResp, error) {
+	l := agentservicelogic.NewCheckAgentAccountLogic(ctx, s.svcCtx)
+	return l.CheckAgentAccount(in)
+}

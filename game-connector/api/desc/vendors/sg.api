@@ -1,0 +1,53 @@
+syntax = "v1"
+
+// SG vendor wallet callbacks. Like XPG, SG dictates the paths and bodies, so the handlers answer in
+// SG's shapes: success {"code":200,"account":..,"balance":<cents>}, failure HTTP 200
+// {"code":<n>,"message":".."} (210 = request/user/unknown error, 206 = insufficient balance).
+// SG sends no signature we can verify (the legacy gateway has a TODO for it too).
+type (
+	SgBalanceReq {
+		Account    string `json:"account,optional"`
+		MerchantId string `json:"merchant_id,optional"`
+	}
+	SgBalanceRes {
+		Code    int64  `json:"code"`
+		Account string `json:"account"`
+		Balance int64  `json:"balance"`
+	}
+	SgBetResultReq {
+		TradeNo    string `json:"trade_no,optional"`
+		GameId     int64  `json:"game_id,optional"`
+		MerchantId int64  `json:"merchant_id,optional"`
+		Account    string `json:"account,optional"`
+		Bet        int64  `json:"bet,optional"`
+		Amount     int64  `json:"amount,optional"`
+		TagId      string `json:"tag_id,optional"`
+		End        bool   `json:"end,optional"`
+		Type       int64  `json:"Type,optional"`
+	}
+	SgEndReq {
+		GameId  int64  `json:"game_id,optional"`
+		Account string `json:"account,optional"`
+		TagId   int64  `json:"tag_id,optional"`
+	}
+)
+
+@server (
+	prefix:     /sg
+	group:      sg
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Player balance, in cents"
+	@handler Balance
+	post /balance (SgBalanceReq) returns (SgBalanceRes)
+
+	@doc "A finished round: bet and payout in one call; answers with the new balance"
+	@handler BetResult
+	post /bet_result (SgBetResultReq) returns (SgBalanceRes)
+
+	@doc "Round-end notice: acknowledged with a JSON null, nothing to do"
+	@handler End
+	post /end (SgEndReq)
+}

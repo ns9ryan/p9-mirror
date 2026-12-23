@@ -3,6 +3,21 @@
 
 package types
 
+type CategoryInfo struct {
+	Code string `json:"code" comment:"分类编码"`
+	Name string `json:"name" comment:"分类名称"`
+}
+
+type CountryInfo struct {
+	Code string `json:"code" comment:"国家代码（ISO代码）"`
+	Name string `json:"name" comment:"国家名称"`
+}
+
+type FilterOption struct {
+	Code string `json:"code" comment:"编码"`
+	Name string `json:"name" comment:"名称"`
+}
+
 type GameCategoryGetReq struct {
 	ID int64 `form:"id" binding:"required" comment:"分类ID"`
 }
@@ -29,18 +44,16 @@ type GameCategoryListResp struct {
 }
 
 type GameCategoryResp struct {
-	ID                 int64  `json:"id" comment:"分类ID"`
-	SourceID           int64  `json:"source_id" comment:"上游分类ID"`
-	CategoryCode       string `json:"category_code" comment:"分类编码"`
-	SourceCategoryCode string `json:"source_category_code" comment:"上游分类编码"`
-	Name               string `json:"name" comment:"分类名称"`
-	SourceSortNo       int32  `json:"source_sort_no,omitempty" comment:"上游排序号"`
-	SortNo             int32  `json:"sort_no" comment:"排序号"`
-	SourceStatus       int16  `json:"source_status" comment:"上游状态：1启用/2禁用"`
-	Status             int16  `json:"status" comment:"状态：1启用/2禁用"`
-	IsDeleted          int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
-	CreatedAt          int64  `json:"created_at" comment:"创建时间戳"`
-	UpdatedAt          int64  `json:"updated_at" comment:"更新时间戳"`
+	ID           int64  `json:"id" comment:"分类ID"`
+	CategoryCode string `json:"category_code" comment:"分类编码"`
+	Name         string `json:"name" comment:"分类名称"`
+	SortNo       int32  `json:"sort_no" comment:"排序号"`
+	Status       int16  `json:"status" comment:"状态：1启用/2禁用"`
+	IsDeleted    int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
+	CreatedAt    int64  `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt    int64  `json:"updated_at" comment:"更新时间戳"`
+	UserCode     string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName     string `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameCategoryUpdateReq struct {
@@ -59,14 +72,17 @@ type GameChannelGetReq struct {
 }
 
 type GameChannelListReq struct {
-	Page        int64  `form:"page,optional" comment:"页码（默认1）"`
-	PageSize    int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
-	ChannelCode string `form:"channel_code,optional" comment:"渠道编码"`
-	Name        string `form:"name,optional" comment:"渠道名称（查询 source_name_i18n.default）"`
-	Status      int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
-	IsDeleted   int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
-	SortBy      string `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
-	SortOrder   string `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
+	Page         int64  `form:"page,optional" comment:"页码（默认1）"`
+	PageSize     int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
+	ChannelCode  string `form:"channel_code,optional" comment:"渠道编码"`
+	CategoryCode string `form:"category_code,optional" comment:"分类编码"`
+	ProviderCode string `form:"provider_code,optional" comment:"厂商编码"`
+	LoadType     int32  `form:"load_type,optional" comment:"支持跳转方式，1.内嵌；2.跳转"`
+	Name         string `form:"name,optional" comment:"渠道名称（查询 source_name_i18n.default）"`
+	Status       int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
+	IsDeleted    int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
+	SortBy       string `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
+	SortOrder    string `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
 }
 
 type GameChannelListResp struct {
@@ -75,18 +91,20 @@ type GameChannelListResp struct {
 }
 
 type GameChannelResp struct {
-	ID                int64  `json:"id" comment:"渠道ID"`
-	SourceID          int64  `json:"source_id" comment:"上游渠道ID"`
-	ChannelCode       string `json:"channel_code" comment:"渠道编码"`
-	SourceChannelCode string `json:"source_channel_code" comment:"上游渠道编码"`
-	Name              string `json:"name" comment:"上游渠道名称"`
-	SourceSortNo      int32  `json:"source_sort_no" comment:"上游排序号"`
-	SortNo            int32  `json:"sort_no" comment:"排序号"`
-	SourceStatus      int16  `json:"source_status" comment:"上游状态：1启用/2禁用"`
-	Status            int16  `json:"status" comment:"状态：1启用/2禁用"`
-	IsDeleted         int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
-	CreatedAt         int64  `json:"created_at" comment:"创建时间戳"`
-	UpdatedAt         int64  `json:"updated_at" comment:"更新时间戳"`
+	ID            int64          `json:"id" comment:"渠道ID"`
+	ChannelCode   string         `json:"channel_code" comment:"渠道编码"`
+	ProviderCount int32          `json:"provider_count,omitempty" comment:"该渠道的供应商数量"`
+	GameCount     int32          `json:"game_count,omitempty" comment:"该渠道的游戏数量"`
+	CategoryList  []CategoryInfo `json:"category_list,omitempty" comment:"该渠道的游戏分类列表"`
+	Name          string         `json:"name" comment:"上游渠道名称"`
+	SortNo        int32          `json:"sort_no" comment:"排序号"`
+	LoadType      int32          `json:"load_type,optional" comment:"支持跳转方式，1.内嵌；2.跳转"`
+	Status        int16          `json:"status" comment:"状态：1启用/2禁用"`
+	IsDeleted     int16          `json:"is_deleted" comment:"软删除：0正常/1已删除"`
+	CreatedAt     int64          `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt     int64          `json:"updated_at" comment:"更新时间戳"`
+	UserCode      string         `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName      string         `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameChannelUpdateReq struct {
@@ -100,69 +118,65 @@ type GameChannelUpdateReq struct {
 type GameChannelUpdateResp struct {
 }
 
-type GameCurrencyGetReq struct {
-	ID int64 `form:"id" binding:"required" comment:"游戏货币ID"`
-}
-
 type GameCurrencyInfo struct {
 	CurrencyCode string `json:"currency_code" comment:"币种Code"`
 	CurrencyName string `json:"currency_name" comment:"币种名称"`
-}
-
-type GameCurrencyListReq struct {
-	Page         int64  `form:"page,optional" comment:"页码（默认1）"`
-	PageSize     int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
-	GameCode     string `form:"game_code,optional" comment:"游戏编码筛选"`
-	CurrencyCode string `form:"currency_code,optional" comment:"币种编码筛选"`
-	Status       int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
-	IsDeleted    int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
-	SortBy       string `form:"sort_by,optional" comment:"排序字段（id/created_at）"`
-	SortOrder    string `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
-}
-
-type GameCurrencyListResp struct {
-	List  []GameCurrencyResp `json:"list" comment:"游戏货币列表"`
-	Total int64              `json:"total" comment:"总数"`
-}
-
-type GameCurrencyResp struct {
-	ID           int64  `json:"id" comment:"游戏货币ID"`
-	GameCode     string `json:"game_code" comment:"游戏编码"`
-	CurrencyCode string `json:"currency_code" comment:"币种编码"`
-	GameName     string `json:"game_name,omitempty" comment:"游戏名称（多语言JSON）"`
-	CurrencyName string `json:"currency_name,omitempty" comment:"币种名称（多语言JSON）"`
-	SourceStatus int16  `json:"source_status" comment:"上游状态：1启用/2禁用"`
-	Status       int16  `json:"status" comment:"状态：1启用/2禁用"`
-	IsDeleted    int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
-	CreatedAt    int64  `json:"created_at" comment:"创建时间戳"`
-	UpdatedAt    int64  `json:"updated_at" comment:"更新时间戳"`
-}
-
-type GameCurrencyUpdateReq struct {
-	ID          int64 `json:"id" binding:"required" comment:"游戏货币ID"`
-	Status      int16 `json:"status,optional" comment:"状态：1启用/2禁用"`
-	ForceLogout bool  `json:"force_logout,optional" comment:"状态变更为停用时是否强制踢线"`
-}
-
-type GameCurrencyUpdateResp struct {
 }
 
 type GameGetReq struct {
 	ID int64 `form:"id" binding:"required" comment:"游戏ID"`
 }
 
+type GameHomepageLayoutGetReq struct {
+	ID int64 `form:"id" binding:"required" comment:"版面ID"`
+}
+
+type GameHomepageLayoutInfo struct {
+	ID        int64  `json:"id" comment:"版面ID"`
+	Code      string `json:"code" comment:"版面编码"`
+	Name      string `json:"name" comment:"版面名称"`
+	Status    int32  `json:"status" comment:"状态：1启用/2禁用"`
+	Sections  string `json:"sections" comment:"版面内容（JSON格式）"`
+	UserCode  string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName  string `json:"user_name" comment:"操作者"`
+	CreatedAt int64  `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt int64  `json:"updated_at" comment:"更新时间戳"`
+}
+
+type GameHomepageLayoutListReq struct {
+	Page     int64  `form:"page,optional" comment:"页码（默认1）"`
+	PageSize int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
+	Code     string `form:"code,optional" comment:"版面编码"`
+	Status   int32  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
+}
+
+type GameHomepageLayoutListResp struct {
+	List  []GameHomepageLayoutInfo `json:"list" comment:"版面列表"`
+	Total int64                    `json:"total" comment:"总数"`
+}
+
+type GameHomepageLayoutUpdateReq struct {
+	ID       int64  `json:"id" binding:"required" comment:"版面ID"`
+	Sections string `json:"sections,optional" comment:"版面内容（JSON格式）"`
+	Status   int32  `json:"status,optional" comment:"状态：1启用/2禁用"`
+}
+
+type GameHomepageLayoutUpdateResp struct {
+}
+
 type GameListReq struct {
-	Page       int64  `form:"page,optional" comment:"页码（默认1）"`
-	PageSize   int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
-	GameCode   string `form:"game_code,optional" comment:"游戏编码"`
-	Name       string `form:"name,optional" comment:"游戏名称（查询 source_name_i18n.default）"`
-	CategoryID int64  `form:"category_id,optional" comment:"分类ID筛选"`
-	ProviderID int64  `form:"provider_id,optional" comment:"厂商ID筛选"`
-	ChannelID  int64  `form:"channel_id,optional" comment:"渠道ID筛选"`
-	Status     int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
-	IsDeleted  int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
-	SortBy     string `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
-	SortOrder  string `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
+	Page         int64   `form:"page,optional" comment:"页码（默认1）"`
+	PageSize     int64   `form:"page_size,optional" comment:"每页大小（默认15）"`
+	GameCode     string  `form:"game_code,optional" comment:"游戏编码"`
+	Name         string  `form:"name,optional" comment:"游戏名称（查询 source_name_i18n.default）"`
+	CategoryCode string  `form:"category_code,optional" comment:"分类code筛选"`
+	ProviderCode string  `form:"provider_code,optional" comment:"厂商code筛选"`
+	ChannelCode  string  `form:"channel_code,optional" comment:"渠道code筛选"`
+	TagIdList    []int64 `form:"tag_id_list,optional" comment:"标签"`
+	Status       int16   `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
+	IsDeleted    int16   `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
+	SortBy       string  `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
+	SortOrder    string  `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
 }
 
 type GameListResp struct {
@@ -170,19 +184,28 @@ type GameListResp struct {
 	Total int64      `json:"total" comment:"总数"`
 }
 
+type GameName struct {
+	Code string `json:"code" comment:"游戏代码"`
+	Name string `json:"name" comment:"游戏名称"`
+}
+
 type GameProviderGetReq struct {
 	ID int64 `form:"id" binding:"required" comment:"厂商ID"`
 }
 
 type GameProviderListReq struct {
-	Page         int64  `form:"page,optional" comment:"页码（默认1）"`
-	PageSize     int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
-	ProviderCode string `form:"provider_code,optional" comment:"厂商编码"`
-	Name         string `form:"name,optional" comment:"厂商名称（查询 source_name_i18n.default）"`
-	Status       int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
-	IsDeleted    int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
-	SortBy       string `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
-	SortOrder    string `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
+	Page               int64  `form:"page,optional" comment:"页码（默认1）"`
+	PageSize           int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
+	ProviderCode       string `form:"provider_code,optional" comment:"厂商编码"`
+	ChannelCode        string `form:"channel_code,optional" comment:"渠道编码"`
+	AllowedCountryCode string `form:"allowed_country_code,optional" comment:"允许国家编码列表"`
+	BlockedCountryCode string `form:"blocked_country_code,optional" comment:"受限国家编码列表"`
+	Name               string `form:"name,optional" comment:"厂商名称"`
+	Abbreviation       string `form:"abbreviation,optional" comment:"厂商简称"`
+	Status             int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
+	IsDeleted          int16  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
+	SortBy             string `form:"sort_by,optional" comment:"排序字段（id/sort_no/created_at）"`
+	SortOrder          string `form:"sort_order,optional" comment:"排序顺序（asc/desc）"`
 }
 
 type GameProviderListResp struct {
@@ -191,29 +214,36 @@ type GameProviderListResp struct {
 }
 
 type GameProviderResp struct {
-	ID                 int64  `json:"id" comment:"厂商ID"`
-	SourceID           int64  `json:"source_id" comment:"上游厂商ID"`
-	ProviderCode       string `json:"provider_code" comment:"厂商编码"`
-	SourceProviderCode string `json:"source_provider_code" comment:"上游厂商编码"`
-	Name               string `json:"name" comment:"厂商名称（多语言JSON）"`
-	SourceLogoUrl      string `json:"source_logo_url,omitempty" comment:"上游厂商Logo URL"`
-	LogoUrl            string `json:"logo_url,omitempty" comment:"厂商Logo URL"`
-	SourceSortNo       int32  `json:"source_sort_no,omitempty" comment:"上游排序号"`
-	SortNo             int32  `json:"sort_no" comment:"排序号"`
-	SourceStatus       int16  `json:"source_status" comment:"上游状态：1启用/2禁用"`
-	Status             int16  `json:"status" comment:"状态：1启用/2禁用"`
-	IsDeleted          int16  `json:"is_deleted" comment:"软删除：0正常/1已删除"`
-	CreatedAt          int64  `json:"created_at" comment:"创建时间戳"`
-	UpdatedAt          int64  `json:"updated_at" comment:"更新时间戳"`
+	ID           int64                `json:"id" comment:"厂商ID"`
+	ProviderCode string               `json:"provider_code" comment:"厂商编码"`
+	ChannelCode  string               `json:"channel_code" comment:"渠道编码"`
+	Abbreviation string               `json:"abbreviation,omitempty" comment:"厂商简称/缩写"`
+	Name         string               `json:"name" comment:"厂商名称"`
+	ChannelName  string               `json:"channel_name" comment:"渠道名称"`
+	LogoUrl      string               `json:"logo_url,omitempty" comment:"厂商Logo URL"`
+	SortNo       int32                `json:"sort_no" comment:"排序号"`
+	Status       int16                `json:"status" comment:"状态：1启用/2禁用"`
+	Settings     GameProviderSettings `json:"settings,omitempty" comment:"厂商配置（国家限制等）"`
+	IsDeleted    int16                `json:"is_deleted" comment:"软删除：0正常/1已删除"`
+	CreatedAt    int64                `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt    int64                `json:"updated_at" comment:"更新时间戳"`
+	UserCode     string               `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName     string               `json:"user_name,omitempty" comment:"操作员名称"`
+}
+
+type GameProviderSettings struct {
+	AllowedCountries []CountryInfo `json:"allowed_countries" comment:"允许的国家列表"`
+	BlockedCountries []CountryInfo `json:"blocked_countries" comment:"禁用的国家列表"`
 }
 
 type GameProviderUpdateReq struct {
-	ID          int64  `json:"id" binding:"required" comment:"厂商ID"`
-	NameI18n    string `json:"name_i18n,optional" comment:"厂商名称（多语言JSON）"`
-	LogoUrl     string `json:"logo_url,optional" comment:"厂商Logo URL"`
-	SortNo      int32  `json:"sort_no,optional" comment:"排序号"`
-	Status      int16  `json:"status,optional" comment:"状态：1启用/2禁用"`
-	ForceLogout bool   `json:"force_logout,optional" comment:"状态变更为停用时是否强制踢线"`
+	ID          int64                `json:"id" binding:"required" comment:"厂商ID"`
+	NameI18n    string               `json:"name_i18n,optional" comment:"厂商名称（多语言JSON）"`
+	LogoUrl     string               `json:"logo_url,optional" comment:"厂商Logo URL"`
+	SortNo      int32                `json:"sort_no,optional" comment:"排序号"`
+	Status      int16                `json:"status,optional" comment:"状态：1启用/2禁用"`
+	Settings    GameProviderSettings `json:"settings,optional" comment:"厂商配置（国家限制等）"`
+	ForceLogout bool                 `json:"force_logout,optional" comment:"状态变更为停用时是否强制踢线"`
 }
 
 type GameProviderUpdateResp struct {
@@ -221,30 +251,28 @@ type GameProviderUpdateResp struct {
 
 type GameResp struct {
 	ID                int64              `json:"id" comment:"游戏ID"`
-	SourceID          int64              `json:"source_id" comment:"上游游戏ID"`
 	GameCode          string             `json:"game_code" comment:"游戏编码"`
-	SourceGameCode    string             `json:"source_game_code" comment:"上游游戏编码"`
 	SourceProviderKey string             `json:"source_provider_key,omitempty" comment:"上游厂商Key"`
 	Name              string             `json:"name" comment:"上游游戏名称（多语言JSON）"`
-	SourceImageUrl    string             `json:"source_image_url,omitempty" comment:"上游游戏图片URL"`
-	SourceSortNo      int32              `json:"source_sort_no,omitempty" comment:"上游排序号"`
-	SourceStatus      int16              `json:"source_status" comment:"上游状态：1启用/2禁用"`
-	CategoryID        int64              `json:"category_id" comment:"分类ID"`
-	ProviderID        int64              `json:"provider_id" comment:"厂商ID"`
-	ChannelID         int64              `json:"channel_id,omitempty" comment:"渠道ID"`
 	CategoryName      string             `json:"category_name_i18n,omitempty" comment:"分类名称"`
 	ProviderName      string             `json:"provider_name_i18n,omitempty" comment:"厂商名称"`
 	ChannelName       string             `json:"channel_name_i18n,omitempty" comment:"渠道名称"`
+	CategoryCode      string             `json:"category_code" comment:"分类编码"`
+	ProviderCode      string             `json:"provider_code" comment:"厂商编码"`
+	ChannelCode       string             `json:"channel_code" comment:"渠道编码"`
 	ProviderKey       string             `json:"provider_key,omitempty" comment:"厂商Key"`
 	GameCurrencyInfo  []GameCurrencyInfo `json:"game_currency_info" comment:"游戏币种信息"`
 	ImageUrl          string             `json:"image_url,omitempty" comment:"游戏图片URL"`
 	SortNo            int32              `json:"sort_no" comment:"排序号"`
 	SupportsEmbed     bool               `json:"supports_embed" comment:"是否支持嵌入"`
 	SupportsRedirect  bool               `json:"supports_redirect" comment:"是否支持重定向"`
+	TagList           []GameTag          `json:"tag_list" comment:"游戏标签列表"`
 	Status            int16              `json:"status" comment:"状态：1启用/2禁用"`
 	IsDeleted         int16              `json:"is_deleted" comment:"软删除：0正常/1已删除"`
 	CreatedAt         int64              `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt         int64              `json:"updated_at" comment:"更新时间戳"`
+	UserCode          string             `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName          string             `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameSyncCheckpointGetReq struct {
@@ -280,8 +308,112 @@ type GameSyncCheckpointResp struct {
 	LastErrorMessage string `json:"last_error_message,omitempty" comment:"最后错误信息"`
 	LastSuccessAt    int64  `json:"last_success_at" comment:"最后成功时间戳"`
 	LastSyncAt       int64  `json:"last_sync_at" comment:"最后同步时间戳"`
+	UserCode         string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName         string `json:"user_name,omitempty" comment:"操作员名称"`
 	CreatedAt        int64  `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt        int64  `json:"updated_at" comment:"更新时间戳"`
+}
+
+type GameTag struct {
+	ID   int64  `json:"id" comment:"标签ID"`
+	Name string `json:"name" comment:"标签名称"`
+}
+
+type GameTagCreateReq struct {
+	Name          string             `json:"name" binding:"required" comment:"标签名称"`
+	NameI18n      string             `json:"name_i18n,optional" comment:"标签名称（多语言JSON）"`
+	MatchKeywords []string           `json:"match_keywords,optional" comment:"匹配关键字列表"`
+	Status        int64              `json:"status,optional" comment:"状态"`
+	GameCheckList []TagGameCheckItem `json:"game_check_list,optional" comment:"游戏勾选列表（1=勾选，2=未勾选）"`
+}
+
+type GameTagCreateResp struct {
+	Code    int32       `json:"code" comment:"状态码"`
+	Message string      `json:"message" comment:"提示信息"`
+	Data    GameTagInfo `json:"data,optional" comment:"标签数据"`
+}
+
+type GameTagDeleteReq struct {
+	Id int64 `json:"id" binding:"required" comment:"标签ID"`
+}
+
+type GameTagDeleteResp struct {
+	Code    int32  `json:"code" comment:"状态码"`
+	Message string `json:"message" comment:"提示信息"`
+}
+
+type GameTagGetReq struct {
+	TagId                 int32  `form:"tag_id" binding:"required" comment:"标签ID"`
+	GameCheckPage         int32  `form:"game_check_page,optional" comment:"游戏勾选列表页码"`
+	GameCheckPageSize     int32  `form:"game_check_page_size,optional" comment:"游戏勾选列表每页大小"`
+	GameCheckStatus       int32  `form:"game_check_status,optional" comment:"游戏勾选状态筛选（1=勾选, 2=未勾选）"`
+	GameCheckCategoryCode string `form:"game_check_category_code,optional" comment:"游戏勾选列表按类别筛选"`
+	GameCheckProviderCode string `form:"game_check_provider_code,optional" comment:"游戏勾选列表按供应商筛选"`
+}
+
+type GameTagInfo struct {
+	Id            int64    `json:"id" comment:"标签ID"`
+	Name          string   `json:"name" comment:"标签名称"`
+	NameI18n      string   `json:"name_i18n,omitempty" comment:"标签名称（多语言JSON）"`
+	MatchKeywords []string `json:"match_keywords" comment:"匹配关键字"`
+	SortNo        int64    `json:"sort_no" comment:"排序号"`
+	Status        int64    `json:"status" comment:"1.正常, 2.暂停"`
+	GameCount     int64    `json:"game_count,optional" comment:"游戏数量"`
+	Source        string   `json:"source,optional" comment:"源数据（JSON字符串）"`
+	DeletedAt     int32    `json:"deleted_at" comment:"软删除时间戳(0表示未删除)"`
+	UserCode      string   `json:"user_code,optional" comment:"操作员代码"`
+	UserName      string   `json:"user_name,optional" comment:"操作员名称"`
+	CreatedAt     int64    `json:"created_at" comment:"创建时间戳"`
+	UpdatedAt     int64    `json:"updated_at" comment:"更新时间戳"`
+}
+
+type GameTagListReq struct {
+	Page      int32  `form:"page,optional" comment:"页码（默认1）"`
+	PageSize  int32  `form:"page_size,optional" comment:"每页大小（默认20）"`
+	Name      string `form:"name,optional" comment:"标签名称"`
+	Status    int32  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
+	IsDeleted int32  `form:"is_deleted,optional" comment:"软删除筛选：0未删除/1已删除（默认0-未删除）"`
+}
+
+type GameTagListResp struct {
+	Items    []GameTagInfo `json:"items" comment:"标签列表"`
+	Total    int64         `json:"total" comment:"总数"`
+	Page     int32         `json:"page" comment:"当前页"`
+	PageSize int32         `json:"page_size" comment:"每页大小"`
+}
+
+type GameTagRelationDetailReq struct {
+	TagId int64 `form:"tag_id" binding:"required" comment:"标签ID"`
+}
+
+type GameTagRelationDetailResp struct {
+	Code    int32                   `json:"code" comment:"状态码"`
+	Message string                  `json:"message" comment:"提示信息"`
+	Items   []TagGameRelationDetail `json:"items,optional" comment:"游戏标签关联关系列表"`
+}
+
+type GameTagResp struct {
+	Item              GameTagInfo                `json:"item,optional" comment:"标签信息"`
+	GameCheckList     []TagGameCheckItemWithName `json:"game_check_list,optional" comment:"游戏勾选列表（分页）"`
+	GameCheckTotal    int64                      `json:"game_check_total,optional" comment:"游戏总数"`
+	GameCheckPage     int32                      `json:"game_check_page,optional" comment:"当前页"`
+	GameCheckPageSize int32                      `json:"game_check_page_size,optional" comment:"每页大小"`
+}
+
+type GameTagUpdateReq struct {
+	Id            int64              `json:"id" binding:"required" comment:"标签ID"`
+	Name          string             `json:"name,optional" comment:"标签名称"`
+	NameI18n      string             `json:"name_i18n,optional" comment:"标签名称（多语言JSON）"`
+	MatchKeywords []string           `json:"match_keywords,optional" comment:"匹配关键字列表"`
+	SortNo        int64              `json:"sort_no,optional" comment:"排序号"`
+	Status        int64              `json:"status,optional" comment:"状态"`
+	GameCheckList []TagGameCheckItem `json:"game_check_list,optional" comment:"游戏勾选列表（1=勾选，2=未勾选）"`
+}
+
+type GameTagUpdateResp struct {
+	Code    int32       `json:"code" comment:"状态码"`
+	Message string      `json:"message" comment:"提示信息"`
+	Data    GameTagInfo `json:"data,optional" comment:"标签数据"`
 }
 
 type GameUpdateReq struct {
@@ -296,6 +428,47 @@ type GameUpdateReq struct {
 }
 
 type GameUpdateResp struct {
+}
+
+type GetFilterOptionsResp struct {
+	Category []FilterOption `json:"category" comment:"分类列表"`
+	Provider []FilterOption `json:"provider" comment:"厂商列表"`
+	Channel  []FilterOption `json:"channel" comment:"渠道列表"`
+}
+
+type PinTopGameCategoryReq struct {
+	CategoryCode string `json:"category_code" binding:"required" comment:"分类编码"`
+}
+
+type PinTopGameCategoryResp struct {
+}
+
+type PinTopGameChannelReq struct {
+	ChannelCode string `json:"channel_code" binding:"required" comment:"渠道编码"`
+}
+
+type PinTopGameChannelResp struct {
+}
+
+type PinTopGameProviderReq struct {
+	ProviderCode string `json:"provider_code" binding:"required" comment:"供应商编码"`
+}
+
+type PinTopGameProviderResp struct {
+}
+
+type PinTopGameReq struct {
+	GameCode string `json:"game_code" binding:"required" comment:"游戏编码"`
+}
+
+type PinTopGameResp struct {
+}
+
+type PinTopGameTagReq struct {
+	TagId int64 `json:"tag_id" binding:"required" comment:"标签ID"`
+}
+
+type PinTopGameTagResp struct {
 }
 
 type PingResponse struct {
@@ -359,4 +532,28 @@ type SyncStats struct {
 	NoopTotal     int64 `json:"noop_total" comment:"无操作数量"`
 	ConflictTotal int64 `json:"conflict_total" comment:"冲突数量"`
 	ErrorTotal    int64 `json:"error_total" comment:"错误数量"`
+}
+
+type TagGameCheckItem struct {
+	Code         string `json:"code" comment:"游戏编码"`
+	CategoryCode string `json:"category_code" comment:"分类代码"`
+	ProviderCode string `json:"provider_code" comment:"供应商代码"`
+	CheckStatus  int32  `json:"check_status" comment:"1=勾选，2=未勾选"`
+}
+
+type TagGameCheckItemWithName struct {
+	Code        string `json:"code" comment:"游戏编码"`
+	Name        string `json:"name" comment:"游戏名称"`
+	CheckStatus int32  `json:"check_status" comment:"1=勾选，2=未勾选"`
+}
+
+type TagGameProviderDetail struct {
+	ProviderCode     string               `json:"provider_code" comment:"供应商代码"`
+	ProviderSettings GameProviderSettings `json:"provider_settings,optional" comment:"供应商设置"`
+	GameList         []GameName           `json:"game_list" comment:"游戏列表"`
+}
+
+type TagGameRelationDetail struct {
+	CategoryCode string                  `json:"category_code" comment:"分类代码"`
+	ProviderList []TagGameProviderDetail `json:"provider_list" comment:"供应商列表"`
 }

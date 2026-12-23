@@ -18,6 +18,8 @@ type (
 	GetGameChannelListResp    = operator_game.GetGameChannelListResp
 	GetGameChannelRequest     = operator_game.GetGameChannelRequest
 	GetGameChannelResp        = operator_game.GetGameChannelResp
+	PinTopGameChannelRequest  = operator_game.PinTopGameChannelRequest
+	PinTopGameChannelResp     = operator_game.PinTopGameChannelResp
 	UpdateGameChannelRequest  = operator_game.UpdateGameChannelRequest
 	UpdateGameChannelResp     = operator_game.UpdateGameChannelResp
 
@@ -28,6 +30,8 @@ type (
 		GetGameChannelList(ctx context.Context, in *GetGameChannelListRequest, opts ...grpc.CallOption) (*GetGameChannelListResp, error)
 		// 更新游戏渠道
 		UpdateGameChannel(ctx context.Context, in *UpdateGameChannelRequest, opts ...grpc.CallOption) (*UpdateGameChannelResp, error)
+		// 游戏渠道置顶
+		PinTopGameChannel(ctx context.Context, in *PinTopGameChannelRequest, opts ...grpc.CallOption) (*PinTopGameChannelResp, error)
 	}
 
 	defaultGameChannelService struct {
@@ -57,4 +61,10 @@ func (m *defaultGameChannelService) GetGameChannelList(ctx context.Context, in *
 func (m *defaultGameChannelService) UpdateGameChannel(ctx context.Context, in *UpdateGameChannelRequest, opts ...grpc.CallOption) (*UpdateGameChannelResp, error) {
 	client := operator_game.NewGameChannelServiceClient(m.cli.Conn())
 	return client.UpdateGameChannel(ctx, in, opts...)
+}
+
+// 游戏渠道置顶
+func (m *defaultGameChannelService) PinTopGameChannel(ctx context.Context, in *PinTopGameChannelRequest, opts ...grpc.CallOption) (*PinTopGameChannelResp, error) {
+	client := operator_game.NewGameChannelServiceClient(m.cli.Conn())
+	return client.PinTopGameChannel(ctx, in, opts...)
 }

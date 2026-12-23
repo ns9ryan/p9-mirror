@@ -1,8 +1,8 @@
 # 分站后台会员管理 API 对接文档
 
 - **适用服务：** `operator-admin-api`
-- **对接范围：** 创建会员、批量创建会员、会员列表、会员详情
-- **更新日期：** 2026-11-17
+- **对接范围：** 创建会员、批量创建会员、会员列表、会员详情、重置会员登录密码
+- **更新日期：** 2026-12-16
 
 ## 目录索引
 
@@ -26,6 +26,9 @@
     - [1. 会员等级信息](#1-会员等级信息)
     - [2. 会员统计信息](#2-会员统计信息)
 - [七、前端对接注意事项](#七前端对接注意事项)
+- [九、重置会员登录密码](#九重置会员登录密码)
+    - [1. 重置会员登录密码请求参数](#1-重置会员登录密码请求参数)
+    - [2. 重置会员登录密码响应](#2-重置会员登录密码响应)
 
 ---
 
@@ -41,6 +44,7 @@
 | 批量创建会员 | POST | `/member/batch/create` |
 | 会员列表 | GET | `/member/list` |
 | 会员详情 | GET | `/member/detail` |
+| 重置会员登录密码 | POST | `/member/password/reset` |
 
 直接访问开发服务时，例如：
 
@@ -67,7 +71,7 @@ X-Lang: zh-CN
 |---|---|
 | `Authorization` | 登录 Token |
 | `X-Lang` | 响应语言，可选，支持 `zh-CN`、`zh-HK`、`en-US`，默认 `zh-CN` |
-| `Content-Type` | 创建会员时使用 `application/json` |
+| `Content-Type` | 提交 JSON 请求体时使用 `application/json` |
 
 ### 2. 通用响应
 
@@ -118,9 +122,10 @@ X-Lang: zh-CN
 | 功能 | 方法 | 路径 | 说明 |
 |---|---|---|---|
 | 创建会员 | POST | `/member/create` | 创建会员账号 |
-| 批量创建会员 | POST | `/member/batch/create` | 按账号前缀或后缀生成 1 至 2000 个会员账号 |
+| 批量创建会员 | POST | `/member/batch/create` | 按账号前缀或后缀生成 1 至 200 个会员账号 |
 | 会员列表 | GET | `/member/list` | 分页查询会员 |
 | 会员详情 | GET | `/member/detail` | 查询会员完整资料 |
+| 重置会员登录密码 | POST | `/member/password/reset` | 为本分站会员生成并返回新登录密码 |
 
 ---
 
@@ -190,7 +195,7 @@ Authorization: Bearer <access_token>
 |---|---|---|---|
 | `account_prefix` | string | 与后缀至少填一项 | 账号前缀 |
 | `account_suffix` | string | 与前缀至少填一项 | 账号后缀 |
-| `count` | int32 | 是 | 创建数量，整数，范围 1 至 2000 |
+| `count` | int32 | 是 | 创建数量，整数，范围 1 至 200 |
 | `agent_id` | int64 | 是 | 所选的正常分层代理 ID，可通过 `POST /agent/search` 搜索代理 |
 
 前缀和后缀合计最多 16 个字符，仅支持英文字母、数字、下划线和短横线。后端在中间拼接 4 至 8 位随机小写字母或数字，检查同一分站内的账号重复。最终账号不超过 20 个字符。
@@ -765,3 +770,51 @@ COMMENT ON COLUMN member_contact_binding_code.verification_code IS '验证码明
 分站 CRM 的 `IntegrationRpc` 必须指向已配置邮件和短信通道的 integration RPC，CRM 的 `FieldCrypto` 需要配置加密和摘要密钥。部署时重新注册并分配列表及发送路由的 API 权限，保留联系方式更新路由的原有权限。
 
 发送验证码路由的 HTTP 超时为 45 秒。内网配置中 API 到 CRM 为 40 秒、CRM 服务为 38 秒、CRM 到 integration 为 30 秒，给发送结果落库预留时间。SMTP 连接或发送超时仍需根据 integration 日志检查供应商网络和端口。
+
+---
+
+## 九、重置会员登录密码
+
+### 1. 重置会员登录密码请求参数
+
+**POST /member/password/reset**
+
+需具备该接口的 API 权限，且目标会员须属于当前分站。
+
+**请求示例**
+
+```http
+POST /member/password/reset
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "member_id": 10001
+}
+```
+
+**Body 参数**
+
+| 字段 | 类型 | 必填 | 规则与说明 |
+|---|---|---|---|
+| `member_id` | int64 | 是 | 会员数据库主键，必须大于 0 |
+
+### 2. 重置会员登录密码响应
+
+**成功响应示例**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "password": "K7m!p2Qz9Ha4#Lr8"
+  }
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data.password` | string | 服务端生成的 16 位随机登录密码，仅在本次成功响应中返回 |
+
+会员已有登录会话继续有效，下次使用密码登录时需使用新密码。认证错误次数可通过 `POST /member/auth/errors/reset` 单独清零。

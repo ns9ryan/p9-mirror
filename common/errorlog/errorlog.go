@@ -81,7 +81,7 @@ func Report(parent context.Context, rec Recorder, record Record) {
 	}
 	claims := ctxdata.ClaimsFromCtx(parent)
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		if claims != nil {
 			ctx = ctxdata.WithClaims(ctx, claims)

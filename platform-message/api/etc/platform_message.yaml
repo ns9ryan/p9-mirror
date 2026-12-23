@@ -1,9 +1,29 @@
-Name: platform-message-api
-Host: 0.0.0.0
-Port: 18004
+Name: platform-message-api # 总站消息HTTP服务名称。
+Host: 0.0.0.0 # HTTP监听地址。
+Port: 18004 # 总站通知创建接口的监听端口。
 
-PlatformMessageRpc:
+Log: # 本API的运行日志，包括权限目录登记、身份校验、通知创建及发送记录查询。
+  Mode: console # 日志输出到控制台，容器部署时由容器日志收集。
+  Level: info # 记录普通运行信息及错误。
+
+CatalogRegister: # API启动后后台调用总站Core的RegisterCatalog，登记包网服务、通知推送菜单及创建和列表接口；每次最多3秒，不阻塞HTTP。
+  MaxAttempts: 5 # 权限目录登记总次数，包含首次调用；成功或达到上限后停止，耗尽后重启API再尝试；非正值使用5。
+  RetryInterval: 5000 # 权限目录登记失败后的等待间隔，单位毫秒；非正值使用5000，不控制通知发送重试。
+
+PlatformMessageRpc: # 本API连接platform-message RPC，用于创建通知、保存投递记录及查询总站发送记录。
   Etcd:
-    Hosts:
-      - 127.0.0.1:12379
-    Key: platform-message.rpc
+    Hosts: # 查询platform-message RPC地址所用的Etcd注册中心。
+      - 127.0.0.1:12379 # Etcd注册中心的地址和端口。
+    Key: platform-message.rpc # platform-message RPC在Etcd登记的服务Key。
+
+CoreRpc: # 本API连接总站Core RPC，用于校验登录Token、检查接口权限和登记通知接口权限目录。
+  Endpoints: # 本API可访问的总站Core RPC直连地址。
+    - 127.0.0.1:19000 # 总站Core RPC地址和端口。
+  NonBlock: true # 不等待总站Core上线；Core不可达时，相关调用返回失败。
+  Timeout: 3000 # 单次调用总站Core的超时毫秒数；超时使当前调用失败，不退出API。
+
+PlatformOperatorRpc: # 本API连接platform-operator RPC，用于查询并核对通知接收分站。
+  Endpoints: # 本API可访问的platform-operator RPC直连地址。
+    - 127.0.0.1:19002 # platform-operator RPC地址和端口。
+  NonBlock: true # 不等待platform-operator上线；不可达时，查询接收分站返回失败。
+  Timeout: 3000 # 单次查询接收分站的超时毫秒数；超时使当前调用失败，不退出API。

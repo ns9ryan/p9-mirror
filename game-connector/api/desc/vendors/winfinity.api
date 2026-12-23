@@ -1,0 +1,21 @@
+syntax = "v1"
+
+// Winfinity seamless wallet callback. Winfinity posts to /winfinity/ with the body being an RS256 JWT (not JSON), signed with
+// the key in etcd pem/winfinity_public. The claims, or their "payload" claim, are the call: com is the command, uid the
+// player, msid the master session, tbid the table, gid the round, tid the transaction id, refid the transaction it refers to,
+// sum the amount.
+// com 0 balance, 1 pay in (a bet; tid becomes the order), 2 pay out (settles the bet refid with the sum; answered once per
+// tid), 3 refund (cancels the bet refid), 6 expire the master session, 8 finish round (settles the table's open bets at 0),
+// 9 promo pay out (a win with no bet).
+// A body that is not a valid token is HTTP 400 {error:{code:400,message}}; every other answer is HTTP 200 {data:{transaction,
+// balance, timestamp}} or {error:{code,message}}: 400 bad request, 500 unknown error, 600 not enough funds, 601 wrong session
+// identifier, 650 pay out without its pay in.
+@server (
+	prefix:  /winfinity
+	group:   winfinity
+	timeout: 30s
+)
+service gateway {
+	@handler HandleWinfinityPartner
+	post /
+}

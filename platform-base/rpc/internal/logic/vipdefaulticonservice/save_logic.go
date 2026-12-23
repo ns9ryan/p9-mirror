@@ -2,8 +2,6 @@ package vipdefaulticonservicelogic
 
 import (
 	"context"
-	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -11,6 +9,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/platform-base/pkg/i18nkey"
 	"oa.98ent.com/p9/platform-base/pkg/resourceurl"
@@ -27,24 +26,35 @@ type SaveLogic struct {
 	logx.Logger
 }
 
+// NewSaveLogic 绑定本次默认图标保存上下文和日志，不在构造时开启事务或写库。
 func NewSaveLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SaveLogic {
 	return &SaveLogic{
-		ctx:    ctx,
-		svcCtx: svcCtx,
-		Logger: logx.WithContext(ctx),
+		ctx:    ctx,                   // 携带总站身份及调用期限。
+		svcCtx: svcCtx,                // 复用数据库及原默认图标缓存。
+		Logger: logx.WithContext(ctx), // 日志关联本次保存请求。
 	}
 }
 
 // Save 按等级组保存默认图标，同一请求内的所有修改一起成功或回滚。
-func (l *SaveLogic) Save(
-	in *vipdefaulticonpb.SaveVipDefaultIconsRequest,
-) (*vipdefaulticonpb.SaveVipDefaultIconsResponse, error) {
+func (l *SaveLogic) Save(in *vipdefaulticonpb.SaveVipDefaultIconsRequest) (_ *vipdefaulticonpb.SaveVipDefaultIconsResponse, auditErr error) {
+	var savedGroups []*vipdefaulticonpb.VipDefaultIconGroupInfo // 仅在整批提交成功后提供实际保存的等级组。
+	actionKey := "vip-default-icon.save"                        // 与Log Center目录中的动作键一致。
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, actionKey, &auditErr, func(businessErr error) audit.Operation {
+		operation := audit.Operation{} // 最多十组的批量保存，不伪装为单个图标目标。
+		if businessErr == nil {
+			operation.After = map[string]any{
+				"updatedCount": len(savedGroups), // 本次实际提交的组数，不包含未提交的等级组。
+				"groups":       savedGroups,      // 原校验转换后的Key，空字符串表示清空该组。
+			}
+		}
+		return operation
+	})()
 	// 修改人来自认证上下文，拒绝分站用户和预览令牌写入总网默认配置。
 	claims := ctxdata.ClaimsFromCtx(l.ctx)
 	if claims == nil || claims.UserID <= 0 || !claims.IsPlatform || claims.TokenType == ctxdata.TokenTypePreview {
 		return nil, status.Error(codes.PermissionDenied, i18nkey.Forbidden)
 	}
-	// 先校验等级组和图片目录，将已知公开前缀下的 URL 转为 Key，再进入写库事务。
+	// API已向OSS核对图片；本服务校验等级组并将公开前缀下的URL转为Key，再写库。
 	list, err := validateIconGroups(in, l.svcCtx.Config.ResourceBaseURL)
 	if err != nil {
 		return nil, err
@@ -87,21 +97,16 @@ func (l *SaveLogic) Save(
 		return nil, enterror.Handle(l.Logger, err)
 	}
 	committed = true
+	savedGroups = list // 所有组在同一事务成功提交后，审计才附本次保存值。
 	l.svcCtx.BaseData.VipDefaultIconGroup.Invalidate(l.ctx)
 
 	// 返回空业务响应，是否成功以事务提交结果为准。
 	return &vipdefaulticonpb.SaveVipDefaultIconsResponse{}, nil
 }
 
-var vipIconPathPattern = regexp.MustCompile(
-	`^vipicon/(?:0-9|10-19|20-29|30-39|40-49|50-59|60-69|70-79|80-89|90-99)/[0-9a-f]{32}\.png$`,
-)
-
-// validateIconGroups 校验固定范围、重复组和素材归属，按等级升序统一事务写入顺序。
+// validateIconGroups 校验固定范围、重复组和地址格式，按等级升序统一事务写入顺序。
 // 返回列表中的 IconUrl 是内部保存值，不直接作为查询响应返回。
-func validateIconGroups(
-	in *vipdefaulticonpb.SaveVipDefaultIconsRequest, baseURL string,
-) ([]*vipdefaulticonpb.VipDefaultIconGroupInfo, error) {
+func validateIconGroups(in *vipdefaulticonpb.SaveVipDefaultIconsRequest, baseURL string) ([]*vipdefaulticonpb.VipDefaultIconGroupInfo, error) {
 	// 每次允许保存一至十组；未提交的整个等级组保持原值。
 	if in == nil || len(in.List) == 0 || len(in.List) > vipDefaultIconGroupCount {
 		return nil, grpcerror.InvalidArgument(i18nkey.ValidationError)
@@ -113,7 +118,7 @@ func validateIconGroups(
 		if !validIconGroup(item) || seen[item.MinLevel] {
 			return nil, grpcerror.InvalidArgument(i18nkey.ValidationError)
 		}
-		// 复用本组图片校验和 Key 转换，转换后的值只用于数据库保存。
+		// 复用图片地址安全检查与Key转换；这里只整理保存值，不再检查OSS的等级目录。
 		stored, err := iconValue(item, baseURL)
 		if err != nil {
 			return nil, err
@@ -136,7 +141,7 @@ func validIconGroup(item *vipdefaulticonpb.VipDefaultIconGroupInfo) bool {
 		item.MinLevel%vipDefaultIconLevelStep == 0 && item.MaxLevel == item.MinLevel+vipDefaultIconLevelStep-1
 }
 
-// iconValue 复用公开地址转换；已知前缀的本组图片存 Key，旧外链和旧目录保持兼容。
+// iconValue 只转换安全的Key和公开URL；等级不再与OSS目录耦合，空串仍表示清空。
 func iconValue(item *vipdefaulticonpb.VipDefaultIconGroupInfo, baseURL string) (string, error) {
 	// 空字符串表示主动清空该组图片配置，不删除原 OSS 对象。
 	value := strings.TrimSpace(item.IconUrl)
@@ -146,24 +151,7 @@ func iconValue(item *vipdefaulticonpb.VipDefaultIconGroupInfo, baseURL string) (
 	if len(value) > 1024 {
 		return "", grpcerror.InvalidArgument(i18nkey.ValidationError)
 	}
-	// 从完整 URL 中识别 vipicon 目录；不含该目录的旧公开地址按原值兼容。
-	key := value
-	if !strings.HasPrefix(value, "vipicon/") {
-		locator, err := resourceurl.PublicURL(value)
-		if err != nil {
-			return "", err
-		}
-		position := strings.LastIndex(locator.Path, "/vipicon/")
-		if position < 0 {
-			return value, nil
-		}
-		key = locator.Path[position+1:]
-	}
-	// 文件必须属于当前等级组，不能把其他等级组的图片保存到本组。
-	prefix := fmt.Sprintf("vipicon/%d-%d/", item.MinLevel, item.MaxLevel)
-	if !vipIconPathPattern.MatchString(key) || !strings.HasPrefix(key, prefix) {
-		return "", grpcerror.InvalidArgument(i18nkey.ValidationError)
-	}
+	// 素材类型和站点在API请求OSS时检查，RPC不解析历史或新上传目录。
 	stored, _, err := resourceurl.Value(value, baseURL)
 	return stored, err
 }

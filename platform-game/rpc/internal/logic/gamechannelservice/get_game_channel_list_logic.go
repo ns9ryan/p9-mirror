@@ -29,7 +29,8 @@ func NewGetGameChannelListLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 
 // 获取游戏渠道列表
 func (l *GetGameChannelListLogic) GetGameChannelList(in *platformgame.GetGameChannelListRequest) (*platformgame.GetGameChannelListResp, error) {
-	l.Infof("[RPC GetGameChannelList] received req: page=%d, page_size=%d", in.Page, in.PageSize)
+	l.Infof("[RPC GetGameChannelList] received req: page=%d, page_size=%d, channel_code=%s, category_code=%s, provider_code=%s, load_type=%d, status=%d, is_deleted=%d",
+		in.Page, in.PageSize, in.ChannelCode, in.CategoryCode, in.ProviderCode, in.LoadType, in.Status, in.IsDeleted)
 
 	if l.svcCtx == nil || l.svcCtx.DAOManager == nil {
 		l.Error("[RPC GetGameChannelList] DAO Manager not available")
@@ -47,6 +48,10 @@ func (l *GetGameChannelListLogic) GetGameChannelList(in *platformgame.GetGameCha
 		in.GetIsDeleted(),
 		in.GetStatus(),
 		in.GetChannelCode(),
+		in.GetCategoryCode(),
+		in.GetProviderCode(),
+		in.GetName(),
+		in.GetLoadType(),
 		offset,
 		pageSize,
 	)
@@ -58,7 +63,7 @@ func (l *GetGameChannelListLogic) GetGameChannelList(in *platformgame.GetGameCha
 		}, nil
 	}
 
-	items := logic.ChannelModelToProtoList(channels)
+	items := logic.ChannelModelToProtoList(l.ctx, l.svcCtx.DAOManager.GameChannel, l.svcCtx.DAOManager.GameCategory, channels)
 	l.Infof("[RPC GetGameChannelList] query result: returned=%d items, total=%d", len(items), total)
 
 	return &platformgame.GetGameChannelListResp{

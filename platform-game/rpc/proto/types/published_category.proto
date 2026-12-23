@@ -6,25 +6,27 @@ option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
 
 // PublishedGameCategoryInfo 已发布的游戏分类信息
 message PublishedGameCategoryInfo {
-    int64 id = 1;
-    string category_code = 2;
-    int64 sort_no = 3;
-    int32 status = 4;
-    int64 created_at = 5;
-    int64 updated_at = 6;
+    int64 id = 1;  // 分类ID
+    string category_code = 2;  // 分类编码
+    string name = 3;  // 分类名称
+    map<string, string> name_i18n = 4;  // 分类名称多语言
+    int64 sort_no = 5;  // 排序号
+    int32 status = 6;  // 分类状态(1=启用, 2=禁用)
+    int64 created_at = 7;  // 创建时间戳
+    int64 updated_at = 8;  // 更新时间戳
 }
 
 // GetPublishedGameCategoryListRequest 获取已发布游戏分类列表请求
 message GetPublishedGameCategoryListRequest {
-    string op_code = 1;
-    int32 page = 2;
-    int32 page_size = 3;
+    string operator_code = 1;  // 分站代码
+    int32 page = 2;  // 页码
+    int32 page_size = 3;  // 每页大小
 }
 
 // GetPublishedGameCategoryListResp 已发布游戏分类列表响应
 message GetPublishedGameCategoryListResp {
-    repeated PublishedGameCategoryInfo items = 1;
-    int64 total = 2;
-    int32 page = 3;
-    int32 page_size = 4;
+    repeated PublishedGameCategoryInfo items = 1;  // 分类信息列表
+    int64 total = 2;  // 总数
+    int32 page = 3;  // 当前页码
+    int32 page_size = 4;  // 每页大小
 }

@@ -52,7 +52,7 @@ func TestTopicConstants(t *testing.T) {
 	if topic.GameUserRegister == "" || topic.GameUserDepositOrderApproved == "" {
 		t.Fatal("empty topic")
 	}
-	if topic.PartnerPromotionOrderPayout == "" || topic.AgentCreate == "" {
+	if topic.OperatorActivityOrderPayout == "" || topic.AgentCreate == "" {
 		t.Fatal("empty topic")
 	}
 }

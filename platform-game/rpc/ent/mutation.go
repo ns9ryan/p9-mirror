@@ -11,19 +11,17 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"oa.98ent.com/p9/platform-game/rpc/ent/currency"
 	"oa.98ent.com/p9/platform-game/rpc/ent/game"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamecategory"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamecurrency"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gamehomepagelayout"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gameprovider"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamesynccheckpoint"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operator"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgame"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgamecategory"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgameprovider"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametag"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametagrelation"
+	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgameallocation"
 	"oa.98ent.com/p9/platform-game/rpc/ent/predicate"
+	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
 )
 
 const (
@@ -35,918 +33,16 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeCurrency             = "Currency"
-	TypeGame                 = "Game"
-	TypeGameCategory         = "GameCategory"
-	TypeGameChannel          = "GameChannel"
-	TypeGameCurrency         = "GameCurrency"
-	TypeGameProvider         = "GameProvider"
-	TypeGameSyncCheckpoint   = "GameSyncCheckpoint"
-	TypeOperator             = "Operator"
-	TypeOperatorGame         = "OperatorGame"
-	TypeOperatorGameCategory = "OperatorGameCategory"
-	TypeOperatorGameChannel  = "OperatorGameChannel"
-	TypeOperatorGameProvider = "OperatorGameProvider"
+	TypeGame                   = "Game"
+	TypeGameCategory           = "GameCategory"
+	TypeGameChannel            = "GameChannel"
+	TypeGameHomepageLayout     = "GameHomepageLayout"
+	TypeGameProvider           = "GameProvider"
+	TypeGameSyncCheckpoint     = "GameSyncCheckpoint"
+	TypeGameTag                = "GameTag"
+	TypeGameTagRelation        = "GameTagRelation"
+	TypeOperatorGameAllocation = "OperatorGameAllocation"
 )
-
-// CurrencyMutation represents an operation that mutates the Currency nodes in the graph.
-type CurrencyMutation struct {
-	config
-	op               Op
-	typ              string
-	id               *int64
-	status           *int64
-	addstatus        *int64
-	sort_no          *int64
-	addsort_no       *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	code             *string
-	name_key         *string
-	currency_type    *int64
-	addcurrency_type *int64
-	symbol           *string
-	amount_factor    *int64
-	addamount_factor *int64
-	clearedFields    map[string]struct{}
-	done             bool
-	oldValue         func(context.Context) (*Currency, error)
-	predicates       []predicate.Currency
-}
-
-var _ ent.Mutation = (*CurrencyMutation)(nil)
-
-// currencyOption allows management of the mutation configuration using functional options.
-type currencyOption func(*CurrencyMutation)
-
-// newCurrencyMutation creates new mutation for the Currency entity.
-func newCurrencyMutation(c config, op Op, opts ...currencyOption) *CurrencyMutation {
-	m := &CurrencyMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeCurrency,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withCurrencyID sets the ID field of the mutation.
-func withCurrencyID(id int64) currencyOption {
-	return func(m *CurrencyMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *Currency
-		)
-		m.oldValue = func(ctx context.Context) (*Currency, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().Currency.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withCurrency sets the old Currency of the mutation.
-func withCurrency(node *Currency) currencyOption {
-	return func(m *CurrencyMutation) {
-		m.oldValue = func(context.Context) (*Currency, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m CurrencyMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m CurrencyMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of Currency entities.
-func (m *CurrencyMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *CurrencyMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *CurrencyMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Currency.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetStatus sets the "status" field.
-func (m *CurrencyMutation) SetStatus(i int64) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *CurrencyMutation) Status() (r int64, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *CurrencyMutation) AddStatus(i int64) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *CurrencyMutation) AddedStatus() (r int64, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *CurrencyMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetSortNo sets the "sort_no" field.
-func (m *CurrencyMutation) SetSortNo(i int64) {
-	m.sort_no = &i
-	m.addsort_no = nil
-}
-
-// SortNo returns the value of the "sort_no" field in the mutation.
-func (m *CurrencyMutation) SortNo() (r int64, exists bool) {
-	v := m.sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSortNo returns the old "sort_no" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSortNo: %w", err)
-	}
-	return oldValue.SortNo, nil
-}
-
-// AddSortNo adds i to the "sort_no" field.
-func (m *CurrencyMutation) AddSortNo(i int64) {
-	if m.addsort_no != nil {
-		*m.addsort_no += i
-	} else {
-		m.addsort_no = &i
-	}
-}
-
-// AddedSortNo returns the value that was added to the "sort_no" field in this mutation.
-func (m *CurrencyMutation) AddedSortNo() (r int64, exists bool) {
-	v := m.addsort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSortNo resets all changes to the "sort_no" field.
-func (m *CurrencyMutation) ResetSortNo() {
-	m.sort_no = nil
-	m.addsort_no = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *CurrencyMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *CurrencyMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *CurrencyMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *CurrencyMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *CurrencyMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *CurrencyMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetCode sets the "code" field.
-func (m *CurrencyMutation) SetCode(s string) {
-	m.code = &s
-}
-
-// Code returns the value of the "code" field in the mutation.
-func (m *CurrencyMutation) Code() (r string, exists bool) {
-	v := m.code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCode returns the old "code" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCode: %w", err)
-	}
-	return oldValue.Code, nil
-}
-
-// ResetCode resets all changes to the "code" field.
-func (m *CurrencyMutation) ResetCode() {
-	m.code = nil
-}
-
-// SetNameKey sets the "name_key" field.
-func (m *CurrencyMutation) SetNameKey(s string) {
-	m.name_key = &s
-}
-
-// NameKey returns the value of the "name_key" field in the mutation.
-func (m *CurrencyMutation) NameKey() (r string, exists bool) {
-	v := m.name_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNameKey returns the old "name_key" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldNameKey(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNameKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNameKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNameKey: %w", err)
-	}
-	return oldValue.NameKey, nil
-}
-
-// ResetNameKey resets all changes to the "name_key" field.
-func (m *CurrencyMutation) ResetNameKey() {
-	m.name_key = nil
-}
-
-// SetCurrencyType sets the "currency_type" field.
-func (m *CurrencyMutation) SetCurrencyType(i int64) {
-	m.currency_type = &i
-	m.addcurrency_type = nil
-}
-
-// CurrencyType returns the value of the "currency_type" field in the mutation.
-func (m *CurrencyMutation) CurrencyType() (r int64, exists bool) {
-	v := m.currency_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCurrencyType returns the old "currency_type" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldCurrencyType(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCurrencyType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCurrencyType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCurrencyType: %w", err)
-	}
-	return oldValue.CurrencyType, nil
-}
-
-// AddCurrencyType adds i to the "currency_type" field.
-func (m *CurrencyMutation) AddCurrencyType(i int64) {
-	if m.addcurrency_type != nil {
-		*m.addcurrency_type += i
-	} else {
-		m.addcurrency_type = &i
-	}
-}
-
-// AddedCurrencyType returns the value that was added to the "currency_type" field in this mutation.
-func (m *CurrencyMutation) AddedCurrencyType() (r int64, exists bool) {
-	v := m.addcurrency_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCurrencyType resets all changes to the "currency_type" field.
-func (m *CurrencyMutation) ResetCurrencyType() {
-	m.currency_type = nil
-	m.addcurrency_type = nil
-}
-
-// SetSymbol sets the "symbol" field.
-func (m *CurrencyMutation) SetSymbol(s string) {
-	m.symbol = &s
-}
-
-// Symbol returns the value of the "symbol" field in the mutation.
-func (m *CurrencyMutation) Symbol() (r string, exists bool) {
-	v := m.symbol
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSymbol returns the old "symbol" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldSymbol(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSymbol is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSymbol requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSymbol: %w", err)
-	}
-	return oldValue.Symbol, nil
-}
-
-// ResetSymbol resets all changes to the "symbol" field.
-func (m *CurrencyMutation) ResetSymbol() {
-	m.symbol = nil
-}
-
-// SetAmountFactor sets the "amount_factor" field.
-func (m *CurrencyMutation) SetAmountFactor(i int64) {
-	m.amount_factor = &i
-	m.addamount_factor = nil
-}
-
-// AmountFactor returns the value of the "amount_factor" field in the mutation.
-func (m *CurrencyMutation) AmountFactor() (r int64, exists bool) {
-	v := m.amount_factor
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAmountFactor returns the old "amount_factor" field's value of the Currency entity.
-// If the Currency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CurrencyMutation) OldAmountFactor(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAmountFactor is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAmountFactor requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAmountFactor: %w", err)
-	}
-	return oldValue.AmountFactor, nil
-}
-
-// AddAmountFactor adds i to the "amount_factor" field.
-func (m *CurrencyMutation) AddAmountFactor(i int64) {
-	if m.addamount_factor != nil {
-		*m.addamount_factor += i
-	} else {
-		m.addamount_factor = &i
-	}
-}
-
-// AddedAmountFactor returns the value that was added to the "amount_factor" field in this mutation.
-func (m *CurrencyMutation) AddedAmountFactor() (r int64, exists bool) {
-	v := m.addamount_factor
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetAmountFactor resets all changes to the "amount_factor" field.
-func (m *CurrencyMutation) ResetAmountFactor() {
-	m.amount_factor = nil
-	m.addamount_factor = nil
-}
-
-// Where appends a list predicates to the CurrencyMutation builder.
-func (m *CurrencyMutation) Where(ps ...predicate.Currency) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the CurrencyMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *CurrencyMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Currency, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *CurrencyMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *CurrencyMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (Currency).
-func (m *CurrencyMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *CurrencyMutation) Fields() []string {
-	fields := make([]string, 0, 9)
-	if m.status != nil {
-		fields = append(fields, currency.FieldStatus)
-	}
-	if m.sort_no != nil {
-		fields = append(fields, currency.FieldSortNo)
-	}
-	if m.created_at != nil {
-		fields = append(fields, currency.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, currency.FieldUpdatedAt)
-	}
-	if m.code != nil {
-		fields = append(fields, currency.FieldCode)
-	}
-	if m.name_key != nil {
-		fields = append(fields, currency.FieldNameKey)
-	}
-	if m.currency_type != nil {
-		fields = append(fields, currency.FieldCurrencyType)
-	}
-	if m.symbol != nil {
-		fields = append(fields, currency.FieldSymbol)
-	}
-	if m.amount_factor != nil {
-		fields = append(fields, currency.FieldAmountFactor)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *CurrencyMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case currency.FieldStatus:
-		return m.Status()
-	case currency.FieldSortNo:
-		return m.SortNo()
-	case currency.FieldCreatedAt:
-		return m.CreatedAt()
-	case currency.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case currency.FieldCode:
-		return m.Code()
-	case currency.FieldNameKey:
-		return m.NameKey()
-	case currency.FieldCurrencyType:
-		return m.CurrencyType()
-	case currency.FieldSymbol:
-		return m.Symbol()
-	case currency.FieldAmountFactor:
-		return m.AmountFactor()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *CurrencyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case currency.FieldStatus:
-		return m.OldStatus(ctx)
-	case currency.FieldSortNo:
-		return m.OldSortNo(ctx)
-	case currency.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case currency.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case currency.FieldCode:
-		return m.OldCode(ctx)
-	case currency.FieldNameKey:
-		return m.OldNameKey(ctx)
-	case currency.FieldCurrencyType:
-		return m.OldCurrencyType(ctx)
-	case currency.FieldSymbol:
-		return m.OldSymbol(ctx)
-	case currency.FieldAmountFactor:
-		return m.OldAmountFactor(ctx)
-	}
-	return nil, fmt.Errorf("unknown Currency field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *CurrencyMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case currency.FieldStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case currency.FieldSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSortNo(v)
-		return nil
-	case currency.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case currency.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case currency.FieldCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCode(v)
-		return nil
-	case currency.FieldNameKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNameKey(v)
-		return nil
-	case currency.FieldCurrencyType:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCurrencyType(v)
-		return nil
-	case currency.FieldSymbol:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSymbol(v)
-		return nil
-	case currency.FieldAmountFactor:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAmountFactor(v)
-		return nil
-	}
-	return fmt.Errorf("unknown Currency field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *CurrencyMutation) AddedFields() []string {
-	var fields []string
-	if m.addstatus != nil {
-		fields = append(fields, currency.FieldStatus)
-	}
-	if m.addsort_no != nil {
-		fields = append(fields, currency.FieldSortNo)
-	}
-	if m.addcurrency_type != nil {
-		fields = append(fields, currency.FieldCurrencyType)
-	}
-	if m.addamount_factor != nil {
-		fields = append(fields, currency.FieldAmountFactor)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *CurrencyMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case currency.FieldStatus:
-		return m.AddedStatus()
-	case currency.FieldSortNo:
-		return m.AddedSortNo()
-	case currency.FieldCurrencyType:
-		return m.AddedCurrencyType()
-	case currency.FieldAmountFactor:
-		return m.AddedAmountFactor()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *CurrencyMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case currency.FieldStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStatus(v)
-		return nil
-	case currency.FieldSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSortNo(v)
-		return nil
-	case currency.FieldCurrencyType:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCurrencyType(v)
-		return nil
-	case currency.FieldAmountFactor:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddAmountFactor(v)
-		return nil
-	}
-	return fmt.Errorf("unknown Currency numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *CurrencyMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *CurrencyMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *CurrencyMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown Currency nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *CurrencyMutation) ResetField(name string) error {
-	switch name {
-	case currency.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case currency.FieldSortNo:
-		m.ResetSortNo()
-		return nil
-	case currency.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case currency.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case currency.FieldCode:
-		m.ResetCode()
-		return nil
-	case currency.FieldNameKey:
-		m.ResetNameKey()
-		return nil
-	case currency.FieldCurrencyType:
-		m.ResetCurrencyType()
-		return nil
-	case currency.FieldSymbol:
-		m.ResetSymbol()
-		return nil
-	case currency.FieldAmountFactor:
-		m.ResetAmountFactor()
-		return nil
-	}
-	return fmt.Errorf("unknown Currency field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *CurrencyMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *CurrencyMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *CurrencyMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *CurrencyMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *CurrencyMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *CurrencyMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *CurrencyMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown Currency unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *CurrencyMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown Currency edge %s", name)
-}
 
 // GameMutation represents an operation that mutates the Game nodes in the graph.
 type GameMutation struct {
@@ -954,34 +50,27 @@ type GameMutation struct {
 	op                  Op
 	typ                 string
 	id                  *int64
+	created_at          *time.Time
+	updated_at          *time.Time
+	user_code           *string
+	user_name           *string
 	game_code           *string
-	source_game_code    *string
-	source_id           *int64
-	addsource_id        *int64
-	category_id         *int64
-	addcategory_id      *int64
-	provider_id         *int64
-	addprovider_id      *int64
-	source_provider_key *string
 	provider_key        *string
-	channel_id          *int64
-	addchannel_id       *int64
+	category_code       *string
+	provider_code       *string
+	channel_code        *string
 	name                *string
-	source_image_url    *string
 	image_url           *string
-	source_sort_no      *int64
-	addsource_sort_no   *int64
 	sort_no             *int64
 	addsort_no          *int64
 	supports_embed      *bool
 	supports_redirect   *bool
-	source_status       *int64
-	addsource_status    *int64
 	status              *int64
 	addstatus           *int64
+	currency_list       *[]string
+	appendcurrency_list []string
+	source              *map[string]interface{}
 	deleted_at          *time.Time
-	created_at          *time.Time
-	updated_at          *time.Time
 	clearedFields       map[string]struct{}
 	done                bool
 	oldValue            func(context.Context) (*Game, error)
@@ -1092,6 +181,150 @@ func (m *GameMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (m *GameMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *GameMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *GameMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *GameMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *GameMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *GameMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserCode sets the "user_code" field.
+func (m *GameMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *GameMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *GameMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *GameMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *GameMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *GameMutation) ResetUserName() {
+	m.user_name = nil
+}
+
 // SetGameCode sets the "game_code" field.
 func (m *GameMutation) SetGameCode(s string) {
 	m.game_code = &s
@@ -1126,273 +359,6 @@ func (m *GameMutation) OldGameCode(ctx context.Context) (v string, err error) {
 // ResetGameCode resets all changes to the "game_code" field.
 func (m *GameMutation) ResetGameCode() {
 	m.game_code = nil
-}
-
-// SetSourceGameCode sets the "source_game_code" field.
-func (m *GameMutation) SetSourceGameCode(s string) {
-	m.source_game_code = &s
-}
-
-// SourceGameCode returns the value of the "source_game_code" field in the mutation.
-func (m *GameMutation) SourceGameCode() (r string, exists bool) {
-	v := m.source_game_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceGameCode returns the old "source_game_code" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldSourceGameCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceGameCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceGameCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceGameCode: %w", err)
-	}
-	return oldValue.SourceGameCode, nil
-}
-
-// ResetSourceGameCode resets all changes to the "source_game_code" field.
-func (m *GameMutation) ResetSourceGameCode() {
-	m.source_game_code = nil
-}
-
-// SetSourceID sets the "source_id" field.
-func (m *GameMutation) SetSourceID(i int64) {
-	m.source_id = &i
-	m.addsource_id = nil
-}
-
-// SourceID returns the value of the "source_id" field in the mutation.
-func (m *GameMutation) SourceID() (r int64, exists bool) {
-	v := m.source_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceID returns the old "source_id" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldSourceID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
-	}
-	return oldValue.SourceID, nil
-}
-
-// AddSourceID adds i to the "source_id" field.
-func (m *GameMutation) AddSourceID(i int64) {
-	if m.addsource_id != nil {
-		*m.addsource_id += i
-	} else {
-		m.addsource_id = &i
-	}
-}
-
-// AddedSourceID returns the value that was added to the "source_id" field in this mutation.
-func (m *GameMutation) AddedSourceID() (r int64, exists bool) {
-	v := m.addsource_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSourceID clears the value of the "source_id" field.
-func (m *GameMutation) ClearSourceID() {
-	m.source_id = nil
-	m.addsource_id = nil
-	m.clearedFields[game.FieldSourceID] = struct{}{}
-}
-
-// SourceIDCleared returns if the "source_id" field was cleared in this mutation.
-func (m *GameMutation) SourceIDCleared() bool {
-	_, ok := m.clearedFields[game.FieldSourceID]
-	return ok
-}
-
-// ResetSourceID resets all changes to the "source_id" field.
-func (m *GameMutation) ResetSourceID() {
-	m.source_id = nil
-	m.addsource_id = nil
-	delete(m.clearedFields, game.FieldSourceID)
-}
-
-// SetCategoryID sets the "category_id" field.
-func (m *GameMutation) SetCategoryID(i int64) {
-	m.category_id = &i
-	m.addcategory_id = nil
-}
-
-// CategoryID returns the value of the "category_id" field in the mutation.
-func (m *GameMutation) CategoryID() (r int64, exists bool) {
-	v := m.category_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCategoryID returns the old "category_id" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldCategoryID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCategoryID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCategoryID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCategoryID: %w", err)
-	}
-	return oldValue.CategoryID, nil
-}
-
-// AddCategoryID adds i to the "category_id" field.
-func (m *GameMutation) AddCategoryID(i int64) {
-	if m.addcategory_id != nil {
-		*m.addcategory_id += i
-	} else {
-		m.addcategory_id = &i
-	}
-}
-
-// AddedCategoryID returns the value that was added to the "category_id" field in this mutation.
-func (m *GameMutation) AddedCategoryID() (r int64, exists bool) {
-	v := m.addcategory_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCategoryID resets all changes to the "category_id" field.
-func (m *GameMutation) ResetCategoryID() {
-	m.category_id = nil
-	m.addcategory_id = nil
-}
-
-// SetProviderID sets the "provider_id" field.
-func (m *GameMutation) SetProviderID(i int64) {
-	m.provider_id = &i
-	m.addprovider_id = nil
-}
-
-// ProviderID returns the value of the "provider_id" field in the mutation.
-func (m *GameMutation) ProviderID() (r int64, exists bool) {
-	v := m.provider_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldProviderID returns the old "provider_id" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldProviderID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProviderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
-	}
-	return oldValue.ProviderID, nil
-}
-
-// AddProviderID adds i to the "provider_id" field.
-func (m *GameMutation) AddProviderID(i int64) {
-	if m.addprovider_id != nil {
-		*m.addprovider_id += i
-	} else {
-		m.addprovider_id = &i
-	}
-}
-
-// AddedProviderID returns the value that was added to the "provider_id" field in this mutation.
-func (m *GameMutation) AddedProviderID() (r int64, exists bool) {
-	v := m.addprovider_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetProviderID resets all changes to the "provider_id" field.
-func (m *GameMutation) ResetProviderID() {
-	m.provider_id = nil
-	m.addprovider_id = nil
-}
-
-// SetSourceProviderKey sets the "source_provider_key" field.
-func (m *GameMutation) SetSourceProviderKey(s string) {
-	m.source_provider_key = &s
-}
-
-// SourceProviderKey returns the value of the "source_provider_key" field in the mutation.
-func (m *GameMutation) SourceProviderKey() (r string, exists bool) {
-	v := m.source_provider_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceProviderKey returns the old "source_provider_key" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldSourceProviderKey(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceProviderKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceProviderKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceProviderKey: %w", err)
-	}
-	return oldValue.SourceProviderKey, nil
-}
-
-// ClearSourceProviderKey clears the value of the "source_provider_key" field.
-func (m *GameMutation) ClearSourceProviderKey() {
-	m.source_provider_key = nil
-	m.clearedFields[game.FieldSourceProviderKey] = struct{}{}
-}
-
-// SourceProviderKeyCleared returns if the "source_provider_key" field was cleared in this mutation.
-func (m *GameMutation) SourceProviderKeyCleared() bool {
-	_, ok := m.clearedFields[game.FieldSourceProviderKey]
-	return ok
-}
-
-// ResetSourceProviderKey resets all changes to the "source_provider_key" field.
-func (m *GameMutation) ResetSourceProviderKey() {
-	m.source_provider_key = nil
-	delete(m.clearedFields, game.FieldSourceProviderKey)
 }
 
 // SetProviderKey sets the "provider_key" field.
@@ -1444,74 +410,151 @@ func (m *GameMutation) ResetProviderKey() {
 	delete(m.clearedFields, game.FieldProviderKey)
 }
 
-// SetChannelID sets the "channel_id" field.
-func (m *GameMutation) SetChannelID(i int64) {
-	m.channel_id = &i
-	m.addchannel_id = nil
+// SetCategoryCode sets the "category_code" field.
+func (m *GameMutation) SetCategoryCode(s string) {
+	m.category_code = &s
 }
 
-// ChannelID returns the value of the "channel_id" field in the mutation.
-func (m *GameMutation) ChannelID() (r int64, exists bool) {
-	v := m.channel_id
+// CategoryCode returns the value of the "category_code" field in the mutation.
+func (m *GameMutation) CategoryCode() (r string, exists bool) {
+	v := m.category_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldChannelID returns the old "channel_id" field's value of the Game entity.
+// OldCategoryCode returns the old "category_code" field's value of the Game entity.
 // If the Game object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldChannelID(ctx context.Context) (v int64, err error) {
+func (m *GameMutation) OldCategoryCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldChannelID is only allowed on UpdateOne operations")
+		return v, errors.New("OldCategoryCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldChannelID requires an ID field in the mutation")
+		return v, errors.New("OldCategoryCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldChannelID: %w", err)
+		return v, fmt.Errorf("querying old value for OldCategoryCode: %w", err)
 	}
-	return oldValue.ChannelID, nil
+	return oldValue.CategoryCode, nil
 }
 
-// AddChannelID adds i to the "channel_id" field.
-func (m *GameMutation) AddChannelID(i int64) {
-	if m.addchannel_id != nil {
-		*m.addchannel_id += i
-	} else {
-		m.addchannel_id = &i
-	}
+// ClearCategoryCode clears the value of the "category_code" field.
+func (m *GameMutation) ClearCategoryCode() {
+	m.category_code = nil
+	m.clearedFields[game.FieldCategoryCode] = struct{}{}
 }
 
-// AddedChannelID returns the value that was added to the "channel_id" field in this mutation.
-func (m *GameMutation) AddedChannelID() (r int64, exists bool) {
-	v := m.addchannel_id
+// CategoryCodeCleared returns if the "category_code" field was cleared in this mutation.
+func (m *GameMutation) CategoryCodeCleared() bool {
+	_, ok := m.clearedFields[game.FieldCategoryCode]
+	return ok
+}
+
+// ResetCategoryCode resets all changes to the "category_code" field.
+func (m *GameMutation) ResetCategoryCode() {
+	m.category_code = nil
+	delete(m.clearedFields, game.FieldCategoryCode)
+}
+
+// SetProviderCode sets the "provider_code" field.
+func (m *GameMutation) SetProviderCode(s string) {
+	m.provider_code = &s
+}
+
+// ProviderCode returns the value of the "provider_code" field in the mutation.
+func (m *GameMutation) ProviderCode() (r string, exists bool) {
+	v := m.provider_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearChannelID clears the value of the "channel_id" field.
-func (m *GameMutation) ClearChannelID() {
-	m.channel_id = nil
-	m.addchannel_id = nil
-	m.clearedFields[game.FieldChannelID] = struct{}{}
+// OldProviderCode returns the old "provider_code" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldProviderCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderCode: %w", err)
+	}
+	return oldValue.ProviderCode, nil
 }
 
-// ChannelIDCleared returns if the "channel_id" field was cleared in this mutation.
-func (m *GameMutation) ChannelIDCleared() bool {
-	_, ok := m.clearedFields[game.FieldChannelID]
+// ClearProviderCode clears the value of the "provider_code" field.
+func (m *GameMutation) ClearProviderCode() {
+	m.provider_code = nil
+	m.clearedFields[game.FieldProviderCode] = struct{}{}
+}
+
+// ProviderCodeCleared returns if the "provider_code" field was cleared in this mutation.
+func (m *GameMutation) ProviderCodeCleared() bool {
+	_, ok := m.clearedFields[game.FieldProviderCode]
 	return ok
 }
 
-// ResetChannelID resets all changes to the "channel_id" field.
-func (m *GameMutation) ResetChannelID() {
-	m.channel_id = nil
-	m.addchannel_id = nil
-	delete(m.clearedFields, game.FieldChannelID)
+// ResetProviderCode resets all changes to the "provider_code" field.
+func (m *GameMutation) ResetProviderCode() {
+	m.provider_code = nil
+	delete(m.clearedFields, game.FieldProviderCode)
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (m *GameMutation) SetChannelCode(s string) {
+	m.channel_code = &s
+}
+
+// ChannelCode returns the value of the "channel_code" field in the mutation.
+func (m *GameMutation) ChannelCode() (r string, exists bool) {
+	v := m.channel_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChannelCode returns the old "channel_code" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldChannelCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChannelCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChannelCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannelCode: %w", err)
+	}
+	return oldValue.ChannelCode, nil
+}
+
+// ClearChannelCode clears the value of the "channel_code" field.
+func (m *GameMutation) ClearChannelCode() {
+	m.channel_code = nil
+	m.clearedFields[game.FieldChannelCode] = struct{}{}
+}
+
+// ChannelCodeCleared returns if the "channel_code" field was cleared in this mutation.
+func (m *GameMutation) ChannelCodeCleared() bool {
+	_, ok := m.clearedFields[game.FieldChannelCode]
+	return ok
+}
+
+// ResetChannelCode resets all changes to the "channel_code" field.
+func (m *GameMutation) ResetChannelCode() {
+	m.channel_code = nil
+	delete(m.clearedFields, game.FieldChannelCode)
 }
 
 // SetName sets the "name" field.
@@ -1563,55 +606,6 @@ func (m *GameMutation) ResetName() {
 	delete(m.clearedFields, game.FieldName)
 }
 
-// SetSourceImageURL sets the "source_image_url" field.
-func (m *GameMutation) SetSourceImageURL(s string) {
-	m.source_image_url = &s
-}
-
-// SourceImageURL returns the value of the "source_image_url" field in the mutation.
-func (m *GameMutation) SourceImageURL() (r string, exists bool) {
-	v := m.source_image_url
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceImageURL returns the old "source_image_url" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldSourceImageURL(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceImageURL is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceImageURL requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceImageURL: %w", err)
-	}
-	return oldValue.SourceImageURL, nil
-}
-
-// ClearSourceImageURL clears the value of the "source_image_url" field.
-func (m *GameMutation) ClearSourceImageURL() {
-	m.source_image_url = nil
-	m.clearedFields[game.FieldSourceImageURL] = struct{}{}
-}
-
-// SourceImageURLCleared returns if the "source_image_url" field was cleared in this mutation.
-func (m *GameMutation) SourceImageURLCleared() bool {
-	_, ok := m.clearedFields[game.FieldSourceImageURL]
-	return ok
-}
-
-// ResetSourceImageURL resets all changes to the "source_image_url" field.
-func (m *GameMutation) ResetSourceImageURL() {
-	m.source_image_url = nil
-	delete(m.clearedFields, game.FieldSourceImageURL)
-}
-
 // SetImageURL sets the "image_url" field.
 func (m *GameMutation) SetImageURL(s string) {
 	m.image_url = &s
@@ -1659,76 +653,6 @@ func (m *GameMutation) ImageURLCleared() bool {
 func (m *GameMutation) ResetImageURL() {
 	m.image_url = nil
 	delete(m.clearedFields, game.FieldImageURL)
-}
-
-// SetSourceSortNo sets the "source_sort_no" field.
-func (m *GameMutation) SetSourceSortNo(i int64) {
-	m.source_sort_no = &i
-	m.addsource_sort_no = nil
-}
-
-// SourceSortNo returns the value of the "source_sort_no" field in the mutation.
-func (m *GameMutation) SourceSortNo() (r int64, exists bool) {
-	v := m.source_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceSortNo returns the old "source_sort_no" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldSourceSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceSortNo: %w", err)
-	}
-	return oldValue.SourceSortNo, nil
-}
-
-// AddSourceSortNo adds i to the "source_sort_no" field.
-func (m *GameMutation) AddSourceSortNo(i int64) {
-	if m.addsource_sort_no != nil {
-		*m.addsource_sort_no += i
-	} else {
-		m.addsource_sort_no = &i
-	}
-}
-
-// AddedSourceSortNo returns the value that was added to the "source_sort_no" field in this mutation.
-func (m *GameMutation) AddedSourceSortNo() (r int64, exists bool) {
-	v := m.addsource_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSourceSortNo clears the value of the "source_sort_no" field.
-func (m *GameMutation) ClearSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-	m.clearedFields[game.FieldSourceSortNo] = struct{}{}
-}
-
-// SourceSortNoCleared returns if the "source_sort_no" field was cleared in this mutation.
-func (m *GameMutation) SourceSortNoCleared() bool {
-	_, ok := m.clearedFields[game.FieldSourceSortNo]
-	return ok
-}
-
-// ResetSourceSortNo resets all changes to the "source_sort_no" field.
-func (m *GameMutation) ResetSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-	delete(m.clearedFields, game.FieldSourceSortNo)
 }
 
 // SetSortNo sets the "sort_no" field.
@@ -1859,62 +783,6 @@ func (m *GameMutation) ResetSupportsRedirect() {
 	m.supports_redirect = nil
 }
 
-// SetSourceStatus sets the "source_status" field.
-func (m *GameMutation) SetSourceStatus(i int64) {
-	m.source_status = &i
-	m.addsource_status = nil
-}
-
-// SourceStatus returns the value of the "source_status" field in the mutation.
-func (m *GameMutation) SourceStatus() (r int64, exists bool) {
-	v := m.source_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceStatus returns the old "source_status" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldSourceStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceStatus: %w", err)
-	}
-	return oldValue.SourceStatus, nil
-}
-
-// AddSourceStatus adds i to the "source_status" field.
-func (m *GameMutation) AddSourceStatus(i int64) {
-	if m.addsource_status != nil {
-		*m.addsource_status += i
-	} else {
-		m.addsource_status = &i
-	}
-}
-
-// AddedSourceStatus returns the value that was added to the "source_status" field in this mutation.
-func (m *GameMutation) AddedSourceStatus() (r int64, exists bool) {
-	v := m.addsource_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceStatus resets all changes to the "source_status" field.
-func (m *GameMutation) ResetSourceStatus() {
-	m.source_status = nil
-	m.addsource_status = nil
-}
-
 // SetStatus sets the "status" field.
 func (m *GameMutation) SetStatus(i int64) {
 	m.status = &i
@@ -1971,6 +839,120 @@ func (m *GameMutation) ResetStatus() {
 	m.addstatus = nil
 }
 
+// SetCurrencyList sets the "currency_list" field.
+func (m *GameMutation) SetCurrencyList(s []string) {
+	m.currency_list = &s
+	m.appendcurrency_list = nil
+}
+
+// CurrencyList returns the value of the "currency_list" field in the mutation.
+func (m *GameMutation) CurrencyList() (r []string, exists bool) {
+	v := m.currency_list
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrencyList returns the old "currency_list" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldCurrencyList(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrencyList is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrencyList requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrencyList: %w", err)
+	}
+	return oldValue.CurrencyList, nil
+}
+
+// AppendCurrencyList adds s to the "currency_list" field.
+func (m *GameMutation) AppendCurrencyList(s []string) {
+	m.appendcurrency_list = append(m.appendcurrency_list, s...)
+}
+
+// AppendedCurrencyList returns the list of values that were appended to the "currency_list" field in this mutation.
+func (m *GameMutation) AppendedCurrencyList() ([]string, bool) {
+	if len(m.appendcurrency_list) == 0 {
+		return nil, false
+	}
+	return m.appendcurrency_list, true
+}
+
+// ClearCurrencyList clears the value of the "currency_list" field.
+func (m *GameMutation) ClearCurrencyList() {
+	m.currency_list = nil
+	m.appendcurrency_list = nil
+	m.clearedFields[game.FieldCurrencyList] = struct{}{}
+}
+
+// CurrencyListCleared returns if the "currency_list" field was cleared in this mutation.
+func (m *GameMutation) CurrencyListCleared() bool {
+	_, ok := m.clearedFields[game.FieldCurrencyList]
+	return ok
+}
+
+// ResetCurrencyList resets all changes to the "currency_list" field.
+func (m *GameMutation) ResetCurrencyList() {
+	m.currency_list = nil
+	m.appendcurrency_list = nil
+	delete(m.clearedFields, game.FieldCurrencyList)
+}
+
+// SetSource sets the "source" field.
+func (m *GameMutation) SetSource(value map[string]interface{}) {
+	m.source = &value
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *GameMutation) Source() (r map[string]interface{}, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the Game entity.
+// If the Game object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameMutation) OldSource(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *GameMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[game.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *GameMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[game.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *GameMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, game.FieldSource)
+}
+
 // SetDeletedAt sets the "deleted_at" field.
 func (m *GameMutation) SetDeletedAt(t time.Time) {
 	m.deleted_at = &t
@@ -2020,78 +1002,6 @@ func (m *GameMutation) ResetDeletedAt() {
 	delete(m.clearedFields, game.FieldDeletedAt)
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (m *GameMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *GameMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *GameMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *GameMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *GameMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the Game entity.
-// If the Game object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *GameMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
 // Where appends a list predicates to the GameMutation builder.
 func (m *GameMutation) Where(ps ...predicate.Game) {
 	m.predicates = append(m.predicates, ps...)
@@ -2126,42 +1036,39 @@ func (m *GameMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GameMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 18)
+	if m.created_at != nil {
+		fields = append(fields, game.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, game.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, game.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, game.FieldUserName)
+	}
 	if m.game_code != nil {
 		fields = append(fields, game.FieldGameCode)
-	}
-	if m.source_game_code != nil {
-		fields = append(fields, game.FieldSourceGameCode)
-	}
-	if m.source_id != nil {
-		fields = append(fields, game.FieldSourceID)
-	}
-	if m.category_id != nil {
-		fields = append(fields, game.FieldCategoryID)
-	}
-	if m.provider_id != nil {
-		fields = append(fields, game.FieldProviderID)
-	}
-	if m.source_provider_key != nil {
-		fields = append(fields, game.FieldSourceProviderKey)
 	}
 	if m.provider_key != nil {
 		fields = append(fields, game.FieldProviderKey)
 	}
-	if m.channel_id != nil {
-		fields = append(fields, game.FieldChannelID)
+	if m.category_code != nil {
+		fields = append(fields, game.FieldCategoryCode)
+	}
+	if m.provider_code != nil {
+		fields = append(fields, game.FieldProviderCode)
+	}
+	if m.channel_code != nil {
+		fields = append(fields, game.FieldChannelCode)
 	}
 	if m.name != nil {
 		fields = append(fields, game.FieldName)
 	}
-	if m.source_image_url != nil {
-		fields = append(fields, game.FieldSourceImageURL)
-	}
 	if m.image_url != nil {
 		fields = append(fields, game.FieldImageURL)
-	}
-	if m.source_sort_no != nil {
-		fields = append(fields, game.FieldSourceSortNo)
 	}
 	if m.sort_no != nil {
 		fields = append(fields, game.FieldSortNo)
@@ -2172,20 +1079,17 @@ func (m *GameMutation) Fields() []string {
 	if m.supports_redirect != nil {
 		fields = append(fields, game.FieldSupportsRedirect)
 	}
-	if m.source_status != nil {
-		fields = append(fields, game.FieldSourceStatus)
-	}
 	if m.status != nil {
 		fields = append(fields, game.FieldStatus)
 	}
+	if m.currency_list != nil {
+		fields = append(fields, game.FieldCurrencyList)
+	}
+	if m.source != nil {
+		fields = append(fields, game.FieldSource)
+	}
 	if m.deleted_at != nil {
 		fields = append(fields, game.FieldDeletedAt)
-	}
-	if m.created_at != nil {
-		fields = append(fields, game.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, game.FieldUpdatedAt)
 	}
 	return fields
 }
@@ -2195,46 +1099,42 @@ func (m *GameMutation) Fields() []string {
 // schema.
 func (m *GameMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case game.FieldCreatedAt:
+		return m.CreatedAt()
+	case game.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case game.FieldUserCode:
+		return m.UserCode()
+	case game.FieldUserName:
+		return m.UserName()
 	case game.FieldGameCode:
 		return m.GameCode()
-	case game.FieldSourceGameCode:
-		return m.SourceGameCode()
-	case game.FieldSourceID:
-		return m.SourceID()
-	case game.FieldCategoryID:
-		return m.CategoryID()
-	case game.FieldProviderID:
-		return m.ProviderID()
-	case game.FieldSourceProviderKey:
-		return m.SourceProviderKey()
 	case game.FieldProviderKey:
 		return m.ProviderKey()
-	case game.FieldChannelID:
-		return m.ChannelID()
+	case game.FieldCategoryCode:
+		return m.CategoryCode()
+	case game.FieldProviderCode:
+		return m.ProviderCode()
+	case game.FieldChannelCode:
+		return m.ChannelCode()
 	case game.FieldName:
 		return m.Name()
-	case game.FieldSourceImageURL:
-		return m.SourceImageURL()
 	case game.FieldImageURL:
 		return m.ImageURL()
-	case game.FieldSourceSortNo:
-		return m.SourceSortNo()
 	case game.FieldSortNo:
 		return m.SortNo()
 	case game.FieldSupportsEmbed:
 		return m.SupportsEmbed()
 	case game.FieldSupportsRedirect:
 		return m.SupportsRedirect()
-	case game.FieldSourceStatus:
-		return m.SourceStatus()
 	case game.FieldStatus:
 		return m.Status()
+	case game.FieldCurrencyList:
+		return m.CurrencyList()
+	case game.FieldSource:
+		return m.Source()
 	case game.FieldDeletedAt:
 		return m.DeletedAt()
-	case game.FieldCreatedAt:
-		return m.CreatedAt()
-	case game.FieldUpdatedAt:
-		return m.UpdatedAt()
 	}
 	return nil, false
 }
@@ -2244,46 +1144,42 @@ func (m *GameMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *GameMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case game.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case game.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case game.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case game.FieldUserName:
+		return m.OldUserName(ctx)
 	case game.FieldGameCode:
 		return m.OldGameCode(ctx)
-	case game.FieldSourceGameCode:
-		return m.OldSourceGameCode(ctx)
-	case game.FieldSourceID:
-		return m.OldSourceID(ctx)
-	case game.FieldCategoryID:
-		return m.OldCategoryID(ctx)
-	case game.FieldProviderID:
-		return m.OldProviderID(ctx)
-	case game.FieldSourceProviderKey:
-		return m.OldSourceProviderKey(ctx)
 	case game.FieldProviderKey:
 		return m.OldProviderKey(ctx)
-	case game.FieldChannelID:
-		return m.OldChannelID(ctx)
+	case game.FieldCategoryCode:
+		return m.OldCategoryCode(ctx)
+	case game.FieldProviderCode:
+		return m.OldProviderCode(ctx)
+	case game.FieldChannelCode:
+		return m.OldChannelCode(ctx)
 	case game.FieldName:
 		return m.OldName(ctx)
-	case game.FieldSourceImageURL:
-		return m.OldSourceImageURL(ctx)
 	case game.FieldImageURL:
 		return m.OldImageURL(ctx)
-	case game.FieldSourceSortNo:
-		return m.OldSourceSortNo(ctx)
 	case game.FieldSortNo:
 		return m.OldSortNo(ctx)
 	case game.FieldSupportsEmbed:
 		return m.OldSupportsEmbed(ctx)
 	case game.FieldSupportsRedirect:
 		return m.OldSupportsRedirect(ctx)
-	case game.FieldSourceStatus:
-		return m.OldSourceStatus(ctx)
 	case game.FieldStatus:
 		return m.OldStatus(ctx)
+	case game.FieldCurrencyList:
+		return m.OldCurrencyList(ctx)
+	case game.FieldSource:
+		return m.OldSource(ctx)
 	case game.FieldDeletedAt:
 		return m.OldDeletedAt(ctx)
-	case game.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case game.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Game field %s", name)
 }
@@ -2293,47 +1189,40 @@ func (m *GameMutation) OldField(ctx context.Context, name string) (ent.Value, er
 // type.
 func (m *GameMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case game.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case game.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case game.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case game.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
 	case game.FieldGameCode:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetGameCode(v)
-		return nil
-	case game.FieldSourceGameCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceGameCode(v)
-		return nil
-	case game.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceID(v)
-		return nil
-	case game.FieldCategoryID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCategoryID(v)
-		return nil
-	case game.FieldProviderID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProviderID(v)
-		return nil
-	case game.FieldSourceProviderKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceProviderKey(v)
 		return nil
 	case game.FieldProviderKey:
 		v, ok := value.(string)
@@ -2342,12 +1231,26 @@ func (m *GameMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetProviderKey(v)
 		return nil
-	case game.FieldChannelID:
-		v, ok := value.(int64)
+	case game.FieldCategoryCode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetChannelID(v)
+		m.SetCategoryCode(v)
+		return nil
+	case game.FieldProviderCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderCode(v)
+		return nil
+	case game.FieldChannelCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChannelCode(v)
 		return nil
 	case game.FieldName:
 		v, ok := value.(string)
@@ -2356,26 +1259,12 @@ func (m *GameMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetName(v)
 		return nil
-	case game.FieldSourceImageURL:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceImageURL(v)
-		return nil
 	case game.FieldImageURL:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetImageURL(v)
-		return nil
-	case game.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceSortNo(v)
 		return nil
 	case game.FieldSortNo:
 		v, ok := value.(int64)
@@ -2398,13 +1287,6 @@ func (m *GameMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSupportsRedirect(v)
 		return nil
-	case game.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceStatus(v)
-		return nil
 	case game.FieldStatus:
 		v, ok := value.(int64)
 		if !ok {
@@ -2412,26 +1294,26 @@ func (m *GameMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetStatus(v)
 		return nil
+	case game.FieldCurrencyList:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrencyList(v)
+		return nil
+	case game.FieldSource:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
 	case game.FieldDeletedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDeletedAt(v)
-		return nil
-	case game.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case game.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Game field %s", name)
@@ -2441,26 +1323,8 @@ func (m *GameMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *GameMutation) AddedFields() []string {
 	var fields []string
-	if m.addsource_id != nil {
-		fields = append(fields, game.FieldSourceID)
-	}
-	if m.addcategory_id != nil {
-		fields = append(fields, game.FieldCategoryID)
-	}
-	if m.addprovider_id != nil {
-		fields = append(fields, game.FieldProviderID)
-	}
-	if m.addchannel_id != nil {
-		fields = append(fields, game.FieldChannelID)
-	}
-	if m.addsource_sort_no != nil {
-		fields = append(fields, game.FieldSourceSortNo)
-	}
 	if m.addsort_no != nil {
 		fields = append(fields, game.FieldSortNo)
-	}
-	if m.addsource_status != nil {
-		fields = append(fields, game.FieldSourceStatus)
 	}
 	if m.addstatus != nil {
 		fields = append(fields, game.FieldStatus)
@@ -2473,20 +1337,8 @@ func (m *GameMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *GameMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case game.FieldSourceID:
-		return m.AddedSourceID()
-	case game.FieldCategoryID:
-		return m.AddedCategoryID()
-	case game.FieldProviderID:
-		return m.AddedProviderID()
-	case game.FieldChannelID:
-		return m.AddedChannelID()
-	case game.FieldSourceSortNo:
-		return m.AddedSourceSortNo()
 	case game.FieldSortNo:
 		return m.AddedSortNo()
-	case game.FieldSourceStatus:
-		return m.AddedSourceStatus()
 	case game.FieldStatus:
 		return m.AddedStatus()
 	}
@@ -2498,54 +1350,12 @@ func (m *GameMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *GameMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case game.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceID(v)
-		return nil
-	case game.FieldCategoryID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCategoryID(v)
-		return nil
-	case game.FieldProviderID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddProviderID(v)
-		return nil
-	case game.FieldChannelID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddChannelID(v)
-		return nil
-	case game.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceSortNo(v)
-		return nil
 	case game.FieldSortNo:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSortNo(v)
-		return nil
-	case game.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceStatus(v)
 		return nil
 	case game.FieldStatus:
 		v, ok := value.(int64)
@@ -2562,29 +1372,29 @@ func (m *GameMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *GameMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(game.FieldSourceID) {
-		fields = append(fields, game.FieldSourceID)
-	}
-	if m.FieldCleared(game.FieldSourceProviderKey) {
-		fields = append(fields, game.FieldSourceProviderKey)
-	}
 	if m.FieldCleared(game.FieldProviderKey) {
 		fields = append(fields, game.FieldProviderKey)
 	}
-	if m.FieldCleared(game.FieldChannelID) {
-		fields = append(fields, game.FieldChannelID)
+	if m.FieldCleared(game.FieldCategoryCode) {
+		fields = append(fields, game.FieldCategoryCode)
+	}
+	if m.FieldCleared(game.FieldProviderCode) {
+		fields = append(fields, game.FieldProviderCode)
+	}
+	if m.FieldCleared(game.FieldChannelCode) {
+		fields = append(fields, game.FieldChannelCode)
 	}
 	if m.FieldCleared(game.FieldName) {
 		fields = append(fields, game.FieldName)
 	}
-	if m.FieldCleared(game.FieldSourceImageURL) {
-		fields = append(fields, game.FieldSourceImageURL)
-	}
 	if m.FieldCleared(game.FieldImageURL) {
 		fields = append(fields, game.FieldImageURL)
 	}
-	if m.FieldCleared(game.FieldSourceSortNo) {
-		fields = append(fields, game.FieldSourceSortNo)
+	if m.FieldCleared(game.FieldCurrencyList) {
+		fields = append(fields, game.FieldCurrencyList)
+	}
+	if m.FieldCleared(game.FieldSource) {
+		fields = append(fields, game.FieldSource)
 	}
 	if m.FieldCleared(game.FieldDeletedAt) {
 		fields = append(fields, game.FieldDeletedAt)
@@ -2603,29 +1413,29 @@ func (m *GameMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *GameMutation) ClearField(name string) error {
 	switch name {
-	case game.FieldSourceID:
-		m.ClearSourceID()
-		return nil
-	case game.FieldSourceProviderKey:
-		m.ClearSourceProviderKey()
-		return nil
 	case game.FieldProviderKey:
 		m.ClearProviderKey()
 		return nil
-	case game.FieldChannelID:
-		m.ClearChannelID()
+	case game.FieldCategoryCode:
+		m.ClearCategoryCode()
+		return nil
+	case game.FieldProviderCode:
+		m.ClearProviderCode()
+		return nil
+	case game.FieldChannelCode:
+		m.ClearChannelCode()
 		return nil
 	case game.FieldName:
 		m.ClearName()
 		return nil
-	case game.FieldSourceImageURL:
-		m.ClearSourceImageURL()
-		return nil
 	case game.FieldImageURL:
 		m.ClearImageURL()
 		return nil
-	case game.FieldSourceSortNo:
-		m.ClearSourceSortNo()
+	case game.FieldCurrencyList:
+		m.ClearCurrencyList()
+		return nil
+	case game.FieldSource:
+		m.ClearSource()
 		return nil
 	case game.FieldDeletedAt:
 		m.ClearDeletedAt()
@@ -2638,41 +1448,38 @@ func (m *GameMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *GameMutation) ResetField(name string) error {
 	switch name {
+	case game.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case game.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case game.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case game.FieldUserName:
+		m.ResetUserName()
+		return nil
 	case game.FieldGameCode:
 		m.ResetGameCode()
-		return nil
-	case game.FieldSourceGameCode:
-		m.ResetSourceGameCode()
-		return nil
-	case game.FieldSourceID:
-		m.ResetSourceID()
-		return nil
-	case game.FieldCategoryID:
-		m.ResetCategoryID()
-		return nil
-	case game.FieldProviderID:
-		m.ResetProviderID()
-		return nil
-	case game.FieldSourceProviderKey:
-		m.ResetSourceProviderKey()
 		return nil
 	case game.FieldProviderKey:
 		m.ResetProviderKey()
 		return nil
-	case game.FieldChannelID:
-		m.ResetChannelID()
+	case game.FieldCategoryCode:
+		m.ResetCategoryCode()
+		return nil
+	case game.FieldProviderCode:
+		m.ResetProviderCode()
+		return nil
+	case game.FieldChannelCode:
+		m.ResetChannelCode()
 		return nil
 	case game.FieldName:
 		m.ResetName()
 		return nil
-	case game.FieldSourceImageURL:
-		m.ResetSourceImageURL()
-		return nil
 	case game.FieldImageURL:
 		m.ResetImageURL()
-		return nil
-	case game.FieldSourceSortNo:
-		m.ResetSourceSortNo()
 		return nil
 	case game.FieldSortNo:
 		m.ResetSortNo()
@@ -2683,20 +1490,17 @@ func (m *GameMutation) ResetField(name string) error {
 	case game.FieldSupportsRedirect:
 		m.ResetSupportsRedirect()
 		return nil
-	case game.FieldSourceStatus:
-		m.ResetSourceStatus()
-		return nil
 	case game.FieldStatus:
 		m.ResetStatus()
 		return nil
+	case game.FieldCurrencyList:
+		m.ResetCurrencyList()
+		return nil
+	case game.FieldSource:
+		m.ResetSource()
+		return nil
 	case game.FieldDeletedAt:
 		m.ResetDeletedAt()
-		return nil
-	case game.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case game.FieldUpdatedAt:
-		m.ResetUpdatedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Game field %s", name)
@@ -2753,28 +1557,26 @@ func (m *GameMutation) ResetEdge(name string) error {
 // GameCategoryMutation represents an operation that mutates the GameCategory nodes in the graph.
 type GameCategoryMutation struct {
 	config
-	op                   Op
-	typ                  string
-	id                   *int64
-	source_id            *int64
-	addsource_id         *int64
-	category_code        *string
-	source_category_code *string
-	source_sort_no       *int64
-	addsource_sort_no    *int64
-	sort_no              *int64
-	addsort_no           *int64
-	source_status        *int64
-	addsource_status     *int64
-	status               *int64
-	addstatus            *int64
-	deleted_at           *time.Time
-	created_at           *time.Time
-	updated_at           *time.Time
-	clearedFields        map[string]struct{}
-	done                 bool
-	oldValue             func(context.Context) (*GameCategory, error)
-	predicates           []predicate.GameCategory
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_code     *string
+	user_name     *string
+	category_code *string
+	name          *string
+	name_i18n     *map[string]string
+	sort_no       *int64
+	addsort_no    *int64
+	status        *int64
+	addstatus     *int64
+	source        *map[string]interface{}
+	deleted_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*GameCategory, error)
+	predicates    []predicate.GameCategory
 }
 
 var _ ent.Mutation = (*GameCategoryMutation)(nil)
@@ -2881,421 +1683,6 @@ func (m *GameCategoryMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
-// SetSourceID sets the "source_id" field.
-func (m *GameCategoryMutation) SetSourceID(i int64) {
-	m.source_id = &i
-	m.addsource_id = nil
-}
-
-// SourceID returns the value of the "source_id" field in the mutation.
-func (m *GameCategoryMutation) SourceID() (r int64, exists bool) {
-	v := m.source_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceID returns the old "source_id" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldSourceID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
-	}
-	return oldValue.SourceID, nil
-}
-
-// AddSourceID adds i to the "source_id" field.
-func (m *GameCategoryMutation) AddSourceID(i int64) {
-	if m.addsource_id != nil {
-		*m.addsource_id += i
-	} else {
-		m.addsource_id = &i
-	}
-}
-
-// AddedSourceID returns the value that was added to the "source_id" field in this mutation.
-func (m *GameCategoryMutation) AddedSourceID() (r int64, exists bool) {
-	v := m.addsource_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceID resets all changes to the "source_id" field.
-func (m *GameCategoryMutation) ResetSourceID() {
-	m.source_id = nil
-	m.addsource_id = nil
-}
-
-// SetCategoryCode sets the "category_code" field.
-func (m *GameCategoryMutation) SetCategoryCode(s string) {
-	m.category_code = &s
-}
-
-// CategoryCode returns the value of the "category_code" field in the mutation.
-func (m *GameCategoryMutation) CategoryCode() (r string, exists bool) {
-	v := m.category_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCategoryCode returns the old "category_code" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldCategoryCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCategoryCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCategoryCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCategoryCode: %w", err)
-	}
-	return oldValue.CategoryCode, nil
-}
-
-// ResetCategoryCode resets all changes to the "category_code" field.
-func (m *GameCategoryMutation) ResetCategoryCode() {
-	m.category_code = nil
-}
-
-// SetSourceCategoryCode sets the "source_category_code" field.
-func (m *GameCategoryMutation) SetSourceCategoryCode(s string) {
-	m.source_category_code = &s
-}
-
-// SourceCategoryCode returns the value of the "source_category_code" field in the mutation.
-func (m *GameCategoryMutation) SourceCategoryCode() (r string, exists bool) {
-	v := m.source_category_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceCategoryCode returns the old "source_category_code" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldSourceCategoryCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceCategoryCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceCategoryCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceCategoryCode: %w", err)
-	}
-	return oldValue.SourceCategoryCode, nil
-}
-
-// ResetSourceCategoryCode resets all changes to the "source_category_code" field.
-func (m *GameCategoryMutation) ResetSourceCategoryCode() {
-	m.source_category_code = nil
-}
-
-// SetSourceSortNo sets the "source_sort_no" field.
-func (m *GameCategoryMutation) SetSourceSortNo(i int64) {
-	m.source_sort_no = &i
-	m.addsource_sort_no = nil
-}
-
-// SourceSortNo returns the value of the "source_sort_no" field in the mutation.
-func (m *GameCategoryMutation) SourceSortNo() (r int64, exists bool) {
-	v := m.source_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceSortNo returns the old "source_sort_no" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldSourceSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceSortNo: %w", err)
-	}
-	return oldValue.SourceSortNo, nil
-}
-
-// AddSourceSortNo adds i to the "source_sort_no" field.
-func (m *GameCategoryMutation) AddSourceSortNo(i int64) {
-	if m.addsource_sort_no != nil {
-		*m.addsource_sort_no += i
-	} else {
-		m.addsource_sort_no = &i
-	}
-}
-
-// AddedSourceSortNo returns the value that was added to the "source_sort_no" field in this mutation.
-func (m *GameCategoryMutation) AddedSourceSortNo() (r int64, exists bool) {
-	v := m.addsource_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSourceSortNo clears the value of the "source_sort_no" field.
-func (m *GameCategoryMutation) ClearSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-	m.clearedFields[gamecategory.FieldSourceSortNo] = struct{}{}
-}
-
-// SourceSortNoCleared returns if the "source_sort_no" field was cleared in this mutation.
-func (m *GameCategoryMutation) SourceSortNoCleared() bool {
-	_, ok := m.clearedFields[gamecategory.FieldSourceSortNo]
-	return ok
-}
-
-// ResetSourceSortNo resets all changes to the "source_sort_no" field.
-func (m *GameCategoryMutation) ResetSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-	delete(m.clearedFields, gamecategory.FieldSourceSortNo)
-}
-
-// SetSortNo sets the "sort_no" field.
-func (m *GameCategoryMutation) SetSortNo(i int64) {
-	m.sort_no = &i
-	m.addsort_no = nil
-}
-
-// SortNo returns the value of the "sort_no" field in the mutation.
-func (m *GameCategoryMutation) SortNo() (r int64, exists bool) {
-	v := m.sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSortNo returns the old "sort_no" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSortNo: %w", err)
-	}
-	return oldValue.SortNo, nil
-}
-
-// AddSortNo adds i to the "sort_no" field.
-func (m *GameCategoryMutation) AddSortNo(i int64) {
-	if m.addsort_no != nil {
-		*m.addsort_no += i
-	} else {
-		m.addsort_no = &i
-	}
-}
-
-// AddedSortNo returns the value that was added to the "sort_no" field in this mutation.
-func (m *GameCategoryMutation) AddedSortNo() (r int64, exists bool) {
-	v := m.addsort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSortNo resets all changes to the "sort_no" field.
-func (m *GameCategoryMutation) ResetSortNo() {
-	m.sort_no = nil
-	m.addsort_no = nil
-}
-
-// SetSourceStatus sets the "source_status" field.
-func (m *GameCategoryMutation) SetSourceStatus(i int64) {
-	m.source_status = &i
-	m.addsource_status = nil
-}
-
-// SourceStatus returns the value of the "source_status" field in the mutation.
-func (m *GameCategoryMutation) SourceStatus() (r int64, exists bool) {
-	v := m.source_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceStatus returns the old "source_status" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldSourceStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceStatus: %w", err)
-	}
-	return oldValue.SourceStatus, nil
-}
-
-// AddSourceStatus adds i to the "source_status" field.
-func (m *GameCategoryMutation) AddSourceStatus(i int64) {
-	if m.addsource_status != nil {
-		*m.addsource_status += i
-	} else {
-		m.addsource_status = &i
-	}
-}
-
-// AddedSourceStatus returns the value that was added to the "source_status" field in this mutation.
-func (m *GameCategoryMutation) AddedSourceStatus() (r int64, exists bool) {
-	v := m.addsource_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceStatus resets all changes to the "source_status" field.
-func (m *GameCategoryMutation) ResetSourceStatus() {
-	m.source_status = nil
-	m.addsource_status = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *GameCategoryMutation) SetStatus(i int64) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *GameCategoryMutation) Status() (r int64, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *GameCategoryMutation) AddStatus(i int64) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *GameCategoryMutation) AddedStatus() (r int64, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *GameCategoryMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetDeletedAt sets the "deleted_at" field.
-func (m *GameCategoryMutation) SetDeletedAt(t time.Time) {
-	m.deleted_at = &t
-}
-
-// DeletedAt returns the value of the "deleted_at" field in the mutation.
-func (m *GameCategoryMutation) DeletedAt() (r time.Time, exists bool) {
-	v := m.deleted_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedAt returns the old "deleted_at" field's value of the GameCategory entity.
-// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCategoryMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
-	}
-	return oldValue.DeletedAt, nil
-}
-
-// ClearDeletedAt clears the value of the "deleted_at" field.
-func (m *GameCategoryMutation) ClearDeletedAt() {
-	m.deleted_at = nil
-	m.clearedFields[gamecategory.FieldDeletedAt] = struct{}{}
-}
-
-// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
-func (m *GameCategoryMutation) DeletedAtCleared() bool {
-	_, ok := m.clearedFields[gamecategory.FieldDeletedAt]
-	return ok
-}
-
-// ResetDeletedAt resets all changes to the "deleted_at" field.
-func (m *GameCategoryMutation) ResetDeletedAt() {
-	m.deleted_at = nil
-	delete(m.clearedFields, gamecategory.FieldDeletedAt)
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (m *GameCategoryMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -3368,6 +1755,409 @@ func (m *GameCategoryMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
+// SetUserCode sets the "user_code" field.
+func (m *GameCategoryMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *GameCategoryMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *GameCategoryMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *GameCategoryMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *GameCategoryMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *GameCategoryMutation) ResetUserName() {
+	m.user_name = nil
+}
+
+// SetCategoryCode sets the "category_code" field.
+func (m *GameCategoryMutation) SetCategoryCode(s string) {
+	m.category_code = &s
+}
+
+// CategoryCode returns the value of the "category_code" field in the mutation.
+func (m *GameCategoryMutation) CategoryCode() (r string, exists bool) {
+	v := m.category_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCategoryCode returns the old "category_code" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldCategoryCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCategoryCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCategoryCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCategoryCode: %w", err)
+	}
+	return oldValue.CategoryCode, nil
+}
+
+// ResetCategoryCode resets all changes to the "category_code" field.
+func (m *GameCategoryMutation) ResetCategoryCode() {
+	m.category_code = nil
+}
+
+// SetName sets the "name" field.
+func (m *GameCategoryMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *GameCategoryMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ClearName clears the value of the "name" field.
+func (m *GameCategoryMutation) ClearName() {
+	m.name = nil
+	m.clearedFields[gamecategory.FieldName] = struct{}{}
+}
+
+// NameCleared returns if the "name" field was cleared in this mutation.
+func (m *GameCategoryMutation) NameCleared() bool {
+	_, ok := m.clearedFields[gamecategory.FieldName]
+	return ok
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *GameCategoryMutation) ResetName() {
+	m.name = nil
+	delete(m.clearedFields, gamecategory.FieldName)
+}
+
+// SetNameI18n sets the "name_i18n" field.
+func (m *GameCategoryMutation) SetNameI18n(value map[string]string) {
+	m.name_i18n = &value
+}
+
+// NameI18n returns the value of the "name_i18n" field in the mutation.
+func (m *GameCategoryMutation) NameI18n() (r map[string]string, exists bool) {
+	v := m.name_i18n
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNameI18n returns the old "name_i18n" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldNameI18n(ctx context.Context) (v map[string]string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNameI18n is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNameI18n requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNameI18n: %w", err)
+	}
+	return oldValue.NameI18n, nil
+}
+
+// ResetNameI18n resets all changes to the "name_i18n" field.
+func (m *GameCategoryMutation) ResetNameI18n() {
+	m.name_i18n = nil
+}
+
+// SetSortNo sets the "sort_no" field.
+func (m *GameCategoryMutation) SetSortNo(i int64) {
+	m.sort_no = &i
+	m.addsort_no = nil
+}
+
+// SortNo returns the value of the "sort_no" field in the mutation.
+func (m *GameCategoryMutation) SortNo() (r int64, exists bool) {
+	v := m.sort_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSortNo returns the old "sort_no" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldSortNo(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSortNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSortNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSortNo: %w", err)
+	}
+	return oldValue.SortNo, nil
+}
+
+// AddSortNo adds i to the "sort_no" field.
+func (m *GameCategoryMutation) AddSortNo(i int64) {
+	if m.addsort_no != nil {
+		*m.addsort_no += i
+	} else {
+		m.addsort_no = &i
+	}
+}
+
+// AddedSortNo returns the value that was added to the "sort_no" field in this mutation.
+func (m *GameCategoryMutation) AddedSortNo() (r int64, exists bool) {
+	v := m.addsort_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSortNo resets all changes to the "sort_no" field.
+func (m *GameCategoryMutation) ResetSortNo() {
+	m.sort_no = nil
+	m.addsort_no = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *GameCategoryMutation) SetStatus(i int64) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *GameCategoryMutation) Status() (r int64, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldStatus(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *GameCategoryMutation) AddStatus(i int64) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *GameCategoryMutation) AddedStatus() (r int64, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *GameCategoryMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// SetSource sets the "source" field.
+func (m *GameCategoryMutation) SetSource(value map[string]interface{}) {
+	m.source = &value
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *GameCategoryMutation) Source() (r map[string]interface{}, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldSource(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *GameCategoryMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[gamecategory.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *GameCategoryMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[gamecategory.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *GameCategoryMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, gamecategory.FieldSource)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *GameCategoryMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *GameCategoryMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the GameCategory entity.
+// If the GameCategory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameCategoryMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *GameCategoryMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[gamecategory.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *GameCategoryMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[gamecategory.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *GameCategoryMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, gamecategory.FieldDeletedAt)
+}
+
 // Where appends a list predicates to the GameCategoryMutation builder.
 func (m *GameCategoryMutation) Where(ps ...predicate.GameCategory) {
 	m.predicates = append(m.predicates, ps...)
@@ -3402,36 +2192,39 @@ func (m *GameCategoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GameCategoryMutation) Fields() []string {
-	fields := make([]string, 0, 10)
-	if m.source_id != nil {
-		fields = append(fields, gamecategory.FieldSourceID)
-	}
-	if m.category_code != nil {
-		fields = append(fields, gamecategory.FieldCategoryCode)
-	}
-	if m.source_category_code != nil {
-		fields = append(fields, gamecategory.FieldSourceCategoryCode)
-	}
-	if m.source_sort_no != nil {
-		fields = append(fields, gamecategory.FieldSourceSortNo)
-	}
-	if m.sort_no != nil {
-		fields = append(fields, gamecategory.FieldSortNo)
-	}
-	if m.source_status != nil {
-		fields = append(fields, gamecategory.FieldSourceStatus)
-	}
-	if m.status != nil {
-		fields = append(fields, gamecategory.FieldStatus)
-	}
-	if m.deleted_at != nil {
-		fields = append(fields, gamecategory.FieldDeletedAt)
-	}
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, gamecategory.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, gamecategory.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, gamecategory.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, gamecategory.FieldUserName)
+	}
+	if m.category_code != nil {
+		fields = append(fields, gamecategory.FieldCategoryCode)
+	}
+	if m.name != nil {
+		fields = append(fields, gamecategory.FieldName)
+	}
+	if m.name_i18n != nil {
+		fields = append(fields, gamecategory.FieldNameI18n)
+	}
+	if m.sort_no != nil {
+		fields = append(fields, gamecategory.FieldSortNo)
+	}
+	if m.status != nil {
+		fields = append(fields, gamecategory.FieldStatus)
+	}
+	if m.source != nil {
+		fields = append(fields, gamecategory.FieldSource)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, gamecategory.FieldDeletedAt)
 	}
 	return fields
 }
@@ -3441,26 +2234,28 @@ func (m *GameCategoryMutation) Fields() []string {
 // schema.
 func (m *GameCategoryMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case gamecategory.FieldSourceID:
-		return m.SourceID()
-	case gamecategory.FieldCategoryCode:
-		return m.CategoryCode()
-	case gamecategory.FieldSourceCategoryCode:
-		return m.SourceCategoryCode()
-	case gamecategory.FieldSourceSortNo:
-		return m.SourceSortNo()
-	case gamecategory.FieldSortNo:
-		return m.SortNo()
-	case gamecategory.FieldSourceStatus:
-		return m.SourceStatus()
-	case gamecategory.FieldStatus:
-		return m.Status()
-	case gamecategory.FieldDeletedAt:
-		return m.DeletedAt()
 	case gamecategory.FieldCreatedAt:
 		return m.CreatedAt()
 	case gamecategory.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case gamecategory.FieldUserCode:
+		return m.UserCode()
+	case gamecategory.FieldUserName:
+		return m.UserName()
+	case gamecategory.FieldCategoryCode:
+		return m.CategoryCode()
+	case gamecategory.FieldName:
+		return m.Name()
+	case gamecategory.FieldNameI18n:
+		return m.NameI18n()
+	case gamecategory.FieldSortNo:
+		return m.SortNo()
+	case gamecategory.FieldStatus:
+		return m.Status()
+	case gamecategory.FieldSource:
+		return m.Source()
+	case gamecategory.FieldDeletedAt:
+		return m.DeletedAt()
 	}
 	return nil, false
 }
@@ -3470,26 +2265,28 @@ func (m *GameCategoryMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *GameCategoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case gamecategory.FieldSourceID:
-		return m.OldSourceID(ctx)
-	case gamecategory.FieldCategoryCode:
-		return m.OldCategoryCode(ctx)
-	case gamecategory.FieldSourceCategoryCode:
-		return m.OldSourceCategoryCode(ctx)
-	case gamecategory.FieldSourceSortNo:
-		return m.OldSourceSortNo(ctx)
-	case gamecategory.FieldSortNo:
-		return m.OldSortNo(ctx)
-	case gamecategory.FieldSourceStatus:
-		return m.OldSourceStatus(ctx)
-	case gamecategory.FieldStatus:
-		return m.OldStatus(ctx)
-	case gamecategory.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
 	case gamecategory.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case gamecategory.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case gamecategory.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case gamecategory.FieldUserName:
+		return m.OldUserName(ctx)
+	case gamecategory.FieldCategoryCode:
+		return m.OldCategoryCode(ctx)
+	case gamecategory.FieldName:
+		return m.OldName(ctx)
+	case gamecategory.FieldNameI18n:
+		return m.OldNameI18n(ctx)
+	case gamecategory.FieldSortNo:
+		return m.OldSortNo(ctx)
+	case gamecategory.FieldStatus:
+		return m.OldStatus(ctx)
+	case gamecategory.FieldSource:
+		return m.OldSource(ctx)
+	case gamecategory.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown GameCategory field %s", name)
 }
@@ -3499,62 +2296,6 @@ func (m *GameCategoryMutation) OldField(ctx context.Context, name string) (ent.V
 // type.
 func (m *GameCategoryMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case gamecategory.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceID(v)
-		return nil
-	case gamecategory.FieldCategoryCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCategoryCode(v)
-		return nil
-	case gamecategory.FieldSourceCategoryCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceCategoryCode(v)
-		return nil
-	case gamecategory.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceSortNo(v)
-		return nil
-	case gamecategory.FieldSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSortNo(v)
-		return nil
-	case gamecategory.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceStatus(v)
-		return nil
-	case gamecategory.FieldStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case gamecategory.FieldDeletedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedAt(v)
-		return nil
 	case gamecategory.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -3569,6 +2310,69 @@ func (m *GameCategoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUpdatedAt(v)
 		return nil
+	case gamecategory.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case gamecategory.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case gamecategory.FieldCategoryCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCategoryCode(v)
+		return nil
+	case gamecategory.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case gamecategory.FieldNameI18n:
+		v, ok := value.(map[string]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNameI18n(v)
+		return nil
+	case gamecategory.FieldSortNo:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSortNo(v)
+		return nil
+	case gamecategory.FieldStatus:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case gamecategory.FieldSource:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case gamecategory.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown GameCategory field %s", name)
 }
@@ -3577,17 +2381,8 @@ func (m *GameCategoryMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *GameCategoryMutation) AddedFields() []string {
 	var fields []string
-	if m.addsource_id != nil {
-		fields = append(fields, gamecategory.FieldSourceID)
-	}
-	if m.addsource_sort_no != nil {
-		fields = append(fields, gamecategory.FieldSourceSortNo)
-	}
 	if m.addsort_no != nil {
 		fields = append(fields, gamecategory.FieldSortNo)
-	}
-	if m.addsource_status != nil {
-		fields = append(fields, gamecategory.FieldSourceStatus)
 	}
 	if m.addstatus != nil {
 		fields = append(fields, gamecategory.FieldStatus)
@@ -3600,14 +2395,8 @@ func (m *GameCategoryMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *GameCategoryMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case gamecategory.FieldSourceID:
-		return m.AddedSourceID()
-	case gamecategory.FieldSourceSortNo:
-		return m.AddedSourceSortNo()
 	case gamecategory.FieldSortNo:
 		return m.AddedSortNo()
-	case gamecategory.FieldSourceStatus:
-		return m.AddedSourceStatus()
 	case gamecategory.FieldStatus:
 		return m.AddedStatus()
 	}
@@ -3619,33 +2408,12 @@ func (m *GameCategoryMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *GameCategoryMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case gamecategory.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceID(v)
-		return nil
-	case gamecategory.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceSortNo(v)
-		return nil
 	case gamecategory.FieldSortNo:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSortNo(v)
-		return nil
-	case gamecategory.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceStatus(v)
 		return nil
 	case gamecategory.FieldStatus:
 		v, ok := value.(int64)
@@ -3662,8 +2430,11 @@ func (m *GameCategoryMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *GameCategoryMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(gamecategory.FieldSourceSortNo) {
-		fields = append(fields, gamecategory.FieldSourceSortNo)
+	if m.FieldCleared(gamecategory.FieldName) {
+		fields = append(fields, gamecategory.FieldName)
+	}
+	if m.FieldCleared(gamecategory.FieldSource) {
+		fields = append(fields, gamecategory.FieldSource)
 	}
 	if m.FieldCleared(gamecategory.FieldDeletedAt) {
 		fields = append(fields, gamecategory.FieldDeletedAt)
@@ -3682,8 +2453,11 @@ func (m *GameCategoryMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *GameCategoryMutation) ClearField(name string) error {
 	switch name {
-	case gamecategory.FieldSourceSortNo:
-		m.ClearSourceSortNo()
+	case gamecategory.FieldName:
+		m.ClearName()
+		return nil
+	case gamecategory.FieldSource:
+		m.ClearSource()
 		return nil
 	case gamecategory.FieldDeletedAt:
 		m.ClearDeletedAt()
@@ -3696,35 +2470,38 @@ func (m *GameCategoryMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *GameCategoryMutation) ResetField(name string) error {
 	switch name {
-	case gamecategory.FieldSourceID:
-		m.ResetSourceID()
-		return nil
-	case gamecategory.FieldCategoryCode:
-		m.ResetCategoryCode()
-		return nil
-	case gamecategory.FieldSourceCategoryCode:
-		m.ResetSourceCategoryCode()
-		return nil
-	case gamecategory.FieldSourceSortNo:
-		m.ResetSourceSortNo()
-		return nil
-	case gamecategory.FieldSortNo:
-		m.ResetSortNo()
-		return nil
-	case gamecategory.FieldSourceStatus:
-		m.ResetSourceStatus()
-		return nil
-	case gamecategory.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case gamecategory.FieldDeletedAt:
-		m.ResetDeletedAt()
-		return nil
 	case gamecategory.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
 	case gamecategory.FieldUpdatedAt:
 		m.ResetUpdatedAt()
+		return nil
+	case gamecategory.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case gamecategory.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case gamecategory.FieldCategoryCode:
+		m.ResetCategoryCode()
+		return nil
+	case gamecategory.FieldName:
+		m.ResetName()
+		return nil
+	case gamecategory.FieldNameI18n:
+		m.ResetNameI18n()
+		return nil
+	case gamecategory.FieldSortNo:
+		m.ResetSortNo()
+		return nil
+	case gamecategory.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case gamecategory.FieldSource:
+		m.ResetSource()
+		return nil
+	case gamecategory.FieldDeletedAt:
+		m.ResetDeletedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown GameCategory field %s", name)
@@ -3784,25 +2561,22 @@ type GameChannelMutation struct {
 	op                  Op
 	typ                 string
 	id                  *int64
-	source_id           *int64
-	addsource_id        *int64
-	channel_code        *string
-	source_channel_code *string
-	source_sort_no      *int64
-	addsource_sort_no   *int64
-	sort_no             *int64
-	addsort_no          *int64
-	source_load_type    *int64
-	addsource_load_type *int64
-	load_type           *int64
-	addload_type        *int64
-	source_status       *int64
-	addsource_status    *int64
-	status              *int64
-	addstatus           *int64
-	deleted_at          *time.Time
 	created_at          *time.Time
 	updated_at          *time.Time
+	user_code           *string
+	user_name           *string
+	channel_code        *string
+	name                *string
+	sort_no             *int64
+	addsort_no          *int64
+	load_type           *int64
+	addload_type        *int64
+	category_list       *[]string
+	appendcategory_list []string
+	status              *int64
+	addstatus           *int64
+	source              *map[string]interface{}
+	deleted_at          *time.Time
 	clearedFields       map[string]struct{}
 	done                bool
 	oldValue            func(context.Context) (*GameChannel, error)
@@ -3913,519 +2687,6 @@ func (m *GameChannelMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
-// SetSourceID sets the "source_id" field.
-func (m *GameChannelMutation) SetSourceID(i int64) {
-	m.source_id = &i
-	m.addsource_id = nil
-}
-
-// SourceID returns the value of the "source_id" field in the mutation.
-func (m *GameChannelMutation) SourceID() (r int64, exists bool) {
-	v := m.source_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceID returns the old "source_id" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldSourceID(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
-	}
-	return oldValue.SourceID, nil
-}
-
-// AddSourceID adds i to the "source_id" field.
-func (m *GameChannelMutation) AddSourceID(i int64) {
-	if m.addsource_id != nil {
-		*m.addsource_id += i
-	} else {
-		m.addsource_id = &i
-	}
-}
-
-// AddedSourceID returns the value that was added to the "source_id" field in this mutation.
-func (m *GameChannelMutation) AddedSourceID() (r int64, exists bool) {
-	v := m.addsource_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceID resets all changes to the "source_id" field.
-func (m *GameChannelMutation) ResetSourceID() {
-	m.source_id = nil
-	m.addsource_id = nil
-}
-
-// SetChannelCode sets the "channel_code" field.
-func (m *GameChannelMutation) SetChannelCode(s string) {
-	m.channel_code = &s
-}
-
-// ChannelCode returns the value of the "channel_code" field in the mutation.
-func (m *GameChannelMutation) ChannelCode() (r string, exists bool) {
-	v := m.channel_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldChannelCode returns the old "channel_code" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldChannelCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldChannelCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldChannelCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldChannelCode: %w", err)
-	}
-	return oldValue.ChannelCode, nil
-}
-
-// ResetChannelCode resets all changes to the "channel_code" field.
-func (m *GameChannelMutation) ResetChannelCode() {
-	m.channel_code = nil
-}
-
-// SetSourceChannelCode sets the "source_channel_code" field.
-func (m *GameChannelMutation) SetSourceChannelCode(s string) {
-	m.source_channel_code = &s
-}
-
-// SourceChannelCode returns the value of the "source_channel_code" field in the mutation.
-func (m *GameChannelMutation) SourceChannelCode() (r string, exists bool) {
-	v := m.source_channel_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceChannelCode returns the old "source_channel_code" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldSourceChannelCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceChannelCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceChannelCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceChannelCode: %w", err)
-	}
-	return oldValue.SourceChannelCode, nil
-}
-
-// ResetSourceChannelCode resets all changes to the "source_channel_code" field.
-func (m *GameChannelMutation) ResetSourceChannelCode() {
-	m.source_channel_code = nil
-}
-
-// SetSourceSortNo sets the "source_sort_no" field.
-func (m *GameChannelMutation) SetSourceSortNo(i int64) {
-	m.source_sort_no = &i
-	m.addsource_sort_no = nil
-}
-
-// SourceSortNo returns the value of the "source_sort_no" field in the mutation.
-func (m *GameChannelMutation) SourceSortNo() (r int64, exists bool) {
-	v := m.source_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceSortNo returns the old "source_sort_no" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldSourceSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceSortNo: %w", err)
-	}
-	return oldValue.SourceSortNo, nil
-}
-
-// AddSourceSortNo adds i to the "source_sort_no" field.
-func (m *GameChannelMutation) AddSourceSortNo(i int64) {
-	if m.addsource_sort_no != nil {
-		*m.addsource_sort_no += i
-	} else {
-		m.addsource_sort_no = &i
-	}
-}
-
-// AddedSourceSortNo returns the value that was added to the "source_sort_no" field in this mutation.
-func (m *GameChannelMutation) AddedSourceSortNo() (r int64, exists bool) {
-	v := m.addsource_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceSortNo resets all changes to the "source_sort_no" field.
-func (m *GameChannelMutation) ResetSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-}
-
-// SetSortNo sets the "sort_no" field.
-func (m *GameChannelMutation) SetSortNo(i int64) {
-	m.sort_no = &i
-	m.addsort_no = nil
-}
-
-// SortNo returns the value of the "sort_no" field in the mutation.
-func (m *GameChannelMutation) SortNo() (r int64, exists bool) {
-	v := m.sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSortNo returns the old "sort_no" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSortNo: %w", err)
-	}
-	return oldValue.SortNo, nil
-}
-
-// AddSortNo adds i to the "sort_no" field.
-func (m *GameChannelMutation) AddSortNo(i int64) {
-	if m.addsort_no != nil {
-		*m.addsort_no += i
-	} else {
-		m.addsort_no = &i
-	}
-}
-
-// AddedSortNo returns the value that was added to the "sort_no" field in this mutation.
-func (m *GameChannelMutation) AddedSortNo() (r int64, exists bool) {
-	v := m.addsort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSortNo resets all changes to the "sort_no" field.
-func (m *GameChannelMutation) ResetSortNo() {
-	m.sort_no = nil
-	m.addsort_no = nil
-}
-
-// SetSourceLoadType sets the "source_load_type" field.
-func (m *GameChannelMutation) SetSourceLoadType(i int64) {
-	m.source_load_type = &i
-	m.addsource_load_type = nil
-}
-
-// SourceLoadType returns the value of the "source_load_type" field in the mutation.
-func (m *GameChannelMutation) SourceLoadType() (r int64, exists bool) {
-	v := m.source_load_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceLoadType returns the old "source_load_type" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldSourceLoadType(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceLoadType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceLoadType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceLoadType: %w", err)
-	}
-	return oldValue.SourceLoadType, nil
-}
-
-// AddSourceLoadType adds i to the "source_load_type" field.
-func (m *GameChannelMutation) AddSourceLoadType(i int64) {
-	if m.addsource_load_type != nil {
-		*m.addsource_load_type += i
-	} else {
-		m.addsource_load_type = &i
-	}
-}
-
-// AddedSourceLoadType returns the value that was added to the "source_load_type" field in this mutation.
-func (m *GameChannelMutation) AddedSourceLoadType() (r int64, exists bool) {
-	v := m.addsource_load_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceLoadType resets all changes to the "source_load_type" field.
-func (m *GameChannelMutation) ResetSourceLoadType() {
-	m.source_load_type = nil
-	m.addsource_load_type = nil
-}
-
-// SetLoadType sets the "load_type" field.
-func (m *GameChannelMutation) SetLoadType(i int64) {
-	m.load_type = &i
-	m.addload_type = nil
-}
-
-// LoadType returns the value of the "load_type" field in the mutation.
-func (m *GameChannelMutation) LoadType() (r int64, exists bool) {
-	v := m.load_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLoadType returns the old "load_type" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldLoadType(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLoadType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLoadType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLoadType: %w", err)
-	}
-	return oldValue.LoadType, nil
-}
-
-// AddLoadType adds i to the "load_type" field.
-func (m *GameChannelMutation) AddLoadType(i int64) {
-	if m.addload_type != nil {
-		*m.addload_type += i
-	} else {
-		m.addload_type = &i
-	}
-}
-
-// AddedLoadType returns the value that was added to the "load_type" field in this mutation.
-func (m *GameChannelMutation) AddedLoadType() (r int64, exists bool) {
-	v := m.addload_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLoadType resets all changes to the "load_type" field.
-func (m *GameChannelMutation) ResetLoadType() {
-	m.load_type = nil
-	m.addload_type = nil
-}
-
-// SetSourceStatus sets the "source_status" field.
-func (m *GameChannelMutation) SetSourceStatus(i int64) {
-	m.source_status = &i
-	m.addsource_status = nil
-}
-
-// SourceStatus returns the value of the "source_status" field in the mutation.
-func (m *GameChannelMutation) SourceStatus() (r int64, exists bool) {
-	v := m.source_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceStatus returns the old "source_status" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldSourceStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceStatus: %w", err)
-	}
-	return oldValue.SourceStatus, nil
-}
-
-// AddSourceStatus adds i to the "source_status" field.
-func (m *GameChannelMutation) AddSourceStatus(i int64) {
-	if m.addsource_status != nil {
-		*m.addsource_status += i
-	} else {
-		m.addsource_status = &i
-	}
-}
-
-// AddedSourceStatus returns the value that was added to the "source_status" field in this mutation.
-func (m *GameChannelMutation) AddedSourceStatus() (r int64, exists bool) {
-	v := m.addsource_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceStatus resets all changes to the "source_status" field.
-func (m *GameChannelMutation) ResetSourceStatus() {
-	m.source_status = nil
-	m.addsource_status = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *GameChannelMutation) SetStatus(i int64) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *GameChannelMutation) Status() (r int64, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *GameChannelMutation) AddStatus(i int64) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *GameChannelMutation) AddedStatus() (r int64, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *GameChannelMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetDeletedAt sets the "deleted_at" field.
-func (m *GameChannelMutation) SetDeletedAt(t time.Time) {
-	m.deleted_at = &t
-}
-
-// DeletedAt returns the value of the "deleted_at" field in the mutation.
-func (m *GameChannelMutation) DeletedAt() (r time.Time, exists bool) {
-	v := m.deleted_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedAt returns the old "deleted_at" field's value of the GameChannel entity.
-// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameChannelMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
-	}
-	return oldValue.DeletedAt, nil
-}
-
-// ClearDeletedAt clears the value of the "deleted_at" field.
-func (m *GameChannelMutation) ClearDeletedAt() {
-	m.deleted_at = nil
-	m.clearedFields[gamechannel.FieldDeletedAt] = struct{}{}
-}
-
-// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
-func (m *GameChannelMutation) DeletedAtCleared() bool {
-	_, ok := m.clearedFields[gamechannel.FieldDeletedAt]
-	return ok
-}
-
-// ResetDeletedAt resets all changes to the "deleted_at" field.
-func (m *GameChannelMutation) ResetDeletedAt() {
-	m.deleted_at = nil
-	delete(m.clearedFields, gamechannel.FieldDeletedAt)
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (m *GameChannelMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -4498,6 +2759,494 @@ func (m *GameChannelMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
+// SetUserCode sets the "user_code" field.
+func (m *GameChannelMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *GameChannelMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *GameChannelMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *GameChannelMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *GameChannelMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *GameChannelMutation) ResetUserName() {
+	m.user_name = nil
+}
+
+// SetChannelCode sets the "channel_code" field.
+func (m *GameChannelMutation) SetChannelCode(s string) {
+	m.channel_code = &s
+}
+
+// ChannelCode returns the value of the "channel_code" field in the mutation.
+func (m *GameChannelMutation) ChannelCode() (r string, exists bool) {
+	v := m.channel_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChannelCode returns the old "channel_code" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldChannelCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChannelCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChannelCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannelCode: %w", err)
+	}
+	return oldValue.ChannelCode, nil
+}
+
+// ResetChannelCode resets all changes to the "channel_code" field.
+func (m *GameChannelMutation) ResetChannelCode() {
+	m.channel_code = nil
+}
+
+// SetName sets the "name" field.
+func (m *GameChannelMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *GameChannelMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ClearName clears the value of the "name" field.
+func (m *GameChannelMutation) ClearName() {
+	m.name = nil
+	m.clearedFields[gamechannel.FieldName] = struct{}{}
+}
+
+// NameCleared returns if the "name" field was cleared in this mutation.
+func (m *GameChannelMutation) NameCleared() bool {
+	_, ok := m.clearedFields[gamechannel.FieldName]
+	return ok
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *GameChannelMutation) ResetName() {
+	m.name = nil
+	delete(m.clearedFields, gamechannel.FieldName)
+}
+
+// SetSortNo sets the "sort_no" field.
+func (m *GameChannelMutation) SetSortNo(i int64) {
+	m.sort_no = &i
+	m.addsort_no = nil
+}
+
+// SortNo returns the value of the "sort_no" field in the mutation.
+func (m *GameChannelMutation) SortNo() (r int64, exists bool) {
+	v := m.sort_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSortNo returns the old "sort_no" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldSortNo(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSortNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSortNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSortNo: %w", err)
+	}
+	return oldValue.SortNo, nil
+}
+
+// AddSortNo adds i to the "sort_no" field.
+func (m *GameChannelMutation) AddSortNo(i int64) {
+	if m.addsort_no != nil {
+		*m.addsort_no += i
+	} else {
+		m.addsort_no = &i
+	}
+}
+
+// AddedSortNo returns the value that was added to the "sort_no" field in this mutation.
+func (m *GameChannelMutation) AddedSortNo() (r int64, exists bool) {
+	v := m.addsort_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSortNo resets all changes to the "sort_no" field.
+func (m *GameChannelMutation) ResetSortNo() {
+	m.sort_no = nil
+	m.addsort_no = nil
+}
+
+// SetLoadType sets the "load_type" field.
+func (m *GameChannelMutation) SetLoadType(i int64) {
+	m.load_type = &i
+	m.addload_type = nil
+}
+
+// LoadType returns the value of the "load_type" field in the mutation.
+func (m *GameChannelMutation) LoadType() (r int64, exists bool) {
+	v := m.load_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLoadType returns the old "load_type" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldLoadType(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLoadType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLoadType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadType: %w", err)
+	}
+	return oldValue.LoadType, nil
+}
+
+// AddLoadType adds i to the "load_type" field.
+func (m *GameChannelMutation) AddLoadType(i int64) {
+	if m.addload_type != nil {
+		*m.addload_type += i
+	} else {
+		m.addload_type = &i
+	}
+}
+
+// AddedLoadType returns the value that was added to the "load_type" field in this mutation.
+func (m *GameChannelMutation) AddedLoadType() (r int64, exists bool) {
+	v := m.addload_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLoadType resets all changes to the "load_type" field.
+func (m *GameChannelMutation) ResetLoadType() {
+	m.load_type = nil
+	m.addload_type = nil
+}
+
+// SetCategoryList sets the "category_list" field.
+func (m *GameChannelMutation) SetCategoryList(s []string) {
+	m.category_list = &s
+	m.appendcategory_list = nil
+}
+
+// CategoryList returns the value of the "category_list" field in the mutation.
+func (m *GameChannelMutation) CategoryList() (r []string, exists bool) {
+	v := m.category_list
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCategoryList returns the old "category_list" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldCategoryList(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCategoryList is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCategoryList requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCategoryList: %w", err)
+	}
+	return oldValue.CategoryList, nil
+}
+
+// AppendCategoryList adds s to the "category_list" field.
+func (m *GameChannelMutation) AppendCategoryList(s []string) {
+	m.appendcategory_list = append(m.appendcategory_list, s...)
+}
+
+// AppendedCategoryList returns the list of values that were appended to the "category_list" field in this mutation.
+func (m *GameChannelMutation) AppendedCategoryList() ([]string, bool) {
+	if len(m.appendcategory_list) == 0 {
+		return nil, false
+	}
+	return m.appendcategory_list, true
+}
+
+// ClearCategoryList clears the value of the "category_list" field.
+func (m *GameChannelMutation) ClearCategoryList() {
+	m.category_list = nil
+	m.appendcategory_list = nil
+	m.clearedFields[gamechannel.FieldCategoryList] = struct{}{}
+}
+
+// CategoryListCleared returns if the "category_list" field was cleared in this mutation.
+func (m *GameChannelMutation) CategoryListCleared() bool {
+	_, ok := m.clearedFields[gamechannel.FieldCategoryList]
+	return ok
+}
+
+// ResetCategoryList resets all changes to the "category_list" field.
+func (m *GameChannelMutation) ResetCategoryList() {
+	m.category_list = nil
+	m.appendcategory_list = nil
+	delete(m.clearedFields, gamechannel.FieldCategoryList)
+}
+
+// SetStatus sets the "status" field.
+func (m *GameChannelMutation) SetStatus(i int64) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *GameChannelMutation) Status() (r int64, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldStatus(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *GameChannelMutation) AddStatus(i int64) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *GameChannelMutation) AddedStatus() (r int64, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *GameChannelMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// SetSource sets the "source" field.
+func (m *GameChannelMutation) SetSource(value map[string]interface{}) {
+	m.source = &value
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *GameChannelMutation) Source() (r map[string]interface{}, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldSource(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *GameChannelMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[gamechannel.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *GameChannelMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[gamechannel.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *GameChannelMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, gamechannel.FieldSource)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *GameChannelMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *GameChannelMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the GameChannel entity.
+// If the GameChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameChannelMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *GameChannelMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[gamechannel.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *GameChannelMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[gamechannel.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *GameChannelMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, gamechannel.FieldDeletedAt)
+}
+
 // Where appends a list predicates to the GameChannelMutation builder.
 func (m *GameChannelMutation) Where(ps ...predicate.GameChannel) {
 	m.predicates = append(m.predicates, ps...)
@@ -4533,41 +3282,41 @@ func (m *GameChannelMutation) Type() string {
 // AddedFields().
 func (m *GameChannelMutation) Fields() []string {
 	fields := make([]string, 0, 12)
-	if m.source_id != nil {
-		fields = append(fields, gamechannel.FieldSourceID)
-	}
-	if m.channel_code != nil {
-		fields = append(fields, gamechannel.FieldChannelCode)
-	}
-	if m.source_channel_code != nil {
-		fields = append(fields, gamechannel.FieldSourceChannelCode)
-	}
-	if m.source_sort_no != nil {
-		fields = append(fields, gamechannel.FieldSourceSortNo)
-	}
-	if m.sort_no != nil {
-		fields = append(fields, gamechannel.FieldSortNo)
-	}
-	if m.source_load_type != nil {
-		fields = append(fields, gamechannel.FieldSourceLoadType)
-	}
-	if m.load_type != nil {
-		fields = append(fields, gamechannel.FieldLoadType)
-	}
-	if m.source_status != nil {
-		fields = append(fields, gamechannel.FieldSourceStatus)
-	}
-	if m.status != nil {
-		fields = append(fields, gamechannel.FieldStatus)
-	}
-	if m.deleted_at != nil {
-		fields = append(fields, gamechannel.FieldDeletedAt)
-	}
 	if m.created_at != nil {
 		fields = append(fields, gamechannel.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, gamechannel.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, gamechannel.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, gamechannel.FieldUserName)
+	}
+	if m.channel_code != nil {
+		fields = append(fields, gamechannel.FieldChannelCode)
+	}
+	if m.name != nil {
+		fields = append(fields, gamechannel.FieldName)
+	}
+	if m.sort_no != nil {
+		fields = append(fields, gamechannel.FieldSortNo)
+	}
+	if m.load_type != nil {
+		fields = append(fields, gamechannel.FieldLoadType)
+	}
+	if m.category_list != nil {
+		fields = append(fields, gamechannel.FieldCategoryList)
+	}
+	if m.status != nil {
+		fields = append(fields, gamechannel.FieldStatus)
+	}
+	if m.source != nil {
+		fields = append(fields, gamechannel.FieldSource)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, gamechannel.FieldDeletedAt)
 	}
 	return fields
 }
@@ -4577,30 +3326,30 @@ func (m *GameChannelMutation) Fields() []string {
 // schema.
 func (m *GameChannelMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case gamechannel.FieldSourceID:
-		return m.SourceID()
-	case gamechannel.FieldChannelCode:
-		return m.ChannelCode()
-	case gamechannel.FieldSourceChannelCode:
-		return m.SourceChannelCode()
-	case gamechannel.FieldSourceSortNo:
-		return m.SourceSortNo()
-	case gamechannel.FieldSortNo:
-		return m.SortNo()
-	case gamechannel.FieldSourceLoadType:
-		return m.SourceLoadType()
-	case gamechannel.FieldLoadType:
-		return m.LoadType()
-	case gamechannel.FieldSourceStatus:
-		return m.SourceStatus()
-	case gamechannel.FieldStatus:
-		return m.Status()
-	case gamechannel.FieldDeletedAt:
-		return m.DeletedAt()
 	case gamechannel.FieldCreatedAt:
 		return m.CreatedAt()
 	case gamechannel.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case gamechannel.FieldUserCode:
+		return m.UserCode()
+	case gamechannel.FieldUserName:
+		return m.UserName()
+	case gamechannel.FieldChannelCode:
+		return m.ChannelCode()
+	case gamechannel.FieldName:
+		return m.Name()
+	case gamechannel.FieldSortNo:
+		return m.SortNo()
+	case gamechannel.FieldLoadType:
+		return m.LoadType()
+	case gamechannel.FieldCategoryList:
+		return m.CategoryList()
+	case gamechannel.FieldStatus:
+		return m.Status()
+	case gamechannel.FieldSource:
+		return m.Source()
+	case gamechannel.FieldDeletedAt:
+		return m.DeletedAt()
 	}
 	return nil, false
 }
@@ -4610,30 +3359,30 @@ func (m *GameChannelMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *GameChannelMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case gamechannel.FieldSourceID:
-		return m.OldSourceID(ctx)
-	case gamechannel.FieldChannelCode:
-		return m.OldChannelCode(ctx)
-	case gamechannel.FieldSourceChannelCode:
-		return m.OldSourceChannelCode(ctx)
-	case gamechannel.FieldSourceSortNo:
-		return m.OldSourceSortNo(ctx)
-	case gamechannel.FieldSortNo:
-		return m.OldSortNo(ctx)
-	case gamechannel.FieldSourceLoadType:
-		return m.OldSourceLoadType(ctx)
-	case gamechannel.FieldLoadType:
-		return m.OldLoadType(ctx)
-	case gamechannel.FieldSourceStatus:
-		return m.OldSourceStatus(ctx)
-	case gamechannel.FieldStatus:
-		return m.OldStatus(ctx)
-	case gamechannel.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
 	case gamechannel.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case gamechannel.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case gamechannel.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case gamechannel.FieldUserName:
+		return m.OldUserName(ctx)
+	case gamechannel.FieldChannelCode:
+		return m.OldChannelCode(ctx)
+	case gamechannel.FieldName:
+		return m.OldName(ctx)
+	case gamechannel.FieldSortNo:
+		return m.OldSortNo(ctx)
+	case gamechannel.FieldLoadType:
+		return m.OldLoadType(ctx)
+	case gamechannel.FieldCategoryList:
+		return m.OldCategoryList(ctx)
+	case gamechannel.FieldStatus:
+		return m.OldStatus(ctx)
+	case gamechannel.FieldSource:
+		return m.OldSource(ctx)
+	case gamechannel.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown GameChannel field %s", name)
 }
@@ -4643,76 +3392,6 @@ func (m *GameChannelMutation) OldField(ctx context.Context, name string) (ent.Va
 // type.
 func (m *GameChannelMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case gamechannel.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceID(v)
-		return nil
-	case gamechannel.FieldChannelCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetChannelCode(v)
-		return nil
-	case gamechannel.FieldSourceChannelCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceChannelCode(v)
-		return nil
-	case gamechannel.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceSortNo(v)
-		return nil
-	case gamechannel.FieldSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSortNo(v)
-		return nil
-	case gamechannel.FieldSourceLoadType:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceLoadType(v)
-		return nil
-	case gamechannel.FieldLoadType:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLoadType(v)
-		return nil
-	case gamechannel.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceStatus(v)
-		return nil
-	case gamechannel.FieldStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case gamechannel.FieldDeletedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedAt(v)
-		return nil
 	case gamechannel.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -4727,6 +3406,76 @@ func (m *GameChannelMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUpdatedAt(v)
 		return nil
+	case gamechannel.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case gamechannel.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case gamechannel.FieldChannelCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChannelCode(v)
+		return nil
+	case gamechannel.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case gamechannel.FieldSortNo:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSortNo(v)
+		return nil
+	case gamechannel.FieldLoadType:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLoadType(v)
+		return nil
+	case gamechannel.FieldCategoryList:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCategoryList(v)
+		return nil
+	case gamechannel.FieldStatus:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case gamechannel.FieldSource:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case gamechannel.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown GameChannel field %s", name)
 }
@@ -4735,23 +3484,11 @@ func (m *GameChannelMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *GameChannelMutation) AddedFields() []string {
 	var fields []string
-	if m.addsource_id != nil {
-		fields = append(fields, gamechannel.FieldSourceID)
-	}
-	if m.addsource_sort_no != nil {
-		fields = append(fields, gamechannel.FieldSourceSortNo)
-	}
 	if m.addsort_no != nil {
 		fields = append(fields, gamechannel.FieldSortNo)
 	}
-	if m.addsource_load_type != nil {
-		fields = append(fields, gamechannel.FieldSourceLoadType)
-	}
 	if m.addload_type != nil {
 		fields = append(fields, gamechannel.FieldLoadType)
-	}
-	if m.addsource_status != nil {
-		fields = append(fields, gamechannel.FieldSourceStatus)
 	}
 	if m.addstatus != nil {
 		fields = append(fields, gamechannel.FieldStatus)
@@ -4764,18 +3501,10 @@ func (m *GameChannelMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *GameChannelMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case gamechannel.FieldSourceID:
-		return m.AddedSourceID()
-	case gamechannel.FieldSourceSortNo:
-		return m.AddedSourceSortNo()
 	case gamechannel.FieldSortNo:
 		return m.AddedSortNo()
-	case gamechannel.FieldSourceLoadType:
-		return m.AddedSourceLoadType()
 	case gamechannel.FieldLoadType:
 		return m.AddedLoadType()
-	case gamechannel.FieldSourceStatus:
-		return m.AddedSourceStatus()
 	case gamechannel.FieldStatus:
 		return m.AddedStatus()
 	}
@@ -4787,20 +3516,6 @@ func (m *GameChannelMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *GameChannelMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case gamechannel.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceID(v)
-		return nil
-	case gamechannel.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceSortNo(v)
-		return nil
 	case gamechannel.FieldSortNo:
 		v, ok := value.(int64)
 		if !ok {
@@ -4808,26 +3523,12 @@ func (m *GameChannelMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddSortNo(v)
 		return nil
-	case gamechannel.FieldSourceLoadType:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceLoadType(v)
-		return nil
 	case gamechannel.FieldLoadType:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddLoadType(v)
-		return nil
-	case gamechannel.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceStatus(v)
 		return nil
 	case gamechannel.FieldStatus:
 		v, ok := value.(int64)
@@ -4844,6 +3545,15 @@ func (m *GameChannelMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *GameChannelMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(gamechannel.FieldName) {
+		fields = append(fields, gamechannel.FieldName)
+	}
+	if m.FieldCleared(gamechannel.FieldCategoryList) {
+		fields = append(fields, gamechannel.FieldCategoryList)
+	}
+	if m.FieldCleared(gamechannel.FieldSource) {
+		fields = append(fields, gamechannel.FieldSource)
+	}
 	if m.FieldCleared(gamechannel.FieldDeletedAt) {
 		fields = append(fields, gamechannel.FieldDeletedAt)
 	}
@@ -4861,6 +3571,15 @@ func (m *GameChannelMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *GameChannelMutation) ClearField(name string) error {
 	switch name {
+	case gamechannel.FieldName:
+		m.ClearName()
+		return nil
+	case gamechannel.FieldCategoryList:
+		m.ClearCategoryList()
+		return nil
+	case gamechannel.FieldSource:
+		m.ClearSource()
+		return nil
 	case gamechannel.FieldDeletedAt:
 		m.ClearDeletedAt()
 		return nil
@@ -4872,41 +3591,41 @@ func (m *GameChannelMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *GameChannelMutation) ResetField(name string) error {
 	switch name {
-	case gamechannel.FieldSourceID:
-		m.ResetSourceID()
-		return nil
-	case gamechannel.FieldChannelCode:
-		m.ResetChannelCode()
-		return nil
-	case gamechannel.FieldSourceChannelCode:
-		m.ResetSourceChannelCode()
-		return nil
-	case gamechannel.FieldSourceSortNo:
-		m.ResetSourceSortNo()
-		return nil
-	case gamechannel.FieldSortNo:
-		m.ResetSortNo()
-		return nil
-	case gamechannel.FieldSourceLoadType:
-		m.ResetSourceLoadType()
-		return nil
-	case gamechannel.FieldLoadType:
-		m.ResetLoadType()
-		return nil
-	case gamechannel.FieldSourceStatus:
-		m.ResetSourceStatus()
-		return nil
-	case gamechannel.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case gamechannel.FieldDeletedAt:
-		m.ResetDeletedAt()
-		return nil
 	case gamechannel.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
 	case gamechannel.FieldUpdatedAt:
 		m.ResetUpdatedAt()
+		return nil
+	case gamechannel.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case gamechannel.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case gamechannel.FieldChannelCode:
+		m.ResetChannelCode()
+		return nil
+	case gamechannel.FieldName:
+		m.ResetName()
+		return nil
+	case gamechannel.FieldSortNo:
+		m.ResetSortNo()
+		return nil
+	case gamechannel.FieldLoadType:
+		m.ResetLoadType()
+		return nil
+	case gamechannel.FieldCategoryList:
+		m.ResetCategoryList()
+		return nil
+	case gamechannel.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case gamechannel.FieldSource:
+		m.ResetSource()
+		return nil
+	case gamechannel.FieldDeletedAt:
+		m.ResetDeletedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown GameChannel field %s", name)
@@ -4960,38 +3679,38 @@ func (m *GameChannelMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown GameChannel edge %s", name)
 }
 
-// GameCurrencyMutation represents an operation that mutates the GameCurrency nodes in the graph.
-type GameCurrencyMutation struct {
+// GameHomepageLayoutMutation represents an operation that mutates the GameHomepageLayout nodes in the graph.
+type GameHomepageLayoutMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	game_code        *string
-	currency_code    *string
-	source_status    *int64
-	addsource_status *int64
-	status           *int64
-	addstatus        *int64
-	deleted_at       *time.Time
-	created_at       *time.Time
-	updated_at       *time.Time
-	clearedFields    map[string]struct{}
-	done             bool
-	oldValue         func(context.Context) (*GameCurrency, error)
-	predicates       []predicate.GameCurrency
+	op             Op
+	typ            string
+	id             *int64
+	created_at     *time.Time
+	updated_at     *time.Time
+	user_code      *string
+	user_name      *string
+	code           *string
+	status         *int64
+	addstatus      *int64
+	sections       *[]platform_game.Section
+	appendsections []platform_game.Section
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*GameHomepageLayout, error)
+	predicates     []predicate.GameHomepageLayout
 }
 
-var _ ent.Mutation = (*GameCurrencyMutation)(nil)
+var _ ent.Mutation = (*GameHomepageLayoutMutation)(nil)
 
-// gamecurrencyOption allows management of the mutation configuration using functional options.
-type gamecurrencyOption func(*GameCurrencyMutation)
+// gamehomepagelayoutOption allows management of the mutation configuration using functional options.
+type gamehomepagelayoutOption func(*GameHomepageLayoutMutation)
 
-// newGameCurrencyMutation creates new mutation for the GameCurrency entity.
-func newGameCurrencyMutation(c config, op Op, opts ...gamecurrencyOption) *GameCurrencyMutation {
-	m := &GameCurrencyMutation{
+// newGameHomepageLayoutMutation creates new mutation for the GameHomepageLayout entity.
+func newGameHomepageLayoutMutation(c config, op Op, opts ...gamehomepagelayoutOption) *GameHomepageLayoutMutation {
+	m := &GameHomepageLayoutMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeGameCurrency,
+		typ:           TypeGameHomepageLayout,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -5000,20 +3719,20 @@ func newGameCurrencyMutation(c config, op Op, opts ...gamecurrencyOption) *GameC
 	return m
 }
 
-// withGameCurrencyID sets the ID field of the mutation.
-func withGameCurrencyID(id int64) gamecurrencyOption {
-	return func(m *GameCurrencyMutation) {
+// withGameHomepageLayoutID sets the ID field of the mutation.
+func withGameHomepageLayoutID(id int64) gamehomepagelayoutOption {
+	return func(m *GameHomepageLayoutMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *GameCurrency
+			value *GameHomepageLayout
 		)
-		m.oldValue = func(ctx context.Context) (*GameCurrency, error) {
+		m.oldValue = func(ctx context.Context) (*GameHomepageLayout, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().GameCurrency.Get(ctx, id)
+					value, err = m.Client().GameHomepageLayout.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -5022,10 +3741,10 @@ func withGameCurrencyID(id int64) gamecurrencyOption {
 	}
 }
 
-// withGameCurrency sets the old GameCurrency of the mutation.
-func withGameCurrency(node *GameCurrency) gamecurrencyOption {
-	return func(m *GameCurrencyMutation) {
-		m.oldValue = func(context.Context) (*GameCurrency, error) {
+// withGameHomepageLayout sets the old GameHomepageLayout of the mutation.
+func withGameHomepageLayout(node *GameHomepageLayout) gamehomepagelayoutOption {
+	return func(m *GameHomepageLayoutMutation) {
+		m.oldValue = func(context.Context) (*GameHomepageLayout, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -5034,7 +3753,7 @@ func withGameCurrency(node *GameCurrency) gamecurrencyOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m GameCurrencyMutation) Client() *Client {
+func (m GameHomepageLayoutMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -5042,7 +3761,7 @@ func (m GameCurrencyMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m GameCurrencyMutation) Tx() (*Tx, error) {
+func (m GameHomepageLayoutMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -5052,14 +3771,14 @@ func (m GameCurrencyMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of GameCurrency entities.
-func (m *GameCurrencyMutation) SetID(id int64) {
+// operation is only accepted on creation of GameHomepageLayout entities.
+func (m *GameHomepageLayoutMutation) SetID(id int64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *GameCurrencyMutation) ID() (id int64, exists bool) {
+func (m *GameHomepageLayoutMutation) ID() (id int64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -5070,7 +3789,7 @@ func (m *GameCurrencyMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *GameCurrencyMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *GameHomepageLayoutMutation) IDs(ctx context.Context) ([]int64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -5079,252 +3798,19 @@ func (m *GameCurrencyMutation) IDs(ctx context.Context) ([]int64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().GameCurrency.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().GameHomepageLayout.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// SetGameCode sets the "game_code" field.
-func (m *GameCurrencyMutation) SetGameCode(s string) {
-	m.game_code = &s
-}
-
-// GameCode returns the value of the "game_code" field in the mutation.
-func (m *GameCurrencyMutation) GameCode() (r string, exists bool) {
-	v := m.game_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGameCode returns the old "game_code" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldGameCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGameCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGameCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGameCode: %w", err)
-	}
-	return oldValue.GameCode, nil
-}
-
-// ResetGameCode resets all changes to the "game_code" field.
-func (m *GameCurrencyMutation) ResetGameCode() {
-	m.game_code = nil
-}
-
-// SetCurrencyCode sets the "currency_code" field.
-func (m *GameCurrencyMutation) SetCurrencyCode(s string) {
-	m.currency_code = &s
-}
-
-// CurrencyCode returns the value of the "currency_code" field in the mutation.
-func (m *GameCurrencyMutation) CurrencyCode() (r string, exists bool) {
-	v := m.currency_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCurrencyCode returns the old "currency_code" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldCurrencyCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCurrencyCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCurrencyCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCurrencyCode: %w", err)
-	}
-	return oldValue.CurrencyCode, nil
-}
-
-// ResetCurrencyCode resets all changes to the "currency_code" field.
-func (m *GameCurrencyMutation) ResetCurrencyCode() {
-	m.currency_code = nil
-}
-
-// SetSourceStatus sets the "source_status" field.
-func (m *GameCurrencyMutation) SetSourceStatus(i int64) {
-	m.source_status = &i
-	m.addsource_status = nil
-}
-
-// SourceStatus returns the value of the "source_status" field in the mutation.
-func (m *GameCurrencyMutation) SourceStatus() (r int64, exists bool) {
-	v := m.source_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceStatus returns the old "source_status" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldSourceStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceStatus: %w", err)
-	}
-	return oldValue.SourceStatus, nil
-}
-
-// AddSourceStatus adds i to the "source_status" field.
-func (m *GameCurrencyMutation) AddSourceStatus(i int64) {
-	if m.addsource_status != nil {
-		*m.addsource_status += i
-	} else {
-		m.addsource_status = &i
-	}
-}
-
-// AddedSourceStatus returns the value that was added to the "source_status" field in this mutation.
-func (m *GameCurrencyMutation) AddedSourceStatus() (r int64, exists bool) {
-	v := m.addsource_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceStatus resets all changes to the "source_status" field.
-func (m *GameCurrencyMutation) ResetSourceStatus() {
-	m.source_status = nil
-	m.addsource_status = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *GameCurrencyMutation) SetStatus(i int64) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *GameCurrencyMutation) Status() (r int64, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *GameCurrencyMutation) AddStatus(i int64) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *GameCurrencyMutation) AddedStatus() (r int64, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *GameCurrencyMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetDeletedAt sets the "deleted_at" field.
-func (m *GameCurrencyMutation) SetDeletedAt(t time.Time) {
-	m.deleted_at = &t
-}
-
-// DeletedAt returns the value of the "deleted_at" field in the mutation.
-func (m *GameCurrencyMutation) DeletedAt() (r time.Time, exists bool) {
-	v := m.deleted_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedAt returns the old "deleted_at" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
-	}
-	return oldValue.DeletedAt, nil
-}
-
-// ClearDeletedAt clears the value of the "deleted_at" field.
-func (m *GameCurrencyMutation) ClearDeletedAt() {
-	m.deleted_at = nil
-	m.clearedFields[gamecurrency.FieldDeletedAt] = struct{}{}
-}
-
-// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
-func (m *GameCurrencyMutation) DeletedAtCleared() bool {
-	_, ok := m.clearedFields[gamecurrency.FieldDeletedAt]
-	return ok
-}
-
-// ResetDeletedAt resets all changes to the "deleted_at" field.
-func (m *GameCurrencyMutation) ResetDeletedAt() {
-	m.deleted_at = nil
-	delete(m.clearedFields, gamecurrency.FieldDeletedAt)
-}
-
 // SetCreatedAt sets the "created_at" field.
-func (m *GameCurrencyMutation) SetCreatedAt(t time.Time) {
+func (m *GameHomepageLayoutMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *GameCurrencyMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *GameHomepageLayoutMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -5332,10 +3818,10 @@ func (m *GameCurrencyMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *GameHomepageLayoutMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -5350,17 +3836,17 @@ func (m *GameCurrencyMutation) OldCreatedAt(ctx context.Context) (v time.Time, e
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *GameCurrencyMutation) ResetCreatedAt() {
+func (m *GameHomepageLayoutMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *GameCurrencyMutation) SetUpdatedAt(t time.Time) {
+func (m *GameHomepageLayoutMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *GameCurrencyMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *GameHomepageLayoutMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -5368,10 +3854,10 @@ func (m *GameCurrencyMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the GameCurrency entity.
-// If the GameCurrency object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameCurrencyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *GameHomepageLayoutMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -5386,19 +3872,234 @@ func (m *GameCurrencyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, e
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *GameCurrencyMutation) ResetUpdatedAt() {
+func (m *GameHomepageLayoutMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// Where appends a list predicates to the GameCurrencyMutation builder.
-func (m *GameCurrencyMutation) Where(ps ...predicate.GameCurrency) {
+// SetUserCode sets the "user_code" field.
+func (m *GameHomepageLayoutMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *GameHomepageLayoutMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameHomepageLayoutMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *GameHomepageLayoutMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *GameHomepageLayoutMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *GameHomepageLayoutMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameHomepageLayoutMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *GameHomepageLayoutMutation) ResetUserName() {
+	m.user_name = nil
+}
+
+// SetCode sets the "code" field.
+func (m *GameHomepageLayoutMutation) SetCode(s string) {
+	m.code = &s
+}
+
+// Code returns the value of the "code" field in the mutation.
+func (m *GameHomepageLayoutMutation) Code() (r string, exists bool) {
+	v := m.code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCode returns the old "code" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameHomepageLayoutMutation) OldCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCode: %w", err)
+	}
+	return oldValue.Code, nil
+}
+
+// ResetCode resets all changes to the "code" field.
+func (m *GameHomepageLayoutMutation) ResetCode() {
+	m.code = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *GameHomepageLayoutMutation) SetStatus(i int64) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *GameHomepageLayoutMutation) Status() (r int64, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameHomepageLayoutMutation) OldStatus(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *GameHomepageLayoutMutation) AddStatus(i int64) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *GameHomepageLayoutMutation) AddedStatus() (r int64, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *GameHomepageLayoutMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// SetSections sets the "sections" field.
+func (m *GameHomepageLayoutMutation) SetSections(pg []platform_game.Section) {
+	m.sections = &pg
+	m.appendsections = nil
+}
+
+// Sections returns the value of the "sections" field in the mutation.
+func (m *GameHomepageLayoutMutation) Sections() (r []platform_game.Section, exists bool) {
+	v := m.sections
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSections returns the old "sections" field's value of the GameHomepageLayout entity.
+// If the GameHomepageLayout object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameHomepageLayoutMutation) OldSections(ctx context.Context) (v []platform_game.Section, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSections is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSections requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSections: %w", err)
+	}
+	return oldValue.Sections, nil
+}
+
+// AppendSections adds pg to the "sections" field.
+func (m *GameHomepageLayoutMutation) AppendSections(pg []platform_game.Section) {
+	m.appendsections = append(m.appendsections, pg...)
+}
+
+// AppendedSections returns the list of values that were appended to the "sections" field in this mutation.
+func (m *GameHomepageLayoutMutation) AppendedSections() ([]platform_game.Section, bool) {
+	if len(m.appendsections) == 0 {
+		return nil, false
+	}
+	return m.appendsections, true
+}
+
+// ResetSections resets all changes to the "sections" field.
+func (m *GameHomepageLayoutMutation) ResetSections() {
+	m.sections = nil
+	m.appendsections = nil
+}
+
+// Where appends a list predicates to the GameHomepageLayoutMutation builder.
+func (m *GameHomepageLayoutMutation) Where(ps ...predicate.GameHomepageLayout) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the GameCurrencyMutation builder. Using this method,
+// WhereP appends storage-level predicates to the GameHomepageLayoutMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *GameCurrencyMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.GameCurrency, len(ps))
+func (m *GameHomepageLayoutMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GameHomepageLayout, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -5406,45 +4107,45 @@ func (m *GameCurrencyMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *GameCurrencyMutation) Op() Op {
+func (m *GameHomepageLayoutMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *GameCurrencyMutation) SetOp(op Op) {
+func (m *GameHomepageLayoutMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (GameCurrency).
-func (m *GameCurrencyMutation) Type() string {
+// Type returns the node type of this mutation (GameHomepageLayout).
+func (m *GameHomepageLayoutMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *GameCurrencyMutation) Fields() []string {
+func (m *GameHomepageLayoutMutation) Fields() []string {
 	fields := make([]string, 0, 7)
-	if m.game_code != nil {
-		fields = append(fields, gamecurrency.FieldGameCode)
-	}
-	if m.currency_code != nil {
-		fields = append(fields, gamecurrency.FieldCurrencyCode)
-	}
-	if m.source_status != nil {
-		fields = append(fields, gamecurrency.FieldSourceStatus)
-	}
-	if m.status != nil {
-		fields = append(fields, gamecurrency.FieldStatus)
-	}
-	if m.deleted_at != nil {
-		fields = append(fields, gamecurrency.FieldDeletedAt)
-	}
 	if m.created_at != nil {
-		fields = append(fields, gamecurrency.FieldCreatedAt)
+		fields = append(fields, gamehomepagelayout.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, gamecurrency.FieldUpdatedAt)
+		fields = append(fields, gamehomepagelayout.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, gamehomepagelayout.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, gamehomepagelayout.FieldUserName)
+	}
+	if m.code != nil {
+		fields = append(fields, gamehomepagelayout.FieldCode)
+	}
+	if m.status != nil {
+		fields = append(fields, gamehomepagelayout.FieldStatus)
+	}
+	if m.sections != nil {
+		fields = append(fields, gamehomepagelayout.FieldSections)
 	}
 	return fields
 }
@@ -5452,22 +4153,22 @@ func (m *GameCurrencyMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *GameCurrencyMutation) Field(name string) (ent.Value, bool) {
+func (m *GameHomepageLayoutMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case gamecurrency.FieldGameCode:
-		return m.GameCode()
-	case gamecurrency.FieldCurrencyCode:
-		return m.CurrencyCode()
-	case gamecurrency.FieldSourceStatus:
-		return m.SourceStatus()
-	case gamecurrency.FieldStatus:
-		return m.Status()
-	case gamecurrency.FieldDeletedAt:
-		return m.DeletedAt()
-	case gamecurrency.FieldCreatedAt:
+	case gamehomepagelayout.FieldCreatedAt:
 		return m.CreatedAt()
-	case gamecurrency.FieldUpdatedAt:
+	case gamehomepagelayout.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case gamehomepagelayout.FieldUserCode:
+		return m.UserCode()
+	case gamehomepagelayout.FieldUserName:
+		return m.UserName()
+	case gamehomepagelayout.FieldCode:
+		return m.Code()
+	case gamehomepagelayout.FieldStatus:
+		return m.Status()
+	case gamehomepagelayout.FieldSections:
+		return m.Sections()
 	}
 	return nil, false
 }
@@ -5475,93 +4176,90 @@ func (m *GameCurrencyMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *GameCurrencyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *GameHomepageLayoutMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case gamecurrency.FieldGameCode:
-		return m.OldGameCode(ctx)
-	case gamecurrency.FieldCurrencyCode:
-		return m.OldCurrencyCode(ctx)
-	case gamecurrency.FieldSourceStatus:
-		return m.OldSourceStatus(ctx)
-	case gamecurrency.FieldStatus:
-		return m.OldStatus(ctx)
-	case gamecurrency.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
-	case gamecurrency.FieldCreatedAt:
+	case gamehomepagelayout.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case gamecurrency.FieldUpdatedAt:
+	case gamehomepagelayout.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case gamehomepagelayout.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case gamehomepagelayout.FieldUserName:
+		return m.OldUserName(ctx)
+	case gamehomepagelayout.FieldCode:
+		return m.OldCode(ctx)
+	case gamehomepagelayout.FieldStatus:
+		return m.OldStatus(ctx)
+	case gamehomepagelayout.FieldSections:
+		return m.OldSections(ctx)
 	}
-	return nil, fmt.Errorf("unknown GameCurrency field %s", name)
+	return nil, fmt.Errorf("unknown GameHomepageLayout field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *GameCurrencyMutation) SetField(name string, value ent.Value) error {
+func (m *GameHomepageLayoutMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case gamecurrency.FieldGameCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGameCode(v)
-		return nil
-	case gamecurrency.FieldCurrencyCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCurrencyCode(v)
-		return nil
-	case gamecurrency.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceStatus(v)
-		return nil
-	case gamecurrency.FieldStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case gamecurrency.FieldDeletedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedAt(v)
-		return nil
-	case gamecurrency.FieldCreatedAt:
+	case gamehomepagelayout.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case gamecurrency.FieldUpdatedAt:
+	case gamehomepagelayout.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
+	case gamehomepagelayout.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case gamehomepagelayout.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case gamehomepagelayout.FieldCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCode(v)
+		return nil
+	case gamehomepagelayout.FieldStatus:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case gamehomepagelayout.FieldSections:
+		v, ok := value.([]platform_game.Section)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSections(v)
+		return nil
 	}
-	return fmt.Errorf("unknown GameCurrency field %s", name)
+	return fmt.Errorf("unknown GameHomepageLayout field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *GameCurrencyMutation) AddedFields() []string {
+func (m *GameHomepageLayoutMutation) AddedFields() []string {
 	var fields []string
-	if m.addsource_status != nil {
-		fields = append(fields, gamecurrency.FieldSourceStatus)
-	}
 	if m.addstatus != nil {
-		fields = append(fields, gamecurrency.FieldStatus)
+		fields = append(fields, gamehomepagelayout.FieldStatus)
 	}
 	return fields
 }
@@ -5569,11 +4267,9 @@ func (m *GameCurrencyMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *GameCurrencyMutation) AddedField(name string) (ent.Value, bool) {
+func (m *GameHomepageLayoutMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case gamecurrency.FieldSourceStatus:
-		return m.AddedSourceStatus()
-	case gamecurrency.FieldStatus:
+	case gamehomepagelayout.FieldStatus:
 		return m.AddedStatus()
 	}
 	return nil, false
@@ -5582,16 +4278,9 @@ func (m *GameCurrencyMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *GameCurrencyMutation) AddField(name string, value ent.Value) error {
+func (m *GameHomepageLayoutMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case gamecurrency.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceStatus(v)
-		return nil
-	case gamecurrency.FieldStatus:
+	case gamehomepagelayout.FieldStatus:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -5599,142 +4288,132 @@ func (m *GameCurrencyMutation) AddField(name string, value ent.Value) error {
 		m.AddStatus(v)
 		return nil
 	}
-	return fmt.Errorf("unknown GameCurrency numeric field %s", name)
+	return fmt.Errorf("unknown GameHomepageLayout numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *GameCurrencyMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(gamecurrency.FieldDeletedAt) {
-		fields = append(fields, gamecurrency.FieldDeletedAt)
-	}
-	return fields
+func (m *GameHomepageLayoutMutation) ClearedFields() []string {
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *GameCurrencyMutation) FieldCleared(name string) bool {
+func (m *GameHomepageLayoutMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *GameCurrencyMutation) ClearField(name string) error {
-	switch name {
-	case gamecurrency.FieldDeletedAt:
-		m.ClearDeletedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown GameCurrency nullable field %s", name)
+func (m *GameHomepageLayoutMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown GameHomepageLayout nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *GameCurrencyMutation) ResetField(name string) error {
+func (m *GameHomepageLayoutMutation) ResetField(name string) error {
 	switch name {
-	case gamecurrency.FieldGameCode:
-		m.ResetGameCode()
-		return nil
-	case gamecurrency.FieldCurrencyCode:
-		m.ResetCurrencyCode()
-		return nil
-	case gamecurrency.FieldSourceStatus:
-		m.ResetSourceStatus()
-		return nil
-	case gamecurrency.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case gamecurrency.FieldDeletedAt:
-		m.ResetDeletedAt()
-		return nil
-	case gamecurrency.FieldCreatedAt:
+	case gamehomepagelayout.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case gamecurrency.FieldUpdatedAt:
+	case gamehomepagelayout.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
+	case gamehomepagelayout.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case gamehomepagelayout.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case gamehomepagelayout.FieldCode:
+		m.ResetCode()
+		return nil
+	case gamehomepagelayout.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case gamehomepagelayout.FieldSections:
+		m.ResetSections()
+		return nil
 	}
-	return fmt.Errorf("unknown GameCurrency field %s", name)
+	return fmt.Errorf("unknown GameHomepageLayout field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *GameCurrencyMutation) AddedEdges() []string {
+func (m *GameHomepageLayoutMutation) AddedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *GameCurrencyMutation) AddedIDs(name string) []ent.Value {
+func (m *GameHomepageLayoutMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *GameCurrencyMutation) RemovedEdges() []string {
+func (m *GameHomepageLayoutMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *GameCurrencyMutation) RemovedIDs(name string) []ent.Value {
+func (m *GameHomepageLayoutMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *GameCurrencyMutation) ClearedEdges() []string {
+func (m *GameHomepageLayoutMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *GameCurrencyMutation) EdgeCleared(name string) bool {
+func (m *GameHomepageLayoutMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *GameCurrencyMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown GameCurrency unique edge %s", name)
+func (m *GameHomepageLayoutMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown GameHomepageLayout unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *GameCurrencyMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown GameCurrency edge %s", name)
+func (m *GameHomepageLayoutMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown GameHomepageLayout edge %s", name)
 }
 
 // GameProviderMutation represents an operation that mutates the GameProvider nodes in the graph.
 type GameProviderMutation struct {
 	config
-	op                   Op
-	typ                  string
-	id                   *int64
-	source_id            *int64
-	addsource_id         *int64
-	provider_code        *string
-	channel_code         *string
-	source_provider_code *string
-	source_logo_url      *string
-	logo_url             *string
-	source_sort_no       *int64
-	addsource_sort_no    *int64
-	sort_no              *int64
-	addsort_no           *int64
-	source_status        *int64
-	addsource_status     *int64
-	status               *int64
-	addstatus            *int64
-	deleted_at           *time.Time
-	created_at           *time.Time
-	updated_at           *time.Time
-	clearedFields        map[string]struct{}
-	done                 bool
-	oldValue             func(context.Context) (*GameProvider, error)
-	predicates           []predicate.GameProvider
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_code     *string
+	user_name     *string
+	provider_code *string
+	channel_code  *string
+	name          *string
+	abbreviation  *string
+	description   *string
+	logo_url      *string
+	sort_no       *int64
+	addsort_no    *int64
+	status        *int64
+	addstatus     *int64
+	settings      **platform_game.GameProviderSettings
+	source        *map[string]interface{}
+	deleted_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*GameProvider, error)
+	predicates    []predicate.GameProvider
 }
 
 var _ ent.Mutation = (*GameProviderMutation)(nil)
@@ -5841,60 +4520,148 @@ func (m *GameProviderMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
-// SetSourceID sets the "source_id" field.
-func (m *GameProviderMutation) SetSourceID(i int64) {
-	m.source_id = &i
-	m.addsource_id = nil
+// SetCreatedAt sets the "created_at" field.
+func (m *GameProviderMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
 }
 
-// SourceID returns the value of the "source_id" field in the mutation.
-func (m *GameProviderMutation) SourceID() (r int64, exists bool) {
-	v := m.source_id
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *GameProviderMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSourceID returns the old "source_id" field's value of the GameProvider entity.
+// OldCreatedAt returns the old "created_at" field's value of the GameProvider entity.
 // If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldSourceID(ctx context.Context) (v int64, err error) {
+func (m *GameProviderMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceID requires an ID field in the mutation")
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
 	}
-	return oldValue.SourceID, nil
+	return oldValue.CreatedAt, nil
 }
 
-// AddSourceID adds i to the "source_id" field.
-func (m *GameProviderMutation) AddSourceID(i int64) {
-	if m.addsource_id != nil {
-		*m.addsource_id += i
-	} else {
-		m.addsource_id = &i
-	}
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *GameProviderMutation) ResetCreatedAt() {
+	m.created_at = nil
 }
 
-// AddedSourceID returns the value that was added to the "source_id" field in this mutation.
-func (m *GameProviderMutation) AddedSourceID() (r int64, exists bool) {
-	v := m.addsource_id
+// SetUpdatedAt sets the "updated_at" field.
+func (m *GameProviderMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *GameProviderMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetSourceID resets all changes to the "source_id" field.
-func (m *GameProviderMutation) ResetSourceID() {
-	m.source_id = nil
-	m.addsource_id = nil
+// OldUpdatedAt returns the old "updated_at" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *GameProviderMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetUserCode sets the "user_code" field.
+func (m *GameProviderMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *GameProviderMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *GameProviderMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *GameProviderMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *GameProviderMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *GameProviderMutation) ResetUserName() {
+	m.user_name = nil
 }
 
 // SetProviderCode sets the "provider_code" field.
@@ -5982,89 +4749,151 @@ func (m *GameProviderMutation) ResetChannelCode() {
 	delete(m.clearedFields, gameprovider.FieldChannelCode)
 }
 
-// SetSourceProviderCode sets the "source_provider_code" field.
-func (m *GameProviderMutation) SetSourceProviderCode(s string) {
-	m.source_provider_code = &s
+// SetName sets the "name" field.
+func (m *GameProviderMutation) SetName(s string) {
+	m.name = &s
 }
 
-// SourceProviderCode returns the value of the "source_provider_code" field in the mutation.
-func (m *GameProviderMutation) SourceProviderCode() (r string, exists bool) {
-	v := m.source_provider_code
+// Name returns the value of the "name" field in the mutation.
+func (m *GameProviderMutation) Name() (r string, exists bool) {
+	v := m.name
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSourceProviderCode returns the old "source_provider_code" field's value of the GameProvider entity.
+// OldName returns the old "name" field's value of the GameProvider entity.
 // If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldSourceProviderCode(ctx context.Context) (v string, err error) {
+func (m *GameProviderMutation) OldName(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceProviderCode is only allowed on UpdateOne operations")
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceProviderCode requires an ID field in the mutation")
+		return v, errors.New("OldName requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceProviderCode: %w", err)
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
 	}
-	return oldValue.SourceProviderCode, nil
+	return oldValue.Name, nil
 }
 
-// ResetSourceProviderCode resets all changes to the "source_provider_code" field.
-func (m *GameProviderMutation) ResetSourceProviderCode() {
-	m.source_provider_code = nil
+// ClearName clears the value of the "name" field.
+func (m *GameProviderMutation) ClearName() {
+	m.name = nil
+	m.clearedFields[gameprovider.FieldName] = struct{}{}
 }
 
-// SetSourceLogoURL sets the "source_logo_url" field.
-func (m *GameProviderMutation) SetSourceLogoURL(s string) {
-	m.source_logo_url = &s
-}
-
-// SourceLogoURL returns the value of the "source_logo_url" field in the mutation.
-func (m *GameProviderMutation) SourceLogoURL() (r string, exists bool) {
-	v := m.source_logo_url
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceLogoURL returns the old "source_logo_url" field's value of the GameProvider entity.
-// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldSourceLogoURL(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceLogoURL is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceLogoURL requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceLogoURL: %w", err)
-	}
-	return oldValue.SourceLogoURL, nil
-}
-
-// ClearSourceLogoURL clears the value of the "source_logo_url" field.
-func (m *GameProviderMutation) ClearSourceLogoURL() {
-	m.source_logo_url = nil
-	m.clearedFields[gameprovider.FieldSourceLogoURL] = struct{}{}
-}
-
-// SourceLogoURLCleared returns if the "source_logo_url" field was cleared in this mutation.
-func (m *GameProviderMutation) SourceLogoURLCleared() bool {
-	_, ok := m.clearedFields[gameprovider.FieldSourceLogoURL]
+// NameCleared returns if the "name" field was cleared in this mutation.
+func (m *GameProviderMutation) NameCleared() bool {
+	_, ok := m.clearedFields[gameprovider.FieldName]
 	return ok
 }
 
-// ResetSourceLogoURL resets all changes to the "source_logo_url" field.
-func (m *GameProviderMutation) ResetSourceLogoURL() {
-	m.source_logo_url = nil
-	delete(m.clearedFields, gameprovider.FieldSourceLogoURL)
+// ResetName resets all changes to the "name" field.
+func (m *GameProviderMutation) ResetName() {
+	m.name = nil
+	delete(m.clearedFields, gameprovider.FieldName)
+}
+
+// SetAbbreviation sets the "abbreviation" field.
+func (m *GameProviderMutation) SetAbbreviation(s string) {
+	m.abbreviation = &s
+}
+
+// Abbreviation returns the value of the "abbreviation" field in the mutation.
+func (m *GameProviderMutation) Abbreviation() (r string, exists bool) {
+	v := m.abbreviation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAbbreviation returns the old "abbreviation" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldAbbreviation(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAbbreviation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAbbreviation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAbbreviation: %w", err)
+	}
+	return oldValue.Abbreviation, nil
+}
+
+// ClearAbbreviation clears the value of the "abbreviation" field.
+func (m *GameProviderMutation) ClearAbbreviation() {
+	m.abbreviation = nil
+	m.clearedFields[gameprovider.FieldAbbreviation] = struct{}{}
+}
+
+// AbbreviationCleared returns if the "abbreviation" field was cleared in this mutation.
+func (m *GameProviderMutation) AbbreviationCleared() bool {
+	_, ok := m.clearedFields[gameprovider.FieldAbbreviation]
+	return ok
+}
+
+// ResetAbbreviation resets all changes to the "abbreviation" field.
+func (m *GameProviderMutation) ResetAbbreviation() {
+	m.abbreviation = nil
+	delete(m.clearedFields, gameprovider.FieldAbbreviation)
+}
+
+// SetDescription sets the "description" field.
+func (m *GameProviderMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *GameProviderMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ClearDescription clears the value of the "description" field.
+func (m *GameProviderMutation) ClearDescription() {
+	m.description = nil
+	m.clearedFields[gameprovider.FieldDescription] = struct{}{}
+}
+
+// DescriptionCleared returns if the "description" field was cleared in this mutation.
+func (m *GameProviderMutation) DescriptionCleared() bool {
+	_, ok := m.clearedFields[gameprovider.FieldDescription]
+	return ok
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *GameProviderMutation) ResetDescription() {
+	m.description = nil
+	delete(m.clearedFields, gameprovider.FieldDescription)
 }
 
 // SetLogoURL sets the "logo_url" field.
@@ -6114,76 +4943,6 @@ func (m *GameProviderMutation) LogoURLCleared() bool {
 func (m *GameProviderMutation) ResetLogoURL() {
 	m.logo_url = nil
 	delete(m.clearedFields, gameprovider.FieldLogoURL)
-}
-
-// SetSourceSortNo sets the "source_sort_no" field.
-func (m *GameProviderMutation) SetSourceSortNo(i int64) {
-	m.source_sort_no = &i
-	m.addsource_sort_no = nil
-}
-
-// SourceSortNo returns the value of the "source_sort_no" field in the mutation.
-func (m *GameProviderMutation) SourceSortNo() (r int64, exists bool) {
-	v := m.source_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceSortNo returns the old "source_sort_no" field's value of the GameProvider entity.
-// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldSourceSortNo(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceSortNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceSortNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceSortNo: %w", err)
-	}
-	return oldValue.SourceSortNo, nil
-}
-
-// AddSourceSortNo adds i to the "source_sort_no" field.
-func (m *GameProviderMutation) AddSourceSortNo(i int64) {
-	if m.addsource_sort_no != nil {
-		*m.addsource_sort_no += i
-	} else {
-		m.addsource_sort_no = &i
-	}
-}
-
-// AddedSourceSortNo returns the value that was added to the "source_sort_no" field in this mutation.
-func (m *GameProviderMutation) AddedSourceSortNo() (r int64, exists bool) {
-	v := m.addsource_sort_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSourceSortNo clears the value of the "source_sort_no" field.
-func (m *GameProviderMutation) ClearSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-	m.clearedFields[gameprovider.FieldSourceSortNo] = struct{}{}
-}
-
-// SourceSortNoCleared returns if the "source_sort_no" field was cleared in this mutation.
-func (m *GameProviderMutation) SourceSortNoCleared() bool {
-	_, ok := m.clearedFields[gameprovider.FieldSourceSortNo]
-	return ok
-}
-
-// ResetSourceSortNo resets all changes to the "source_sort_no" field.
-func (m *GameProviderMutation) ResetSourceSortNo() {
-	m.source_sort_no = nil
-	m.addsource_sort_no = nil
-	delete(m.clearedFields, gameprovider.FieldSourceSortNo)
 }
 
 // SetSortNo sets the "sort_no" field.
@@ -6242,62 +5001,6 @@ func (m *GameProviderMutation) ResetSortNo() {
 	m.addsort_no = nil
 }
 
-// SetSourceStatus sets the "source_status" field.
-func (m *GameProviderMutation) SetSourceStatus(i int64) {
-	m.source_status = &i
-	m.addsource_status = nil
-}
-
-// SourceStatus returns the value of the "source_status" field in the mutation.
-func (m *GameProviderMutation) SourceStatus() (r int64, exists bool) {
-	v := m.source_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceStatus returns the old "source_status" field's value of the GameProvider entity.
-// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldSourceStatus(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceStatus: %w", err)
-	}
-	return oldValue.SourceStatus, nil
-}
-
-// AddSourceStatus adds i to the "source_status" field.
-func (m *GameProviderMutation) AddSourceStatus(i int64) {
-	if m.addsource_status != nil {
-		*m.addsource_status += i
-	} else {
-		m.addsource_status = &i
-	}
-}
-
-// AddedSourceStatus returns the value that was added to the "source_status" field in this mutation.
-func (m *GameProviderMutation) AddedSourceStatus() (r int64, exists bool) {
-	v := m.addsource_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSourceStatus resets all changes to the "source_status" field.
-func (m *GameProviderMutation) ResetSourceStatus() {
-	m.source_status = nil
-	m.addsource_status = nil
-}
-
 // SetStatus sets the "status" field.
 func (m *GameProviderMutation) SetStatus(i int64) {
 	m.status = &i
@@ -6354,6 +5057,104 @@ func (m *GameProviderMutation) ResetStatus() {
 	m.addstatus = nil
 }
 
+// SetSettings sets the "settings" field.
+func (m *GameProviderMutation) SetSettings(pgps *platform_game.GameProviderSettings) {
+	m.settings = &pgps
+}
+
+// Settings returns the value of the "settings" field in the mutation.
+func (m *GameProviderMutation) Settings() (r *platform_game.GameProviderSettings, exists bool) {
+	v := m.settings
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSettings returns the old "settings" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldSettings(ctx context.Context) (v *platform_game.GameProviderSettings, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSettings is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSettings requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettings: %w", err)
+	}
+	return oldValue.Settings, nil
+}
+
+// ClearSettings clears the value of the "settings" field.
+func (m *GameProviderMutation) ClearSettings() {
+	m.settings = nil
+	m.clearedFields[gameprovider.FieldSettings] = struct{}{}
+}
+
+// SettingsCleared returns if the "settings" field was cleared in this mutation.
+func (m *GameProviderMutation) SettingsCleared() bool {
+	_, ok := m.clearedFields[gameprovider.FieldSettings]
+	return ok
+}
+
+// ResetSettings resets all changes to the "settings" field.
+func (m *GameProviderMutation) ResetSettings() {
+	m.settings = nil
+	delete(m.clearedFields, gameprovider.FieldSettings)
+}
+
+// SetSource sets the "source" field.
+func (m *GameProviderMutation) SetSource(value map[string]interface{}) {
+	m.source = &value
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *GameProviderMutation) Source() (r map[string]interface{}, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the GameProvider entity.
+// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameProviderMutation) OldSource(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *GameProviderMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[gameprovider.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *GameProviderMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[gameprovider.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *GameProviderMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, gameprovider.FieldSource)
+}
+
 // SetDeletedAt sets the "deleted_at" field.
 func (m *GameProviderMutation) SetDeletedAt(t time.Time) {
 	m.deleted_at = &t
@@ -6403,78 +5204,6 @@ func (m *GameProviderMutation) ResetDeletedAt() {
 	delete(m.clearedFields, gameprovider.FieldDeletedAt)
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (m *GameProviderMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *GameProviderMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the GameProvider entity.
-// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *GameProviderMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *GameProviderMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *GameProviderMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the GameProvider entity.
-// If the GameProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameProviderMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *GameProviderMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
 // Where appends a list predicates to the GameProviderMutation builder.
 func (m *GameProviderMutation) Where(ps ...predicate.GameProvider) {
 	m.predicates = append(m.predicates, ps...)
@@ -6509,9 +5238,18 @@ func (m *GameProviderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GameProviderMutation) Fields() []string {
-	fields := make([]string, 0, 13)
-	if m.source_id != nil {
-		fields = append(fields, gameprovider.FieldSourceID)
+	fields := make([]string, 0, 15)
+	if m.created_at != nil {
+		fields = append(fields, gameprovider.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, gameprovider.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, gameprovider.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, gameprovider.FieldUserName)
 	}
 	if m.provider_code != nil {
 		fields = append(fields, gameprovider.FieldProviderCode)
@@ -6519,35 +5257,32 @@ func (m *GameProviderMutation) Fields() []string {
 	if m.channel_code != nil {
 		fields = append(fields, gameprovider.FieldChannelCode)
 	}
-	if m.source_provider_code != nil {
-		fields = append(fields, gameprovider.FieldSourceProviderCode)
+	if m.name != nil {
+		fields = append(fields, gameprovider.FieldName)
 	}
-	if m.source_logo_url != nil {
-		fields = append(fields, gameprovider.FieldSourceLogoURL)
+	if m.abbreviation != nil {
+		fields = append(fields, gameprovider.FieldAbbreviation)
+	}
+	if m.description != nil {
+		fields = append(fields, gameprovider.FieldDescription)
 	}
 	if m.logo_url != nil {
 		fields = append(fields, gameprovider.FieldLogoURL)
 	}
-	if m.source_sort_no != nil {
-		fields = append(fields, gameprovider.FieldSourceSortNo)
-	}
 	if m.sort_no != nil {
 		fields = append(fields, gameprovider.FieldSortNo)
-	}
-	if m.source_status != nil {
-		fields = append(fields, gameprovider.FieldSourceStatus)
 	}
 	if m.status != nil {
 		fields = append(fields, gameprovider.FieldStatus)
 	}
+	if m.settings != nil {
+		fields = append(fields, gameprovider.FieldSettings)
+	}
+	if m.source != nil {
+		fields = append(fields, gameprovider.FieldSource)
+	}
 	if m.deleted_at != nil {
 		fields = append(fields, gameprovider.FieldDeletedAt)
-	}
-	if m.created_at != nil {
-		fields = append(fields, gameprovider.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, gameprovider.FieldUpdatedAt)
 	}
 	return fields
 }
@@ -6557,32 +5292,36 @@ func (m *GameProviderMutation) Fields() []string {
 // schema.
 func (m *GameProviderMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case gameprovider.FieldSourceID:
-		return m.SourceID()
-	case gameprovider.FieldProviderCode:
-		return m.ProviderCode()
-	case gameprovider.FieldChannelCode:
-		return m.ChannelCode()
-	case gameprovider.FieldSourceProviderCode:
-		return m.SourceProviderCode()
-	case gameprovider.FieldSourceLogoURL:
-		return m.SourceLogoURL()
-	case gameprovider.FieldLogoURL:
-		return m.LogoURL()
-	case gameprovider.FieldSourceSortNo:
-		return m.SourceSortNo()
-	case gameprovider.FieldSortNo:
-		return m.SortNo()
-	case gameprovider.FieldSourceStatus:
-		return m.SourceStatus()
-	case gameprovider.FieldStatus:
-		return m.Status()
-	case gameprovider.FieldDeletedAt:
-		return m.DeletedAt()
 	case gameprovider.FieldCreatedAt:
 		return m.CreatedAt()
 	case gameprovider.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case gameprovider.FieldUserCode:
+		return m.UserCode()
+	case gameprovider.FieldUserName:
+		return m.UserName()
+	case gameprovider.FieldProviderCode:
+		return m.ProviderCode()
+	case gameprovider.FieldChannelCode:
+		return m.ChannelCode()
+	case gameprovider.FieldName:
+		return m.Name()
+	case gameprovider.FieldAbbreviation:
+		return m.Abbreviation()
+	case gameprovider.FieldDescription:
+		return m.Description()
+	case gameprovider.FieldLogoURL:
+		return m.LogoURL()
+	case gameprovider.FieldSortNo:
+		return m.SortNo()
+	case gameprovider.FieldStatus:
+		return m.Status()
+	case gameprovider.FieldSettings:
+		return m.Settings()
+	case gameprovider.FieldSource:
+		return m.Source()
+	case gameprovider.FieldDeletedAt:
+		return m.DeletedAt()
 	}
 	return nil, false
 }
@@ -6592,32 +5331,36 @@ func (m *GameProviderMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *GameProviderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case gameprovider.FieldSourceID:
-		return m.OldSourceID(ctx)
-	case gameprovider.FieldProviderCode:
-		return m.OldProviderCode(ctx)
-	case gameprovider.FieldChannelCode:
-		return m.OldChannelCode(ctx)
-	case gameprovider.FieldSourceProviderCode:
-		return m.OldSourceProviderCode(ctx)
-	case gameprovider.FieldSourceLogoURL:
-		return m.OldSourceLogoURL(ctx)
-	case gameprovider.FieldLogoURL:
-		return m.OldLogoURL(ctx)
-	case gameprovider.FieldSourceSortNo:
-		return m.OldSourceSortNo(ctx)
-	case gameprovider.FieldSortNo:
-		return m.OldSortNo(ctx)
-	case gameprovider.FieldSourceStatus:
-		return m.OldSourceStatus(ctx)
-	case gameprovider.FieldStatus:
-		return m.OldStatus(ctx)
-	case gameprovider.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
 	case gameprovider.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case gameprovider.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case gameprovider.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case gameprovider.FieldUserName:
+		return m.OldUserName(ctx)
+	case gameprovider.FieldProviderCode:
+		return m.OldProviderCode(ctx)
+	case gameprovider.FieldChannelCode:
+		return m.OldChannelCode(ctx)
+	case gameprovider.FieldName:
+		return m.OldName(ctx)
+	case gameprovider.FieldAbbreviation:
+		return m.OldAbbreviation(ctx)
+	case gameprovider.FieldDescription:
+		return m.OldDescription(ctx)
+	case gameprovider.FieldLogoURL:
+		return m.OldLogoURL(ctx)
+	case gameprovider.FieldSortNo:
+		return m.OldSortNo(ctx)
+	case gameprovider.FieldStatus:
+		return m.OldStatus(ctx)
+	case gameprovider.FieldSettings:
+		return m.OldSettings(ctx)
+	case gameprovider.FieldSource:
+		return m.OldSource(ctx)
+	case gameprovider.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown GameProvider field %s", name)
 }
@@ -6627,12 +5370,33 @@ func (m *GameProviderMutation) OldField(ctx context.Context, name string) (ent.V
 // type.
 func (m *GameProviderMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case gameprovider.FieldSourceID:
-		v, ok := value.(int64)
+	case gameprovider.FieldCreatedAt:
+		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSourceID(v)
+		m.SetCreatedAt(v)
+		return nil
+	case gameprovider.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case gameprovider.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case gameprovider.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
 		return nil
 	case gameprovider.FieldProviderCode:
 		v, ok := value.(string)
@@ -6648,19 +5412,26 @@ func (m *GameProviderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetChannelCode(v)
 		return nil
-	case gameprovider.FieldSourceProviderCode:
+	case gameprovider.FieldName:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSourceProviderCode(v)
+		m.SetName(v)
 		return nil
-	case gameprovider.FieldSourceLogoURL:
+	case gameprovider.FieldAbbreviation:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSourceLogoURL(v)
+		m.SetAbbreviation(v)
+		return nil
+	case gameprovider.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
 		return nil
 	case gameprovider.FieldLogoURL:
 		v, ok := value.(string)
@@ -6669,26 +5440,12 @@ func (m *GameProviderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLogoURL(v)
 		return nil
-	case gameprovider.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceSortNo(v)
-		return nil
 	case gameprovider.FieldSortNo:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSortNo(v)
-		return nil
-	case gameprovider.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceStatus(v)
 		return nil
 	case gameprovider.FieldStatus:
 		v, ok := value.(int64)
@@ -6697,26 +5454,26 @@ func (m *GameProviderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetStatus(v)
 		return nil
+	case gameprovider.FieldSettings:
+		v, ok := value.(*platform_game.GameProviderSettings)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettings(v)
+		return nil
+	case gameprovider.FieldSource:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
 	case gameprovider.FieldDeletedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDeletedAt(v)
-		return nil
-	case gameprovider.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case gameprovider.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown GameProvider field %s", name)
@@ -6726,17 +5483,8 @@ func (m *GameProviderMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *GameProviderMutation) AddedFields() []string {
 	var fields []string
-	if m.addsource_id != nil {
-		fields = append(fields, gameprovider.FieldSourceID)
-	}
-	if m.addsource_sort_no != nil {
-		fields = append(fields, gameprovider.FieldSourceSortNo)
-	}
 	if m.addsort_no != nil {
 		fields = append(fields, gameprovider.FieldSortNo)
-	}
-	if m.addsource_status != nil {
-		fields = append(fields, gameprovider.FieldSourceStatus)
 	}
 	if m.addstatus != nil {
 		fields = append(fields, gameprovider.FieldStatus)
@@ -6749,14 +5497,8 @@ func (m *GameProviderMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *GameProviderMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case gameprovider.FieldSourceID:
-		return m.AddedSourceID()
-	case gameprovider.FieldSourceSortNo:
-		return m.AddedSourceSortNo()
 	case gameprovider.FieldSortNo:
 		return m.AddedSortNo()
-	case gameprovider.FieldSourceStatus:
-		return m.AddedSourceStatus()
 	case gameprovider.FieldStatus:
 		return m.AddedStatus()
 	}
@@ -6768,33 +5510,12 @@ func (m *GameProviderMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *GameProviderMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case gameprovider.FieldSourceID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceID(v)
-		return nil
-	case gameprovider.FieldSourceSortNo:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceSortNo(v)
-		return nil
 	case gameprovider.FieldSortNo:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSortNo(v)
-		return nil
-	case gameprovider.FieldSourceStatus:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSourceStatus(v)
 		return nil
 	case gameprovider.FieldStatus:
 		v, ok := value.(int64)
@@ -6814,14 +5535,23 @@ func (m *GameProviderMutation) ClearedFields() []string {
 	if m.FieldCleared(gameprovider.FieldChannelCode) {
 		fields = append(fields, gameprovider.FieldChannelCode)
 	}
-	if m.FieldCleared(gameprovider.FieldSourceLogoURL) {
-		fields = append(fields, gameprovider.FieldSourceLogoURL)
+	if m.FieldCleared(gameprovider.FieldName) {
+		fields = append(fields, gameprovider.FieldName)
+	}
+	if m.FieldCleared(gameprovider.FieldAbbreviation) {
+		fields = append(fields, gameprovider.FieldAbbreviation)
+	}
+	if m.FieldCleared(gameprovider.FieldDescription) {
+		fields = append(fields, gameprovider.FieldDescription)
 	}
 	if m.FieldCleared(gameprovider.FieldLogoURL) {
 		fields = append(fields, gameprovider.FieldLogoURL)
 	}
-	if m.FieldCleared(gameprovider.FieldSourceSortNo) {
-		fields = append(fields, gameprovider.FieldSourceSortNo)
+	if m.FieldCleared(gameprovider.FieldSettings) {
+		fields = append(fields, gameprovider.FieldSettings)
+	}
+	if m.FieldCleared(gameprovider.FieldSource) {
+		fields = append(fields, gameprovider.FieldSource)
 	}
 	if m.FieldCleared(gameprovider.FieldDeletedAt) {
 		fields = append(fields, gameprovider.FieldDeletedAt)
@@ -6843,14 +5573,23 @@ func (m *GameProviderMutation) ClearField(name string) error {
 	case gameprovider.FieldChannelCode:
 		m.ClearChannelCode()
 		return nil
-	case gameprovider.FieldSourceLogoURL:
-		m.ClearSourceLogoURL()
+	case gameprovider.FieldName:
+		m.ClearName()
+		return nil
+	case gameprovider.FieldAbbreviation:
+		m.ClearAbbreviation()
+		return nil
+	case gameprovider.FieldDescription:
+		m.ClearDescription()
 		return nil
 	case gameprovider.FieldLogoURL:
 		m.ClearLogoURL()
 		return nil
-	case gameprovider.FieldSourceSortNo:
-		m.ClearSourceSortNo()
+	case gameprovider.FieldSettings:
+		m.ClearSettings()
+		return nil
+	case gameprovider.FieldSource:
+		m.ClearSource()
 		return nil
 	case gameprovider.FieldDeletedAt:
 		m.ClearDeletedAt()
@@ -6863,8 +5602,17 @@ func (m *GameProviderMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *GameProviderMutation) ResetField(name string) error {
 	switch name {
-	case gameprovider.FieldSourceID:
-		m.ResetSourceID()
+	case gameprovider.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case gameprovider.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case gameprovider.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case gameprovider.FieldUserName:
+		m.ResetUserName()
 		return nil
 	case gameprovider.FieldProviderCode:
 		m.ResetProviderCode()
@@ -6872,35 +5620,32 @@ func (m *GameProviderMutation) ResetField(name string) error {
 	case gameprovider.FieldChannelCode:
 		m.ResetChannelCode()
 		return nil
-	case gameprovider.FieldSourceProviderCode:
-		m.ResetSourceProviderCode()
+	case gameprovider.FieldName:
+		m.ResetName()
 		return nil
-	case gameprovider.FieldSourceLogoURL:
-		m.ResetSourceLogoURL()
+	case gameprovider.FieldAbbreviation:
+		m.ResetAbbreviation()
+		return nil
+	case gameprovider.FieldDescription:
+		m.ResetDescription()
 		return nil
 	case gameprovider.FieldLogoURL:
 		m.ResetLogoURL()
 		return nil
-	case gameprovider.FieldSourceSortNo:
-		m.ResetSourceSortNo()
-		return nil
 	case gameprovider.FieldSortNo:
 		m.ResetSortNo()
-		return nil
-	case gameprovider.FieldSourceStatus:
-		m.ResetSourceStatus()
 		return nil
 	case gameprovider.FieldStatus:
 		m.ResetStatus()
 		return nil
+	case gameprovider.FieldSettings:
+		m.ResetSettings()
+		return nil
+	case gameprovider.FieldSource:
+		m.ResetSource()
+		return nil
 	case gameprovider.FieldDeletedAt:
 		m.ResetDeletedAt()
-		return nil
-	case gameprovider.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case gameprovider.FieldUpdatedAt:
-		m.ResetUpdatedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown GameProvider field %s", name)
@@ -6960,6 +5705,8 @@ type GameSyncCheckpointMutation struct {
 	op                 Op
 	typ                string
 	id                 *int64
+	created_at         *time.Time
+	updated_at         *time.Time
 	sync_scope         *string
 	checkpoint_value   *string
 	remote_total       *int64
@@ -6979,8 +5726,6 @@ type GameSyncCheckpointMutation struct {
 	last_error_message *string
 	last_success_at    *time.Time
 	last_sync_at       *time.Time
-	created_at         *time.Time
-	updated_at         *time.Time
 	progress           *int64
 	addprogress        *int64
 	clearedFields      map[string]struct{}
@@ -7091,6 +5836,78 @@ func (m *GameSyncCheckpointMutation) IDs(ctx context.Context) ([]int64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *GameSyncCheckpointMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *GameSyncCheckpointMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the GameSyncCheckpoint entity.
+// If the GameSyncCheckpoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameSyncCheckpointMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *GameSyncCheckpointMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *GameSyncCheckpointMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *GameSyncCheckpointMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the GameSyncCheckpoint entity.
+// If the GameSyncCheckpoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameSyncCheckpointMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *GameSyncCheckpointMutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetSyncScope sets the "sync_scope" field.
@@ -7678,78 +6495,6 @@ func (m *GameSyncCheckpointMutation) ResetLastSyncAt() {
 	m.last_sync_at = nil
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (m *GameSyncCheckpointMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *GameSyncCheckpointMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the GameSyncCheckpoint entity.
-// If the GameSyncCheckpoint object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameSyncCheckpointMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *GameSyncCheckpointMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *GameSyncCheckpointMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *GameSyncCheckpointMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the GameSyncCheckpoint entity.
-// If the GameSyncCheckpoint object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameSyncCheckpointMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *GameSyncCheckpointMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
 // SetProgress sets the "progress" field.
 func (m *GameSyncCheckpointMutation) SetProgress(i int64) {
 	m.progress = &i
@@ -7841,6 +6586,12 @@ func (m *GameSyncCheckpointMutation) Type() string {
 // AddedFields().
 func (m *GameSyncCheckpointMutation) Fields() []string {
 	fields := make([]string, 0, 15)
+	if m.created_at != nil {
+		fields = append(fields, gamesynccheckpoint.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, gamesynccheckpoint.FieldUpdatedAt)
+	}
 	if m.sync_scope != nil {
 		fields = append(fields, gamesynccheckpoint.FieldSyncScope)
 	}
@@ -7877,12 +6628,6 @@ func (m *GameSyncCheckpointMutation) Fields() []string {
 	if m.last_sync_at != nil {
 		fields = append(fields, gamesynccheckpoint.FieldLastSyncAt)
 	}
-	if m.created_at != nil {
-		fields = append(fields, gamesynccheckpoint.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, gamesynccheckpoint.FieldUpdatedAt)
-	}
 	if m.progress != nil {
 		fields = append(fields, gamesynccheckpoint.FieldProgress)
 	}
@@ -7894,6 +6639,10 @@ func (m *GameSyncCheckpointMutation) Fields() []string {
 // schema.
 func (m *GameSyncCheckpointMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case gamesynccheckpoint.FieldCreatedAt:
+		return m.CreatedAt()
+	case gamesynccheckpoint.FieldUpdatedAt:
+		return m.UpdatedAt()
 	case gamesynccheckpoint.FieldSyncScope:
 		return m.SyncScope()
 	case gamesynccheckpoint.FieldCheckpointValue:
@@ -7918,10 +6667,6 @@ func (m *GameSyncCheckpointMutation) Field(name string) (ent.Value, bool) {
 		return m.LastSuccessAt()
 	case gamesynccheckpoint.FieldLastSyncAt:
 		return m.LastSyncAt()
-	case gamesynccheckpoint.FieldCreatedAt:
-		return m.CreatedAt()
-	case gamesynccheckpoint.FieldUpdatedAt:
-		return m.UpdatedAt()
 	case gamesynccheckpoint.FieldProgress:
 		return m.Progress()
 	}
@@ -7933,6 +6678,10 @@ func (m *GameSyncCheckpointMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *GameSyncCheckpointMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case gamesynccheckpoint.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case gamesynccheckpoint.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	case gamesynccheckpoint.FieldSyncScope:
 		return m.OldSyncScope(ctx)
 	case gamesynccheckpoint.FieldCheckpointValue:
@@ -7957,10 +6706,6 @@ func (m *GameSyncCheckpointMutation) OldField(ctx context.Context, name string) 
 		return m.OldLastSuccessAt(ctx)
 	case gamesynccheckpoint.FieldLastSyncAt:
 		return m.OldLastSyncAt(ctx)
-	case gamesynccheckpoint.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case gamesynccheckpoint.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
 	case gamesynccheckpoint.FieldProgress:
 		return m.OldProgress(ctx)
 	}
@@ -7972,6 +6717,20 @@ func (m *GameSyncCheckpointMutation) OldField(ctx context.Context, name string) 
 // type.
 func (m *GameSyncCheckpointMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case gamesynccheckpoint.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case gamesynccheckpoint.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
 	case gamesynccheckpoint.FieldSyncScope:
 		v, ok := value.(string)
 		if !ok {
@@ -8055,20 +6814,6 @@ func (m *GameSyncCheckpointMutation) SetField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLastSyncAt(v)
-		return nil
-	case gamesynccheckpoint.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case gamesynccheckpoint.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
 		return nil
 	case gamesynccheckpoint.FieldProgress:
 		v, ok := value.(int64)
@@ -8234,6 +6979,12 @@ func (m *GameSyncCheckpointMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *GameSyncCheckpointMutation) ResetField(name string) error {
 	switch name {
+	case gamesynccheckpoint.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case gamesynccheckpoint.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
 	case gamesynccheckpoint.FieldSyncScope:
 		m.ResetSyncScope()
 		return nil
@@ -8269,12 +7020,6 @@ func (m *GameSyncCheckpointMutation) ResetField(name string) error {
 		return nil
 	case gamesynccheckpoint.FieldLastSyncAt:
 		m.ResetLastSyncAt()
-		return nil
-	case gamesynccheckpoint.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case gamesynccheckpoint.FieldUpdatedAt:
-		m.ResetUpdatedAt()
 		return nil
 	case gamesynccheckpoint.FieldProgress:
 		m.ResetProgress()
@@ -8331,44 +7076,46 @@ func (m *GameSyncCheckpointMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown GameSyncCheckpoint edge %s", name)
 }
 
-// OperatorMutation represents an operation that mutates the Operator nodes in the graph.
-type OperatorMutation struct {
+// GameTagMutation represents an operation that mutates the GameTag nodes in the graph.
+type GameTagMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *int64
-	code                     *string
-	name                     *string
-	timezone_code            *string
-	settlement_currency_code *string
-	creation_status          *int16
-	addcreation_status       *int16
-	publish_status           *int16
-	addpublish_status        *int16
-	publish_task_no          *string
-	published_at             *time.Time
-	status                   *int16
-	addstatus                *int16
-	remark                   *string
-	created_at               *time.Time
-	updated_at               *time.Time
-	clearedFields            map[string]struct{}
-	done                     bool
-	oldValue                 func(context.Context) (*Operator, error)
-	predicates               []predicate.Operator
+	op                        Op
+	typ                       string
+	id                        *int64
+	created_at                *time.Time
+	updated_at                *time.Time
+	user_code                 *string
+	user_name                 *string
+	name                      *string
+	name_i18n                 *map[string]string
+	match_keywords            *[]string
+	appendmatch_keywords      []string
+	status                    *int64
+	addstatus                 *int64
+	sort_no                   *int64
+	addsort_no                *int64
+	source                    *map[string]interface{}
+	deleted_at                *time.Time
+	clearedFields             map[string]struct{}
+	game_tag_relations        map[int64]struct{}
+	removedgame_tag_relations map[int64]struct{}
+	clearedgame_tag_relations bool
+	done                      bool
+	oldValue                  func(context.Context) (*GameTag, error)
+	predicates                []predicate.GameTag
 }
 
-var _ ent.Mutation = (*OperatorMutation)(nil)
+var _ ent.Mutation = (*GameTagMutation)(nil)
 
-// operatorOption allows management of the mutation configuration using functional options.
-type operatorOption func(*OperatorMutation)
+// gametagOption allows management of the mutation configuration using functional options.
+type gametagOption func(*GameTagMutation)
 
-// newOperatorMutation creates new mutation for the Operator entity.
-func newOperatorMutation(c config, op Op, opts ...operatorOption) *OperatorMutation {
-	m := &OperatorMutation{
+// newGameTagMutation creates new mutation for the GameTag entity.
+func newGameTagMutation(c config, op Op, opts ...gametagOption) *GameTagMutation {
+	m := &GameTagMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeOperator,
+		typ:           TypeGameTag,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -8377,20 +7124,20 @@ func newOperatorMutation(c config, op Op, opts ...operatorOption) *OperatorMutat
 	return m
 }
 
-// withOperatorID sets the ID field of the mutation.
-func withOperatorID(id int64) operatorOption {
-	return func(m *OperatorMutation) {
+// withGameTagID sets the ID field of the mutation.
+func withGameTagID(id int64) gametagOption {
+	return func(m *GameTagMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *Operator
+			value *GameTag
 		)
-		m.oldValue = func(ctx context.Context) (*Operator, error) {
+		m.oldValue = func(ctx context.Context) (*GameTag, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().Operator.Get(ctx, id)
+					value, err = m.Client().GameTag.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -8399,10 +7146,10 @@ func withOperatorID(id int64) operatorOption {
 	}
 }
 
-// withOperator sets the old Operator of the mutation.
-func withOperator(node *Operator) operatorOption {
-	return func(m *OperatorMutation) {
-		m.oldValue = func(context.Context) (*Operator, error) {
+// withGameTag sets the old GameTag of the mutation.
+func withGameTag(node *GameTag) gametagOption {
+	return func(m *GameTagMutation) {
+		m.oldValue = func(context.Context) (*GameTag, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -8411,7 +7158,7 @@ func withOperator(node *Operator) operatorOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m OperatorMutation) Client() *Client {
+func (m GameTagMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -8419,7 +7166,7 @@ func (m OperatorMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m OperatorMutation) Tx() (*Tx, error) {
+func (m GameTagMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -8429,14 +7176,14 @@ func (m OperatorMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of Operator entities.
-func (m *OperatorMutation) SetID(id int64) {
+// operation is only accepted on creation of GameTag entities.
+func (m *GameTagMutation) SetID(id int64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *OperatorMutation) ID() (id int64, exists bool) {
+func (m *GameTagMutation) ID() (id int64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -8447,7 +7194,7 @@ func (m *OperatorMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *OperatorMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *GameTagMutation) IDs(ctx context.Context) ([]int64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -8456,478 +7203,19 @@ func (m *OperatorMutation) IDs(ctx context.Context) ([]int64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Operator.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().GameTag.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// SetCode sets the "code" field.
-func (m *OperatorMutation) SetCode(s string) {
-	m.code = &s
-}
-
-// Code returns the value of the "code" field in the mutation.
-func (m *OperatorMutation) Code() (r string, exists bool) {
-	v := m.code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCode returns the old "code" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCode: %w", err)
-	}
-	return oldValue.Code, nil
-}
-
-// ResetCode resets all changes to the "code" field.
-func (m *OperatorMutation) ResetCode() {
-	m.code = nil
-}
-
-// SetName sets the "name" field.
-func (m *OperatorMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *OperatorMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *OperatorMutation) ResetName() {
-	m.name = nil
-}
-
-// SetTimezoneCode sets the "timezone_code" field.
-func (m *OperatorMutation) SetTimezoneCode(s string) {
-	m.timezone_code = &s
-}
-
-// TimezoneCode returns the value of the "timezone_code" field in the mutation.
-func (m *OperatorMutation) TimezoneCode() (r string, exists bool) {
-	v := m.timezone_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTimezoneCode returns the old "timezone_code" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldTimezoneCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTimezoneCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTimezoneCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTimezoneCode: %w", err)
-	}
-	return oldValue.TimezoneCode, nil
-}
-
-// ResetTimezoneCode resets all changes to the "timezone_code" field.
-func (m *OperatorMutation) ResetTimezoneCode() {
-	m.timezone_code = nil
-}
-
-// SetSettlementCurrencyCode sets the "settlement_currency_code" field.
-func (m *OperatorMutation) SetSettlementCurrencyCode(s string) {
-	m.settlement_currency_code = &s
-}
-
-// SettlementCurrencyCode returns the value of the "settlement_currency_code" field in the mutation.
-func (m *OperatorMutation) SettlementCurrencyCode() (r string, exists bool) {
-	v := m.settlement_currency_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSettlementCurrencyCode returns the old "settlement_currency_code" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldSettlementCurrencyCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSettlementCurrencyCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSettlementCurrencyCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSettlementCurrencyCode: %w", err)
-	}
-	return oldValue.SettlementCurrencyCode, nil
-}
-
-// ResetSettlementCurrencyCode resets all changes to the "settlement_currency_code" field.
-func (m *OperatorMutation) ResetSettlementCurrencyCode() {
-	m.settlement_currency_code = nil
-}
-
-// SetCreationStatus sets the "creation_status" field.
-func (m *OperatorMutation) SetCreationStatus(i int16) {
-	m.creation_status = &i
-	m.addcreation_status = nil
-}
-
-// CreationStatus returns the value of the "creation_status" field in the mutation.
-func (m *OperatorMutation) CreationStatus() (r int16, exists bool) {
-	v := m.creation_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreationStatus returns the old "creation_status" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldCreationStatus(ctx context.Context) (v int16, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreationStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreationStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreationStatus: %w", err)
-	}
-	return oldValue.CreationStatus, nil
-}
-
-// AddCreationStatus adds i to the "creation_status" field.
-func (m *OperatorMutation) AddCreationStatus(i int16) {
-	if m.addcreation_status != nil {
-		*m.addcreation_status += i
-	} else {
-		m.addcreation_status = &i
-	}
-}
-
-// AddedCreationStatus returns the value that was added to the "creation_status" field in this mutation.
-func (m *OperatorMutation) AddedCreationStatus() (r int16, exists bool) {
-	v := m.addcreation_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCreationStatus resets all changes to the "creation_status" field.
-func (m *OperatorMutation) ResetCreationStatus() {
-	m.creation_status = nil
-	m.addcreation_status = nil
-}
-
-// SetPublishStatus sets the "publish_status" field.
-func (m *OperatorMutation) SetPublishStatus(i int16) {
-	m.publish_status = &i
-	m.addpublish_status = nil
-}
-
-// PublishStatus returns the value of the "publish_status" field in the mutation.
-func (m *OperatorMutation) PublishStatus() (r int16, exists bool) {
-	v := m.publish_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPublishStatus returns the old "publish_status" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldPublishStatus(ctx context.Context) (v int16, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPublishStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPublishStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublishStatus: %w", err)
-	}
-	return oldValue.PublishStatus, nil
-}
-
-// AddPublishStatus adds i to the "publish_status" field.
-func (m *OperatorMutation) AddPublishStatus(i int16) {
-	if m.addpublish_status != nil {
-		*m.addpublish_status += i
-	} else {
-		m.addpublish_status = &i
-	}
-}
-
-// AddedPublishStatus returns the value that was added to the "publish_status" field in this mutation.
-func (m *OperatorMutation) AddedPublishStatus() (r int16, exists bool) {
-	v := m.addpublish_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetPublishStatus resets all changes to the "publish_status" field.
-func (m *OperatorMutation) ResetPublishStatus() {
-	m.publish_status = nil
-	m.addpublish_status = nil
-}
-
-// SetPublishTaskNo sets the "publish_task_no" field.
-func (m *OperatorMutation) SetPublishTaskNo(s string) {
-	m.publish_task_no = &s
-}
-
-// PublishTaskNo returns the value of the "publish_task_no" field in the mutation.
-func (m *OperatorMutation) PublishTaskNo() (r string, exists bool) {
-	v := m.publish_task_no
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPublishTaskNo returns the old "publish_task_no" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldPublishTaskNo(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPublishTaskNo is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPublishTaskNo requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublishTaskNo: %w", err)
-	}
-	return oldValue.PublishTaskNo, nil
-}
-
-// ClearPublishTaskNo clears the value of the "publish_task_no" field.
-func (m *OperatorMutation) ClearPublishTaskNo() {
-	m.publish_task_no = nil
-	m.clearedFields[operator.FieldPublishTaskNo] = struct{}{}
-}
-
-// PublishTaskNoCleared returns if the "publish_task_no" field was cleared in this mutation.
-func (m *OperatorMutation) PublishTaskNoCleared() bool {
-	_, ok := m.clearedFields[operator.FieldPublishTaskNo]
-	return ok
-}
-
-// ResetPublishTaskNo resets all changes to the "publish_task_no" field.
-func (m *OperatorMutation) ResetPublishTaskNo() {
-	m.publish_task_no = nil
-	delete(m.clearedFields, operator.FieldPublishTaskNo)
-}
-
-// SetPublishedAt sets the "published_at" field.
-func (m *OperatorMutation) SetPublishedAt(t time.Time) {
-	m.published_at = &t
-}
-
-// PublishedAt returns the value of the "published_at" field in the mutation.
-func (m *OperatorMutation) PublishedAt() (r time.Time, exists bool) {
-	v := m.published_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPublishedAt returns the old "published_at" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldPublishedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPublishedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPublishedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublishedAt: %w", err)
-	}
-	return oldValue.PublishedAt, nil
-}
-
-// ClearPublishedAt clears the value of the "published_at" field.
-func (m *OperatorMutation) ClearPublishedAt() {
-	m.published_at = nil
-	m.clearedFields[operator.FieldPublishedAt] = struct{}{}
-}
-
-// PublishedAtCleared returns if the "published_at" field was cleared in this mutation.
-func (m *OperatorMutation) PublishedAtCleared() bool {
-	_, ok := m.clearedFields[operator.FieldPublishedAt]
-	return ok
-}
-
-// ResetPublishedAt resets all changes to the "published_at" field.
-func (m *OperatorMutation) ResetPublishedAt() {
-	m.published_at = nil
-	delete(m.clearedFields, operator.FieldPublishedAt)
-}
-
-// SetStatus sets the "status" field.
-func (m *OperatorMutation) SetStatus(i int16) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *OperatorMutation) Status() (r int16, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldStatus(ctx context.Context) (v int16, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *OperatorMutation) AddStatus(i int16) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *OperatorMutation) AddedStatus() (r int16, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *OperatorMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetRemark sets the "remark" field.
-func (m *OperatorMutation) SetRemark(s string) {
-	m.remark = &s
-}
-
-// Remark returns the value of the "remark" field in the mutation.
-func (m *OperatorMutation) Remark() (r string, exists bool) {
-	v := m.remark
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRemark returns the old "remark" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldRemark(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRemark requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
-	}
-	return oldValue.Remark, nil
-}
-
-// ClearRemark clears the value of the "remark" field.
-func (m *OperatorMutation) ClearRemark() {
-	m.remark = nil
-	m.clearedFields[operator.FieldRemark] = struct{}{}
-}
-
-// RemarkCleared returns if the "remark" field was cleared in this mutation.
-func (m *OperatorMutation) RemarkCleared() bool {
-	_, ok := m.clearedFields[operator.FieldRemark]
-	return ok
-}
-
-// ResetRemark resets all changes to the "remark" field.
-func (m *OperatorMutation) ResetRemark() {
-	m.remark = nil
-	delete(m.clearedFields, operator.FieldRemark)
-}
-
 // SetCreatedAt sets the "created_at" field.
-func (m *OperatorMutation) SetCreatedAt(t time.Time) {
+func (m *GameTagMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *OperatorMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *GameTagMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -8935,10 +7223,10 @@ func (m *OperatorMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *GameTagMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -8953,17 +7241,17 @@ func (m *OperatorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err e
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *OperatorMutation) ResetCreatedAt() {
+func (m *GameTagMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *OperatorMutation) SetUpdatedAt(t time.Time) {
+func (m *GameTagMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *OperatorMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *GameTagMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -8971,10 +7259,10 @@ func (m *OperatorMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the Operator entity.
-// If the Operator object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *GameTagMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -8989,19 +7277,478 @@ func (m *OperatorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err e
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *OperatorMutation) ResetUpdatedAt() {
+func (m *GameTagMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// Where appends a list predicates to the OperatorMutation builder.
-func (m *OperatorMutation) Where(ps ...predicate.Operator) {
+// SetUserCode sets the "user_code" field.
+func (m *GameTagMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *GameTagMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *GameTagMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *GameTagMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *GameTagMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *GameTagMutation) ResetUserName() {
+	m.user_name = nil
+}
+
+// SetName sets the "name" field.
+func (m *GameTagMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *GameTagMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *GameTagMutation) ResetName() {
+	m.name = nil
+}
+
+// SetNameI18n sets the "name_i18n" field.
+func (m *GameTagMutation) SetNameI18n(value map[string]string) {
+	m.name_i18n = &value
+}
+
+// NameI18n returns the value of the "name_i18n" field in the mutation.
+func (m *GameTagMutation) NameI18n() (r map[string]string, exists bool) {
+	v := m.name_i18n
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNameI18n returns the old "name_i18n" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldNameI18n(ctx context.Context) (v map[string]string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNameI18n is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNameI18n requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNameI18n: %w", err)
+	}
+	return oldValue.NameI18n, nil
+}
+
+// ResetNameI18n resets all changes to the "name_i18n" field.
+func (m *GameTagMutation) ResetNameI18n() {
+	m.name_i18n = nil
+}
+
+// SetMatchKeywords sets the "match_keywords" field.
+func (m *GameTagMutation) SetMatchKeywords(s []string) {
+	m.match_keywords = &s
+	m.appendmatch_keywords = nil
+}
+
+// MatchKeywords returns the value of the "match_keywords" field in the mutation.
+func (m *GameTagMutation) MatchKeywords() (r []string, exists bool) {
+	v := m.match_keywords
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMatchKeywords returns the old "match_keywords" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldMatchKeywords(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMatchKeywords is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMatchKeywords requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMatchKeywords: %w", err)
+	}
+	return oldValue.MatchKeywords, nil
+}
+
+// AppendMatchKeywords adds s to the "match_keywords" field.
+func (m *GameTagMutation) AppendMatchKeywords(s []string) {
+	m.appendmatch_keywords = append(m.appendmatch_keywords, s...)
+}
+
+// AppendedMatchKeywords returns the list of values that were appended to the "match_keywords" field in this mutation.
+func (m *GameTagMutation) AppendedMatchKeywords() ([]string, bool) {
+	if len(m.appendmatch_keywords) == 0 {
+		return nil, false
+	}
+	return m.appendmatch_keywords, true
+}
+
+// ResetMatchKeywords resets all changes to the "match_keywords" field.
+func (m *GameTagMutation) ResetMatchKeywords() {
+	m.match_keywords = nil
+	m.appendmatch_keywords = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *GameTagMutation) SetStatus(i int64) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *GameTagMutation) Status() (r int64, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldStatus(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *GameTagMutation) AddStatus(i int64) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *GameTagMutation) AddedStatus() (r int64, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *GameTagMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// SetSortNo sets the "sort_no" field.
+func (m *GameTagMutation) SetSortNo(i int64) {
+	m.sort_no = &i
+	m.addsort_no = nil
+}
+
+// SortNo returns the value of the "sort_no" field in the mutation.
+func (m *GameTagMutation) SortNo() (r int64, exists bool) {
+	v := m.sort_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSortNo returns the old "sort_no" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldSortNo(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSortNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSortNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSortNo: %w", err)
+	}
+	return oldValue.SortNo, nil
+}
+
+// AddSortNo adds i to the "sort_no" field.
+func (m *GameTagMutation) AddSortNo(i int64) {
+	if m.addsort_no != nil {
+		*m.addsort_no += i
+	} else {
+		m.addsort_no = &i
+	}
+}
+
+// AddedSortNo returns the value that was added to the "sort_no" field in this mutation.
+func (m *GameTagMutation) AddedSortNo() (r int64, exists bool) {
+	v := m.addsort_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSortNo resets all changes to the "sort_no" field.
+func (m *GameTagMutation) ResetSortNo() {
+	m.sort_no = nil
+	m.addsort_no = nil
+}
+
+// SetSource sets the "source" field.
+func (m *GameTagMutation) SetSource(value map[string]interface{}) {
+	m.source = &value
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *GameTagMutation) Source() (r map[string]interface{}, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldSource(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *GameTagMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[gametag.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *GameTagMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[gametag.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *GameTagMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, gametag.FieldSource)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *GameTagMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *GameTagMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the GameTag entity.
+// If the GameTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *GameTagMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[gametag.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *GameTagMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[gametag.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *GameTagMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, gametag.FieldDeletedAt)
+}
+
+// AddGameTagRelationIDs adds the "game_tag_relations" edge to the GameTagRelation entity by ids.
+func (m *GameTagMutation) AddGameTagRelationIDs(ids ...int64) {
+	if m.game_tag_relations == nil {
+		m.game_tag_relations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.game_tag_relations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearGameTagRelations clears the "game_tag_relations" edge to the GameTagRelation entity.
+func (m *GameTagMutation) ClearGameTagRelations() {
+	m.clearedgame_tag_relations = true
+}
+
+// GameTagRelationsCleared reports if the "game_tag_relations" edge to the GameTagRelation entity was cleared.
+func (m *GameTagMutation) GameTagRelationsCleared() bool {
+	return m.clearedgame_tag_relations
+}
+
+// RemoveGameTagRelationIDs removes the "game_tag_relations" edge to the GameTagRelation entity by IDs.
+func (m *GameTagMutation) RemoveGameTagRelationIDs(ids ...int64) {
+	if m.removedgame_tag_relations == nil {
+		m.removedgame_tag_relations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.game_tag_relations, ids[i])
+		m.removedgame_tag_relations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedGameTagRelations returns the removed IDs of the "game_tag_relations" edge to the GameTagRelation entity.
+func (m *GameTagMutation) RemovedGameTagRelationsIDs() (ids []int64) {
+	for id := range m.removedgame_tag_relations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// GameTagRelationsIDs returns the "game_tag_relations" edge IDs in the mutation.
+func (m *GameTagMutation) GameTagRelationsIDs() (ids []int64) {
+	for id := range m.game_tag_relations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetGameTagRelations resets all changes to the "game_tag_relations" edge.
+func (m *GameTagMutation) ResetGameTagRelations() {
+	m.game_tag_relations = nil
+	m.clearedgame_tag_relations = false
+	m.removedgame_tag_relations = nil
+}
+
+// Where appends a list predicates to the GameTagMutation builder.
+func (m *GameTagMutation) Where(ps ...predicate.GameTag) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the OperatorMutation builder. Using this method,
+// WhereP appends storage-level predicates to the GameTagMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *OperatorMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Operator, len(ps))
+func (m *GameTagMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GameTag, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -9009,60 +7756,57 @@ func (m *OperatorMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *OperatorMutation) Op() Op {
+func (m *GameTagMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *OperatorMutation) SetOp(op Op) {
+func (m *GameTagMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (Operator).
-func (m *OperatorMutation) Type() string {
+// Type returns the node type of this mutation (GameTag).
+func (m *GameTagMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *OperatorMutation) Fields() []string {
-	fields := make([]string, 0, 12)
-	if m.code != nil {
-		fields = append(fields, operator.FieldCode)
-	}
-	if m.name != nil {
-		fields = append(fields, operator.FieldName)
-	}
-	if m.timezone_code != nil {
-		fields = append(fields, operator.FieldTimezoneCode)
-	}
-	if m.settlement_currency_code != nil {
-		fields = append(fields, operator.FieldSettlementCurrencyCode)
-	}
-	if m.creation_status != nil {
-		fields = append(fields, operator.FieldCreationStatus)
-	}
-	if m.publish_status != nil {
-		fields = append(fields, operator.FieldPublishStatus)
-	}
-	if m.publish_task_no != nil {
-		fields = append(fields, operator.FieldPublishTaskNo)
-	}
-	if m.published_at != nil {
-		fields = append(fields, operator.FieldPublishedAt)
-	}
-	if m.status != nil {
-		fields = append(fields, operator.FieldStatus)
-	}
-	if m.remark != nil {
-		fields = append(fields, operator.FieldRemark)
-	}
+func (m *GameTagMutation) Fields() []string {
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
-		fields = append(fields, operator.FieldCreatedAt)
+		fields = append(fields, gametag.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, operator.FieldUpdatedAt)
+		fields = append(fields, gametag.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, gametag.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, gametag.FieldUserName)
+	}
+	if m.name != nil {
+		fields = append(fields, gametag.FieldName)
+	}
+	if m.name_i18n != nil {
+		fields = append(fields, gametag.FieldNameI18n)
+	}
+	if m.match_keywords != nil {
+		fields = append(fields, gametag.FieldMatchKeywords)
+	}
+	if m.status != nil {
+		fields = append(fields, gametag.FieldStatus)
+	}
+	if m.sort_no != nil {
+		fields = append(fields, gametag.FieldSortNo)
+	}
+	if m.source != nil {
+		fields = append(fields, gametag.FieldSource)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, gametag.FieldDeletedAt)
 	}
 	return fields
 }
@@ -9070,32 +7814,30 @@ func (m *OperatorMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *OperatorMutation) Field(name string) (ent.Value, bool) {
+func (m *GameTagMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case operator.FieldCode:
-		return m.Code()
-	case operator.FieldName:
-		return m.Name()
-	case operator.FieldTimezoneCode:
-		return m.TimezoneCode()
-	case operator.FieldSettlementCurrencyCode:
-		return m.SettlementCurrencyCode()
-	case operator.FieldCreationStatus:
-		return m.CreationStatus()
-	case operator.FieldPublishStatus:
-		return m.PublishStatus()
-	case operator.FieldPublishTaskNo:
-		return m.PublishTaskNo()
-	case operator.FieldPublishedAt:
-		return m.PublishedAt()
-	case operator.FieldStatus:
-		return m.Status()
-	case operator.FieldRemark:
-		return m.Remark()
-	case operator.FieldCreatedAt:
+	case gametag.FieldCreatedAt:
 		return m.CreatedAt()
-	case operator.FieldUpdatedAt:
+	case gametag.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case gametag.FieldUserCode:
+		return m.UserCode()
+	case gametag.FieldUserName:
+		return m.UserName()
+	case gametag.FieldName:
+		return m.Name()
+	case gametag.FieldNameI18n:
+		return m.NameI18n()
+	case gametag.FieldMatchKeywords:
+		return m.MatchKeywords()
+	case gametag.FieldStatus:
+		return m.Status()
+	case gametag.FieldSortNo:
+		return m.SortNo()
+	case gametag.FieldSource:
+		return m.Source()
+	case gametag.FieldDeletedAt:
+		return m.DeletedAt()
 	}
 	return nil, false
 }
@@ -9103,141 +7845,129 @@ func (m *OperatorMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *OperatorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *GameTagMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case operator.FieldCode:
-		return m.OldCode(ctx)
-	case operator.FieldName:
-		return m.OldName(ctx)
-	case operator.FieldTimezoneCode:
-		return m.OldTimezoneCode(ctx)
-	case operator.FieldSettlementCurrencyCode:
-		return m.OldSettlementCurrencyCode(ctx)
-	case operator.FieldCreationStatus:
-		return m.OldCreationStatus(ctx)
-	case operator.FieldPublishStatus:
-		return m.OldPublishStatus(ctx)
-	case operator.FieldPublishTaskNo:
-		return m.OldPublishTaskNo(ctx)
-	case operator.FieldPublishedAt:
-		return m.OldPublishedAt(ctx)
-	case operator.FieldStatus:
-		return m.OldStatus(ctx)
-	case operator.FieldRemark:
-		return m.OldRemark(ctx)
-	case operator.FieldCreatedAt:
+	case gametag.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case operator.FieldUpdatedAt:
+	case gametag.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case gametag.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case gametag.FieldUserName:
+		return m.OldUserName(ctx)
+	case gametag.FieldName:
+		return m.OldName(ctx)
+	case gametag.FieldNameI18n:
+		return m.OldNameI18n(ctx)
+	case gametag.FieldMatchKeywords:
+		return m.OldMatchKeywords(ctx)
+	case gametag.FieldStatus:
+		return m.OldStatus(ctx)
+	case gametag.FieldSortNo:
+		return m.OldSortNo(ctx)
+	case gametag.FieldSource:
+		return m.OldSource(ctx)
+	case gametag.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	}
-	return nil, fmt.Errorf("unknown Operator field %s", name)
+	return nil, fmt.Errorf("unknown GameTag field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *OperatorMutation) SetField(name string, value ent.Value) error {
+func (m *GameTagMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case operator.FieldCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCode(v)
-		return nil
-	case operator.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case operator.FieldTimezoneCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTimezoneCode(v)
-		return nil
-	case operator.FieldSettlementCurrencyCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSettlementCurrencyCode(v)
-		return nil
-	case operator.FieldCreationStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreationStatus(v)
-		return nil
-	case operator.FieldPublishStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPublishStatus(v)
-		return nil
-	case operator.FieldPublishTaskNo:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPublishTaskNo(v)
-		return nil
-	case operator.FieldPublishedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPublishedAt(v)
-		return nil
-	case operator.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case operator.FieldRemark:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRemark(v)
-		return nil
-	case operator.FieldCreatedAt:
+	case gametag.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case operator.FieldUpdatedAt:
+	case gametag.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
+	case gametag.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case gametag.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case gametag.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case gametag.FieldNameI18n:
+		v, ok := value.(map[string]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNameI18n(v)
+		return nil
+	case gametag.FieldMatchKeywords:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMatchKeywords(v)
+		return nil
+	case gametag.FieldStatus:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case gametag.FieldSortNo:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSortNo(v)
+		return nil
+	case gametag.FieldSource:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case gametag.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
 	}
-	return fmt.Errorf("unknown Operator field %s", name)
+	return fmt.Errorf("unknown GameTag field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *OperatorMutation) AddedFields() []string {
+func (m *GameTagMutation) AddedFields() []string {
 	var fields []string
-	if m.addcreation_status != nil {
-		fields = append(fields, operator.FieldCreationStatus)
-	}
-	if m.addpublish_status != nil {
-		fields = append(fields, operator.FieldPublishStatus)
-	}
 	if m.addstatus != nil {
-		fields = append(fields, operator.FieldStatus)
+		fields = append(fields, gametag.FieldStatus)
+	}
+	if m.addsort_no != nil {
+		fields = append(fields, gametag.FieldSortNo)
 	}
 	return fields
 }
@@ -9245,14 +7975,12 @@ func (m *OperatorMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *OperatorMutation) AddedField(name string) (ent.Value, bool) {
+func (m *GameTagMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case operator.FieldCreationStatus:
-		return m.AddedCreationStatus()
-	case operator.FieldPublishStatus:
-		return m.AddedPublishStatus()
-	case operator.FieldStatus:
+	case gametag.FieldStatus:
 		return m.AddedStatus()
+	case gametag.FieldSortNo:
+		return m.AddedSortNo()
 	}
 	return nil, false
 }
@@ -9260,832 +7988,215 @@ func (m *OperatorMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *OperatorMutation) AddField(name string, value ent.Value) error {
+func (m *GameTagMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case operator.FieldCreationStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCreationStatus(v)
-		return nil
-	case operator.FieldPublishStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddPublishStatus(v)
-		return nil
-	case operator.FieldStatus:
-		v, ok := value.(int16)
+	case gametag.FieldStatus:
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddStatus(v)
 		return nil
+	case gametag.FieldSortNo:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSortNo(v)
+		return nil
 	}
-	return fmt.Errorf("unknown Operator numeric field %s", name)
+	return fmt.Errorf("unknown GameTag numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *OperatorMutation) ClearedFields() []string {
+func (m *GameTagMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(operator.FieldPublishTaskNo) {
-		fields = append(fields, operator.FieldPublishTaskNo)
+	if m.FieldCleared(gametag.FieldSource) {
+		fields = append(fields, gametag.FieldSource)
 	}
-	if m.FieldCleared(operator.FieldPublishedAt) {
-		fields = append(fields, operator.FieldPublishedAt)
-	}
-	if m.FieldCleared(operator.FieldRemark) {
-		fields = append(fields, operator.FieldRemark)
+	if m.FieldCleared(gametag.FieldDeletedAt) {
+		fields = append(fields, gametag.FieldDeletedAt)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *OperatorMutation) FieldCleared(name string) bool {
+func (m *GameTagMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *OperatorMutation) ClearField(name string) error {
+func (m *GameTagMutation) ClearField(name string) error {
 	switch name {
-	case operator.FieldPublishTaskNo:
-		m.ClearPublishTaskNo()
+	case gametag.FieldSource:
+		m.ClearSource()
 		return nil
-	case operator.FieldPublishedAt:
-		m.ClearPublishedAt()
-		return nil
-	case operator.FieldRemark:
-		m.ClearRemark()
+	case gametag.FieldDeletedAt:
+		m.ClearDeletedAt()
 		return nil
 	}
-	return fmt.Errorf("unknown Operator nullable field %s", name)
+	return fmt.Errorf("unknown GameTag nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *OperatorMutation) ResetField(name string) error {
+func (m *GameTagMutation) ResetField(name string) error {
 	switch name {
-	case operator.FieldCode:
-		m.ResetCode()
-		return nil
-	case operator.FieldName:
-		m.ResetName()
-		return nil
-	case operator.FieldTimezoneCode:
-		m.ResetTimezoneCode()
-		return nil
-	case operator.FieldSettlementCurrencyCode:
-		m.ResetSettlementCurrencyCode()
-		return nil
-	case operator.FieldCreationStatus:
-		m.ResetCreationStatus()
-		return nil
-	case operator.FieldPublishStatus:
-		m.ResetPublishStatus()
-		return nil
-	case operator.FieldPublishTaskNo:
-		m.ResetPublishTaskNo()
-		return nil
-	case operator.FieldPublishedAt:
-		m.ResetPublishedAt()
-		return nil
-	case operator.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case operator.FieldRemark:
-		m.ResetRemark()
-		return nil
-	case operator.FieldCreatedAt:
+	case gametag.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case operator.FieldUpdatedAt:
+	case gametag.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
+	case gametag.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case gametag.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case gametag.FieldName:
+		m.ResetName()
+		return nil
+	case gametag.FieldNameI18n:
+		m.ResetNameI18n()
+		return nil
+	case gametag.FieldMatchKeywords:
+		m.ResetMatchKeywords()
+		return nil
+	case gametag.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case gametag.FieldSortNo:
+		m.ResetSortNo()
+		return nil
+	case gametag.FieldSource:
+		m.ResetSource()
+		return nil
+	case gametag.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
 	}
-	return fmt.Errorf("unknown Operator field %s", name)
+	return fmt.Errorf("unknown GameTag field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *OperatorMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+func (m *GameTagMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.game_tag_relations != nil {
+		edges = append(edges, gametag.EdgeGameTagRelations)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *OperatorMutation) AddedIDs(name string) []ent.Value {
+func (m *GameTagMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case gametag.EdgeGameTagRelations:
+		ids := make([]ent.Value, 0, len(m.game_tag_relations))
+		for id := range m.game_tag_relations {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *OperatorMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+func (m *GameTagMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedgame_tag_relations != nil {
+		edges = append(edges, gametag.EdgeGameTagRelations)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *OperatorMutation) RemovedIDs(name string) []ent.Value {
+func (m *GameTagMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case gametag.EdgeGameTagRelations:
+		ids := make([]ent.Value, 0, len(m.removedgame_tag_relations))
+		for id := range m.removedgame_tag_relations {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *OperatorMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+func (m *GameTagMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedgame_tag_relations {
+		edges = append(edges, gametag.EdgeGameTagRelations)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *OperatorMutation) EdgeCleared(name string) bool {
+func (m *GameTagMutation) EdgeCleared(name string) bool {
+	switch name {
+	case gametag.EdgeGameTagRelations:
+		return m.clearedgame_tag_relations
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *OperatorMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown Operator unique edge %s", name)
+func (m *GameTagMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown GameTag unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *OperatorMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown Operator edge %s", name)
+func (m *GameTagMutation) ResetEdge(name string) error {
+	switch name {
+	case gametag.EdgeGameTagRelations:
+		m.ResetGameTagRelations()
+		return nil
+	}
+	return fmt.Errorf("unknown GameTag edge %s", name)
 }
 
-// OperatorGameMutation represents an operation that mutates the OperatorGame nodes in the graph.
-type OperatorGameMutation struct {
+// GameTagRelationMutation represents an operation that mutates the GameTagRelation nodes in the graph.
+type GameTagRelationMutation struct {
 	config
 	op            Op
 	typ           string
 	id            *int64
-	op_code       *string
-	game_code     *string
-	name          *string
-	status        *int16
-	addstatus     *int16
 	created_at    *time.Time
 	updated_at    *time.Time
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*OperatorGame, error)
-	predicates    []predicate.OperatorGame
-}
-
-var _ ent.Mutation = (*OperatorGameMutation)(nil)
-
-// operatorgameOption allows management of the mutation configuration using functional options.
-type operatorgameOption func(*OperatorGameMutation)
-
-// newOperatorGameMutation creates new mutation for the OperatorGame entity.
-func newOperatorGameMutation(c config, op Op, opts ...operatorgameOption) *OperatorGameMutation {
-	m := &OperatorGameMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeOperatorGame,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withOperatorGameID sets the ID field of the mutation.
-func withOperatorGameID(id int64) operatorgameOption {
-	return func(m *OperatorGameMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *OperatorGame
-		)
-		m.oldValue = func(ctx context.Context) (*OperatorGame, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().OperatorGame.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withOperatorGame sets the old OperatorGame of the mutation.
-func withOperatorGame(node *OperatorGame) operatorgameOption {
-	return func(m *OperatorGameMutation) {
-		m.oldValue = func(context.Context) (*OperatorGame, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m OperatorGameMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m OperatorGameMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of OperatorGame entities.
-func (m *OperatorGameMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *OperatorGameMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *OperatorGameMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().OperatorGame.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetOpCode sets the "op_code" field.
-func (m *OperatorGameMutation) SetOpCode(s string) {
-	m.op_code = &s
-}
-
-// OpCode returns the value of the "op_code" field in the mutation.
-func (m *OperatorGameMutation) OpCode() (r string, exists bool) {
-	v := m.op_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOpCode returns the old "op_code" field's value of the OperatorGame entity.
-// If the OperatorGame object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameMutation) OldOpCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOpCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOpCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOpCode: %w", err)
-	}
-	return oldValue.OpCode, nil
-}
-
-// ResetOpCode resets all changes to the "op_code" field.
-func (m *OperatorGameMutation) ResetOpCode() {
-	m.op_code = nil
-}
-
-// SetGameCode sets the "game_code" field.
-func (m *OperatorGameMutation) SetGameCode(s string) {
-	m.game_code = &s
-}
-
-// GameCode returns the value of the "game_code" field in the mutation.
-func (m *OperatorGameMutation) GameCode() (r string, exists bool) {
-	v := m.game_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGameCode returns the old "game_code" field's value of the OperatorGame entity.
-// If the OperatorGame object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameMutation) OldGameCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGameCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGameCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGameCode: %w", err)
-	}
-	return oldValue.GameCode, nil
-}
-
-// ResetGameCode resets all changes to the "game_code" field.
-func (m *OperatorGameMutation) ResetGameCode() {
-	m.game_code = nil
-}
-
-// SetName sets the "name" field.
-func (m *OperatorGameMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *OperatorGameMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the OperatorGame entity.
-// If the OperatorGame object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *OperatorGameMutation) ResetName() {
-	m.name = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *OperatorGameMutation) SetStatus(i int16) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *OperatorGameMutation) Status() (r int16, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the OperatorGame entity.
-// If the OperatorGame object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameMutation) OldStatus(ctx context.Context) (v int16, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *OperatorGameMutation) AddStatus(i int16) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *OperatorGameMutation) AddedStatus() (r int16, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *OperatorGameMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *OperatorGameMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *OperatorGameMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the OperatorGame entity.
-// If the OperatorGame object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *OperatorGameMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *OperatorGameMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *OperatorGameMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the OperatorGame entity.
-// If the OperatorGame object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *OperatorGameMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// Where appends a list predicates to the OperatorGameMutation builder.
-func (m *OperatorGameMutation) Where(ps ...predicate.OperatorGame) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the OperatorGameMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *OperatorGameMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.OperatorGame, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *OperatorGameMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *OperatorGameMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (OperatorGame).
-func (m *OperatorGameMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *OperatorGameMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.op_code != nil {
-		fields = append(fields, operatorgame.FieldOpCode)
-	}
-	if m.game_code != nil {
-		fields = append(fields, operatorgame.FieldGameCode)
-	}
-	if m.name != nil {
-		fields = append(fields, operatorgame.FieldName)
-	}
-	if m.status != nil {
-		fields = append(fields, operatorgame.FieldStatus)
-	}
-	if m.created_at != nil {
-		fields = append(fields, operatorgame.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, operatorgame.FieldUpdatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *OperatorGameMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case operatorgame.FieldOpCode:
-		return m.OpCode()
-	case operatorgame.FieldGameCode:
-		return m.GameCode()
-	case operatorgame.FieldName:
-		return m.Name()
-	case operatorgame.FieldStatus:
-		return m.Status()
-	case operatorgame.FieldCreatedAt:
-		return m.CreatedAt()
-	case operatorgame.FieldUpdatedAt:
-		return m.UpdatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *OperatorGameMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case operatorgame.FieldOpCode:
-		return m.OldOpCode(ctx)
-	case operatorgame.FieldGameCode:
-		return m.OldGameCode(ctx)
-	case operatorgame.FieldName:
-		return m.OldName(ctx)
-	case operatorgame.FieldStatus:
-		return m.OldStatus(ctx)
-	case operatorgame.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case operatorgame.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown OperatorGame field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *OperatorGameMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case operatorgame.FieldOpCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOpCode(v)
-		return nil
-	case operatorgame.FieldGameCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGameCode(v)
-		return nil
-	case operatorgame.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case operatorgame.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case operatorgame.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case operatorgame.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGame field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *OperatorGameMutation) AddedFields() []string {
-	var fields []string
-	if m.addstatus != nil {
-		fields = append(fields, operatorgame.FieldStatus)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *OperatorGameMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case operatorgame.FieldStatus:
-		return m.AddedStatus()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *OperatorGameMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case operatorgame.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStatus(v)
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGame numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *OperatorGameMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *OperatorGameMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *OperatorGameMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown OperatorGame nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *OperatorGameMutation) ResetField(name string) error {
-	switch name {
-	case operatorgame.FieldOpCode:
-		m.ResetOpCode()
-		return nil
-	case operatorgame.FieldGameCode:
-		m.ResetGameCode()
-		return nil
-	case operatorgame.FieldName:
-		m.ResetName()
-		return nil
-	case operatorgame.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case operatorgame.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case operatorgame.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGame field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *OperatorGameMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *OperatorGameMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *OperatorGameMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *OperatorGameMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *OperatorGameMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *OperatorGameMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *OperatorGameMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGame unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *OperatorGameMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGame edge %s", name)
-}
-
-// OperatorGameCategoryMutation represents an operation that mutates the OperatorGameCategory nodes in the graph.
-type OperatorGameCategoryMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int64
-	op_code       *string
 	category_code *string
-	status        *int16
-	addstatus     *int16
-	created_at    *time.Time
-	updated_at    *time.Time
+	provider_code *string
+	game_code     *string
 	clearedFields map[string]struct{}
+	tag           *int64
+	clearedtag    bool
 	done          bool
-	oldValue      func(context.Context) (*OperatorGameCategory, error)
-	predicates    []predicate.OperatorGameCategory
+	oldValue      func(context.Context) (*GameTagRelation, error)
+	predicates    []predicate.GameTagRelation
 }
 
-var _ ent.Mutation = (*OperatorGameCategoryMutation)(nil)
+var _ ent.Mutation = (*GameTagRelationMutation)(nil)
 
-// operatorgamecategoryOption allows management of the mutation configuration using functional options.
-type operatorgamecategoryOption func(*OperatorGameCategoryMutation)
+// gametagrelationOption allows management of the mutation configuration using functional options.
+type gametagrelationOption func(*GameTagRelationMutation)
 
-// newOperatorGameCategoryMutation creates new mutation for the OperatorGameCategory entity.
-func newOperatorGameCategoryMutation(c config, op Op, opts ...operatorgamecategoryOption) *OperatorGameCategoryMutation {
-	m := &OperatorGameCategoryMutation{
+// newGameTagRelationMutation creates new mutation for the GameTagRelation entity.
+func newGameTagRelationMutation(c config, op Op, opts ...gametagrelationOption) *GameTagRelationMutation {
+	m := &GameTagRelationMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeOperatorGameCategory,
+		typ:           TypeGameTagRelation,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -10094,20 +8205,20 @@ func newOperatorGameCategoryMutation(c config, op Op, opts ...operatorgamecatego
 	return m
 }
 
-// withOperatorGameCategoryID sets the ID field of the mutation.
-func withOperatorGameCategoryID(id int64) operatorgamecategoryOption {
-	return func(m *OperatorGameCategoryMutation) {
+// withGameTagRelationID sets the ID field of the mutation.
+func withGameTagRelationID(id int64) gametagrelationOption {
+	return func(m *GameTagRelationMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *OperatorGameCategory
+			value *GameTagRelation
 		)
-		m.oldValue = func(ctx context.Context) (*OperatorGameCategory, error) {
+		m.oldValue = func(ctx context.Context) (*GameTagRelation, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().OperatorGameCategory.Get(ctx, id)
+					value, err = m.Client().GameTagRelation.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -10116,10 +8227,10 @@ func withOperatorGameCategoryID(id int64) operatorgamecategoryOption {
 	}
 }
 
-// withOperatorGameCategory sets the old OperatorGameCategory of the mutation.
-func withOperatorGameCategory(node *OperatorGameCategory) operatorgamecategoryOption {
-	return func(m *OperatorGameCategoryMutation) {
-		m.oldValue = func(context.Context) (*OperatorGameCategory, error) {
+// withGameTagRelation sets the old GameTagRelation of the mutation.
+func withGameTagRelation(node *GameTagRelation) gametagrelationOption {
+	return func(m *GameTagRelationMutation) {
+		m.oldValue = func(context.Context) (*GameTagRelation, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -10128,7 +8239,7 @@ func withOperatorGameCategory(node *OperatorGameCategory) operatorgamecategoryOp
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m OperatorGameCategoryMutation) Client() *Client {
+func (m GameTagRelationMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -10136,7 +8247,7 @@ func (m OperatorGameCategoryMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m OperatorGameCategoryMutation) Tx() (*Tx, error) {
+func (m GameTagRelationMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -10146,14 +8257,14 @@ func (m OperatorGameCategoryMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of OperatorGameCategory entities.
-func (m *OperatorGameCategoryMutation) SetID(id int64) {
+// operation is only accepted on creation of GameTagRelation entities.
+func (m *GameTagRelationMutation) SetID(id int64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *OperatorGameCategoryMutation) ID() (id int64, exists bool) {
+func (m *GameTagRelationMutation) ID() (id int64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -10164,7 +8275,7 @@ func (m *OperatorGameCategoryMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *OperatorGameCategoryMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *GameTagRelationMutation) IDs(ctx context.Context) ([]int64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -10173,55 +8284,127 @@ func (m *OperatorGameCategoryMutation) IDs(ctx context.Context) ([]int64, error)
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().OperatorGameCategory.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().GameTagRelation.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// SetOpCode sets the "op_code" field.
-func (m *OperatorGameCategoryMutation) SetOpCode(s string) {
-	m.op_code = &s
+// SetCreatedAt sets the "created_at" field.
+func (m *GameTagRelationMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
 }
 
-// OpCode returns the value of the "op_code" field in the mutation.
-func (m *OperatorGameCategoryMutation) OpCode() (r string, exists bool) {
-	v := m.op_code
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *GameTagRelationMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOpCode returns the old "op_code" field's value of the OperatorGameCategory entity.
-// If the OperatorGameCategory object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the GameTagRelation entity.
+// If the GameTagRelation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameCategoryMutation) OldOpCode(ctx context.Context) (v string, err error) {
+func (m *GameTagRelationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOpCode is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOpCode requires an ID field in the mutation")
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOpCode: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
 	}
-	return oldValue.OpCode, nil
+	return oldValue.CreatedAt, nil
 }
 
-// ResetOpCode resets all changes to the "op_code" field.
-func (m *OperatorGameCategoryMutation) ResetOpCode() {
-	m.op_code = nil
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *GameTagRelationMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *GameTagRelationMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *GameTagRelationMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the GameTagRelation entity.
+// If the GameTagRelation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagRelationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *GameTagRelationMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTagID sets the "tag_id" field.
+func (m *GameTagRelationMutation) SetTagID(i int64) {
+	m.tag = &i
+}
+
+// TagID returns the value of the "tag_id" field in the mutation.
+func (m *GameTagRelationMutation) TagID() (r int64, exists bool) {
+	v := m.tag
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTagID returns the old "tag_id" field's value of the GameTagRelation entity.
+// If the GameTagRelation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GameTagRelationMutation) OldTagID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTagID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTagID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTagID: %w", err)
+	}
+	return oldValue.TagID, nil
+}
+
+// ResetTagID resets all changes to the "tag_id" field.
+func (m *GameTagRelationMutation) ResetTagID() {
+	m.tag = nil
 }
 
 // SetCategoryCode sets the "category_code" field.
-func (m *OperatorGameCategoryMutation) SetCategoryCode(s string) {
+func (m *GameTagRelationMutation) SetCategoryCode(s string) {
 	m.category_code = &s
 }
 
 // CategoryCode returns the value of the "category_code" field in the mutation.
-func (m *OperatorGameCategoryMutation) CategoryCode() (r string, exists bool) {
+func (m *GameTagRelationMutation) CategoryCode() (r string, exists bool) {
 	v := m.category_code
 	if v == nil {
 		return
@@ -10229,10 +8412,10 @@ func (m *OperatorGameCategoryMutation) CategoryCode() (r string, exists bool) {
 	return *v, true
 }
 
-// OldCategoryCode returns the old "category_code" field's value of the OperatorGameCategory entity.
-// If the OperatorGameCategory object wasn't provided to the builder, the object is fetched from the database.
+// OldCategoryCode returns the old "category_code" field's value of the GameTagRelation entity.
+// If the GameTagRelation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameCategoryMutation) OldCategoryCode(ctx context.Context) (v string, err error) {
+func (m *GameTagRelationMutation) OldCategoryCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCategoryCode is only allowed on UpdateOne operations")
 	}
@@ -10247,1149 +8430,17 @@ func (m *OperatorGameCategoryMutation) OldCategoryCode(ctx context.Context) (v s
 }
 
 // ResetCategoryCode resets all changes to the "category_code" field.
-func (m *OperatorGameCategoryMutation) ResetCategoryCode() {
+func (m *GameTagRelationMutation) ResetCategoryCode() {
 	m.category_code = nil
 }
 
-// SetStatus sets the "status" field.
-func (m *OperatorGameCategoryMutation) SetStatus(i int16) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *OperatorGameCategoryMutation) Status() (r int16, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the OperatorGameCategory entity.
-// If the OperatorGameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameCategoryMutation) OldStatus(ctx context.Context) (v int16, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *OperatorGameCategoryMutation) AddStatus(i int16) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *OperatorGameCategoryMutation) AddedStatus() (r int16, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *OperatorGameCategoryMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *OperatorGameCategoryMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *OperatorGameCategoryMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the OperatorGameCategory entity.
-// If the OperatorGameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameCategoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *OperatorGameCategoryMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *OperatorGameCategoryMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *OperatorGameCategoryMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the OperatorGameCategory entity.
-// If the OperatorGameCategory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameCategoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *OperatorGameCategoryMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// Where appends a list predicates to the OperatorGameCategoryMutation builder.
-func (m *OperatorGameCategoryMutation) Where(ps ...predicate.OperatorGameCategory) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the OperatorGameCategoryMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *OperatorGameCategoryMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.OperatorGameCategory, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *OperatorGameCategoryMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *OperatorGameCategoryMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (OperatorGameCategory).
-func (m *OperatorGameCategoryMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *OperatorGameCategoryMutation) Fields() []string {
-	fields := make([]string, 0, 5)
-	if m.op_code != nil {
-		fields = append(fields, operatorgamecategory.FieldOpCode)
-	}
-	if m.category_code != nil {
-		fields = append(fields, operatorgamecategory.FieldCategoryCode)
-	}
-	if m.status != nil {
-		fields = append(fields, operatorgamecategory.FieldStatus)
-	}
-	if m.created_at != nil {
-		fields = append(fields, operatorgamecategory.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, operatorgamecategory.FieldUpdatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *OperatorGameCategoryMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case operatorgamecategory.FieldOpCode:
-		return m.OpCode()
-	case operatorgamecategory.FieldCategoryCode:
-		return m.CategoryCode()
-	case operatorgamecategory.FieldStatus:
-		return m.Status()
-	case operatorgamecategory.FieldCreatedAt:
-		return m.CreatedAt()
-	case operatorgamecategory.FieldUpdatedAt:
-		return m.UpdatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *OperatorGameCategoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case operatorgamecategory.FieldOpCode:
-		return m.OldOpCode(ctx)
-	case operatorgamecategory.FieldCategoryCode:
-		return m.OldCategoryCode(ctx)
-	case operatorgamecategory.FieldStatus:
-		return m.OldStatus(ctx)
-	case operatorgamecategory.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case operatorgamecategory.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown OperatorGameCategory field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *OperatorGameCategoryMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case operatorgamecategory.FieldOpCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOpCode(v)
-		return nil
-	case operatorgamecategory.FieldCategoryCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCategoryCode(v)
-		return nil
-	case operatorgamecategory.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case operatorgamecategory.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case operatorgamecategory.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGameCategory field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *OperatorGameCategoryMutation) AddedFields() []string {
-	var fields []string
-	if m.addstatus != nil {
-		fields = append(fields, operatorgamecategory.FieldStatus)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *OperatorGameCategoryMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case operatorgamecategory.FieldStatus:
-		return m.AddedStatus()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *OperatorGameCategoryMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case operatorgamecategory.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStatus(v)
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGameCategory numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *OperatorGameCategoryMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *OperatorGameCategoryMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *OperatorGameCategoryMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown OperatorGameCategory nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *OperatorGameCategoryMutation) ResetField(name string) error {
-	switch name {
-	case operatorgamecategory.FieldOpCode:
-		m.ResetOpCode()
-		return nil
-	case operatorgamecategory.FieldCategoryCode:
-		m.ResetCategoryCode()
-		return nil
-	case operatorgamecategory.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case operatorgamecategory.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case operatorgamecategory.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGameCategory field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *OperatorGameCategoryMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *OperatorGameCategoryMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *OperatorGameCategoryMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *OperatorGameCategoryMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *OperatorGameCategoryMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *OperatorGameCategoryMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *OperatorGameCategoryMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGameCategory unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *OperatorGameCategoryMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGameCategory edge %s", name)
-}
-
-// OperatorGameChannelMutation represents an operation that mutates the OperatorGameChannel nodes in the graph.
-type OperatorGameChannelMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int64
-	op_code       *string
-	channel_code  *string
-	status        *int16
-	addstatus     *int16
-	created_at    *time.Time
-	updated_at    *time.Time
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*OperatorGameChannel, error)
-	predicates    []predicate.OperatorGameChannel
-}
-
-var _ ent.Mutation = (*OperatorGameChannelMutation)(nil)
-
-// operatorgamechannelOption allows management of the mutation configuration using functional options.
-type operatorgamechannelOption func(*OperatorGameChannelMutation)
-
-// newOperatorGameChannelMutation creates new mutation for the OperatorGameChannel entity.
-func newOperatorGameChannelMutation(c config, op Op, opts ...operatorgamechannelOption) *OperatorGameChannelMutation {
-	m := &OperatorGameChannelMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeOperatorGameChannel,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withOperatorGameChannelID sets the ID field of the mutation.
-func withOperatorGameChannelID(id int64) operatorgamechannelOption {
-	return func(m *OperatorGameChannelMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *OperatorGameChannel
-		)
-		m.oldValue = func(ctx context.Context) (*OperatorGameChannel, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().OperatorGameChannel.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withOperatorGameChannel sets the old OperatorGameChannel of the mutation.
-func withOperatorGameChannel(node *OperatorGameChannel) operatorgamechannelOption {
-	return func(m *OperatorGameChannelMutation) {
-		m.oldValue = func(context.Context) (*OperatorGameChannel, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m OperatorGameChannelMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m OperatorGameChannelMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of OperatorGameChannel entities.
-func (m *OperatorGameChannelMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *OperatorGameChannelMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *OperatorGameChannelMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().OperatorGameChannel.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetOpCode sets the "op_code" field.
-func (m *OperatorGameChannelMutation) SetOpCode(s string) {
-	m.op_code = &s
-}
-
-// OpCode returns the value of the "op_code" field in the mutation.
-func (m *OperatorGameChannelMutation) OpCode() (r string, exists bool) {
-	v := m.op_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOpCode returns the old "op_code" field's value of the OperatorGameChannel entity.
-// If the OperatorGameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameChannelMutation) OldOpCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOpCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOpCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOpCode: %w", err)
-	}
-	return oldValue.OpCode, nil
-}
-
-// ResetOpCode resets all changes to the "op_code" field.
-func (m *OperatorGameChannelMutation) ResetOpCode() {
-	m.op_code = nil
-}
-
-// SetChannelCode sets the "channel_code" field.
-func (m *OperatorGameChannelMutation) SetChannelCode(s string) {
-	m.channel_code = &s
-}
-
-// ChannelCode returns the value of the "channel_code" field in the mutation.
-func (m *OperatorGameChannelMutation) ChannelCode() (r string, exists bool) {
-	v := m.channel_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldChannelCode returns the old "channel_code" field's value of the OperatorGameChannel entity.
-// If the OperatorGameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameChannelMutation) OldChannelCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldChannelCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldChannelCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldChannelCode: %w", err)
-	}
-	return oldValue.ChannelCode, nil
-}
-
-// ResetChannelCode resets all changes to the "channel_code" field.
-func (m *OperatorGameChannelMutation) ResetChannelCode() {
-	m.channel_code = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *OperatorGameChannelMutation) SetStatus(i int16) {
-	m.status = &i
-	m.addstatus = nil
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *OperatorGameChannelMutation) Status() (r int16, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the OperatorGameChannel entity.
-// If the OperatorGameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameChannelMutation) OldStatus(ctx context.Context) (v int16, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// AddStatus adds i to the "status" field.
-func (m *OperatorGameChannelMutation) AddStatus(i int16) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
-	}
-}
-
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *OperatorGameChannelMutation) AddedStatus() (r int16, exists bool) {
-	v := m.addstatus
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *OperatorGameChannelMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *OperatorGameChannelMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *OperatorGameChannelMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the OperatorGameChannel entity.
-// If the OperatorGameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameChannelMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *OperatorGameChannelMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *OperatorGameChannelMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *OperatorGameChannelMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the OperatorGameChannel entity.
-// If the OperatorGameChannel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameChannelMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *OperatorGameChannelMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// Where appends a list predicates to the OperatorGameChannelMutation builder.
-func (m *OperatorGameChannelMutation) Where(ps ...predicate.OperatorGameChannel) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the OperatorGameChannelMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *OperatorGameChannelMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.OperatorGameChannel, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *OperatorGameChannelMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *OperatorGameChannelMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (OperatorGameChannel).
-func (m *OperatorGameChannelMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *OperatorGameChannelMutation) Fields() []string {
-	fields := make([]string, 0, 5)
-	if m.op_code != nil {
-		fields = append(fields, operatorgamechannel.FieldOpCode)
-	}
-	if m.channel_code != nil {
-		fields = append(fields, operatorgamechannel.FieldChannelCode)
-	}
-	if m.status != nil {
-		fields = append(fields, operatorgamechannel.FieldStatus)
-	}
-	if m.created_at != nil {
-		fields = append(fields, operatorgamechannel.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, operatorgamechannel.FieldUpdatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *OperatorGameChannelMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case operatorgamechannel.FieldOpCode:
-		return m.OpCode()
-	case operatorgamechannel.FieldChannelCode:
-		return m.ChannelCode()
-	case operatorgamechannel.FieldStatus:
-		return m.Status()
-	case operatorgamechannel.FieldCreatedAt:
-		return m.CreatedAt()
-	case operatorgamechannel.FieldUpdatedAt:
-		return m.UpdatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *OperatorGameChannelMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case operatorgamechannel.FieldOpCode:
-		return m.OldOpCode(ctx)
-	case operatorgamechannel.FieldChannelCode:
-		return m.OldChannelCode(ctx)
-	case operatorgamechannel.FieldStatus:
-		return m.OldStatus(ctx)
-	case operatorgamechannel.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case operatorgamechannel.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown OperatorGameChannel field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *OperatorGameChannelMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case operatorgamechannel.FieldOpCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOpCode(v)
-		return nil
-	case operatorgamechannel.FieldChannelCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetChannelCode(v)
-		return nil
-	case operatorgamechannel.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case operatorgamechannel.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case operatorgamechannel.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGameChannel field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *OperatorGameChannelMutation) AddedFields() []string {
-	var fields []string
-	if m.addstatus != nil {
-		fields = append(fields, operatorgamechannel.FieldStatus)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *OperatorGameChannelMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case operatorgamechannel.FieldStatus:
-		return m.AddedStatus()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *OperatorGameChannelMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case operatorgamechannel.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddStatus(v)
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGameChannel numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *OperatorGameChannelMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *OperatorGameChannelMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *OperatorGameChannelMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown OperatorGameChannel nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *OperatorGameChannelMutation) ResetField(name string) error {
-	switch name {
-	case operatorgamechannel.FieldOpCode:
-		m.ResetOpCode()
-		return nil
-	case operatorgamechannel.FieldChannelCode:
-		m.ResetChannelCode()
-		return nil
-	case operatorgamechannel.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case operatorgamechannel.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case operatorgamechannel.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown OperatorGameChannel field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *OperatorGameChannelMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *OperatorGameChannelMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *OperatorGameChannelMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *OperatorGameChannelMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *OperatorGameChannelMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *OperatorGameChannelMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *OperatorGameChannelMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGameChannel unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *OperatorGameChannelMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGameChannel edge %s", name)
-}
-
-// OperatorGameProviderMutation represents an operation that mutates the OperatorGameProvider nodes in the graph.
-type OperatorGameProviderMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int64
-	op_code       *string
-	provider_code *string
-	status        *int16
-	addstatus     *int16
-	created_at    *time.Time
-	updated_at    *time.Time
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*OperatorGameProvider, error)
-	predicates    []predicate.OperatorGameProvider
-}
-
-var _ ent.Mutation = (*OperatorGameProviderMutation)(nil)
-
-// operatorgameproviderOption allows management of the mutation configuration using functional options.
-type operatorgameproviderOption func(*OperatorGameProviderMutation)
-
-// newOperatorGameProviderMutation creates new mutation for the OperatorGameProvider entity.
-func newOperatorGameProviderMutation(c config, op Op, opts ...operatorgameproviderOption) *OperatorGameProviderMutation {
-	m := &OperatorGameProviderMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeOperatorGameProvider,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withOperatorGameProviderID sets the ID field of the mutation.
-func withOperatorGameProviderID(id int64) operatorgameproviderOption {
-	return func(m *OperatorGameProviderMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *OperatorGameProvider
-		)
-		m.oldValue = func(ctx context.Context) (*OperatorGameProvider, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().OperatorGameProvider.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withOperatorGameProvider sets the old OperatorGameProvider of the mutation.
-func withOperatorGameProvider(node *OperatorGameProvider) operatorgameproviderOption {
-	return func(m *OperatorGameProviderMutation) {
-		m.oldValue = func(context.Context) (*OperatorGameProvider, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m OperatorGameProviderMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m OperatorGameProviderMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of OperatorGameProvider entities.
-func (m *OperatorGameProviderMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *OperatorGameProviderMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *OperatorGameProviderMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().OperatorGameProvider.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetOpCode sets the "op_code" field.
-func (m *OperatorGameProviderMutation) SetOpCode(s string) {
-	m.op_code = &s
-}
-
-// OpCode returns the value of the "op_code" field in the mutation.
-func (m *OperatorGameProviderMutation) OpCode() (r string, exists bool) {
-	v := m.op_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOpCode returns the old "op_code" field's value of the OperatorGameProvider entity.
-// If the OperatorGameProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameProviderMutation) OldOpCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOpCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOpCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOpCode: %w", err)
-	}
-	return oldValue.OpCode, nil
-}
-
-// ResetOpCode resets all changes to the "op_code" field.
-func (m *OperatorGameProviderMutation) ResetOpCode() {
-	m.op_code = nil
-}
-
 // SetProviderCode sets the "provider_code" field.
-func (m *OperatorGameProviderMutation) SetProviderCode(s string) {
+func (m *GameTagRelationMutation) SetProviderCode(s string) {
 	m.provider_code = &s
 }
 
 // ProviderCode returns the value of the "provider_code" field in the mutation.
-func (m *OperatorGameProviderMutation) ProviderCode() (r string, exists bool) {
+func (m *GameTagRelationMutation) ProviderCode() (r string, exists bool) {
 	v := m.provider_code
 	if v == nil {
 		return
@@ -11397,10 +8448,10 @@ func (m *OperatorGameProviderMutation) ProviderCode() (r string, exists bool) {
 	return *v, true
 }
 
-// OldProviderCode returns the old "provider_code" field's value of the OperatorGameProvider entity.
-// If the OperatorGameProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldProviderCode returns the old "provider_code" field's value of the GameTagRelation entity.
+// If the GameTagRelation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameProviderMutation) OldProviderCode(ctx context.Context) (v string, err error) {
+func (m *GameTagRelationMutation) OldProviderCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProviderCode is only allowed on UpdateOne operations")
 	}
@@ -11415,73 +8466,499 @@ func (m *OperatorGameProviderMutation) OldProviderCode(ctx context.Context) (v s
 }
 
 // ResetProviderCode resets all changes to the "provider_code" field.
-func (m *OperatorGameProviderMutation) ResetProviderCode() {
+func (m *GameTagRelationMutation) ResetProviderCode() {
 	m.provider_code = nil
 }
 
-// SetStatus sets the "status" field.
-func (m *OperatorGameProviderMutation) SetStatus(i int16) {
-	m.status = &i
-	m.addstatus = nil
+// SetGameCode sets the "game_code" field.
+func (m *GameTagRelationMutation) SetGameCode(s string) {
+	m.game_code = &s
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *OperatorGameProviderMutation) Status() (r int16, exists bool) {
-	v := m.status
+// GameCode returns the value of the "game_code" field in the mutation.
+func (m *GameTagRelationMutation) GameCode() (r string, exists bool) {
+	v := m.game_code
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldStatus returns the old "status" field's value of the OperatorGameProvider entity.
-// If the OperatorGameProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldGameCode returns the old "game_code" field's value of the GameTagRelation entity.
+// If the GameTagRelation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameProviderMutation) OldStatus(ctx context.Context) (v int16, err error) {
+func (m *GameTagRelationMutation) OldGameCode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldGameCode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldGameCode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldGameCode: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.GameCode, nil
 }
 
-// AddStatus adds i to the "status" field.
-func (m *OperatorGameProviderMutation) AddStatus(i int16) {
-	if m.addstatus != nil {
-		*m.addstatus += i
-	} else {
-		m.addstatus = &i
+// ResetGameCode resets all changes to the "game_code" field.
+func (m *GameTagRelationMutation) ResetGameCode() {
+	m.game_code = nil
+}
+
+// ClearTag clears the "tag" edge to the GameTag entity.
+func (m *GameTagRelationMutation) ClearTag() {
+	m.clearedtag = true
+	m.clearedFields[gametagrelation.FieldTagID] = struct{}{}
+}
+
+// TagCleared reports if the "tag" edge to the GameTag entity was cleared.
+func (m *GameTagRelationMutation) TagCleared() bool {
+	return m.clearedtag
+}
+
+// TagIDs returns the "tag" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TagID instead. It exists only for internal usage by the builders.
+func (m *GameTagRelationMutation) TagIDs() (ids []int64) {
+	if id := m.tag; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTag resets all changes to the "tag" edge.
+func (m *GameTagRelationMutation) ResetTag() {
+	m.tag = nil
+	m.clearedtag = false
+}
+
+// Where appends a list predicates to the GameTagRelationMutation builder.
+func (m *GameTagRelationMutation) Where(ps ...predicate.GameTagRelation) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the GameTagRelationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *GameTagRelationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GameTagRelation, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *GameTagRelationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *GameTagRelationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (GameTagRelation).
+func (m *GameTagRelationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *GameTagRelationMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, gametagrelation.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, gametagrelation.FieldUpdatedAt)
+	}
+	if m.tag != nil {
+		fields = append(fields, gametagrelation.FieldTagID)
+	}
+	if m.category_code != nil {
+		fields = append(fields, gametagrelation.FieldCategoryCode)
+	}
+	if m.provider_code != nil {
+		fields = append(fields, gametagrelation.FieldProviderCode)
+	}
+	if m.game_code != nil {
+		fields = append(fields, gametagrelation.FieldGameCode)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *GameTagRelationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case gametagrelation.FieldCreatedAt:
+		return m.CreatedAt()
+	case gametagrelation.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case gametagrelation.FieldTagID:
+		return m.TagID()
+	case gametagrelation.FieldCategoryCode:
+		return m.CategoryCode()
+	case gametagrelation.FieldProviderCode:
+		return m.ProviderCode()
+	case gametagrelation.FieldGameCode:
+		return m.GameCode()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *GameTagRelationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case gametagrelation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case gametagrelation.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case gametagrelation.FieldTagID:
+		return m.OldTagID(ctx)
+	case gametagrelation.FieldCategoryCode:
+		return m.OldCategoryCode(ctx)
+	case gametagrelation.FieldProviderCode:
+		return m.OldProviderCode(ctx)
+	case gametagrelation.FieldGameCode:
+		return m.OldGameCode(ctx)
+	}
+	return nil, fmt.Errorf("unknown GameTagRelation field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GameTagRelationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case gametagrelation.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case gametagrelation.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case gametagrelation.FieldTagID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTagID(v)
+		return nil
+	case gametagrelation.FieldCategoryCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCategoryCode(v)
+		return nil
+	case gametagrelation.FieldProviderCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderCode(v)
+		return nil
+	case gametagrelation.FieldGameCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGameCode(v)
+		return nil
+	}
+	return fmt.Errorf("unknown GameTagRelation field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *GameTagRelationMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *GameTagRelationMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GameTagRelationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown GameTagRelation numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *GameTagRelationMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *GameTagRelationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *GameTagRelationMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown GameTagRelation nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *GameTagRelationMutation) ResetField(name string) error {
+	switch name {
+	case gametagrelation.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case gametagrelation.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case gametagrelation.FieldTagID:
+		m.ResetTagID()
+		return nil
+	case gametagrelation.FieldCategoryCode:
+		m.ResetCategoryCode()
+		return nil
+	case gametagrelation.FieldProviderCode:
+		m.ResetProviderCode()
+		return nil
+	case gametagrelation.FieldGameCode:
+		m.ResetGameCode()
+		return nil
+	}
+	return fmt.Errorf("unknown GameTagRelation field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *GameTagRelationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.tag != nil {
+		edges = append(edges, gametagrelation.EdgeTag)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *GameTagRelationMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case gametagrelation.EdgeTag:
+		if id := m.tag; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *GameTagRelationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *GameTagRelationMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *GameTagRelationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedtag {
+		edges = append(edges, gametagrelation.EdgeTag)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *GameTagRelationMutation) EdgeCleared(name string) bool {
+	switch name {
+	case gametagrelation.EdgeTag:
+		return m.clearedtag
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *GameTagRelationMutation) ClearEdge(name string) error {
+	switch name {
+	case gametagrelation.EdgeTag:
+		m.ClearTag()
+		return nil
+	}
+	return fmt.Errorf("unknown GameTagRelation unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *GameTagRelationMutation) ResetEdge(name string) error {
+	switch name {
+	case gametagrelation.EdgeTag:
+		m.ResetTag()
+		return nil
+	}
+	return fmt.Errorf("unknown GameTagRelation edge %s", name)
+}
+
+// OperatorGameAllocationMutation represents an operation that mutates the OperatorGameAllocation nodes in the graph.
+type OperatorGameAllocationMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	user_code     *string
+	user_name     *string
+	_type         *string
+	operator_code *string
+	code          *string
+	name          *string
+	status        *int16
+	addstatus     *int16
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*OperatorGameAllocation, error)
+	predicates    []predicate.OperatorGameAllocation
+}
+
+var _ ent.Mutation = (*OperatorGameAllocationMutation)(nil)
+
+// operatorgameallocationOption allows management of the mutation configuration using functional options.
+type operatorgameallocationOption func(*OperatorGameAllocationMutation)
+
+// newOperatorGameAllocationMutation creates new mutation for the OperatorGameAllocation entity.
+func newOperatorGameAllocationMutation(c config, op Op, opts ...operatorgameallocationOption) *OperatorGameAllocationMutation {
+	m := &OperatorGameAllocationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOperatorGameAllocation,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOperatorGameAllocationID sets the ID field of the mutation.
+func withOperatorGameAllocationID(id int64) operatorgameallocationOption {
+	return func(m *OperatorGameAllocationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OperatorGameAllocation
+		)
+		m.oldValue = func(ctx context.Context) (*OperatorGameAllocation, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OperatorGameAllocation.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
 	}
 }
 
-// AddedStatus returns the value that was added to the "status" field in this mutation.
-func (m *OperatorGameProviderMutation) AddedStatus() (r int16, exists bool) {
-	v := m.addstatus
-	if v == nil {
+// withOperatorGameAllocation sets the old OperatorGameAllocation of the mutation.
+func withOperatorGameAllocation(node *OperatorGameAllocation) operatorgameallocationOption {
+	return func(m *OperatorGameAllocationMutation) {
+		m.oldValue = func(context.Context) (*OperatorGameAllocation, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OperatorGameAllocationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OperatorGameAllocationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OperatorGameAllocation entities.
+func (m *OperatorGameAllocationMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OperatorGameAllocationMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
 		return
 	}
-	return *v, true
+	return *m.id, true
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *OperatorGameProviderMutation) ResetStatus() {
-	m.status = nil
-	m.addstatus = nil
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OperatorGameAllocationMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OperatorGameAllocation.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *OperatorGameProviderMutation) SetCreatedAt(t time.Time) {
+func (m *OperatorGameAllocationMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *OperatorGameProviderMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *OperatorGameAllocationMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -11489,10 +8966,10 @@ func (m *OperatorGameProviderMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the OperatorGameProvider entity.
-// If the OperatorGameProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameProviderMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *OperatorGameAllocationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -11507,17 +8984,17 @@ func (m *OperatorGameProviderMutation) OldCreatedAt(ctx context.Context) (v time
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *OperatorGameProviderMutation) ResetCreatedAt() {
+func (m *OperatorGameAllocationMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *OperatorGameProviderMutation) SetUpdatedAt(t time.Time) {
+func (m *OperatorGameAllocationMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *OperatorGameProviderMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *OperatorGameAllocationMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -11525,10 +9002,10 @@ func (m *OperatorGameProviderMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the OperatorGameProvider entity.
-// If the OperatorGameProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OperatorGameProviderMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *OperatorGameAllocationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -11543,19 +9020,291 @@ func (m *OperatorGameProviderMutation) OldUpdatedAt(ctx context.Context) (v time
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *OperatorGameProviderMutation) ResetUpdatedAt() {
+func (m *OperatorGameAllocationMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// Where appends a list predicates to the OperatorGameProviderMutation builder.
-func (m *OperatorGameProviderMutation) Where(ps ...predicate.OperatorGameProvider) {
+// SetUserCode sets the "user_code" field.
+func (m *OperatorGameAllocationMutation) SetUserCode(s string) {
+	m.user_code = &s
+}
+
+// UserCode returns the value of the "user_code" field in the mutation.
+func (m *OperatorGameAllocationMutation) UserCode() (r string, exists bool) {
+	v := m.user_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserCode returns the old "user_code" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldUserCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserCode: %w", err)
+	}
+	return oldValue.UserCode, nil
+}
+
+// ResetUserCode resets all changes to the "user_code" field.
+func (m *OperatorGameAllocationMutation) ResetUserCode() {
+	m.user_code = nil
+}
+
+// SetUserName sets the "user_name" field.
+func (m *OperatorGameAllocationMutation) SetUserName(s string) {
+	m.user_name = &s
+}
+
+// UserName returns the value of the "user_name" field in the mutation.
+func (m *OperatorGameAllocationMutation) UserName() (r string, exists bool) {
+	v := m.user_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserName returns the old "user_name" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldUserName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// ResetUserName resets all changes to the "user_name" field.
+func (m *OperatorGameAllocationMutation) ResetUserName() {
+	m.user_name = nil
+}
+
+// SetType sets the "type" field.
+func (m *OperatorGameAllocationMutation) SetType(s string) {
+	m._type = &s
+}
+
+// GetType returns the value of the "type" field in the mutation.
+func (m *OperatorGameAllocationMutation) GetType() (r string, exists bool) {
+	v := m._type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldType returns the old "type" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldType: %w", err)
+	}
+	return oldValue.Type, nil
+}
+
+// ResetType resets all changes to the "type" field.
+func (m *OperatorGameAllocationMutation) ResetType() {
+	m._type = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *OperatorGameAllocationMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *OperatorGameAllocationMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *OperatorGameAllocationMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetCode sets the "code" field.
+func (m *OperatorGameAllocationMutation) SetCode(s string) {
+	m.code = &s
+}
+
+// Code returns the value of the "code" field in the mutation.
+func (m *OperatorGameAllocationMutation) Code() (r string, exists bool) {
+	v := m.code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCode returns the old "code" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCode: %w", err)
+	}
+	return oldValue.Code, nil
+}
+
+// ResetCode resets all changes to the "code" field.
+func (m *OperatorGameAllocationMutation) ResetCode() {
+	m.code = nil
+}
+
+// SetName sets the "name" field.
+func (m *OperatorGameAllocationMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *OperatorGameAllocationMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *OperatorGameAllocationMutation) ResetName() {
+	m.name = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *OperatorGameAllocationMutation) SetStatus(i int16) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *OperatorGameAllocationMutation) Status() (r int16, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the OperatorGameAllocation entity.
+// If the OperatorGameAllocation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperatorGameAllocationMutation) OldStatus(ctx context.Context) (v int16, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *OperatorGameAllocationMutation) AddStatus(i int16) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *OperatorGameAllocationMutation) AddedStatus() (r int16, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *OperatorGameAllocationMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// Where appends a list predicates to the OperatorGameAllocationMutation builder.
+func (m *OperatorGameAllocationMutation) Where(ps ...predicate.OperatorGameAllocation) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the OperatorGameProviderMutation builder. Using this method,
+// WhereP appends storage-level predicates to the OperatorGameAllocationMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *OperatorGameProviderMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.OperatorGameProvider, len(ps))
+func (m *OperatorGameAllocationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OperatorGameAllocation, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -11563,39 +9312,51 @@ func (m *OperatorGameProviderMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *OperatorGameProviderMutation) Op() Op {
+func (m *OperatorGameAllocationMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *OperatorGameProviderMutation) SetOp(op Op) {
+func (m *OperatorGameAllocationMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (OperatorGameProvider).
-func (m *OperatorGameProviderMutation) Type() string {
+// Type returns the node type of this mutation (OperatorGameAllocation).
+func (m *OperatorGameAllocationMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *OperatorGameProviderMutation) Fields() []string {
-	fields := make([]string, 0, 5)
-	if m.op_code != nil {
-		fields = append(fields, operatorgameprovider.FieldOpCode)
-	}
-	if m.provider_code != nil {
-		fields = append(fields, operatorgameprovider.FieldProviderCode)
-	}
-	if m.status != nil {
-		fields = append(fields, operatorgameprovider.FieldStatus)
-	}
+func (m *OperatorGameAllocationMutation) Fields() []string {
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
-		fields = append(fields, operatorgameprovider.FieldCreatedAt)
+		fields = append(fields, operatorgameallocation.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, operatorgameprovider.FieldUpdatedAt)
+		fields = append(fields, operatorgameallocation.FieldUpdatedAt)
+	}
+	if m.user_code != nil {
+		fields = append(fields, operatorgameallocation.FieldUserCode)
+	}
+	if m.user_name != nil {
+		fields = append(fields, operatorgameallocation.FieldUserName)
+	}
+	if m._type != nil {
+		fields = append(fields, operatorgameallocation.FieldType)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, operatorgameallocation.FieldOperatorCode)
+	}
+	if m.code != nil {
+		fields = append(fields, operatorgameallocation.FieldCode)
+	}
+	if m.name != nil {
+		fields = append(fields, operatorgameallocation.FieldName)
+	}
+	if m.status != nil {
+		fields = append(fields, operatorgameallocation.FieldStatus)
 	}
 	return fields
 }
@@ -11603,18 +9364,26 @@ func (m *OperatorGameProviderMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *OperatorGameProviderMutation) Field(name string) (ent.Value, bool) {
+func (m *OperatorGameAllocationMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case operatorgameprovider.FieldOpCode:
-		return m.OpCode()
-	case operatorgameprovider.FieldProviderCode:
-		return m.ProviderCode()
-	case operatorgameprovider.FieldStatus:
-		return m.Status()
-	case operatorgameprovider.FieldCreatedAt:
+	case operatorgameallocation.FieldCreatedAt:
 		return m.CreatedAt()
-	case operatorgameprovider.FieldUpdatedAt:
+	case operatorgameallocation.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case operatorgameallocation.FieldUserCode:
+		return m.UserCode()
+	case operatorgameallocation.FieldUserName:
+		return m.UserName()
+	case operatorgameallocation.FieldType:
+		return m.GetType()
+	case operatorgameallocation.FieldOperatorCode:
+		return m.OperatorCode()
+	case operatorgameallocation.FieldCode:
+		return m.Code()
+	case operatorgameallocation.FieldName:
+		return m.Name()
+	case operatorgameallocation.FieldStatus:
+		return m.Status()
 	}
 	return nil, false
 }
@@ -11622,72 +9391,108 @@ func (m *OperatorGameProviderMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *OperatorGameProviderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *OperatorGameAllocationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case operatorgameprovider.FieldOpCode:
-		return m.OldOpCode(ctx)
-	case operatorgameprovider.FieldProviderCode:
-		return m.OldProviderCode(ctx)
-	case operatorgameprovider.FieldStatus:
-		return m.OldStatus(ctx)
-	case operatorgameprovider.FieldCreatedAt:
+	case operatorgameallocation.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case operatorgameprovider.FieldUpdatedAt:
+	case operatorgameallocation.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case operatorgameallocation.FieldUserCode:
+		return m.OldUserCode(ctx)
+	case operatorgameallocation.FieldUserName:
+		return m.OldUserName(ctx)
+	case operatorgameallocation.FieldType:
+		return m.OldType(ctx)
+	case operatorgameallocation.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case operatorgameallocation.FieldCode:
+		return m.OldCode(ctx)
+	case operatorgameallocation.FieldName:
+		return m.OldName(ctx)
+	case operatorgameallocation.FieldStatus:
+		return m.OldStatus(ctx)
 	}
-	return nil, fmt.Errorf("unknown OperatorGameProvider field %s", name)
+	return nil, fmt.Errorf("unknown OperatorGameAllocation field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *OperatorGameProviderMutation) SetField(name string, value ent.Value) error {
+func (m *OperatorGameAllocationMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case operatorgameprovider.FieldOpCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOpCode(v)
-		return nil
-	case operatorgameprovider.FieldProviderCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProviderCode(v)
-		return nil
-	case operatorgameprovider.FieldStatus:
-		v, ok := value.(int16)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case operatorgameprovider.FieldCreatedAt:
+	case operatorgameallocation.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case operatorgameprovider.FieldUpdatedAt:
+	case operatorgameallocation.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
+	case operatorgameallocation.FieldUserCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserCode(v)
+		return nil
+	case operatorgameallocation.FieldUserName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserName(v)
+		return nil
+	case operatorgameallocation.FieldType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetType(v)
+		return nil
+	case operatorgameallocation.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case operatorgameallocation.FieldCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCode(v)
+		return nil
+	case operatorgameallocation.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case operatorgameallocation.FieldStatus:
+		v, ok := value.(int16)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
 	}
-	return fmt.Errorf("unknown OperatorGameProvider field %s", name)
+	return fmt.Errorf("unknown OperatorGameAllocation field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *OperatorGameProviderMutation) AddedFields() []string {
+func (m *OperatorGameAllocationMutation) AddedFields() []string {
 	var fields []string
 	if m.addstatus != nil {
-		fields = append(fields, operatorgameprovider.FieldStatus)
+		fields = append(fields, operatorgameallocation.FieldStatus)
 	}
 	return fields
 }
@@ -11695,9 +9500,9 @@ func (m *OperatorGameProviderMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *OperatorGameProviderMutation) AddedField(name string) (ent.Value, bool) {
+func (m *OperatorGameAllocationMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case operatorgameprovider.FieldStatus:
+	case operatorgameallocation.FieldStatus:
 		return m.AddedStatus()
 	}
 	return nil, false
@@ -11706,9 +9511,9 @@ func (m *OperatorGameProviderMutation) AddedField(name string) (ent.Value, bool)
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *OperatorGameProviderMutation) AddField(name string, value ent.Value) error {
+func (m *OperatorGameAllocationMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case operatorgameprovider.FieldStatus:
+	case operatorgameallocation.FieldStatus:
 		v, ok := value.(int16)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -11716,95 +9521,107 @@ func (m *OperatorGameProviderMutation) AddField(name string, value ent.Value) er
 		m.AddStatus(v)
 		return nil
 	}
-	return fmt.Errorf("unknown OperatorGameProvider numeric field %s", name)
+	return fmt.Errorf("unknown OperatorGameAllocation numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *OperatorGameProviderMutation) ClearedFields() []string {
+func (m *OperatorGameAllocationMutation) ClearedFields() []string {
 	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *OperatorGameProviderMutation) FieldCleared(name string) bool {
+func (m *OperatorGameAllocationMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *OperatorGameProviderMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown OperatorGameProvider nullable field %s", name)
+func (m *OperatorGameAllocationMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown OperatorGameAllocation nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *OperatorGameProviderMutation) ResetField(name string) error {
+func (m *OperatorGameAllocationMutation) ResetField(name string) error {
 	switch name {
-	case operatorgameprovider.FieldOpCode:
-		m.ResetOpCode()
-		return nil
-	case operatorgameprovider.FieldProviderCode:
-		m.ResetProviderCode()
-		return nil
-	case operatorgameprovider.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case operatorgameprovider.FieldCreatedAt:
+	case operatorgameallocation.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case operatorgameprovider.FieldUpdatedAt:
+	case operatorgameallocation.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
+	case operatorgameallocation.FieldUserCode:
+		m.ResetUserCode()
+		return nil
+	case operatorgameallocation.FieldUserName:
+		m.ResetUserName()
+		return nil
+	case operatorgameallocation.FieldType:
+		m.ResetType()
+		return nil
+	case operatorgameallocation.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case operatorgameallocation.FieldCode:
+		m.ResetCode()
+		return nil
+	case operatorgameallocation.FieldName:
+		m.ResetName()
+		return nil
+	case operatorgameallocation.FieldStatus:
+		m.ResetStatus()
+		return nil
 	}
-	return fmt.Errorf("unknown OperatorGameProvider field %s", name)
+	return fmt.Errorf("unknown OperatorGameAllocation field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *OperatorGameProviderMutation) AddedEdges() []string {
+func (m *OperatorGameAllocationMutation) AddedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *OperatorGameProviderMutation) AddedIDs(name string) []ent.Value {
+func (m *OperatorGameAllocationMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *OperatorGameProviderMutation) RemovedEdges() []string {
+func (m *OperatorGameAllocationMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *OperatorGameProviderMutation) RemovedIDs(name string) []ent.Value {
+func (m *OperatorGameAllocationMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *OperatorGameProviderMutation) ClearedEdges() []string {
+func (m *OperatorGameAllocationMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *OperatorGameProviderMutation) EdgeCleared(name string) bool {
+func (m *OperatorGameAllocationMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *OperatorGameProviderMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGameProvider unique edge %s", name)
+func (m *OperatorGameAllocationMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown OperatorGameAllocation unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *OperatorGameProviderMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown OperatorGameProvider edge %s", name)
+func (m *OperatorGameAllocationMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown OperatorGameAllocation edge %s", name)
 }

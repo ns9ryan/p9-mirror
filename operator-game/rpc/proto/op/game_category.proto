@@ -6,52 +6,77 @@ option go_package = "oa.98ent.com/p9/operator-game/rpc/pb/operator_game";
 
 // GameCategoryInfo 分类信息
 message GameCategoryInfo {
-    int64 id = 1;
-    string category_code = 2;
-    int32 sort_no = 4;
-    int32 status = 5;
-    int64 created_at = 6;
-    int64 updated_at = 7;
+    int64 id = 1;  // 分类ID
+    string category_code = 2;  // 分类编码
+    string name = 3;  // 分类名称
+    map<string, string> name_i18n = 4;  // 分类名称多语言
+    int32 sort_no = 5;  // 排序号
+    int32 status = 6;  // 分类状态(1=启用, 2=禁用)
+    int64 created_at = 7;  // 创建时间戳
+    int64 updated_at = 8;  // 更新时间戳
+    string user_code = 9;  // 操作员代码
+    string user_name = 10;  // 操作员名称
 }
 
 // GetGameCategoryListRequest 获取游戏分类列表请求
 message GetGameCategoryListRequest {
-    int32 page = 1;
-    int32 page_size = 2;
-    string category_code = 3;
-    int32 status = 4;
+    int32 page = 1;  // 页码
+    int32 page_size = 2;  // 每页大小
+    string category_code = 3;  // 分类编码过滤
+    string name = 4;  // 分类名称过滤
+    int32 status = 5;  // 分类状态过滤
+    string lang = 6;  // 语言
 }
 
 // GetGameCategoryListResp 游戏分类列表响应
 message GetGameCategoryListResp {
-    int32 code = 1;
-    string message = 2;
-    repeated GameCategoryInfo items = 3;
-    int64 total = 4;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    repeated GameCategoryInfo items = 3;  // 分类信息列表
+    int64 total = 4;  // 总数
+    int32 page = 5;  // 当前页码
+    int32 page_size = 6;  // 每页大小
 }
 
 // GetGameCategoryRequest 获取单个游戏分类请求
 message GetGameCategoryRequest {
-    int64 id = 1;
+    int64 id = 1;  // 分类ID
 }
 
 // GetGameCategoryResp 获取单个游戏分类响应
 message GetGameCategoryResp {
-    int32 code = 1;
-    string message = 2;
-    GameCategoryInfo data = 3;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    GameCategoryInfo data = 3;  // 分类信息
 }
 
 // UpdateGameCategoryRequest 更新分类请求
 message UpdateGameCategoryRequest {
-    int64 id = 1;
-    int32 sort_no = 2;
-    int32 status = 3;
+    int64 id = 1;  // 分类ID
+    int32 sort_no = 2;  // 排序号
+    int32 status = 3;  // 分类状态
 }
 
 // UpdateGameCategoryResp 更新分类响应
 message UpdateGameCategoryResp {
-    int32 code = 1;
-    string message = 2;
-    GameCategoryInfo data = 3;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    GameCategoryInfo data = 3;  // 更新后的分类信息
+}
+
+message GameCategoryCodeInfo {
+    string code = 1;  // 分类代码
+    string name = 2;  // 分类名称
+    map<string, string> name_i18n = 3;
+}
+
+// PinTopGameCategoryRequest 置顶游戏分类请求
+message PinTopGameCategoryRequest {
+    string category_code = 1;  // 分类编码
+}
+
+// PinTopGameCategoryResp 置顶游戏分类响应
+message PinTopGameCategoryResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
 }

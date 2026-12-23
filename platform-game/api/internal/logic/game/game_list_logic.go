@@ -31,8 +31,8 @@ func NewGameListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GameList
 }
 
 func (l *GameListLogic) GameList(req *types.GameListReq) (resp *types.GameListResp, err error) {
-	l.Infof("[API GameList] received req: page=%d, page_size=%d, game_code=%s, name=%s, category_id=%d, provider_id=%d, channel_id=%d, status=%d, is_deleted=%d, sort_by='%s', sort_order='%s'",
-		req.Page, req.PageSize, req.GameCode, req.Name, req.CategoryID, req.ProviderID, req.ChannelID, req.Status, req.IsDeleted, req.SortBy, req.SortOrder)
+	l.Infof("[API GameList] received req: page=%d, page_size=%d, game_code=%s, name=%s, category_code=%s, provider_code=%s, channel_code=%s, tag_id_list=%v, status=%d, is_deleted=%d, sort_by='%s', sort_order='%s'",
+		req.Page, req.PageSize, req.GameCode, req.Name, req.CategoryCode, req.ProviderCode, req.ChannelCode, req.TagIdList, req.Status, req.IsDeleted, req.SortBy, req.SortOrder)
 
 	if l.svcCtx == nil || l.svcCtx.GameGrpcClient == nil {
 		l.Errorf("[API GameList] gRPC client not available")
@@ -40,15 +40,16 @@ func (l *GameListLogic) GameList(req *types.GameListReq) (resp *types.GameListRe
 	}
 
 	grpcReq := &platform_game.GetGameListRequest{
-		Page:       int32(req.Page),
-		PageSize:   int32(req.PageSize),
-		GameCode:   req.GameCode,
-		Name:       req.Name,
-		CategoryId: req.CategoryID,
-		ProviderId: req.ProviderID,
-		ChannelId:  req.ChannelID,
-		Status:     int32(req.Status),
-		IsDeleted:  int32(req.IsDeleted),
+		Page:         int32(req.Page),
+		PageSize:     int32(req.PageSize),
+		GameCode:     req.GameCode,
+		Name:         req.Name,
+		CategoryCode: req.CategoryCode,
+		ProviderCode: req.ProviderCode,
+		ChannelCode:  req.ChannelCode,
+		TagIdList:    req.TagIdList,
+		Status:       int32(req.Status),
+		IsDeleted:    int32(req.IsDeleted),
 	}
 
 	grpcResp, err := l.svcCtx.GameGrpcClient.GetGameServiceClient().GetGameList(l.ctx, grpcReq)
@@ -65,10 +66,7 @@ func (l *GameListLogic) GameList(req *types.GameListReq) (resp *types.GameListRe
 	// 转换 proto 消息为 API 响应类型
 	items := make([]types.GameResp, 0, len(grpcResp.Items))
 	for _, data := range grpcResp.Items {
-		l.Infof("[API GameList] rpc item: id=%d, cat_id=%d, ven_id=%d, chan_id=%d", data.Id, data.CatId, data.VenId, data.ChanId)
 		items = append(items, *logic.GameProtoToResponse(l.ctx, data))
-		mapped := items[len(items)-1]
-		l.Infof("[API GameList] mapped item: id=%d, category_id=%d, provider_id=%d, channel_id=%d", mapped.ID, mapped.CategoryID, mapped.ProviderID, mapped.ChannelID)
 	}
 
 	resp = &types.GameListResp{

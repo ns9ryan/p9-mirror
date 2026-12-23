@@ -1,0 +1,31 @@
+syntax = "v1"
+
+import "common.api"
+
+type (
+	UserLoginReq {
+		Email    string `json:"email,optional"`
+		Password string `json:"password,optional"`
+	}
+	UserLogoutReq {
+		Credential BoCredential `json:"credential,optional"`
+	}
+)
+
+// Login and logout are the only back-office routes without the token check.
+@server (
+	prefix:     /ns9/api/gvg/bo/users
+	group:      bousers
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Admin login; returns the JWT in data.x_jwt_token and the x-jwt-token header"
+	@handler Login
+	post /login (UserLoginReq) returns (BoResp)
+
+	@doc "Admin logout; revokes the token"
+	@handler Logout
+	post /logout (UserLogoutReq) returns (BoResp)
+}
+

@@ -4,31 +4,61 @@ Etcd:
   Hosts:
     - 127.0.0.1:12379
   Key: log-center-rpc
+  # 仅用于服务注册。账号和密码均留空时不认证。
+  User: ''
+  Pass: ''
 Mode: pro
+#本地100 开发环境总站0  分站从1按节点递增
 EventNodeID: 0
-SecretsEtcd:
-  Hosts:
-    - 127.0.0.1:12379
-  Key: /log-center/secrets-rpc
+# 本地测试凭据，部署时按站点替换，集群内总站和分站保持一致
+signing_key: "local-test-only-reservation-signing-key-2026-11-24"
+#权限开放
+reporters:
+  operator-admin-api: {}
+  core: {}
+  operator-crm: {}
+  operator-wallet: {}
+  operator-base: {}
+  operator-activity: {}
+  member-h5-api: {}
+  integration: {}
+  operator-core-rpc: {}
+  platform-core-rpc: {}
+  platform-game-rpc: {}
+  operator-game-rpc: {}
 Timeout: 10000
 Reporting:
   Enabled: true
 Ingest:
-  # 在宿主机运行时使用本地 Docker MongoDB。etcd 的 mongo_uri 优先。
-  MongoURI: mongodb://127.0.0.1:27017
-  MongoDatabase: log_center
-  # 每个 RPC 实例到每个 MongoDB 节点的连接池。以下参数优先于连接串中的同名参数。
-  MongoPool:
-    MaxPoolSize: 20      # 最大连接数
-    MinPoolSize: 2       # 驱动维持的最小连接数
-    MaxConnIdleTime: 5m  # 单条连接可空闲的最长时间
-  # Doris 分析库补写专用连接池。
-  DorisPool:
-    MaxOpenConns: 2
-    MaxIdleConns: 2
-    ConnMaxIdleTime: 5m
-    ConnMaxLifetime: 1h
-  Mode: kafka
+  MongoDB:
+    # 在宿主机运行时使用本地 Docker MongoDB。
+    URI: "mongodb://127.0.0.1:27017/log_center"
+    Database: log_center
+    # AuthSource 是账号所在库。匿名连接时 User、Pass 均留空，URI 中也不写凭据。
+    Auth:
+      User: 'root'
+      Pass: 'mongo123'
+      AuthSource: 'admin'
+    # 每个 RPC 实例到每个 MongoDB 节点的连接池。以下参数优先于连接串中的同名参数。
+    Pool:
+      MaxPoolSize: 20      # 最大连接数
+      MinPoolSize: 2       # 驱动维持的最小连接数
+      MaxConnIdleTime: 5m  # 单条连接可空闲的最长时间
+
+  Doris:
+    DSN: "tcp(192.168.10.220:9031)/ns9_statistics"
+    # 保留当前 root 空密码账号。两项均留空且 DSN 无账号时不附加凭据。
+    Auth:
+      User: 'root'
+      Pass: ''
+    # Doris 分析库补写专用连接池。
+    Pool:
+      MaxOpenConns: 2
+      MaxIdleConns: 2
+      ConnMaxIdleTime: 5m
+      ConnMaxLifetime: 1h
+
+  Mode: memory
   # 达到批量上限，或从首条消息起等待满 FlushInterval，即处理当前批次。
   BatchSize: 100
   FlushInterval: 250ms
@@ -39,11 +69,17 @@ Ingest:
   CatalogTTL: 30s
   Memory:
     QueueCapacity: 10000
+  #kafka配置
   Kafka:
+    # 未配置账号密码时禁用 SASL。可选 SCRAM-SHA-256、SCRAM-SHA-512、PLAIN。
+    Auth:
+      User: ''
+      Pass: ''
+      Mechanism: SCRAM-SHA-256
     Brokers:
       - 192.168.10.220:9094
-    Topic: log-center.audit-events.v1
-    GroupID: log-center-dual-v1
+    Topic: log-center.audit-events.kennylocal
+    GroupID: log-center-dual-kennylocal
     PublishTimeout: 3s
     PublishConcurrency: 32
 AuditQuery:

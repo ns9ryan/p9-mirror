@@ -6,9 +6,9 @@ require (
 	github.com/duke-git/lancet/v2 v2.3.9
 	github.com/zeromicro/go-zero v1.10.3
 	google.golang.org/grpc v1.85.0
-	oa.98ent.com/p9/common v1.0.19
+	oa.98ent.com/p9/common v1.0.20-0.20261218080503-724e9be6f984
 	oa.98ent.com/p9/core v1.2.3
-	oa.98ent.com/p9/integration v0.0.0-20261022032859-d992f8bd28ba
+	oa.98ent.com/p9/integration v0.0.0
 	oa.98ent.com/p9/operator-activity v0.0.0
 	oa.98ent.com/p9/operator-base v1.0.0
 	oa.98ent.com/p9/operator-crm v0.0.0

@@ -78,6 +78,12 @@ func (s *MemberServer) ResetAuthErrors(ctx context.Context, in *memberpb.ResetMe
 	return l.ResetAuthErrors(in)
 }
 
+// group: member 重置会员登录密码
+func (s *MemberServer) ResetLoginPassword(ctx context.Context, in *memberpb.ResetMemberLoginPasswordRequest) (*memberpb.ResetMemberLoginPasswordResponse, error) {
+	l := memberlogic.NewResetLoginPasswordLogic(ctx, s.svcCtx)
+	return l.ResetLoginPassword(in)
+}
+
 // 更新会员备注
 func (s *MemberServer) UpdateRemark(ctx context.Context, in *memberpb.UpdateMemberRemarkRequest) (*memberpb.MemberOperationResponse, error) {
 	l := memberlogic.NewUpdateRemarkLogic(ctx, s.svcCtx)
@@ -118,6 +124,12 @@ func (s *MemberServer) UpdateFixedLevels(ctx context.Context, in *memberpb.Updat
 func (s *MemberServer) Create(ctx context.Context, in *memberpb.CreateMemberRequest) (*memberpb.CreateMemberResponse, error) {
 	l := memberlogic.NewCreateLogic(ctx, s.svcCtx)
 	return l.Create(in)
+}
+
+// 检查会员登录账号是否已存在
+func (s *MemberServer) CheckMemberAccount(ctx context.Context, in *memberpb.CheckMemberAccountReq) (*memberpb.CheckMemberAccountResp, error) {
+	l := memberlogic.NewCheckMemberAccountLogic(ctx, s.svcCtx)
+	return l.CheckMemberAccount(in)
 }
 
 // 会员 H5 自助注册。调用方通过 RPC metadata 传递服务端解析的所属厅。

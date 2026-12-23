@@ -1,3 +1,4 @@
+// 本文件负责摄取模式、连接池和批处理配置。
 package config
 
 import (
@@ -8,22 +9,36 @@ import (
 	"oa.98ent.com/p9/log-center/internal/dbpool"
 )
 
+// MongoDBConf 集中管理审计事件库的连接、认证和连接池。
+type MongoDBConf struct {
+	URI      string              `json:",optional"`
+	Database string              `json:",default=log_center"`
+	Auth     MongoAuthConf       `json:",optional"`
+	Pool     *dbpool.MongoConfig `json:",optional"`
+}
+
+// DorisConf 集中管理分析库的补写连接、认证和连接池。
+type DorisConf struct {
+	DSN  string         `json:",optional"`
+	Auth Credentials    `json:",optional"`
+	Pool *dbpool.Config `json:",optional"`
+}
+
+// IngestConf 按服务组织摄取依赖及批处理参数。
 type IngestConf struct {
-	MongoURI         string              `json:",optional"`
-	MongoDatabase    string              `json:",default=log_center"`
-	MongoPool        *dbpool.MongoConfig `json:",optional"`
-	DorisPool        *dbpool.Config      `json:",optional"`
-	Mode             string              `json:",optional"`
-	BatchSize        int                 `json:",default=100"`
-	FlushInterval    time.Duration       `json:",default=250ms"`
-	OperationTimeout time.Duration       `json:",default=10s"`
-	ShutdownTimeout  time.Duration       `json:",default=30s"`
-	RetryDelay       time.Duration       `json:",default=200ms"`
-	MaxRetryDelay    time.Duration       `json:",default=5s"`
-	CatalogTTL       time.Duration       `json:",default=30s"`
-	EnrichmentFile   string              `json:",optional"`
-	Memory           MemoryConf          `json:",optional"`
-	Kafka            KafkaConf           `json:",optional"`
+	MongoDB          MongoDBConf   `json:",optional"`
+	Doris            DorisConf     `json:",optional"`
+	Mode             string        `json:",optional"`
+	BatchSize        int           `json:",default=100"`
+	FlushInterval    time.Duration `json:",default=250ms"`
+	OperationTimeout time.Duration `json:",default=10s"`
+	ShutdownTimeout  time.Duration `json:",default=30s"`
+	RetryDelay       time.Duration `json:",default=200ms"`
+	MaxRetryDelay    time.Duration `json:",default=5s"`
+	CatalogTTL       time.Duration `json:",default=30s"`
+	EnrichmentFile   string        `json:",optional"`
+	Memory           MemoryConf    `json:",optional"`
+	Kafka            KafkaConf     `json:",optional"`
 }
 
 type MemoryConf struct {
@@ -31,6 +46,7 @@ type MemoryConf struct {
 }
 
 type KafkaConf struct {
+	Auth               KafkaAuthConf `json:",optional"`
 	Brokers            []string      `json:",optional"`
 	Topic              string        `json:",default=log-center.audit-events.v1"`
 	GroupID            string        `json:",default=log-center-dual-v1"`
@@ -38,13 +54,14 @@ type KafkaConf struct {
 	PublishConcurrency int           `json:",default=32"`
 }
 
+// Validate 检查摄取模式、批处理和连接配置。
 func (c IngestConf) Validate(enabled bool) error {
 	if c.Mode == "" && !enabled {
 		return nil
 	}
 	if enabled {
-		if err := c.MongoPoolSettings().Validate(); err != nil {
-			return fmt.Errorf("Ingest.MongoPool: %w", err)
+		if err := c.MongoDB.PoolSettings().Validate(); err != nil {
+			return fmt.Errorf("Ingest.MongoDB.Pool: %w", err)
 		}
 	}
 	if c.Mode != "memory" && c.Mode != "kafka" {
@@ -59,8 +76,8 @@ func (c IngestConf) Validate(enabled bool) error {
 	}
 	if c.Mode == "kafka" {
 		k := c.Kafka
-		if len(k.Brokers) == 0 || k.Topic == "" || k.GroupID == "" || k.GroupID == "log-center-postgres-v1" ||
-			k.GroupID == "log-center-doris-v1" || k.PublishTimeout <= 0 || k.PublishConcurrency < 1 {
+		if len(k.Brokers) == 0 || k.Topic == "" || k.GroupID == "" ||
+			k.PublishTimeout <= 0 || k.PublishConcurrency < 1 {
 			return fmt.Errorf("invalid Ingest.Kafka settings")
 		}
 		for _, broker := range k.Brokers {
@@ -72,18 +89,18 @@ func (c IngestConf) Validate(enabled bool) error {
 	return nil
 }
 
-// MongoPoolSettings 为尚未配置连接池的部署提供默认值。
-func (c IngestConf) MongoPoolSettings() dbpool.MongoConfig {
-	if c.MongoPool == nil {
+// PoolSettings 为尚未配置连接池的部署提供默认值。
+func (c MongoDBConf) PoolSettings() dbpool.MongoConfig {
+	if c.Pool == nil {
 		return dbpool.MongoConfig{MaxPoolSize: 20, MinPoolSize: 2, MaxConnIdleTime: 5 * time.Minute}
 	}
-	return *c.MongoPool
+	return *c.Pool
 }
 
-// DorisPoolSettings 为未配置 Doris 补写连接池的部署保留原来的默认连接数。
-func (c IngestConf) DorisPoolSettings() dbpool.Config {
-	if c.DorisPool == nil {
+// PoolSettings 为未配置 Doris 补写连接池的部署保留原来的默认连接数。
+func (c DorisConf) PoolSettings() dbpool.Config {
+	if c.Pool == nil {
 		return dbpool.Config{MaxOpenConns: 2, MaxIdleConns: 2}
 	}
-	return *c.DorisPool
+	return *c.Pool
 }

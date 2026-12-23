@@ -1,0 +1,29 @@
+name: p9-member-notice-mqtt # 独立会员通知MQTT联调项目，不连接旧版匿名Broker。
+
+services:
+  broker:
+    build: # 仅构建本机会员联调Broker，沿用原端口及动态安全服务账号。
+      context: .
+      dockerfile: Dockerfile
+    image: p9-member-notice-mqtt:2.0.22-ticket # 专用镜像包含短期凭据校验插件。
+    ulimits:
+      nofile:
+        soft: 131072 # 为5万连接和Broker内部文件预留描述符，不预建连接。
+        hard: 131072 # 宿主机也须支持该上限。
+    restart: unless-stopped # 本机联调Broker异常退出后重新启动，不控制业务通知重试。
+    # 仅首次复制初始化账号；以后保留镜像原有数据卷中的动态账号，不覆盖运行配置。
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -f /mosquitto/data/dynamic-security.json ]; then
+          cp /mosquitto/config/dynamic-security.json /mosquitto/data/dynamic-security.json
+          chown mosquitto:mosquitto /mosquitto/data/dynamic-security.json
+        fi
+        exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf
+    ports:
+      - "127.0.0.1:18883:1883" # 本机消息服务连接tcp://127.0.0.1:18883；只绑定本机回环地址。
+      - "127.0.0.1:19083:9001" # 本机订阅端连接ws://127.0.0.1:19083/mqtt，避开总网Base RPC的19001端口。
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro # Broker监听、认证及消息限制。
+      - ./dynamic-security.json:/mosquitto/config/dynamic-security.json:ro # 初始服务及测试账号摘要，首次复制后由插件保存动态账号。

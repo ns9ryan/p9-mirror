@@ -1,0 +1,262 @@
+{
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "schemes": [
+    "http"
+  ],
+  "swagger": "2.0",
+  "info": {
+    "title": "Operator Report API",
+    "version": "1.0.0"
+  },
+  "basePath": "/",
+  "paths": {
+    "/dashboard/get-member-growth-trend": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "GetMemberGrowthTrend",
+        "operationId": "dashboardGetMemberGrowthTrend",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "start_date",
+                "end_date",
+                "granularity",
+                "type"
+              ],
+              "properties": {
+                "agent_id": {
+                  "description": "代理ID (可选，不传则统计整个分站)",
+                  "type": "string"
+                },
+                "end_date": {
+                  "description": "结束日期 (YYYY-MM-DD)",
+                  "type": "string"
+                },
+                "granularity": {
+                  "description": "统计粒度: day、hour",
+                  "type": "string"
+                },
+                "source": {
+                  "description": "来源过滤 (可选)",
+                  "type": "string"
+                },
+                "start_date": {
+                  "description": "开始日期 (YYYY-MM-DD)",
+                  "type": "string"
+                },
+                "timezone": {
+                  "description": "时区",
+                  "type": "string"
+                },
+                "type": {
+                  "description": "统计类型: register(注册数)、login(登录数)、retention(留存率)",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "description": "0=成功，非0=失败",
+                  "type": "integer"
+                },
+                "list": {
+                  "description": "统计结果列表",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "date",
+                      "count"
+                    ],
+                    "properties": {
+                      "count": {
+                        "description": "统计数量 (根据type字段表示：新增数、登录数、或留存率*100)",
+                        "type": "integer"
+                      },
+                      "date": {
+                        "description": "日期或小时 (YYYY-MM-DD 或 YYYY-MM-DD HH:00)",
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "message": {
+                  "description": "错误信息",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/get-member-summary": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "GetMemberSummary",
+        "operationId": "dashboardGetMemberSummary",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "agent_id": {
+                  "description": "代理ID (可选，不传则统计整个分站)",
+                  "type": "string"
+                },
+                "timezone": {
+                  "description": "时区",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "description": "0=成功，非0=失败",
+                  "type": "integer"
+                },
+                "data": {
+                  "description": "会员概览数据",
+                  "type": "object",
+                  "required": [
+                    "total_members",
+                    "members_growth_rate",
+                    "today_new_members",
+                    "last_24h_new_members",
+                    "last_24h_new_growth_rate",
+                    "today_deposit_amount",
+                    "deposit_growth_rate",
+                    "active_members",
+                    "today_active_members",
+                    "last_24h_active_members",
+                    "last_24h_active_growth_rate"
+                  ],
+                  "properties": {
+                    "active_members": {
+                      "description": "活跃会员总数",
+                      "type": "integer"
+                    },
+                    "deposit_growth_rate": {
+                      "description": "充值增长比例 (%)",
+                      "type": "number"
+                    },
+                    "last_24h_active_growth_rate": {
+                      "description": "过去24小时较前24小时活跃增长比例 (%)",
+                      "type": "number"
+                    },
+                    "last_24h_active_members": {
+                      "description": "过去24小时活跃会员数",
+                      "type": "integer"
+                    },
+                    "last_24h_new_growth_rate": {
+                      "description": "过去24小时较前24小时新增增长比例 (%)",
+                      "type": "number"
+                    },
+                    "last_24h_new_members": {
+                      "description": "过去24小时新增",
+                      "type": "integer"
+                    },
+                    "members_growth_rate": {
+                      "description": "较昨日会员总数上涨比例 (%)",
+                      "type": "number"
+                    },
+                    "today_active_members": {
+                      "description": "今日活跃会员数",
+                      "type": "integer"
+                    },
+                    "today_deposit_amount": {
+                      "description": "今日充值金额（单位：元）",
+                      "type": "integer"
+                    },
+                    "today_new_members": {
+                      "description": "今日新增（今日注册）",
+                      "type": "integer"
+                    },
+                    "total_members": {
+                      "description": "会员总数",
+                      "type": "integer"
+                    }
+                  }
+                },
+                "message": {
+                  "description": "错误信息",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ping": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "Ping",
+        "operationId": "pingPing",
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-date": "2026-12-02 11:12:03",
+  "x-description": "This is a goctl generated swagger file.",
+  "x-github": "https://github.com/zeromicro/go-zero",
+  "x-go-zero-doc": "https://go-zero.dev/",
+  "x-goctl-version": "1.10.2"
+}

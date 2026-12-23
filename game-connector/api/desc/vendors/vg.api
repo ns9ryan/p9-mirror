@@ -1,0 +1,39 @@
+syntax = "v1"
+
+// VG seamless wallet callbacks. Every call is a JSON body signed with the API key (md5 of the field
+// values ordered by field name, key appended; "sign" and "detail" excluded). The logic reads the raw
+// body itself (amounts may be numbers or strings), so the request type only names the agent.
+// Answers: HTTP 200 {"code":0,"balance":..} on success; 1001 system error, 5001 bad params,
+// 5003 insufficient balance, 5009 no such player, 5013 bad signature or session, 5016 invalid amount.
+type (
+	VgReq {
+		Agent string `json:"agent,optional"`
+	}
+)
+
+@server (
+	prefix:     /vg
+	group:      vg
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Balance
+	post /balance (VgReq)
+
+	@doc "Debit a bet"
+	@handler Bet
+	post /bet (VgReq)
+
+	@doc "Credit a win"
+	@handler Win
+	post /win (VgReq)
+
+	@doc "Cancel an open bet, or void a settled one"
+	@handler Cancel
+	post /cancel (VgReq)
+
+	@doc "Replace a bet's final payout"
+	@handler Resettle
+	post /resettle (VgReq)
+}

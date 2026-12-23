@@ -4,19 +4,28 @@ package crm_member;
 
 option go_package = "oa.98ent.com/p9/operator-crm/service/crm/rpc/pb/crmrpc/memberpb";
 
+// 更新会员自动层级请求
 message UpdateMemberAutoLevelRequest {
+  // 会员数据库主键
   int64 member_id = 1;
+  // 目标自动层级 ID
   int64 auto_level_id = 2;
 }
+
+// 更新会员固定层级请求
 message UpdateMemberFixedLevelsRequest {
+  // 会员数据库主键
   int64 member_id = 1;
+  // 最终固定层级 ID 列表，空列表表示清空
   repeated int64 fixed_level_ids = 2;
 }
+
+// 更新会员层级响应
 message UpdateMemberLevelsResponse {}
 
 // ==================== 枚举定义 ====================
 
-// TODO: 充值业务的数据来源和命名明确后, 增加首次成功充值时间筛选类型
+// TODO: 充值业务的数据来源和命名明确后，增加首次成功充值时间筛选类型
 // 会员列表时间筛选类型
 enum MemberTimeType {
   // 不筛选时间
@@ -27,11 +36,11 @@ enum MemberTimeType {
   MEMBER_TIME_TYPE_LAST_LOGIN = 2;
 }
 
-// TODO: 钱包服务接入后, 增加钱包余额排序
-// TODO: 充值业务的数据来源和命名明确后, 增加首存金额排序
+// TODO: 钱包服务接入后，增加钱包余额排序
+// TODO: 充值业务的数据来源和命名明确后，增加首存金额排序
 // 会员列表排序字段
 enum MemberSortField {
-  // 未指定时, 按注册时间倒序
+  // 未指定时，按注册时间倒序
   MEMBER_SORT_FIELD_UNSPECIFIED = 0;
   // 累计充值金额
   MEMBER_SORT_FIELD_TOTAL_DEPOSIT = 1;
@@ -45,7 +54,7 @@ enum MemberSortField {
 
 // 会员列表排序方向
 enum MemberSortOrder {
-  // 未指定时, 默认降序
+  // 未指定时，默认降序
   MEMBER_SORT_ORDER_UNSPECIFIED = 0;
   // 升序
   MEMBER_SORT_ORDER_ASC = 1;
@@ -53,10 +62,10 @@ enum MemberSortOrder {
   MEMBER_SORT_ORDER_DESC = 2;
 }
 
-// TODO: 会员资料模型明确后, 扩展真实姓名、证件号码等敏感字段
+// TODO: 会员资料模型明确后，扩展真实姓名、证件号码等敏感字段
 // 会员敏感信息类型
 enum MemberSensitiveField {
-  // 无效值, 服务端应返回参数错误
+  // 无效值，服务端应返回参数错误
   MEMBER_SENSITIVE_FIELD_UNSPECIFIED = 0;
   // 手机号
   MEMBER_SENSITIVE_FIELD_PHONE = 1;
@@ -98,7 +107,7 @@ message MemberLevelInfo {
 
 // 会员统计信息
 // 金额使用厅结算币种的最小单位
-// 没有统计记录时, 统计金额和次数返回 0
+// 没有统计记录时，统计金额和次数返回 0
 message MemberStatsInfo {
   // ==================== 累计资金统计 ====================
 
@@ -110,7 +119,7 @@ message MemberStatsInfo {
   int64 total_withdrawal = 3;
   // 累计提现成功次数
   int64 total_withdrawal_count = 4;
-  // 总存提差额, 累计充值金额减去累计提现金额
+  // 总存提差额，累计充值金额减去累计提现金额
   int64 total_deposit_withdrawal_diff = 5;
 
   // ==================== 累计游戏统计 ====================
@@ -121,10 +130,10 @@ message MemberStatsInfo {
   int64 total_valid_bet = 7;
   // 累计洗码量
   int64 total_water = 8;
-  // 累计会员净输赢金额, 正数盈利, 负数亏损
+  // 累计会员净输赢金额，正数盈利，负数亏损
   int64 total_win_loss = 9;
 
-  // TODO: 游戏注单及结算规则明确后, 增加未结算金额.
+  // TODO: 游戏注单及结算规则明确后，增加未结算金额.
 
   // ==================== 当前结算周期统计 ====================
 
@@ -138,12 +147,12 @@ message MemberStatsInfo {
   int64 current_period_valid_bet = 13;
   // 当前周期洗码量
   int64 current_period_water = 14;
-  // 当前周期会员净输赢金额, 正数盈利, 负数亏损
+  // 当前周期会员净输赢金额，正数盈利，负数亏损
   int64 current_period_win_loss = 15;
-  // 当前结算周期开始时间, Unix 毫秒时间戳
+  // 当前结算周期开始时间，Unix 毫秒时间戳
   optional int64 current_period_started_at = 16;
 
-  // TODO: 优惠业务及统计口径明确后, 增加当前周期优惠金额.
+  // TODO: 优惠业务及统计口径明确后，增加当前周期优惠金额.
 }
 
 // ==================== 会员创建 ====================
@@ -154,11 +163,11 @@ message CreateMemberRequest {
   string account = 1;
   // 初始密码
   string password = 2;
-  // 昵称, 不填写时使用账号
+  // 昵称，不填写时使用账号
   optional string nickname = 3;
   // 所属分层代理 ID
   int64 agent_id = 4;
-  // 运营备注, 最多 200 个字符
+  // 运营备注，最多 200 个字符
   optional string remark = 5;
 }
 
@@ -172,25 +181,37 @@ message CreateMemberResponse {
   string member_global_id = 3;
 }
 
+// 检查会员登录账号是否已存在请求
+message CheckMemberAccountReq {
+  // 待检查的会员登录账号
+  string account = 1;
+}
+
+// 检查会员登录账号是否已存在响应
+message CheckMemberAccountResp {
+  // true=账号已被占用，false=账号可用
+  bool exists = 1;
+}
+
 // 会员 H5 账号注册请求
 message RegisterMemberRequest {
   // ==================== 账号密码 ====================
 
-  // 登录密码, sha256 哈希值 **必填**
+  // 登录密码，sha256 哈希值 **必填**
   string password = 1;
-  // 用户名即账号, 可选参数 **非必填**
+  // 用户名即账号，可选参数 **非必填**
   optional string username = 2;
 
   // ==================== 代理信息 ====================
 
-  // 推广码, 用于确定真正的上级代理 **非必填**
+  // 推广码，用于确定真正的上级代理 **非必填**
   optional string promo_code = 4;
 
   // ==================== 邮箱和手机号 ====================
 
   // 邮箱地址 **非必填**
   optional string email = 5;
-  // 手机号国家区号(如: +1, +86) **非必填**
+  // 手机号国家区号(如: +1，+86) **非必填**
   optional string phone_cc = 6;
   // 手机号码 **非必填**
   optional string phone_no = 7;
@@ -199,16 +220,16 @@ message RegisterMemberRequest {
 
   // 安全验证码(邮箱或手机号验证码) **非必填**  已取消手机、邮箱验证，保留接口注释
   // optional string security_code = 8;
-  // 验证码 ID, 用于图形验证码 **非必填**
+  // 验证码 ID，用于图形验证码 **非必填**
   optional string captcha_id = 10;
-  // 验证码值, 用于图形验证码 **非必填**
+  // 验证码值，用于图形验证码 **非必填**
   optional string captcha_value = 11;
 
   // ==================== 注册设备和页面信息 ====================
 
-  // 注册渠道, 如 h5, app 等 **非必填**
+  // 注册渠道，如 h5，app 等 **非必填**
   optional string register_channel = 16;
-  // 注册域名, 如 h5.example.com **非必填**
+  // 注册域名，如 h5.example.com **非必填**
   optional string register_domain = 17;
 
   // ==================== 注册配置 ====================
@@ -223,7 +244,9 @@ message RegisterMemberRequest {
 
 // 会员 H5 注册响应
 message RegisterMemberResponse {
+  // 会员数据库主键
   int64 id = 1;
+  // 会员全局 ID
   string member_global_id = 2;
   // 12 位会员对外编号
   string code = 3;
@@ -237,20 +260,20 @@ message RegisterMemberResponse {
 message ListMembersRequest {
   // ==================== 分页与关键字 ====================
 
-  // 页码, 从 1 开始
+  // 页码，从 1 开始
   int64 page = 1;
   // 每页数量
   int64 page_size = 2;
-  // 查询关键字, 匹配会员账号、会员编号或昵称
+  // 查询关键字，匹配会员账号、会员编号或昵称
   string keyword = 3;
 
   // ==================== 时间筛选 ====================
 
   // 时间筛选类型
   MemberTimeType time_type = 4;
-  // 起始时间, Unix 毫秒时间戳, 包含该时刻
+  // 起始时间，Unix 毫秒时间戳，包含该时刻
   optional int64 start_at = 5;
-  // 结束时间, Unix 毫秒时间戳, 不包含该时刻
+  // 结束时间，Unix 毫秒时间戳，不包含该时刻
   optional int64 end_at = 6;
 
   // ==================== 等级与注册信息 ====================
@@ -266,9 +289,9 @@ message ListMembersRequest {
 
   // ==================== 会员状态与归属 ====================
 
-  // 会员状态: 1 正常, 2 冻结, 3 禁用
+  // 会员状态: 1 正常，2 冻结，3 禁用
   optional int64 status = 11;
-  // 所属分层代理 ID, 服务端必须校验当前厅的访问范围
+  // 所属分层代理 ID，服务端必须校验当前厅的访问范围
   optional int64 agent_id = 12;
 
   // ==================== 其他筛选条件 ====================
@@ -286,9 +309,9 @@ message ListMembersRequest {
 
   // ==================== 排序 ====================
 
-  // 排序字段, 未指定时按注册时间倒序
+  // 排序字段，未指定时按注册时间倒序
   MemberSortField sort_by = 18;
-  // 排序方向, 未指定时默认降序; 未指定排序字段时不生效
+  // 排序方向，未指定时默认降序; 未指定排序字段时不生效
   MemberSortOrder sort_order = 19;
 }
 
@@ -298,7 +321,7 @@ message MemberListItem {
 
   // 会员数据库主键
   int64 id = 1;
-  // 会员全局唯一标识, 供内部业务服务关联使用
+  // 会员全局唯一标识，供内部业务服务关联使用
   string member_global_id = 2;
   // 12 位会员对外编号
   string code = 3;
@@ -321,7 +344,7 @@ message MemberListItem {
 
   // ==================== 状态与注册信息 ====================
 
-  // 会员状态: 1 正常, 2 冻结, 3 禁用
+  // 会员状态: 1 正常，2 冻结，3 禁用
   int64 status = 9;
   // 是否禁止发言
   bool chat_disabled = 10;
@@ -333,18 +356,18 @@ message MemberListItem {
   string register_method = 13;
   // 注册渠道
   string register_channel = 14;
-  // 注册时间, Unix 毫秒时间戳
+  // 注册时间，Unix 毫秒时间戳
   int64 created_at = 15;
-  // 最后登录时间, Unix 毫秒时间戳
+  // 最后登录时间，Unix 毫秒时间戳
   optional int64 last_login_at = 16;
   // 最后登录 IP
   optional string last_login_ip = 17;
 
   // ==================== 联系方式 ====================
 
-  // 已脱敏手机号, 未绑定时不设置
+  // 已脱敏手机号，未绑定时不设置
   optional string phone = 18;
-  // 已脱敏邮箱, 未绑定时不设置
+  // 已脱敏邮箱，未绑定时不设置
   optional string email = 19;
 
   // ==================== 运营信息 ====================
@@ -356,7 +379,7 @@ message MemberListItem {
 
   // ==================== 统计信息 ====================
 
-  // 会员统计, 无统计记录时统计金额和次数返回 0
+  // 会员统计，无统计记录时统计金额和次数返回 0
   MemberStatsInfo stats = 22;
 }
 
@@ -384,7 +407,7 @@ message GetMemberDetailResponse {
 
   // 会员数据库主键
   int64 id = 1;
-  // 会员全局唯一标识, 供内部业务服务关联使用
+  // 会员全局唯一标识，供内部业务服务关联使用
   string member_global_id = 2;
   // 12 位会员对外编号
   string code = 3;
@@ -396,9 +419,9 @@ message GetMemberDetailResponse {
   int64 avatar_id = 6;
   // 会员头像框 ID
   int64 avatar_frame_id = 7;
-  // 会员生日, YYYY-MM-DD
+  // 会员生日，YYYY-MM-DD
   optional string birthday = 8;
-  // 性别: 0 未设置, 1 男, 2 女, 3 保密
+  // 性别: 0 未设置，1 男，2 女，3 保密
   int64 gender = 9;
   // 会员国家或地区编码
   optional string region_code = 10;
@@ -419,7 +442,7 @@ message GetMemberDetailResponse {
 
   // ==================== 状态与业务限制 ====================
 
-  // 会员状态: 1 正常, 2 冻结, 3 禁用
+  // 会员状态: 1 正常，2 冻结，3 禁用
   int64 status = 15;
   // 是否禁止发言
   bool chat_disabled = 16;
@@ -434,7 +457,7 @@ message GetMemberDetailResponse {
   string register_method = 19;
   // 注册渠道
   string register_channel = 20;
-  // 注册时间, Unix 毫秒时间戳
+  // 注册时间，Unix 毫秒时间戳
   int64 created_at = 21;
   // 注册 IP
   optional string register_ip = 22;
@@ -445,7 +468,7 @@ message GetMemberDetailResponse {
 
   // ==================== 最后登录信息 ====================
 
-  // 最后登录时间, Unix 毫秒时间戳
+  // 最后登录时间，Unix 毫秒时间戳
   optional int64 last_login_at = 25;
   // 最后登录 IP
   optional string last_login_ip = 26;
@@ -459,7 +482,7 @@ message GetMemberDetailResponse {
 
   // ==================== 统计信息 ====================
 
-  // 会员统计, 无统计记录时返回零值
+  // 会员统计，无统计记录时返回零值
   MemberStatsInfo stats = 29;
 }
 
@@ -475,113 +498,212 @@ message GetMemberSensitiveInfoRequest {
 
 // 查看会员敏感信息响应
 message GetMemberSensitiveInfoResponse {
-  // 指定敏感字段的完整值
+  // 指定敏感字段的完整值，为解密后的手机号或邮箱
   string value = 1;
 }
 
+// 更新会员账号状态请求
 message UpdateMemberStatusRequest {
+  // 会员数据库主键，必须大于 0
   int64 member_id = 1;
+  // 目标状态。1 为正常，2 为冻结，3 为禁用
   int64 status = 2;
 }
 
-message ResetMemberAuthErrorsRequest {
+// 分站管理员重置本分站会员登录密码的请求
+message ResetMemberLoginPasswordRequest {
+  // 目标会员数据库主键，必须大于 0
   int64 member_id = 1;
+}
+
+// 重置会员登录密码响应
+message ResetMemberLoginPasswordResponse {
+  // 本次生成的 16 位随机登录密码
+  string password = 1;
+}
+
+// 清零会员认证错误次数请求
+message ResetMemberAuthErrorsRequest {
+  // 会员数据库主键
+  int64 member_id = 1;
+  // 要清零的认证错误计数字段
   string field = 2;
 }
 
+// 更新会员备注请求
 message UpdateMemberRemarkRequest {
+  // 会员数据库主键
   int64 member_id = 1;
+  // 新的会员备注
   string remark = 2;
 }
 
+// 更新会员禁言、投注或提现开关的请求
 message UpdateMemberSwitchRequest {
+  // 会员数据库主键
   int64 member_id = 1;
+  // 是否禁用对应功能，必须显式传入
   optional bool disabled = 2;
 }
 
+// 会员管理操作成功响应
 message MemberOperationResponse {}
 
+// 更新会员资料和联系方式请求
 message UpdateMemberContactRequest {
+  // 会员数据库主键
   int64 member_id = 1;
+  // 头像资源 ID
   optional int64 avatar_id = 2;
+  // 头像框资源 ID
   optional int64 avatar_frame_id = 3;
+  // 会员昵称
   optional string nickname = 4;
+  // 真实姓名
   optional string real_name = 5;
+  // 手机号
   optional string phone = 6;
+  // 证件号码
   optional string identity_number = 7;
+  // 邮箱
   optional string email = 8;
+  // 变更手机号时提交的绑定验证码凭证
   ContactBindingCodeProof phone_verification = 9;
+  // 变更邮箱时提交的绑定验证码凭证
   ContactBindingCodeProof email_verification = 10;
 }
+
+// 联系方式绑定验证码凭证
 message ContactBindingCodeProof {
+  // 验证码记录 ID
   int64 record_id = 1;
+  // 联系方式绑定验证码
   string verification_code = 2;
 }
+
+// 发送会员联系方式绑定验证码请求
 message SendMemberContactBindingCodeRequest {
+  // 会员数据库主键
   int64 member_id = 1;
+  // 验证码投递渠道，1 为短信，2 为邮件
   int32 channel = 2;
+  // 待绑定的手机号或邮箱
   string target = 3;
 }
+
+// 发送会员联系方式绑定验证码响应
 message SendMemberContactBindingCodeResponse {
+  // 验证码记录 ID
   int64 record_id = 1;
+  // 验证码过期时间，Unix 毫秒时间戳
   int64 expires_at = 2;
 }
-message MemberImageResource {int64 id = 1; string image_url = 2;}
+
+// 会员头像或头像框资源
+message MemberImageResource {
+  // 图片资源 ID
+  int64 id = 1;
+  // 图片地址
+  string image_url = 2;
+}
+
+// 查询会员头像和头像框资源请求
 message ListMemberImagesRequest {}
+
+// 查询会员头像和头像框资源响应
 message ListMemberImagesResponse {
+  // 可用头像资源列表
   repeated MemberImageResource avatars = 1;
+  // 可用头像框资源列表
   repeated MemberImageResource avatar_frames = 2;
 }
 
-// 内部服务查询会员信息，调用方需透传分站身份。
+// 内部服务查询会员信息，调用方需透传分站身份
 message GetMemberContextRequest {
+  // 会员数据库主键，大于 0 时优先使用
   int64 member_id = 1;
+  // 会员对外编号，未提供有效会员 ID 时使用
   string member_code = 2;
 }
+
+// 查询会员基本信息响应
 message GetMemberBasicInfoResponse {
+  // 当前自动层级 ID
   int64 auto_level = 1;
+  // 当前固定层级 ID 列表
   repeated int64 fixed_levels = 2;
+  // 会员注册 IP，未记录时省略
   optional string register_ip = 3;
+  // 会员注册设备编码，未记录时省略
   optional string register_device_code = 4;
+  // 所属代理 ID
   int64 agent_id = 5;
+  // 会员自身的代理账号 ID，可空
   optional int64 agent_account_id = 6;
+  // 邀请人会员数据库主键，可空
   optional int64 inviter_member_id = 7;
+  // 分站编码
   string operator_code = 8;
+  // 会员对外编号
   string code = 9;
+  // 会员数据库主键
   int64 id = 10;
+  // 会员全局 ID
   string global_id = 11;
   // VIP 等级编号（member.vip_level_id → member_vip_level.level 解析值，未关联时为 0）
   int64 vip_level = 12;
   // 注册时间，Unix 毫秒时间戳（member.created_at）
   int64 registered_at = 13;
 }
+// 会员敏感信息的设置状态，仅返回布尔值和注册来源
 message GetMemberVerificationStatusResponse {
+  // 是否已设置邮箱，根据邮箱密文是否非空判断
   bool has_email = 1;
+  // 是否已设置手机号，根据手机号密文是否非空判断
   bool has_phone = 2;
+  // 是否已设置提现密码，根据提现密码哈希是否非空判断
   bool has_withdrawal_password = 3;
+  // 会员注册 IP，未记录时省略
   optional string register_ip = 4;
+  // 会员注册设备编码，未记录时省略
   optional string register_device_code = 5;
+  // 是否已设置真实姓名，根据会员资料中的真实姓名密文是否非空判断
+  bool has_real_name = 6;
+  // 银行卡绑定状态暂固定为 false
+  bool has_bank_card = 7;
 }
 
+// 批量创建会员请求
 message BatchCreateMembersRequest {
+  // 批量生成账号的前缀
   string account_prefix = 1;
+  // 批量生成账号的后缀
   string account_suffix = 2;
+  // 创建会员数量
   int32 count = 3;
+  // 所属代理 ID
   int64 agent_id = 4;
 }
 
+// 批量创建的会员信息
 message BatchCreatedMember {
+  // 会员数据库主键
   int64 id = 1;
+  // 会员对外编号
   string code = 2;
+  // 会员登录账号
   string account = 3;
+  // 会员全局 ID
   string member_global_id = 4;
 }
 
+// 批量创建会员响应
 message BatchCreateMembersResponse {
+  // 创建成功的会员列表
   repeated BatchCreatedMember members = 1;
 }
 
-// SearchMembersByCodeReq 按会员编号模糊搜索请求
+// 按会员编号模糊搜索请求
 message SearchMembersByCodeReq {
   // 会员编号关键字（模糊匹配），同时也匹配会员账号和昵称
   string keyword = 1;
@@ -589,7 +711,7 @@ message SearchMembersByCodeReq {
   int32 limit = 2;
 }
 
-// SearchMembersByCodeItem 搜索结果项
+// 搜索结果项
 message SearchMembersByCodeItem {
   // 会员数据库主键
   int64 id = 1;
@@ -601,35 +723,61 @@ message SearchMembersByCodeItem {
   string nickname = 4;
 }
 
-// SearchMembersByCodeResp 按会员编号模糊搜索响应
+// 按会员编号模糊搜索响应
 message SearchMembersByCodeResp {
+  // 匹配的会员列表
   repeated SearchMembersByCodeItem list = 1;
 }
 
+// 查询会员联系方式绑定验证码记录请求
 message ListMemberContactBindingCodesRequest {
+  // 页码
   int64 page = 1;
+  // 每页记录数
   int64 page_size = 2;
+  // 按验证码记录 ID 筛选
   int64 id = 3;
+  // 会员数据库主键
   int64 member_id = 4;
+  // 验证码投递渠道，1 为短信，2 为邮件
   int32 channel = 5;
+  // 按验证码记录状态筛选，可省略
   optional int32 status = 6;
+  // 创建时间下界，Unix 毫秒时间戳
   int64 created_from = 7;
+  // 创建时间上界，Unix 毫秒时间戳
   int64 created_before = 8;
 }
+
+// 会员联系方式绑定验证码记录
 message MemberContactBindingCodeItem {
+  // 验证码记录 ID
   int64 id = 1;
+  // 会员数据库主键
   int64 member_id = 2;
+  // 验证码投递渠道，1 为短信，2 为邮件
   int32 channel = 3;
+  // 验证码记录状态
   int32 status = 4;
+  // 验证码校验失败次数
   int32 failed_attempts = 5;
+  // 记录创建时间，Unix 毫秒时间戳
   int64 created_at = 6;
+  // 验证码发送时间，Unix 毫秒时间戳
   int64 sent_at = 7;
+  // 验证码过期时间，Unix 毫秒时间戳
   int64 expires_at = 8;
+  // 验证码使用时间，Unix 毫秒时间戳
   int64 used_at = 9;
+  // 联系方式绑定验证码
   string verification_code = 10;
 }
+
+// 查询会员联系方式绑定验证码记录响应
 message ListMemberContactBindingCodesResponse {
+  // 符合条件的记录总数
   int64 total = 1;
+  // 当前页验证码记录
   repeated MemberContactBindingCodeItem list = 2;
 }
 
@@ -646,7 +794,7 @@ message GetParentAgentMemberRequest {
 
 // 获取会员上级代理会员ID响应
 message GetParentAgentMemberResponse {
-  // 上级代理会员 ID, 为 0 表示无上级代理（即当前代理是顶层代理）
+  // 上级代理会员 ID，为 0 表示无上级代理（即当前代理是顶层代理）
   int64 parent_agent_member_id = 1;
   // 上级代理 ID
   int64 parent_agent_id = 2;
@@ -654,31 +802,41 @@ message GetParentAgentMemberResponse {
   string parent_agent_member_global_id = 3;
 }
 
-// TaskGlobalConfig 任务全局配置
+// 任务全局配置
 message TaskGlobalConfig {
-  repeated int64 auto_level_ids = 1;      // 会员自动层级过滤条件，使用自动层级ID列表
-  repeated int64 fixed_level_ids = 2;     // 会员固定层级过滤条件，使用固定层级ID列表
-  repeated int64 client_types = 3;     // 客户端类型过滤条件，使用客户端类型ID列表
-  int32 turnover_multiple = 4;           // 完成任务需要的洗码倍数要求
-  bool limit_device = 5;                // 设备限制：true=限制，false=不限制
+  // 会员自动层级过滤条件，使用自动层级ID列表
+  repeated int64 auto_level_ids = 1;
+  // 会员固定层级过滤条件，使用固定层级ID列表
+  repeated int64 fixed_level_ids = 2;
+  // 客户端类型过滤条件，使用客户端类型ID列表
+  repeated int64 client_types = 3;
+  // 完成任务需要的洗码倍数要求
+  int32 turnover_multiple = 4;
+  // 设备限制：true=限制，false=不限制
+  bool limit_device = 5;
 }
 
-// CheckMemberTaskGlobalConfigReq 检查会员是否符合全局任务配置的请求
+// 检查会员是否符合全局任务配置的请求
 message CheckMemberTaskGlobalConfigReq {
-  int64 member_id = 1;                   // 会员ID
-  string operator_code = 2;              // 分站业务编码
-  TaskGlobalConfig config = 3;           // 当前生效的全局任务配置
+  // 会员ID
+  int64 member_id = 1;
+  // 分站业务编码
+  string operator_code = 2;
+  // 当前生效的全局任务配置
+  TaskGlobalConfig config = 3;
 }
 
-// CheckMemberTaskGlobalConfigResp 检查会员是否符合全局任务配置的响应
+// 检查会员是否符合全局任务配置的响应
 message CheckMemberTaskGlobalConfigResp {
-  bool is_eligible = 1;                  // 是否符合配置要求
-  string reason = 2;                     // 不符合原因（如果不符合时才有值）
+  // 是否符合配置要求
+  bool is_eligible = 1;
+  // 不符合原因（如果不符合时才有值）
+  string reason = 2;
 }
 
 // ==================== 会员登录 ====================
 
-// MemberLoginRequest 会员登录请求
+// 会员登录请求
 message MemberLoginRequest {
   // 登录账号
   string account = 1;
@@ -686,38 +844,55 @@ message MemberLoginRequest {
   string password = 2;
 }
 
-// MemberTokenInfo 会员访问令牌与刷新令牌
+// 会员访问令牌与刷新令牌
 message MemberTokenInfo {
+  // 访问令牌
   string access_token = 1;
+  // 刷新令牌
   string refresh_token = 2;
+  // 访问令牌有效期，单位为秒
   int64 expire = 3;
+  // 刷新令牌有效期，单位为秒
   int64 refresh_expire = 4;
 }
 
-// MemberPublic 登录后返回的会员公开信息
+// 登录后返回的会员公开信息
 message MemberPublic {
+  // 会员数据库主键
   int64 id = 1;
+  // 会员登录账号
   string account = 2;
+  // 会员对外编号
   string code = 3;
+  // 会员昵称
   string nickname = 4;
+  // 会员账号状态，1 为正常，2 为冻结，3 为禁用
   int32 status = 5;
+  // 分站编码
   string operator_code = 6;
+  // 会员注册时间，Unix 秒级时间戳
   int64 created_at = 7;
+  // 最后登录时间，Unix 秒级时间戳
   int64 last_login_at = 8;
+  // 手机号
   optional string phone = 9;
+  // 邮箱
   optional string email = 10;
+  // 会员全局 ID
   string member_global_id = 11;
 }
 
-// MemberLoginResponse 会员登录响应
+// 会员登录响应
 message MemberLoginResponse {
+  // 登录成功后签发的令牌
   MemberTokenInfo token = 1;
+  // 登录会员的公开信息
   MemberPublic member = 2;
 }
 
 // 批量查询会员对外编号请求
 message BatchGetMemberCodesRequest {
-  // CRM 会员数据库主键列表, 最多 100 个
+  // CRM 会员数据库主键列表，最多 100 个
   repeated int64 member_ids = 1;
 }
 
@@ -731,6 +906,6 @@ message MemberCodeItem {
 
 // 批量查询会员对外编号响应
 message BatchGetMemberCodesResponse {
-  // 查询到的会员, 未找到的 ID 不返回, 不保证顺序
+  // 查询到的会员，未找到的 ID 不返回，不保证顺序
   repeated MemberCodeItem member_code_items = 1;
 }

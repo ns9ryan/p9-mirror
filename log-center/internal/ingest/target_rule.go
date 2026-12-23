@@ -1,3 +1,4 @@
+// 本文件负责从快照按审计目录规则解析目标标识。
 package ingest
 
 import (
@@ -16,6 +17,7 @@ type targetRule struct {
 	AfterPath  string `json:"afterPath"`
 }
 
+// applyTargetRule 根据审计目录规则从快照补齐目标标识。
 func (r *row) applyTargetRule() bool {
 	if len(r.Classification.IngestRules) == 0 {
 		return true
@@ -61,6 +63,7 @@ func (r *row) applyTargetRule() bool {
 	return true
 }
 
+// snapshotTargetID 按指定路径读取快照中的字符串或数字目标 ID。
 func snapshotTargetID(value json.RawMessage, path string) string {
 	if path == "" {
 		return ""

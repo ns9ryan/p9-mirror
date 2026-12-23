@@ -34,3 +34,13 @@ CoreRpc:
     Key: platform-core-rpc
   NonBlock: true
   Timeout: 3000
+
+LogCenterRpc:
+  # Endpoints:
+  #   - 127.0.0.1:19089
+  Etcd:
+    Hosts:
+      - 127.0.0.1:12379
+    Key: log-center-rpc
+  NonBlock: true
+  Timeout: 3000

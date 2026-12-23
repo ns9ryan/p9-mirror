@@ -31,8 +31,11 @@ func NewSyncPublishedDataLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 func (l *SyncPublishedDataLogic) SyncPublishedData(req *types.SyncPublishedDataReq) (resp *types.SyncPublishedDataResp, err error) {
 	resp = &types.SyncPublishedDataResp{}
 
+	l.Infof("[API] SyncPublishedData 请求接收: op_code=%s", req.OpCode)
+
 	// rate limit check
 	if !l.svcCtx.SyncRateLimiter.CheckRateLimit("publish_data_sync") {
+		l.Errorf("[API] 请求过于频繁: op_code=%s", req.OpCode)
 		resp.Success = false
 		resp.Message = "操作过于频繁，请稍后再试"
 		return resp, nil
@@ -40,23 +43,28 @@ func (l *SyncPublishedDataLogic) SyncPublishedData(req *types.SyncPublishedDataR
 
 	// call RPC
 	if l.svcCtx.OperatorGameGrpcClient == nil {
+		l.Errorf("[API] RPC 客户端未初始化: op_code=%s", req.OpCode)
 		resp.Success = false
 		resp.Message = "RPC 客户端未初始化"
 		return resp, nil
 	}
 
 	rpcReq := &operator_game.SyncPublishedDataRequest{OpCode: req.OpCode}
+	l.Infof("[API] 调用 RPC SyncPublishedData 开始: op_code=%s", req.OpCode)
 	rpcResp, rpcErr := l.svcCtx.OperatorGameGrpcClient.GetPublishDataServiceClient().SyncPublishedData(l.ctx, rpcReq)
 	if rpcErr != nil {
-		l.Errorf("call rpc SyncPublishedData failed: %v", rpcErr)
+		l.Errorf("[API] RPC SyncPublishedData 调用失败: op_code=%s, error=%v", req.OpCode, rpcErr)
 		resp.Success = false
 		resp.Message = rpcErr.Error()
 		return resp, nil
 	}
+	l.Infof("[API] RPC SyncPublishedData 调用成功: op_code=%s", req.OpCode)
 
 	// map RPC response to API response
 	resp.Success = rpcResp.GetSuccess()
 	resp.Message = rpcResp.GetMessage()
+
+	l.Infof("[API] 同步结果汇总: op_code=%s, success=%v", req.OpCode, resp.Success)
 
 	if s := rpcResp.GetCategoryStat(); s != nil {
 		resp.CategoryStat = types.SyncStatistic{
@@ -65,6 +73,7 @@ func (l *SyncPublishedDataLogic) SyncPublishedData(req *types.SyncPublishedDataR
 			Failed:       s.GetFailed(),
 			FailedReason: s.GetFailedReason(),
 		}
+		l.Infof("[API] 分类同步结果: total=%d, success=%d, failed=%d", s.GetTotal(), s.GetSuccess(), s.GetFailed())
 	}
 	if s := rpcResp.GetProviderStat(); s != nil {
 		resp.ProviderStat = types.SyncStatistic{

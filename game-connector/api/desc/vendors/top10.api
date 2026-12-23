@@ -1,0 +1,227 @@
+syntax = "v1"
+
+// TOP 10 seamless wallet callbacks under /top10, JSON in and out. Every call carries operatorId, time (ms) and sign =
+// MD5(operatorId + cert_key + time) in upper case hex; operatorId must be ours. Success is HTTP 200 {playerId, currencyId,
+// balance, time}; a failure is an HTTP status with {errors:[message]}: 400 (invalid sign / playerId / currency / amount / gameId,
+// player not found, amount mismatch), 401 invalid session (a playerSessionKey that matches none of the player's launches), 452
+// insufficient balance, 454 bet not found, 455 unable to cancel, 500 failure. Amounts are decimal numbers.
+// bet, settle and cancel reuse betId with no transaction id of their own, so each is recorded under "<betId>|<op>"; a repeat
+// is answered with the balance of its first answer. betNSettle / freegame are a bet and its settle in one call, cancelBetNSettle
+// undoes betNSettle (taking the payout back first), transferIn / transferOut are the fish games' stake and win, batchBet /
+// batchSettle / batchCancel are the same per item (items that fail are skipped), gift is a tip (a debit), roundresult is only
+// acknowledged. The "details" fields are not read: they are only kept in the audit trail, so they are not declared here.
+type (
+	Top10BalanceReq {
+		PlayerSessionKey string `json:"playerSessionKey,optional"`
+		PlayerId         string `json:"playerId,optional"`
+		OperatorId       string `json:"operatorId,optional"`
+		CurrencyId       string `json:"currencyId,optional"`
+		Time             int64  `json:"time,optional"`
+		Sign             string `json:"sign,optional"`
+	}
+	Top10BetReq {
+		PlayerSessionKey string  `json:"playerSessionKey,optional"`
+		PlayerId         string  `json:"playerId,optional"`
+		OperatorId       string  `json:"operatorId,optional"`
+		CurrencyId       string  `json:"currencyId,optional"`
+		GameId           string  `json:"gameId,optional"`
+		BetId            string  `json:"betId,optional"`
+		Amount           float64 `json:"amount,optional"`
+		Type             int     `json:"type,optional"`
+		Time             int64   `json:"time,optional"`
+		Sign             string  `json:"sign,optional"`
+		RoundId          string  `json:"roundId,optional"`
+	}
+	Top10SettleReq {
+		PlayerId       string  `json:"playerId,optional"`
+		OperatorId     string  `json:"operatorId,optional"`
+		CurrencyId     string  `json:"currencyId,optional"`
+		GameId         string  `json:"gameId,optional"`
+		BetId          string  `json:"betId,optional"`
+		ValidBet       float64 `json:"validBet,optional"`
+		Amount         float64 `json:"amount,optional"`
+		Type           int     `json:"type,optional"`
+		Time           int64   `json:"time,optional"`
+		Sign           string  `json:"sign,optional"`
+		SettlementTime int64   `json:"settlementTime,optional"`
+	}
+	Top10CancelReq {
+		PlayerId   string  `json:"playerId,optional"`
+		OperatorId string  `json:"operatorId,optional"`
+		CurrencyId string  `json:"currencyId,optional"`
+		BetId      string  `json:"betId,optional"`
+		Amount     float64 `json:"amount,optional"`
+		Type       int     `json:"type,optional"`
+		Time       int64   `json:"time,optional"`
+		Sign       string  `json:"sign,optional"`
+	}
+	Top10BetNSettleReq {
+		PlayerSessionKey string  `json:"playerSessionKey,optional"`
+		PlayerId         string  `json:"playerId,optional"`
+		OperatorId       string  `json:"operatorId,optional"`
+		CurrencyId       string  `json:"currencyId,optional"`
+		GameId           string  `json:"gameId,optional"`
+		BetId            string  `json:"betId,optional"`
+		Bet              float64 `json:"bet,optional"`
+		ValidBet         float64 `json:"validBet,optional"`
+		Payout           float64 `json:"payout,optional"`
+		Amount           float64 `json:"amount,optional"`
+		Type             int     `json:"type,optional"`
+		Time             int64   `json:"time,optional"`
+		Sign             string  `json:"sign,optional"`
+		SettlementTime   int64   `json:"settlementTime,optional"`
+	}
+	Top10TransferReq {
+		PlayerSessionKey string  `json:"playerSessionKey,optional"`
+		PlayerId         string  `json:"playerId,optional"`
+		OperatorId       string  `json:"operatorId,optional"`
+		CurrencyId       string  `json:"currencyId,optional"`
+		GameId           string  `json:"gameId,optional"`
+		TxId             string  `json:"txId,optional"`
+		Amount           float64 `json:"amount,optional"`
+		Type             int     `json:"type,optional"`
+		Time             int64   `json:"time,optional"`
+		Sign             string  `json:"sign,optional"`
+	}
+	Top10FreeGameReq {
+		PlayerId   string  `json:"playerId,optional"`
+		OperatorId string  `json:"operatorId,optional"`
+		CurrencyId string  `json:"currencyId,optional"`
+		GameId     string  `json:"gameId,optional"`
+		BetId      string  `json:"betId,optional"`
+		Bet        float64 `json:"bet,optional"`
+		ValidBet   float64 `json:"validBet,optional"`
+		Payout     float64 `json:"payout,optional"`
+		Amount     float64 `json:"amount,optional"`
+		Type       int     `json:"type,optional"`
+		Time       int64   `json:"time,optional"`
+		Sign       string  `json:"sign,optional"`
+	}
+	Top10RoundResultReq {
+		OperatorId string `json:"operatorId,optional"`
+		GameId     string `json:"gameId,optional"`
+		RoundId    string `json:"roundId,optional"`
+		Type       int    `json:"type,optional"`
+		Time       int64  `json:"time,optional"`
+		Sign       string `json:"sign,optional"`
+	}
+	Top10BatchBetItem {
+		GameId  string  `json:"gameId,optional"`
+		BetId   string  `json:"betId,optional"`
+		Amount  float64 `json:"amount,optional"`
+		Type    int     `json:"type,optional"`
+		RoundId string  `json:"roundId,optional"`
+	}
+	Top10BatchBetReq {
+		PlayerSessionKey string              `json:"playerSessionKey,optional"`
+		PlayerId         string              `json:"playerId,optional"`
+		OperatorId       string              `json:"operatorId,optional"`
+		CurrencyId       string              `json:"currencyId,optional"`
+		Time             int64               `json:"time,optional"`
+		Sign             string              `json:"sign,optional"`
+		Bets             []Top10BatchBetItem `json:"bets,optional"`
+	}
+	Top10BatchSettleItem {
+		GameId         string  `json:"gameId,optional"`
+		BetId          string  `json:"betId,optional"`
+		ValidBet       float64 `json:"validBet,optional"`
+		Amount         float64 `json:"amount,optional"`
+		Type           int     `json:"type,optional"`
+		SettlementTime int64   `json:"settlementTime,optional"`
+	}
+	Top10BatchSettleReq {
+		PlayerId   string                 `json:"playerId,optional"`
+		OperatorId string                 `json:"operatorId,optional"`
+		CurrencyId string                 `json:"currencyId,optional"`
+		Time       int64                  `json:"time,optional"`
+		Sign       string                 `json:"sign,optional"`
+		Bets       []Top10BatchSettleItem `json:"bets,optional"`
+	}
+	Top10BatchCancelItem {
+		BetId  string  `json:"betId,optional"`
+		Amount float64 `json:"amount,optional"`
+		Type   int     `json:"type,optional"`
+	}
+	Top10BatchCancelReq {
+		PlayerId   string                 `json:"playerId,optional"`
+		OperatorId string                 `json:"operatorId,optional"`
+		CurrencyId string                 `json:"currencyId,optional"`
+		Time       int64                  `json:"time,optional"`
+		Sign       string                 `json:"sign,optional"`
+		Bets       []Top10BatchCancelItem `json:"bets,optional"`
+	}
+	Top10GiftReq {
+		PlayerId   string  `json:"playerId,optional"`
+		OperatorId string  `json:"operatorId,optional"`
+		CurrencyId string  `json:"currencyId,optional"`
+		Time       int64   `json:"time,optional"`
+		Sign       string  `json:"sign,optional"`
+		OrderId    string  `json:"orderId,optional"`
+		Amount     float64 `json:"amount,optional"`
+		Details    string  `json:"details,optional"`
+	}
+)
+
+@server (
+	prefix:     /top10
+	group:      top10
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "4.1 Player balance"
+	@handler Balance
+	post /getBalance (Top10BalanceReq)
+
+	@doc "4.2 Bet"
+	@handler Bet
+	post /bet (Top10BetReq)
+
+	@doc "4.3 Payout"
+	@handler Settle
+	post /settle (Top10SettleReq)
+
+	@doc "4.4 Cancel a bet"
+	@handler Cancel
+	post /cancel (Top10CancelReq)
+
+	@doc "4.5 Bet and settle in one call"
+	@handler BetNSettle
+	post /betNSettle (Top10BetNSettleReq)
+
+	@doc "4.6 Cancel a betNSettle"
+	@handler CancelBetNSettle
+	post /cancelBetNSettle (Top10CancelReq)
+
+	@doc "4.7 Transfer in (fish game)"
+	@handler TransferIn
+	post /transferIn (Top10TransferReq)
+
+	@doc "4.8 Transfer out (fish game)"
+	@handler TransferOut
+	post /transferOut (Top10TransferReq)
+
+	@doc "4.9 Free game"
+	@handler FreeGame
+	post /freegame (Top10FreeGameReq)
+
+	@doc "4.10 Round result (acknowledged only)"
+	@handler RoundResult
+	post /roundresult (Top10RoundResultReq)
+
+	@doc "4.11 Batch bet"
+	@handler BatchBet
+	post /batchBet (Top10BatchBetReq)
+
+	@doc "4.12 Batch payout"
+	@handler BatchSettle
+	post /batchSettle (Top10BatchSettleReq)
+
+	@doc "4.13 Batch cancel"
+	@handler BatchCancel
+	post /batchCancel (Top10BatchCancelReq)
+
+	@doc "4.14 Gift or tip"
+	@handler Gift
+	post /gift (Top10GiftReq)
+}

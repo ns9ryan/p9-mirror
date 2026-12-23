@@ -1,3 +1,4 @@
+// 本文件负责摄取事件模型和消息载荷校验。
 package ingest
 
 import (
@@ -10,7 +11,6 @@ import (
 
 	"oa.98ent.com/p9/log-center/internal/catalog"
 
-	"github.com/segmentio/kafka-go"
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
@@ -34,15 +34,16 @@ type row struct {
 	AfterSnapshot  json.RawMessage         `json:"after_snapshot"`
 }
 
-func decode(message kafka.Message) (row, bool, error) {
+// decode 解析事件载荷并校验事件 ID 与消息键。
+func decode(key, value []byte) (row, bool, error) {
 
-	if !utf8.Valid(message.Value) {
+	if !utf8.Valid(value) {
 		return row{}, false, errors.New("invalid event UTF-8")
 	}
 	var discriminator struct {
 		EventType string `json:"eventType"`
 	}
-	if err := json.Unmarshal(message.Value, &discriminator); err != nil || discriminator.EventType == "" {
+	if err := json.Unmarshal(value, &discriminator); err != nil || discriminator.EventType == "" {
 		return row{}, false, errors.New("missing eventType or invalid event JSON")
 	}
 	if discriminator.EventType != "OPERATION" && discriminator.EventType != "LOGIN" &&
@@ -67,7 +68,7 @@ func decode(message kafka.Message) (row, bool, error) {
 		LegacyBeforeSnapshot json.RawMessage         `json:"beforeData"`
 		LegacyAfterSnapshot  json.RawMessage         `json:"afterData"`
 	}
-	if err := json.Unmarshal(message.Value, &payload); err != nil {
+	if err := json.Unmarshal(value, &payload); err != nil {
 		return row{}, false, errors.New("invalid audit event fields")
 	}
 	if payload.Version != 0 && payload.Version != 2 ||
@@ -96,7 +97,7 @@ func decode(message kafka.Message) (row, bool, error) {
 	}
 	// 历史事件的 fields 可能没有 audit 对象，分类列允许为空。
 	_ = json.Unmarshal(payload.Fields, &fields)
-	if payload.EventID <= 0 || string(message.Key) != strconv.FormatInt(payload.EventID, 10) {
+	if payload.EventID <= 0 || string(key) != strconv.FormatInt(payload.EventID, 10) {
 		return row{}, false, errors.New("invalid eventId or mismatched Kafka key")
 	}
 	traceID, err := oteltrace.TraceIDFromHex(payload.TraceID)
@@ -130,6 +131,7 @@ func decode(message kafka.Message) (row, bool, error) {
 	return r, true, nil
 }
 
+// optionalCode 把非空编码转换为可选字符串字段。
 func optionalCode(code string) *string {
 	if code == "" {
 		return nil
@@ -137,6 +139,7 @@ func optionalCode(code string) *string {
 	return &code
 }
 
+// auditCode 读取审计载荷中的可选分类编码。
 func auditCode(raw json.RawMessage) *string {
 	var value string
 	if json.Unmarshal(raw, &value) != nil || value == "" || len(value) > 128 {

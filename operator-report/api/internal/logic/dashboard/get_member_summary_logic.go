@@ -32,18 +32,26 @@ func (l *GetMemberSummaryLogic) GetMemberSummary(req *types.MemberSummaryRequest
 	// 获取分站编码
 	opCode := ctxdata.OperatorCodeFromCtx(l.ctx)
 	if opCode == "" {
-		// 测试
-		opCode = "OP_TEST_001"
+		l.Errorf("[GetMemberGrowthTrend] operator code not found in context")
+		return &types.MemberSummaryResponse{
+			Code:    500,
+			Message: "operator code not found in context",
+			Data:    types.MemberSummary{},
+		}, nil
 	}
-
+	timezone := req.Timezone
+	if timezone == "" {
+		timezone = "Asia/Shanghai"
+	}
 	// 构建 RPC 请求
 	rpcReq := &operator_report.MemberSummaryRequest{
-		OpCode:  opCode,
-		AgentId: req.AgentId,
+		OpCode:   opCode,
+		AgentId:  req.AgentId,
+		Timezone: timezone,
 	}
 
-	l.Infof("[GetMemberSummary] calling RPC with opCode=%s, agentId=%s",
-		opCode, req.AgentId)
+	l.Infof("[GetMemberSummary] calling RPC with opCode=%s, agentId=%s, timezone=%s",
+		opCode, req.AgentId, timezone)
 
 	// 调用 RPC 服务
 	rpcResp, err := l.svcCtx.OperatorReportGrpcClient.GetStatisticsServiceClient().GetMemberSummary(l.ctx, rpcReq)

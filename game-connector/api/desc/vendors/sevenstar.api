@@ -1,0 +1,61 @@
+syntax = "v1"
+
+// SevenStar wallet callback. SevenStar posts a JSON batch to POST /sevenstar/transfer. Every call is signed:
+// X-Signature = base64(HMAC-SHA256(secret, "POST\n/sevenstar/transfer\n<X-Timestamp>\n<X-Nonce>\n<body>")), the secret being
+// api_secret of the SevenStar vendor config; a bad signature is HTTP 401 {}.
+// Body: {batch_id, timestamp, merchant_code, transactions[{correlation_id, player_id, transaction_type, direction, amount,
+// order_no, game_code, round_no, bet_options[{bet_no, bet_amount, payout_amount, valid_bet_amount ...}]}]}; amounts are
+// integer cents. transaction_type: BET (one wallet order per bet_no), PAYOUT (bet + payout settles it), UNFREEZE or NOWIN (a
+// loss), CANCEL (cancels the open bets of order_no).
+// Answer: {message, batch_id, merchant_code, timestamp, results[{correlation_id, transaction_type, direction, status
+// "success"|"failed", third_party_order_no, balance_after (cents), error_code, error_message}]}. A transaction that cannot be
+// served gets a failed result (ACCOUNT_NOT_FOUND, GAME_NOT_FOUND); a wallet failure or a BET/PAYOUT with no bet_options ends
+// the call with HTTP 500 / 400 and an empty object.
+type (
+	SevenstarBetOption {
+		BetNo          string  `json:"bet_no,optional"`
+		BetAmount      int64   `json:"bet_amount,optional"`
+		Odds           float64 `json:"odds,optional"`
+		GameType       string  `json:"game_type,optional"`
+		PlayType       string  `json:"play_type,optional"`
+		BetContent     string  `json:"bet_content,optional"`
+		BetContentDesc string  `json:"bet_content_desc,optional"`
+		BetCount       int     `json:"bet_count,optional"`
+		FreezeAmount   int64   `json:"freeze_amount,optional"`
+		PayoutAmount   int64   `json:"payout_amount,optional"`
+		UnfreezeAmount int64   `json:"unfreeze_amount,optional"`
+		ValidBetAmount int64   `json:"valid_bet_amount,optional"`
+		BetTime        int64   `json:"bet_time,optional"`
+		SettleTime     int64   `json:"settle_time,optional"`
+	}
+	SevenstarTransaction {
+		CorrelationId   string               `json:"correlation_id,optional"`
+		PlayerId        string               `json:"player_id,optional"`
+		TransactionType string               `json:"transaction_type,optional"`
+		Direction       string               `json:"direction,optional"`
+		Amount          int64                `json:"amount,optional"`
+		OrderNo         string               `json:"order_no,optional"`
+		GameCode        string               `json:"game_code,optional"`
+		RoundNo         string               `json:"round_no,optional"`
+		BetOptions      []SevenstarBetOption `json:"bet_options,optional"`
+		Remark          string               `json:"remark,optional"`
+		BankerId        string               `json:"banker_id,optional"`
+	}
+	SevenstarReq {
+		BatchId      string                 `json:"batch_id,optional"`
+		Timestamp    int64                  `json:"timestamp,optional"`
+		MerchantCode string                 `json:"merchant_code,optional"`
+		Transactions []SevenstarTransaction `json:"transactions,optional"`
+	}
+)
+
+@server (
+	prefix:     /sevenstar
+	group:      sevenstar
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Transfer
+	post /transfer (SevenstarReq)
+}

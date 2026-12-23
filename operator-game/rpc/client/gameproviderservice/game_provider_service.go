@@ -18,6 +18,8 @@ type (
 	GetGameProviderListResp    = operator_game.GetGameProviderListResp
 	GetGameProviderRequest     = operator_game.GetGameProviderRequest
 	GetGameProviderResp        = operator_game.GetGameProviderResp
+	PinTopGameProviderRequest  = operator_game.PinTopGameProviderRequest
+	PinTopGameProviderResp     = operator_game.PinTopGameProviderResp
 	UpdateGameProviderRequest  = operator_game.UpdateGameProviderRequest
 	UpdateGameProviderResp     = operator_game.UpdateGameProviderResp
 
@@ -28,6 +30,8 @@ type (
 		GetGameProvider(ctx context.Context, in *GetGameProviderRequest, opts ...grpc.CallOption) (*GetGameProviderResp, error)
 		// 更新游戏供应商
 		UpdateGameProvider(ctx context.Context, in *UpdateGameProviderRequest, opts ...grpc.CallOption) (*UpdateGameProviderResp, error)
+		// 游戏供应商置顶
+		PinTopGameProvider(ctx context.Context, in *PinTopGameProviderRequest, opts ...grpc.CallOption) (*PinTopGameProviderResp, error)
 	}
 
 	defaultGameProviderService struct {
@@ -57,4 +61,10 @@ func (m *defaultGameProviderService) GetGameProvider(ctx context.Context, in *Ge
 func (m *defaultGameProviderService) UpdateGameProvider(ctx context.Context, in *UpdateGameProviderRequest, opts ...grpc.CallOption) (*UpdateGameProviderResp, error) {
 	client := operator_game.NewGameProviderServiceClient(m.cli.Conn())
 	return client.UpdateGameProvider(ctx, in, opts...)
+}
+
+// 游戏供应商置顶
+func (m *defaultGameProviderService) PinTopGameProvider(ctx context.Context, in *PinTopGameProviderRequest, opts ...grpc.CallOption) (*PinTopGameProviderResp, error) {
+	client := operator_game.NewGameProviderServiceClient(m.cli.Conn())
+	return client.PinTopGameProvider(ctx, in, opts...)
 }

@@ -23,7 +23,7 @@ func (s *Service) DeleteAgent(ctx context.Context, req *agentpb.DeleteAgentReq) 
 		action:     opActionDelete,
 	}
 
-	row, err := s.LoadAgent(ctx, agentID)
+	row, err := s.LoadAgentScoped(ctx, agentID)
 	if err != nil {
 		s.RecordOpFail(ctx, opParams, err)
 		return nil, err

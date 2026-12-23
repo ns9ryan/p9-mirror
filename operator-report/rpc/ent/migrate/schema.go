@@ -9,6 +9,64 @@ import (
 )
 
 var (
+	// ActivityOrderStatsDeltaColumns holds the columns for the "activity_order_stats_delta" table.
+	ActivityOrderStatsDeltaColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "operator_code", Type: field.TypeString, Size: 32},
+		{Name: "activity_id", Type: field.TypeInt64},
+		{Name: "unclaimed_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "pending_audit_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "rejected_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "claimed_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "claimed_order_count", Type: field.TypeInt64, Default: 0},
+		{Name: "claim_member_count", Type: field.TypeInt64, Default: 0},
+		{Name: "expired_amount", Type: field.TypeInt64, Default: 0},
+		{Name: "risk_blocked_amount", Type: field.TypeInt64, Default: 0},
+	}
+	// ActivityOrderStatsDeltaTable holds the schema information for the "activity_order_stats_delta" table.
+	ActivityOrderStatsDeltaTable = &schema.Table{
+		Name:       "activity_order_stats_delta",
+		Columns:    ActivityOrderStatsDeltaColumns,
+		PrimaryKey: []*schema.Column{ActivityOrderStatsDeltaColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activityorderstatsdelta_operator_code_activity_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityOrderStatsDeltaColumns[1], ActivityOrderStatsDeltaColumns[2]},
+			},
+		},
+	}
+	// ActivityOrderStatsIdempotentColumns holds the columns for the "activity_order_stats_idempotent" table.
+	ActivityOrderStatsIdempotentColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "operator_code", Type: field.TypeString, Size: 32},
+		{Name: "order_no", Type: field.TypeString, Size: 64},
+		{Name: "from_status", Type: field.TypeInt8},
+		{Name: "to_status", Type: field.TypeInt8},
+		{Name: "order_id", Type: field.TypeInt64},
+		{Name: "member_code", Type: field.TypeString, Size: 12},
+		{Name: "activity_id", Type: field.TypeInt64},
+		{Name: "rewards_total", Type: field.TypeInt64},
+		{Name: "processed_at", Type: field.TypeTime, SchemaType: map[string]string{"doris": "datetime", "mysql": "datetime"}},
+	}
+	// ActivityOrderStatsIdempotentTable holds the schema information for the "activity_order_stats_idempotent" table.
+	ActivityOrderStatsIdempotentTable = &schema.Table{
+		Name:       "activity_order_stats_idempotent",
+		Columns:    ActivityOrderStatsIdempotentColumns,
+		PrimaryKey: []*schema.Column{ActivityOrderStatsIdempotentColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activityorderstatsidempotent_operator_code_order_no",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityOrderStatsIdempotentColumns[1], ActivityOrderStatsIdempotentColumns[2]},
+			},
+			{
+				Name:    "activityorderstatsidempotent_operator_code_activity_id_member_code",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityOrderStatsIdempotentColumns[1], ActivityOrderStatsIdempotentColumns[7], ActivityOrderStatsIdempotentColumns[6]},
+			},
+		},
+	}
 	// DwdMemberLoginEventColumns holds the columns for the "dwd_member_login_event" table.
 	DwdMemberLoginEventColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Size: 100},
@@ -138,6 +196,8 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		ActivityOrderStatsDeltaTable,
+		ActivityOrderStatsIdempotentTable,
 		DwdMemberLoginEventTable,
 		DwdMemberRegisterEventTable,
 		MvUserRetentionDailyTable,
@@ -145,6 +205,12 @@ var (
 )
 
 func init() {
+	ActivityOrderStatsDeltaTable.Annotation = &entsql.Annotation{
+		Table: "activity_order_stats_delta",
+	}
+	ActivityOrderStatsIdempotentTable.Annotation = &entsql.Annotation{
+		Table: "activity_order_stats_idempotent",
+	}
 	DwdMemberLoginEventTable.Annotation = &entsql.Annotation{
 		Table:     "dwd_member_login_event",
 		Charset:   "utf8mb4",

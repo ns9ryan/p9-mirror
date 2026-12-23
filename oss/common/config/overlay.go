@@ -36,12 +36,17 @@ func ApplyProvider(base Settings, spec ProviderSpec) (Settings, error) {
 	return s, nil
 }
 
+// cloneSceneMap 复制场景及图片规则，切换服务商时不能通过共享指针改到原配置。
 func cloneSceneMap(src map[string]SceneSettings) map[string]SceneSettings {
 	if len(src) == 0 {
 		return nil
 	}
 	dst := make(map[string]SceneSettings, len(src))
 	for k, v := range src {
+		if v.Image != nil {
+			rule := *v.Image // 图片规则独立复制，服务商覆盖不能修改进程原配置。
+			v.Image = &rule
+		}
 		dst[k] = v
 	}
 	return dst

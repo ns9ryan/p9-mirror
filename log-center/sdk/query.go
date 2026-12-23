@@ -1,3 +1,4 @@
+// 本文件负责通过 Log Center RPC 查询审计数据的客户端。
 package sdk
 
 import (
@@ -18,7 +19,7 @@ type AuditEvent = query.Event
 // Deprecated: audit lists use the location stored on each event.
 const QueryLanguageFilter = "lang"
 
-// OperatorCodeParam reads the operator filter and its legacy siteCode alias.
+// OperatorCodeParam 读取分站查询参数并处理旧别名。
 func OperatorCodeParam(params url.Values) (string, error) {
 	return query.OperatorCodeParam(params)
 }
@@ -27,12 +28,12 @@ type QueryClient struct {
 	rpc logcenter.LogCenterClient
 }
 
-// NewQueryClient uses the Core API connection to the internal audit RPC.
+// NewQueryClient 创建调用 Log Center 内部查询 RPC 的客户端。
 func NewQueryClient(rpc logcenter.LogCenterClient) *QueryClient {
 	return &QueryClient{rpc: rpc}
 }
 
-// ListEvents sends the scope established by the calling service's authentication middleware.
+// ListEvents 将调用方认证中间件确定的范围和筛选参数一起交给审计查询 RPC。
 func (c *QueryClient) ListEvents(ctx context.Context, realm Realm, siteCode string, params url.Values) (EventPage, error) {
 	filters := make(map[string]string, len(params))
 	for key := range params {
@@ -48,10 +49,12 @@ func (c *QueryClient) ListEvents(ctx context.Context, realm Realm, siteCode stri
 	return query.FromListEventsResponse(response), nil
 }
 
+// GetEvent 按事件 ID 和站点范围读取审计详情。
 func (c *QueryClient) GetEvent(ctx context.Context, realm Realm, callerSite string, id int64, site string) (AuditEvent, error) {
 	return c.GetEventByType(ctx, realm, callerSite, id, site, "")
 }
 
+// GetEventByType 按事件 ID、站点和可选事件类型读取详情。
 func (c *QueryClient) GetEventByType(ctx context.Context, realm Realm, callerSite string, id int64, site, eventType string) (AuditEvent, error) {
 	ctx = metadata.NewOutgoingContext(ctx, nil)
 	response, err := c.rpc.GetEvent(ctx, &logcenter.GetEventRequest{
@@ -63,6 +66,7 @@ func (c *QueryClient) GetEventByType(ctx context.Context, realm Realm, callerSit
 	return query.FromListEventsResponse(&logcenter.ListEventsResponse{Items: []*logcenter.AuditEvent{response}}).Items[0], nil
 }
 
+// SummarizeEvents 读取指定站点和时段的审计统计结果。
 func (c *QueryClient) SummarizeEvents(ctx context.Context, req *logcenter.SummarizeEventsRequest) (*logcenter.SummarizeEventsResponse, error) {
 	return c.rpc.SummarizeEvents(metadata.NewOutgoingContext(ctx, nil), req)
 }

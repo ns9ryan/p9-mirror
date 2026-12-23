@@ -1,0 +1,13 @@
+# RPC服务配置：hq-bo 目录拉取、game-user-service 进游戏
+Name:     game-connector-rpc  # RPC服务名称
+ListenOn: 0.0.0.0:8081             # RPC监听地址
+Mode:     dev                      # 运行模式
+Timeout:  30000                    # 请求超时, 毫秒
+CpuThreshold: 0                # 0=关闭 CPU 降载 (厂商回调不能被降载拒绝；go-zero 范围是 [0:1000)，原代码的 1000 即关闭)
+
+# etcd 配置中心 (环境变量 ETCD_ENDPOINTS / ETCD_CONFIG_KEY 优先)
+# 注册到平台发现：容器环境变量 ADVERTISE_HOST + ADVERTISE_PORT
+ConfigCenter:
+  Hosts:
+    - host.docker.internal:2379  # Etcd地址
+  Key: /game-connector      # 配置前缀

@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/dispatchtask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/node"
+	"oa.98ent.com/p9/node-dispatch/rpc/ent/noticetask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/operatornode"
 )
 
@@ -77,6 +78,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			dispatchtask.Table: dispatchtask.ValidColumn,
 			node.Table:         node.ValidColumn,
+			noticetask.Table:   noticetask.ValidColumn,
 			operatornode.Table: operatornode.ValidColumn,
 		})
 	})

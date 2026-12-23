@@ -85,3 +85,8 @@ const (
 	SyncActionUpdate = "update"
 	SyncActionNoop   = "noop"
 )
+
+const (
+	SectionStatusActive   = 1
+	SectionStatusInactive = 2
+)

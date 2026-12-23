@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/svc"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-
-	"github.com/zeromicro/go-zero/core/logx"
 )
 
 type GetPublishedGameCategoryListLogic struct {
@@ -27,8 +27,8 @@ func NewGetPublishedGameCategoryListLogic(ctx context.Context, svcCtx *svc.Servi
 // 获取已发布的游戏分类列表（供分站同步）
 func (l *GetPublishedGameCategoryListLogic) GetPublishedGameCategoryList(in *platform_game.GetPublishedGameCategoryListRequest) (*platform_game.GetPublishedGameCategoryListResp, error) {
 	// 验证请求参数
-	if in.OpCode == "" {
-		return nil, fmt.Errorf("op_code is required")
+	if in.OperatorCode == "" {
+		return nil, fmt.Errorf("operator_code is required")
 	}
 
 	if in.Page <= 0 {
@@ -42,9 +42,9 @@ func (l *GetPublishedGameCategoryListLogic) GetPublishedGameCategoryList(in *pla
 	limit := in.PageSize
 
 	// 获取分站对应的所有分类代码
-	categoryCodes, err := l.svcCtx.DAOManager.OperatorGameCategory.GetCategoryCodesByOpCode(l.ctx, in.OpCode)
+	categoryCodes, err := l.svcCtx.DAOManager.OperatorGameAllocation.FindCodesByOperatorCodeAndType(l.ctx, in.OperatorCode, constant.ResourceTypeCategory)
 	if err != nil {
-		l.Errorf("GetCategoryCodesByOpCode failed: %v", err)
+		l.Errorf("FindCodesByOperatorCodeAndType failed: %v", err)
 		return nil, err
 	}
 
@@ -60,7 +60,9 @@ func (l *GetPublishedGameCategoryListLogic) GetPublishedGameCategoryList(in *pla
 	for _, cat := range categories {
 		items = append(items, &platform_game.PublishedGameCategoryInfo{
 			Id:           cat.ID,
-			CategoryCode: cat.SourceCategoryCode,
+			CategoryCode: cat.CategoryCode,
+			Name:         cat.Name,
+			NameI18N:     cat.NameI18n,
 			SortNo:       cat.SortNo,
 			Status:       int32(cat.Status),
 			CreatedAt:    cat.CreatedAt.Unix() * 1000, // 转换为毫秒时间戳

@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/dispatchtask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/node"
+	"oa.98ent.com/p9/node-dispatch/rpc/ent/noticetask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/operatornode"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/predicate"
 )
@@ -29,6 +30,7 @@ const (
 	// Node types.
 	TypeDispatchTask = "DispatchTask"
 	TypeNode         = "Node"
+	TypeNoticeTask   = "NoticeTask"
 	TypeOperatorNode = "OperatorNode"
 )
 
@@ -2175,6 +2177,1529 @@ func (m *NodeMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Node edge %s", name)
+}
+
+// NoticeTaskMutation represents an operation that mutates the NoticeTask nodes in the graph.
+type NoticeTaskMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	task_no          *string
+	delivery_no      *string
+	message_id       *int64
+	addmessage_id    *int64
+	operator_code    *string
+	payload          *json.RawMessage
+	appendpayload    json.RawMessage
+	status           *int64
+	addstatus        *int64
+	attempt_count    *int64
+	addattempt_count *int64
+	next_attempt_at  *time.Time
+	expires_at       *time.Time
+	last_sent_at     *time.Time
+	last_error       *string
+	lease_token      *string
+	lease_until      *time.Time
+	attempt_id       *string
+	instance_id      *string
+	received_at      *time.Time
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*NoticeTask, error)
+	predicates       []predicate.NoticeTask
+}
+
+var _ ent.Mutation = (*NoticeTaskMutation)(nil)
+
+// noticetaskOption allows management of the mutation configuration using functional options.
+type noticetaskOption func(*NoticeTaskMutation)
+
+// newNoticeTaskMutation creates new mutation for the NoticeTask entity.
+func newNoticeTaskMutation(c config, op Op, opts ...noticetaskOption) *NoticeTaskMutation {
+	m := &NoticeTaskMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeNoticeTask,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withNoticeTaskID sets the ID field of the mutation.
+func withNoticeTaskID(id int64) noticetaskOption {
+	return func(m *NoticeTaskMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *NoticeTask
+		)
+		m.oldValue = func(ctx context.Context) (*NoticeTask, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().NoticeTask.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withNoticeTask sets the old NoticeTask of the mutation.
+func withNoticeTask(node *NoticeTask) noticetaskOption {
+	return func(m *NoticeTaskMutation) {
+		m.oldValue = func(context.Context) (*NoticeTask, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m NoticeTaskMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m NoticeTaskMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of NoticeTask entities.
+func (m *NoticeTaskMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *NoticeTaskMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *NoticeTaskMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().NoticeTask.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *NoticeTaskMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *NoticeTaskMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *NoticeTaskMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *NoticeTaskMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *NoticeTaskMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *NoticeTaskMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTaskNo sets the "task_no" field.
+func (m *NoticeTaskMutation) SetTaskNo(s string) {
+	m.task_no = &s
+}
+
+// TaskNo returns the value of the "task_no" field in the mutation.
+func (m *NoticeTaskMutation) TaskNo() (r string, exists bool) {
+	v := m.task_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTaskNo returns the old "task_no" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldTaskNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTaskNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTaskNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTaskNo: %w", err)
+	}
+	return oldValue.TaskNo, nil
+}
+
+// ResetTaskNo resets all changes to the "task_no" field.
+func (m *NoticeTaskMutation) ResetTaskNo() {
+	m.task_no = nil
+}
+
+// SetDeliveryNo sets the "delivery_no" field.
+func (m *NoticeTaskMutation) SetDeliveryNo(s string) {
+	m.delivery_no = &s
+}
+
+// DeliveryNo returns the value of the "delivery_no" field in the mutation.
+func (m *NoticeTaskMutation) DeliveryNo() (r string, exists bool) {
+	v := m.delivery_no
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliveryNo returns the old "delivery_no" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldDeliveryNo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryNo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliveryNo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryNo: %w", err)
+	}
+	return oldValue.DeliveryNo, nil
+}
+
+// ResetDeliveryNo resets all changes to the "delivery_no" field.
+func (m *NoticeTaskMutation) ResetDeliveryNo() {
+	m.delivery_no = nil
+}
+
+// SetMessageID sets the "message_id" field.
+func (m *NoticeTaskMutation) SetMessageID(i int64) {
+	m.message_id = &i
+	m.addmessage_id = nil
+}
+
+// MessageID returns the value of the "message_id" field in the mutation.
+func (m *NoticeTaskMutation) MessageID() (r int64, exists bool) {
+	v := m.message_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMessageID returns the old "message_id" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldMessageID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMessageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMessageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMessageID: %w", err)
+	}
+	return oldValue.MessageID, nil
+}
+
+// AddMessageID adds i to the "message_id" field.
+func (m *NoticeTaskMutation) AddMessageID(i int64) {
+	if m.addmessage_id != nil {
+		*m.addmessage_id += i
+	} else {
+		m.addmessage_id = &i
+	}
+}
+
+// AddedMessageID returns the value that was added to the "message_id" field in this mutation.
+func (m *NoticeTaskMutation) AddedMessageID() (r int64, exists bool) {
+	v := m.addmessage_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMessageID resets all changes to the "message_id" field.
+func (m *NoticeTaskMutation) ResetMessageID() {
+	m.message_id = nil
+	m.addmessage_id = nil
+}
+
+// SetOperatorCode sets the "operator_code" field.
+func (m *NoticeTaskMutation) SetOperatorCode(s string) {
+	m.operator_code = &s
+}
+
+// OperatorCode returns the value of the "operator_code" field in the mutation.
+func (m *NoticeTaskMutation) OperatorCode() (r string, exists bool) {
+	v := m.operator_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorCode returns the old "operator_code" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldOperatorCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorCode: %w", err)
+	}
+	return oldValue.OperatorCode, nil
+}
+
+// ResetOperatorCode resets all changes to the "operator_code" field.
+func (m *NoticeTaskMutation) ResetOperatorCode() {
+	m.operator_code = nil
+}
+
+// SetPayload sets the "payload" field.
+func (m *NoticeTaskMutation) SetPayload(jm json.RawMessage) {
+	m.payload = &jm
+	m.appendpayload = nil
+}
+
+// Payload returns the value of the "payload" field in the mutation.
+func (m *NoticeTaskMutation) Payload() (r json.RawMessage, exists bool) {
+	v := m.payload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayload returns the old "payload" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldPayload(ctx context.Context) (v json.RawMessage, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayload: %w", err)
+	}
+	return oldValue.Payload, nil
+}
+
+// AppendPayload adds jm to the "payload" field.
+func (m *NoticeTaskMutation) AppendPayload(jm json.RawMessage) {
+	m.appendpayload = append(m.appendpayload, jm...)
+}
+
+// AppendedPayload returns the list of values that were appended to the "payload" field in this mutation.
+func (m *NoticeTaskMutation) AppendedPayload() (json.RawMessage, bool) {
+	if len(m.appendpayload) == 0 {
+		return nil, false
+	}
+	return m.appendpayload, true
+}
+
+// ResetPayload resets all changes to the "payload" field.
+func (m *NoticeTaskMutation) ResetPayload() {
+	m.payload = nil
+	m.appendpayload = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *NoticeTaskMutation) SetStatus(i int64) {
+	m.status = &i
+	m.addstatus = nil
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *NoticeTaskMutation) Status() (r int64, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldStatus(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// AddStatus adds i to the "status" field.
+func (m *NoticeTaskMutation) AddStatus(i int64) {
+	if m.addstatus != nil {
+		*m.addstatus += i
+	} else {
+		m.addstatus = &i
+	}
+}
+
+// AddedStatus returns the value that was added to the "status" field in this mutation.
+func (m *NoticeTaskMutation) AddedStatus() (r int64, exists bool) {
+	v := m.addstatus
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *NoticeTaskMutation) ResetStatus() {
+	m.status = nil
+	m.addstatus = nil
+}
+
+// SetAttemptCount sets the "attempt_count" field.
+func (m *NoticeTaskMutation) SetAttemptCount(i int64) {
+	m.attempt_count = &i
+	m.addattempt_count = nil
+}
+
+// AttemptCount returns the value of the "attempt_count" field in the mutation.
+func (m *NoticeTaskMutation) AttemptCount() (r int64, exists bool) {
+	v := m.attempt_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttemptCount returns the old "attempt_count" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldAttemptCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttemptCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttemptCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttemptCount: %w", err)
+	}
+	return oldValue.AttemptCount, nil
+}
+
+// AddAttemptCount adds i to the "attempt_count" field.
+func (m *NoticeTaskMutation) AddAttemptCount(i int64) {
+	if m.addattempt_count != nil {
+		*m.addattempt_count += i
+	} else {
+		m.addattempt_count = &i
+	}
+}
+
+// AddedAttemptCount returns the value that was added to the "attempt_count" field in this mutation.
+func (m *NoticeTaskMutation) AddedAttemptCount() (r int64, exists bool) {
+	v := m.addattempt_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttemptCount resets all changes to the "attempt_count" field.
+func (m *NoticeTaskMutation) ResetAttemptCount() {
+	m.attempt_count = nil
+	m.addattempt_count = nil
+}
+
+// SetNextAttemptAt sets the "next_attempt_at" field.
+func (m *NoticeTaskMutation) SetNextAttemptAt(t time.Time) {
+	m.next_attempt_at = &t
+}
+
+// NextAttemptAt returns the value of the "next_attempt_at" field in the mutation.
+func (m *NoticeTaskMutation) NextAttemptAt() (r time.Time, exists bool) {
+	v := m.next_attempt_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextAttemptAt returns the old "next_attempt_at" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldNextAttemptAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextAttemptAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextAttemptAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextAttemptAt: %w", err)
+	}
+	return oldValue.NextAttemptAt, nil
+}
+
+// ClearNextAttemptAt clears the value of the "next_attempt_at" field.
+func (m *NoticeTaskMutation) ClearNextAttemptAt() {
+	m.next_attempt_at = nil
+	m.clearedFields[noticetask.FieldNextAttemptAt] = struct{}{}
+}
+
+// NextAttemptAtCleared returns if the "next_attempt_at" field was cleared in this mutation.
+func (m *NoticeTaskMutation) NextAttemptAtCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldNextAttemptAt]
+	return ok
+}
+
+// ResetNextAttemptAt resets all changes to the "next_attempt_at" field.
+func (m *NoticeTaskMutation) ResetNextAttemptAt() {
+	m.next_attempt_at = nil
+	delete(m.clearedFields, noticetask.FieldNextAttemptAt)
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *NoticeTaskMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *NoticeTaskMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (m *NoticeTaskMutation) ClearExpiresAt() {
+	m.expires_at = nil
+	m.clearedFields[noticetask.FieldExpiresAt] = struct{}{}
+}
+
+// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
+func (m *NoticeTaskMutation) ExpiresAtCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldExpiresAt]
+	return ok
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *NoticeTaskMutation) ResetExpiresAt() {
+	m.expires_at = nil
+	delete(m.clearedFields, noticetask.FieldExpiresAt)
+}
+
+// SetLastSentAt sets the "last_sent_at" field.
+func (m *NoticeTaskMutation) SetLastSentAt(t time.Time) {
+	m.last_sent_at = &t
+}
+
+// LastSentAt returns the value of the "last_sent_at" field in the mutation.
+func (m *NoticeTaskMutation) LastSentAt() (r time.Time, exists bool) {
+	v := m.last_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSentAt returns the old "last_sent_at" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldLastSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSentAt: %w", err)
+	}
+	return oldValue.LastSentAt, nil
+}
+
+// ClearLastSentAt clears the value of the "last_sent_at" field.
+func (m *NoticeTaskMutation) ClearLastSentAt() {
+	m.last_sent_at = nil
+	m.clearedFields[noticetask.FieldLastSentAt] = struct{}{}
+}
+
+// LastSentAtCleared returns if the "last_sent_at" field was cleared in this mutation.
+func (m *NoticeTaskMutation) LastSentAtCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldLastSentAt]
+	return ok
+}
+
+// ResetLastSentAt resets all changes to the "last_sent_at" field.
+func (m *NoticeTaskMutation) ResetLastSentAt() {
+	m.last_sent_at = nil
+	delete(m.clearedFields, noticetask.FieldLastSentAt)
+}
+
+// SetLastError sets the "last_error" field.
+func (m *NoticeTaskMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *NoticeTaskMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *NoticeTaskMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetLeaseToken sets the "lease_token" field.
+func (m *NoticeTaskMutation) SetLeaseToken(s string) {
+	m.lease_token = &s
+}
+
+// LeaseToken returns the value of the "lease_token" field in the mutation.
+func (m *NoticeTaskMutation) LeaseToken() (r string, exists bool) {
+	v := m.lease_token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLeaseToken returns the old "lease_token" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldLeaseToken(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseToken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLeaseToken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseToken: %w", err)
+	}
+	return oldValue.LeaseToken, nil
+}
+
+// ClearLeaseToken clears the value of the "lease_token" field.
+func (m *NoticeTaskMutation) ClearLeaseToken() {
+	m.lease_token = nil
+	m.clearedFields[noticetask.FieldLeaseToken] = struct{}{}
+}
+
+// LeaseTokenCleared returns if the "lease_token" field was cleared in this mutation.
+func (m *NoticeTaskMutation) LeaseTokenCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldLeaseToken]
+	return ok
+}
+
+// ResetLeaseToken resets all changes to the "lease_token" field.
+func (m *NoticeTaskMutation) ResetLeaseToken() {
+	m.lease_token = nil
+	delete(m.clearedFields, noticetask.FieldLeaseToken)
+}
+
+// SetLeaseUntil sets the "lease_until" field.
+func (m *NoticeTaskMutation) SetLeaseUntil(t time.Time) {
+	m.lease_until = &t
+}
+
+// LeaseUntil returns the value of the "lease_until" field in the mutation.
+func (m *NoticeTaskMutation) LeaseUntil() (r time.Time, exists bool) {
+	v := m.lease_until
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLeaseUntil returns the old "lease_until" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldLeaseUntil(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseUntil is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLeaseUntil requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseUntil: %w", err)
+	}
+	return oldValue.LeaseUntil, nil
+}
+
+// ClearLeaseUntil clears the value of the "lease_until" field.
+func (m *NoticeTaskMutation) ClearLeaseUntil() {
+	m.lease_until = nil
+	m.clearedFields[noticetask.FieldLeaseUntil] = struct{}{}
+}
+
+// LeaseUntilCleared returns if the "lease_until" field was cleared in this mutation.
+func (m *NoticeTaskMutation) LeaseUntilCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldLeaseUntil]
+	return ok
+}
+
+// ResetLeaseUntil resets all changes to the "lease_until" field.
+func (m *NoticeTaskMutation) ResetLeaseUntil() {
+	m.lease_until = nil
+	delete(m.clearedFields, noticetask.FieldLeaseUntil)
+}
+
+// SetAttemptID sets the "attempt_id" field.
+func (m *NoticeTaskMutation) SetAttemptID(s string) {
+	m.attempt_id = &s
+}
+
+// AttemptID returns the value of the "attempt_id" field in the mutation.
+func (m *NoticeTaskMutation) AttemptID() (r string, exists bool) {
+	v := m.attempt_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttemptID returns the old "attempt_id" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldAttemptID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttemptID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttemptID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttemptID: %w", err)
+	}
+	return oldValue.AttemptID, nil
+}
+
+// ClearAttemptID clears the value of the "attempt_id" field.
+func (m *NoticeTaskMutation) ClearAttemptID() {
+	m.attempt_id = nil
+	m.clearedFields[noticetask.FieldAttemptID] = struct{}{}
+}
+
+// AttemptIDCleared returns if the "attempt_id" field was cleared in this mutation.
+func (m *NoticeTaskMutation) AttemptIDCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldAttemptID]
+	return ok
+}
+
+// ResetAttemptID resets all changes to the "attempt_id" field.
+func (m *NoticeTaskMutation) ResetAttemptID() {
+	m.attempt_id = nil
+	delete(m.clearedFields, noticetask.FieldAttemptID)
+}
+
+// SetInstanceID sets the "instance_id" field.
+func (m *NoticeTaskMutation) SetInstanceID(s string) {
+	m.instance_id = &s
+}
+
+// InstanceID returns the value of the "instance_id" field in the mutation.
+func (m *NoticeTaskMutation) InstanceID() (r string, exists bool) {
+	v := m.instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstanceID returns the old "instance_id" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldInstanceID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstanceID: %w", err)
+	}
+	return oldValue.InstanceID, nil
+}
+
+// ClearInstanceID clears the value of the "instance_id" field.
+func (m *NoticeTaskMutation) ClearInstanceID() {
+	m.instance_id = nil
+	m.clearedFields[noticetask.FieldInstanceID] = struct{}{}
+}
+
+// InstanceIDCleared returns if the "instance_id" field was cleared in this mutation.
+func (m *NoticeTaskMutation) InstanceIDCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldInstanceID]
+	return ok
+}
+
+// ResetInstanceID resets all changes to the "instance_id" field.
+func (m *NoticeTaskMutation) ResetInstanceID() {
+	m.instance_id = nil
+	delete(m.clearedFields, noticetask.FieldInstanceID)
+}
+
+// SetReceivedAt sets the "received_at" field.
+func (m *NoticeTaskMutation) SetReceivedAt(t time.Time) {
+	m.received_at = &t
+}
+
+// ReceivedAt returns the value of the "received_at" field in the mutation.
+func (m *NoticeTaskMutation) ReceivedAt() (r time.Time, exists bool) {
+	v := m.received_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReceivedAt returns the old "received_at" field's value of the NoticeTask entity.
+// If the NoticeTask object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoticeTaskMutation) OldReceivedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReceivedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReceivedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReceivedAt: %w", err)
+	}
+	return oldValue.ReceivedAt, nil
+}
+
+// ClearReceivedAt clears the value of the "received_at" field.
+func (m *NoticeTaskMutation) ClearReceivedAt() {
+	m.received_at = nil
+	m.clearedFields[noticetask.FieldReceivedAt] = struct{}{}
+}
+
+// ReceivedAtCleared returns if the "received_at" field was cleared in this mutation.
+func (m *NoticeTaskMutation) ReceivedAtCleared() bool {
+	_, ok := m.clearedFields[noticetask.FieldReceivedAt]
+	return ok
+}
+
+// ResetReceivedAt resets all changes to the "received_at" field.
+func (m *NoticeTaskMutation) ResetReceivedAt() {
+	m.received_at = nil
+	delete(m.clearedFields, noticetask.FieldReceivedAt)
+}
+
+// Where appends a list predicates to the NoticeTaskMutation builder.
+func (m *NoticeTaskMutation) Where(ps ...predicate.NoticeTask) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the NoticeTaskMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *NoticeTaskMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.NoticeTask, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *NoticeTaskMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *NoticeTaskMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (NoticeTask).
+func (m *NoticeTaskMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *NoticeTaskMutation) Fields() []string {
+	fields := make([]string, 0, 18)
+	if m.created_at != nil {
+		fields = append(fields, noticetask.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, noticetask.FieldUpdatedAt)
+	}
+	if m.task_no != nil {
+		fields = append(fields, noticetask.FieldTaskNo)
+	}
+	if m.delivery_no != nil {
+		fields = append(fields, noticetask.FieldDeliveryNo)
+	}
+	if m.message_id != nil {
+		fields = append(fields, noticetask.FieldMessageID)
+	}
+	if m.operator_code != nil {
+		fields = append(fields, noticetask.FieldOperatorCode)
+	}
+	if m.payload != nil {
+		fields = append(fields, noticetask.FieldPayload)
+	}
+	if m.status != nil {
+		fields = append(fields, noticetask.FieldStatus)
+	}
+	if m.attempt_count != nil {
+		fields = append(fields, noticetask.FieldAttemptCount)
+	}
+	if m.next_attempt_at != nil {
+		fields = append(fields, noticetask.FieldNextAttemptAt)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, noticetask.FieldExpiresAt)
+	}
+	if m.last_sent_at != nil {
+		fields = append(fields, noticetask.FieldLastSentAt)
+	}
+	if m.last_error != nil {
+		fields = append(fields, noticetask.FieldLastError)
+	}
+	if m.lease_token != nil {
+		fields = append(fields, noticetask.FieldLeaseToken)
+	}
+	if m.lease_until != nil {
+		fields = append(fields, noticetask.FieldLeaseUntil)
+	}
+	if m.attempt_id != nil {
+		fields = append(fields, noticetask.FieldAttemptID)
+	}
+	if m.instance_id != nil {
+		fields = append(fields, noticetask.FieldInstanceID)
+	}
+	if m.received_at != nil {
+		fields = append(fields, noticetask.FieldReceivedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *NoticeTaskMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case noticetask.FieldCreatedAt:
+		return m.CreatedAt()
+	case noticetask.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case noticetask.FieldTaskNo:
+		return m.TaskNo()
+	case noticetask.FieldDeliveryNo:
+		return m.DeliveryNo()
+	case noticetask.FieldMessageID:
+		return m.MessageID()
+	case noticetask.FieldOperatorCode:
+		return m.OperatorCode()
+	case noticetask.FieldPayload:
+		return m.Payload()
+	case noticetask.FieldStatus:
+		return m.Status()
+	case noticetask.FieldAttemptCount:
+		return m.AttemptCount()
+	case noticetask.FieldNextAttemptAt:
+		return m.NextAttemptAt()
+	case noticetask.FieldExpiresAt:
+		return m.ExpiresAt()
+	case noticetask.FieldLastSentAt:
+		return m.LastSentAt()
+	case noticetask.FieldLastError:
+		return m.LastError()
+	case noticetask.FieldLeaseToken:
+		return m.LeaseToken()
+	case noticetask.FieldLeaseUntil:
+		return m.LeaseUntil()
+	case noticetask.FieldAttemptID:
+		return m.AttemptID()
+	case noticetask.FieldInstanceID:
+		return m.InstanceID()
+	case noticetask.FieldReceivedAt:
+		return m.ReceivedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *NoticeTaskMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case noticetask.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case noticetask.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case noticetask.FieldTaskNo:
+		return m.OldTaskNo(ctx)
+	case noticetask.FieldDeliveryNo:
+		return m.OldDeliveryNo(ctx)
+	case noticetask.FieldMessageID:
+		return m.OldMessageID(ctx)
+	case noticetask.FieldOperatorCode:
+		return m.OldOperatorCode(ctx)
+	case noticetask.FieldPayload:
+		return m.OldPayload(ctx)
+	case noticetask.FieldStatus:
+		return m.OldStatus(ctx)
+	case noticetask.FieldAttemptCount:
+		return m.OldAttemptCount(ctx)
+	case noticetask.FieldNextAttemptAt:
+		return m.OldNextAttemptAt(ctx)
+	case noticetask.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case noticetask.FieldLastSentAt:
+		return m.OldLastSentAt(ctx)
+	case noticetask.FieldLastError:
+		return m.OldLastError(ctx)
+	case noticetask.FieldLeaseToken:
+		return m.OldLeaseToken(ctx)
+	case noticetask.FieldLeaseUntil:
+		return m.OldLeaseUntil(ctx)
+	case noticetask.FieldAttemptID:
+		return m.OldAttemptID(ctx)
+	case noticetask.FieldInstanceID:
+		return m.OldInstanceID(ctx)
+	case noticetask.FieldReceivedAt:
+		return m.OldReceivedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown NoticeTask field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *NoticeTaskMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case noticetask.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case noticetask.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case noticetask.FieldTaskNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTaskNo(v)
+		return nil
+	case noticetask.FieldDeliveryNo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliveryNo(v)
+		return nil
+	case noticetask.FieldMessageID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMessageID(v)
+		return nil
+	case noticetask.FieldOperatorCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorCode(v)
+		return nil
+	case noticetask.FieldPayload:
+		v, ok := value.(json.RawMessage)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayload(v)
+		return nil
+	case noticetask.FieldStatus:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case noticetask.FieldAttemptCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttemptCount(v)
+		return nil
+	case noticetask.FieldNextAttemptAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextAttemptAt(v)
+		return nil
+	case noticetask.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case noticetask.FieldLastSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSentAt(v)
+		return nil
+	case noticetask.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case noticetask.FieldLeaseToken:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseToken(v)
+		return nil
+	case noticetask.FieldLeaseUntil:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseUntil(v)
+		return nil
+	case noticetask.FieldAttemptID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttemptID(v)
+		return nil
+	case noticetask.FieldInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstanceID(v)
+		return nil
+	case noticetask.FieldReceivedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReceivedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown NoticeTask field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *NoticeTaskMutation) AddedFields() []string {
+	var fields []string
+	if m.addmessage_id != nil {
+		fields = append(fields, noticetask.FieldMessageID)
+	}
+	if m.addstatus != nil {
+		fields = append(fields, noticetask.FieldStatus)
+	}
+	if m.addattempt_count != nil {
+		fields = append(fields, noticetask.FieldAttemptCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *NoticeTaskMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case noticetask.FieldMessageID:
+		return m.AddedMessageID()
+	case noticetask.FieldStatus:
+		return m.AddedStatus()
+	case noticetask.FieldAttemptCount:
+		return m.AddedAttemptCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *NoticeTaskMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case noticetask.FieldMessageID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMessageID(v)
+		return nil
+	case noticetask.FieldStatus:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStatus(v)
+		return nil
+	case noticetask.FieldAttemptCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttemptCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown NoticeTask numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *NoticeTaskMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(noticetask.FieldNextAttemptAt) {
+		fields = append(fields, noticetask.FieldNextAttemptAt)
+	}
+	if m.FieldCleared(noticetask.FieldExpiresAt) {
+		fields = append(fields, noticetask.FieldExpiresAt)
+	}
+	if m.FieldCleared(noticetask.FieldLastSentAt) {
+		fields = append(fields, noticetask.FieldLastSentAt)
+	}
+	if m.FieldCleared(noticetask.FieldLeaseToken) {
+		fields = append(fields, noticetask.FieldLeaseToken)
+	}
+	if m.FieldCleared(noticetask.FieldLeaseUntil) {
+		fields = append(fields, noticetask.FieldLeaseUntil)
+	}
+	if m.FieldCleared(noticetask.FieldAttemptID) {
+		fields = append(fields, noticetask.FieldAttemptID)
+	}
+	if m.FieldCleared(noticetask.FieldInstanceID) {
+		fields = append(fields, noticetask.FieldInstanceID)
+	}
+	if m.FieldCleared(noticetask.FieldReceivedAt) {
+		fields = append(fields, noticetask.FieldReceivedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *NoticeTaskMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *NoticeTaskMutation) ClearField(name string) error {
+	switch name {
+	case noticetask.FieldNextAttemptAt:
+		m.ClearNextAttemptAt()
+		return nil
+	case noticetask.FieldExpiresAt:
+		m.ClearExpiresAt()
+		return nil
+	case noticetask.FieldLastSentAt:
+		m.ClearLastSentAt()
+		return nil
+	case noticetask.FieldLeaseToken:
+		m.ClearLeaseToken()
+		return nil
+	case noticetask.FieldLeaseUntil:
+		m.ClearLeaseUntil()
+		return nil
+	case noticetask.FieldAttemptID:
+		m.ClearAttemptID()
+		return nil
+	case noticetask.FieldInstanceID:
+		m.ClearInstanceID()
+		return nil
+	case noticetask.FieldReceivedAt:
+		m.ClearReceivedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown NoticeTask nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *NoticeTaskMutation) ResetField(name string) error {
+	switch name {
+	case noticetask.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case noticetask.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case noticetask.FieldTaskNo:
+		m.ResetTaskNo()
+		return nil
+	case noticetask.FieldDeliveryNo:
+		m.ResetDeliveryNo()
+		return nil
+	case noticetask.FieldMessageID:
+		m.ResetMessageID()
+		return nil
+	case noticetask.FieldOperatorCode:
+		m.ResetOperatorCode()
+		return nil
+	case noticetask.FieldPayload:
+		m.ResetPayload()
+		return nil
+	case noticetask.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case noticetask.FieldAttemptCount:
+		m.ResetAttemptCount()
+		return nil
+	case noticetask.FieldNextAttemptAt:
+		m.ResetNextAttemptAt()
+		return nil
+	case noticetask.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case noticetask.FieldLastSentAt:
+		m.ResetLastSentAt()
+		return nil
+	case noticetask.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case noticetask.FieldLeaseToken:
+		m.ResetLeaseToken()
+		return nil
+	case noticetask.FieldLeaseUntil:
+		m.ResetLeaseUntil()
+		return nil
+	case noticetask.FieldAttemptID:
+		m.ResetAttemptID()
+		return nil
+	case noticetask.FieldInstanceID:
+		m.ResetInstanceID()
+		return nil
+	case noticetask.FieldReceivedAt:
+		m.ResetReceivedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown NoticeTask field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *NoticeTaskMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *NoticeTaskMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *NoticeTaskMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *NoticeTaskMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *NoticeTaskMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *NoticeTaskMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *NoticeTaskMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown NoticeTask unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *NoticeTaskMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown NoticeTask edge %s", name)
 }
 
 // OperatorNodeMutation represents an operation that mutates the OperatorNode nodes in the graph.

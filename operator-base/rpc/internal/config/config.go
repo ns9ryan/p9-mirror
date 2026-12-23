@@ -12,8 +12,10 @@ type Config struct {
 
 	// 数据库配置
 	DatabaseConf database.DatabaseConf
+	LogCenterRpc *zrpc.RpcClientConf `json:",optional"`
 	// 新分站的默认 Logo，支持公开 URL 或 defaults/ 下的 Key；未配置时为空。
-	DefaultSiteLogoURL string `json:",optional"`
+	MaintenanceSecretHash string `json:",optional"` // agent维护服务密钥SHA-256，缺配置拒绝维护写请求。
+	DefaultSiteLogoURL    string `json:",optional"`
 
 	// Logo 公开访问前缀，包含必要的桶名或路径；为空时兼容原有完整地址存储。
 	SiteLogoBaseURL string `json:",optional"`

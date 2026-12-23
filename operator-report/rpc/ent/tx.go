@@ -12,6 +12,10 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// ActivityOrderStatsDelta is the client for interacting with the ActivityOrderStatsDelta builders.
+	ActivityOrderStatsDelta *ActivityOrderStatsDeltaClient
+	// ActivityOrderStatsIdempotent is the client for interacting with the ActivityOrderStatsIdempotent builders.
+	ActivityOrderStatsIdempotent *ActivityOrderStatsIdempotentClient
 	// DwdMemberLoginEvent is the client for interacting with the DwdMemberLoginEvent builders.
 	DwdMemberLoginEvent *DwdMemberLoginEventClient
 	// DwdMemberRegisterEvent is the client for interacting with the DwdMemberRegisterEvent builders.
@@ -149,6 +153,8 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.ActivityOrderStatsDelta = NewActivityOrderStatsDeltaClient(tx.config)
+	tx.ActivityOrderStatsIdempotent = NewActivityOrderStatsIdempotentClient(tx.config)
 	tx.DwdMemberLoginEvent = NewDwdMemberLoginEventClient(tx.config)
 	tx.DwdMemberRegisterEvent = NewDwdMemberRegisterEventClient(tx.config)
 	tx.UserRetentionDaily = NewUserRetentionDailyClient(tx.config)
@@ -161,7 +167,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: DwdMemberLoginEvent.QueryXXX(), the query will be executed
+// applies a query, for example: ActivityOrderStatsDelta.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

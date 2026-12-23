@@ -1,0 +1,15 @@
+FROM gcr.io/distroless/static-debian13:nonroot
+
+ARG BINARY=log_center_rpc
+ENV TZ=Asia/Shanghai \
+    HOME=/tmp \
+    TMPDIR=/tmp
+
+WORKDIR /app
+COPY --chmod=0555 ${BINARY} /app/log-center
+COPY --chmod=0444 rpc/etc/log_center.yaml /app/etc/log_center.yaml
+
+EXPOSE 19089
+
+ENTRYPOINT ["/app/log-center"]
+CMD ["-f", "/app/etc/log_center.yaml"]

@@ -1,0 +1,6 @@
+syntax = "v1"
+
+import "ping.api"
+import "notice.api"
+import "member_notice.api"
+import "member_inbox.api"

@@ -1,0 +1,35 @@
+syntax = "v1"
+
+// Cosmoplay (slots) seamless wallet hooks. The game server calls four bare paths (no vendor prefix): /auth-check,
+// /bet-result, /win-result and /cancel-result, JSON bodies, each with "Authorization: Bearer <JWT>" signed HS256 with the
+// jwt_secret of the Cosmoplay vendor config. PlayerID is "<partner_code>-<player id>"; amounts are integer cents.
+// A spin (SpinID) is the order: "bet:<SpinID>", "win:<SpinID>" and "cancel:<SpinID>" are the records of its calls, and a
+// call that comes again gets the balance that first answer left.
+// Answers: /auth-check {GameID, IsWalletIntegrated:false, Balance}; the others {Balance} (with code 17 "Not Enough
+// Balance" for a bet the balance cannot pay). Errors are {code, message}: HTTP 401 code 16 unauthorized (bad JWT or
+// session), HTTP 400 code 3 bad request, HTTP 500 code 13 internal error.
+type (
+	CosmoplayReq {
+		PlayerID string `json:"PlayerID,optional"`
+	}
+)
+
+@server (
+	group:      cosmoplay
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Check the launch token of a player"
+	@handler AuthCheck
+	post /auth-check (CosmoplayReq)
+
+	@handler BetResult
+	post /bet-result (CosmoplayReq)
+
+	@handler WinResult
+	post /win-result (CosmoplayReq)
+
+	@handler CancelResult
+	post /cancel-result (CosmoplayReq)
+}

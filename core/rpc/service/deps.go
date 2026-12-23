@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"entgo.io/ent/dialect"
 	"strings"
 	"time"
 
@@ -32,16 +33,18 @@ const RoleSuperAdmin = "super_admin"
 const blacklistPrefix = "rbacx:jwt:bl:"
 
 type Deps struct {
-	Client           *ent.Client
-	Enforcer         *casbin.Enforcer
-	Redis            redis.UniversalClient
-	Mode             string // 分站模式开关 on开启分站模式
-	JWTSecret        string
-	JWTExpire        int64
-	JWTRefreshSecret string
-	JWTRefreshExpire int64
-	APIPrefix        string
-	InitToken        string
+	MaintenanceDB         dialect.Driver // 复用原连接，只读base状态并更新原用户Salt。
+	Client                *ent.Client
+	Enforcer              *casbin.Enforcer
+	Redis                 redis.UniversalClient
+	Mode                  string // 分站模式开关 on开启分站模式
+	JWTSecret             string
+	JWTExpire             int64
+	JWTRefreshSecret      string
+	JWTRefreshExpire      int64
+	APIPrefix             string
+	InitToken             string
+	MaintenanceSecretHash string // agent维护凭据SHA-256；未配置只拒绝维护写请求。
 }
 
 func RandomSalt() (string, error) {
@@ -106,7 +109,10 @@ type UserRoles struct {
 }
 
 func emptyUserRoles() UserRoles {
-	return UserRoles{Codes: []string{}, Names: []string{}}
+	return UserRoles{
+		Codes: []string{},
+		Names: []string{},
+	}
 }
 
 func (d *Deps) RoleCodesOfUser(ctx context.Context, userID int64) ([]string, error) {

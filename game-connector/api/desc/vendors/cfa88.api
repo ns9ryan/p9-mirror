@@ -1,0 +1,30 @@
+syntax = "v1"
+
+// CFA88 (cockfight) wallet callbacks. CFA88 calls two bare paths: GET /balance?member_ref_id=<id> (shared with Betby
+// and TOP, told apart by the request host, "cfa88.vendor.prod" -> cfa88) and POST /transfer (shared with TFGaming,
+// which wins when the host is "tfgaming.vendor"; any other host is CFA88). Both carry the static api_token of the
+// CFA88 vendor config in the Authorization header; a wrong one is HTTP 401.
+// POST /transfer body: {Id, Amount, Member_ref_id, Type, Ticket{Sid, Member_ref_id, Bet_amount, Win_loss_amount,
+// Fight_number, Created_date_time ...}}. Type: 0 bet, 1/2/3 win/loss/draw (settle), 4/5 cancel/refund, 6/11/12
+// rollback/unsettle/uncancel, 13 jackpot (a bet and its settle), 7-10 acknowledged and ignored.
+// Answers: {"balance":"<decimal>"} on success; HTTP 400 {} for a bad body, a missing round, insufficient balance or an
+// unknown type; HTTP 500 {} for a wallet error; HTTP 200 {"code":210,"message":"USER_NOT_EXISTS"} for an unknown
+// player on /balance.
+type (
+	Cfa88BalanceReq {
+		MemberRefId string `form:"member_ref_id,optional"`
+	}
+	Cfa88TransferReq {
+		Id string `json:"Id,optional"`
+	}
+)
+
+@server (
+	group:   betroot
+	timeout: 30s
+)
+service gateway {
+	@doc "Transfer: bet, settle, cancel, rollback or jackpot, by Type"
+	@handler Transfer
+	post /transfer (Cfa88TransferReq)
+}

@@ -1,0 +1,68 @@
+syntax = "v1"
+
+info (
+	title:   "agent profile api"
+	desc:    "个人中心 - 代理本人资料与密码管理"
+	author:  "p9"
+	version: "v1"
+)
+
+// ==================== 本人资料 ====================
+
+// 修改本人资料请求（agent_id 由后端从 JWT claims 注入）
+type SelfUpdateAgentProfileReq {
+	// 字段类型：0全部 2真实姓名 3Telegram 4Facebook 5WhatsApp 6手机 7昵称 8证件号 9Zalo 10Twitter 11Line 12邮箱（1头像已废弃，不提供修改头像）
+	FieldType int32  `json:"field_type" validate:"required,oneof=0 2 3 4 5 6 7 8 9 10 11 12"`
+	Realname  string `json:"realname,optional"`
+	Telegram  string `json:"telegram,optional"`
+	Facebook  string `json:"facebook,optional"`
+	Whatsapp  string `json:"whatsapp,optional"`
+	Mobile    string `json:"mobile,optional"`
+	Nickname  string `json:"nickname,optional"`
+	// 证件号
+	IdDocumentNo string `json:"id_document_no,optional"`
+	Zalo         string `json:"zalo,optional"`
+	Twitter      string `json:"twitter,optional"`
+	Line         string `json:"line,optional"`
+	Email        string `json:"email,optional"`
+}
+
+// ==================== 密码 ====================
+
+// 修改本人登录密码请求
+type SelfUpdateLoginPasswordReq {
+	// 原密码
+	OldPassword string `json:"old_password" validate:"required"`
+	// 新密码
+	Password string `json:"password" validate:"required"`
+}
+
+// 修改本人提现密码请求（agent_id 由后端从 JWT claims 注入）
+type SelfUpdateWithdrawPasswordReq {
+	// 新提现密码，6位纯数字
+	Password string `json:"password" validate:"required,len=6,numeric"`
+}
+
+// ==================== 路由 ====================
+
+@server (
+	group:      agent/profile
+	middleware: Jwt
+)
+service agent_admin_api {
+	@doc "获取本人资料"
+	@handler getSelfProfile
+	get /agent/profile returns (AgentProfile)
+
+	@doc "修改本人资料"
+	@handler updateSelfProfile
+	post /agent/profile/update (SelfUpdateAgentProfileReq) returns (AgentProfile)
+
+	@doc "修改本人登录密码"
+	@handler updateSelfLoginPassword
+	post /agent/profile/password (SelfUpdateLoginPasswordReq) returns (BaseMsgResp)
+
+	@doc "修改本人提现密码"
+	@handler updateSelfWithdrawPassword
+	post /agent/profile/withdraw-password (SelfUpdateWithdrawPasswordReq) returns (BaseMsgResp)
+}

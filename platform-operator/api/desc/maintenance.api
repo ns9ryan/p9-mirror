@@ -1,0 +1,92 @@
+syntax = "v1"
+
+type (
+ MaintenanceText {
+  LanguageCode string `json:"language_code"` // 语言编码，同次计划不重复。
+  Text string `json:"text"` // 纯文本通知，最多20000字。
+ }
+ MaintenanceTargetRequest {
+  OperatorID int64 `json:"operator_id"` // 资料服务分站ID。
+  ExpectedRevision int64 `json:"expected_revision"` // 当前计划版本，无设置填0。
+ }
+ SaveMaintenanceRequest {
+  RequestNo string `json:"request_no"` // 同管理员幂等编号，1～64位字母数字下划线或短横线。
+  Action string `json:"action"` // apply设置、open开放、kick只踢管理员。
+  Targets []MaintenanceTargetRequest `json:"targets"` // 1～100个分站，单条和批量使用同一接口。
+  StartsAt int64 `json:"starts_at"` // apply时0立即；其他动作填0。
+  EndsAt int64 `json:"ends_at"` // apply的结束Unix毫秒，必须晚于开始时间；其他动作0。
+  NotifyBefore bool `json:"notify_before"` // 是否提前2分钟提醒管理员，本期不踢会员。
+  AutoOpen bool `json:"auto_open,optional"` // 仅apply设置，true到期自动开放，缺省或false手动开放；结束时间仍必填。
+  Messages []MaintenanceText `json:"messages,optional"` // 最多20种语言；apply完整保存，kick不传沿用，open不传。
+ }
+ MaintenanceResult {
+  OperatorID int64 `json:"operator_id"` // 本次目标ID。
+  Revision int64 `json:"revision"` // 已保存新版本。
+  NoticeID int64 `json:"notice_id"` // 投递指令ID，不代表已执行。
+ }
+ SaveMaintenanceResponse {
+  Results []MaintenanceResult `json:"results"` // 全批事务提交结果。
+  IsDuplicate bool `json:"is_duplicate"` // 重试返回原结果。
+ }
+ ListMaintenanceRequest {
+  Page int64 `json:"page,optional"` // 默认1。
+  PageSize int64 `json:"page_size,optional"` // 默认20，最大100。
+  SearchField string `json:"search_field,optional"` // name分站名称、code分站编码；空按name。
+  Keyword string `json:"keyword,optional"` // 最多100字，匹配指定字段。
+ }
+ MaintenanceSite {
+  Id int64 `json:"id"` // 分站ID。
+  Name string `json:"name"` // 当前分站名称。
+  Code string `json:"code"` // 当前分站编码。
+  Revision int64 `json:"revision"` // 当前计划版本，无设置0。
+  StartsAt int64 `json:"starts_at"` // 计划开始Unix毫秒，无设置0。
+  EndsAt int64 `json:"ends_at"` // 计划结束Unix毫秒，无设置0。
+  NotifyBefore bool `json:"notify_before"` // 是否提前提醒管理员。
+  AutoOpen bool `json:"auto_open"` // 有效计划是否到期自动开放，无计划为false。
+  HasPlan bool `json:"has_plan"` // 总站是否仍保留维护计划，不代替分站实际状态。
+  Messages []MaintenanceText `json:"messages"` // 当前多语言文案，未填写为空数组。
+  ScheduledMaintenance bool `json:"scheduled_maintenance"` // 总站时钟计算应处于维护，不作为分站执行回执。
+  DeliveryStatus int64 `json:"delivery_status"` // -1无设置；0待发、1待回执、2重试、3分站保存、4失败、5过期。
+  OnlineCount int64 `json:"online_count"` // 未接真实在线统计时0，须结合online_count_known展示。
+  OnlineCountKnown bool `json:"online_count_known"` // 当前false，前端显示未知，不能把0当实际在线人数。
+ }
+ ListMaintenanceResponse {
+  List []MaintenanceSite `json:"list"` // 分站ID倒序，空结果[]。
+  Total int64 `json:"total"` // 指定名称或编码筛选后的分站总数。
+ }
+ ListMaintenanceLogsRequest {
+  OperatorID int64 `json:"operator_id,optional"` // 0全部，否则按分站ID。
+  Page int64 `json:"page,optional"` // 默认1。
+  PageSize int64 `json:"page_size,optional"` // 默认20，最大100。
+ }
+ MaintenanceLog {
+  Id int64 `json:"id"` // 操作日志ID。
+  RequestNo string `json:"request_no"` // 原幂等编号。
+  Action string `json:"action"` // apply、open或kick。
+  SenderID int64 `json:"sender_id"` // 原总站管理员ID。
+  CreatedAt int64 `json:"created_at"` // 设置保存Unix毫秒。
+  Results []MaintenanceResult `json:"results"` // 原分站版本及投递ID。
+  Messages []MaintenanceText `json:"messages"` // 当次请求文案快照，不被后续修改覆盖。
+ }
+ ListMaintenanceLogsResponse {
+  List []MaintenanceLog `json:"list"` // 操作时间、ID倒序，空结果[]。
+  Total int64 `json:"total"` // 筛选后的操作日志数。
+ }
+)
+
+@server(
+ group: maintenance
+ prefix: /operator-maintenance
+ timeout: 30s
+)
+service platform_operator {
+ @doc "总站设置分站后台维护、恢复开放或单独踢管理员，单条及批量共用，不处理会员或H5"
+ @handler SaveMaintenance
+ post /save (SaveMaintenanceRequest) returns (SaveMaintenanceResponse)
+ @doc "总站按名称或编码查询分站后台维护设置与指令下发状态"
+ @handler ListMaintenance
+ post /list (ListMaintenanceRequest) returns (ListMaintenanceResponse)
+ @doc "总站查询分站后台维护操作日志，不将设置保存当成执行成功"
+ @handler ListMaintenanceLogs
+ post /logs (ListMaintenanceLogsRequest) returns (ListMaintenanceLogsResponse)
+}

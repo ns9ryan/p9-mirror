@@ -2,7 +2,9 @@ package authority
 
 import (
 	"context"
+	"strconv"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
@@ -26,12 +28,16 @@ func NewUpdateApiAuthorityLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 	}
 }
 
-func (l *UpdateApiAuthorityLogic) UpdateApiAuthority(in *core.ApiAuthReq) (*core.Empty, error) {
+func (l *UpdateApiAuthorityLogic) UpdateApiAuthority(in *core.ApiAuthReq) (_ *core.Empty, err error) {
+	snapshots := audit.Snapshots{TargetID: strconv.FormatInt(in.GetRoleId(), 10)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "authority.api.update", &err, func(businessErr error) audit.Operation {
+		return snapshots.Operation(audit.TargetRole, businessErr)
+	})()
 	data := make([]service.APIAuthItem, 0, len(in.Data))
 	for _, it := range in.Data {
 		data = append(data, service.APIAuthItem{Path: it.Path, Method: it.Method})
 	}
-	err := l.svcCtx.Deps.UpdateAPIAuthority(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.APIAuthReq{RoleID: in.RoleId, Data: data})
+	err = l.svcCtx.Deps.UpdateAPIAuthorityWithAudit(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.APIAuthReq{RoleID: in.RoleId, Data: data}, &snapshots)
 	if err != nil {
 		return nil, xerr.RpcErr(err)
 	}

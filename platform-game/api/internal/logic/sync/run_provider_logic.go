@@ -6,7 +6,6 @@ package sync
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"oa.98ent.com/p9/platform-game/api/internal/svc"
 	"oa.98ent.com/p9/platform-game/api/internal/types"
@@ -62,11 +61,6 @@ func (l *RunProviderLogic) RunProvider(req *types.SyncRunReq) (resp *types.SyncR
 	}
 
 	l.Infof("[API RunProvider] sync run success: checkpoint_id=%d", runResp.CheckpointId)
-	go func() {
-		// 10秒后触发 I18n 同步
-		time.Sleep(10 * time.Second)
-		_, _ = NewRunI18nLogic(l.ctx, l.svcCtx).RunI18n(&types.SyncRunReq{})
-	}()
 	// 返回 checkpoint ID 给前端
 	resp = &types.SyncRunResp{
 		CheckpointID: runResp.CheckpointId,

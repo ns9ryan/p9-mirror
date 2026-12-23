@@ -38,6 +38,11 @@ func (s *Service) checkIdempotent(ctx context.Context, req SubmitRequest) (*ent.
 
 	// 比较任务参数
 	sameParams, err := equalJSON(taskData.Params, req.Params)
+	// 只兼容维护升级前未保存文案的任务；其他任务继续使用原来的严格JSON比较。
+	if taskData.Target == "operator-base" && req.Target == "operator-base" &&
+		taskData.TaskType == "APPLY_OPERATOR_MAINTENANCE" && req.TaskType == taskData.TaskType {
+		sameParams, err = equalMaintenanceJSON(taskData.Params, req.Params)
+	}
 	if err != nil {
 		return nil, false, fmt.Errorf("比较任务参数失败: %w", err)
 	}
@@ -79,4 +84,39 @@ func decodeJSON(data json.RawMessage) (any, error) {
 	}
 
 	return value, nil
+}
+
+// MaintenanceTaskStatus 复用原任务内容校验，JSONB改变排版不算变更；不查询其他业务任务。
+func (s *Service) MaintenanceTaskStatus(ctx context.Context, req SubmitRequest) (*ent.DispatchTask, error) {
+	if req.Target != "operator-base" || req.TaskType != "APPLY_OPERATOR_MAINTENANCE" {
+		return nil, status.Error(codes.PermissionDenied, "只允许查询维护任务")
+	}
+	row, exists, err := s.checkIdempotent(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	if !exists {
+		return nil, status.Error(codes.NotFound, "维护任务尚未保存")
+	}
+	return row, nil
+}
+
+// equalMaintenanceJSON 将旧指令缺少的messages与null、空数组视为相同；非空文案仍须逐项一致。
+func equalMaintenanceJSON(left, right json.RawMessage) (bool, error) {
+	values := make([]any, 0, 2)
+	for _, data := range []json.RawMessage{left, right} {
+		value, err := decodeJSON(data) // 沿用原解码方式，避免大整数转成浮点数丢失精度。
+		if err != nil {
+			return false, err
+		}
+		if object, ok := value.(map[string]any); ok {
+			messages := object["messages"]
+			items, isArray := messages.([]any)
+			if messages == nil || isArray && len(items) == 0 {
+				delete(object, "messages") // 只统一没有文案的表示，不忽略未知字段或真实正文变化。
+			}
+		}
+		values = append(values, value)
+	}
+	return reflect.DeepEqual(values[0], values[1]), nil
 }

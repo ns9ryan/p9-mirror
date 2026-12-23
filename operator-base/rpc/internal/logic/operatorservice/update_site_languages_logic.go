@@ -12,6 +12,7 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/operator-base/rpc/ent"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorlanguage"
@@ -35,8 +36,13 @@ func NewUpdateSiteLanguagesLogic(ctx context.Context, svcCtx *svc.ServiceContext
 
 // UpdateSiteLanguages 保存本站开放语言完整勾选结果，不改变总网资源分配。
 func (l *UpdateSiteLanguagesLogic) UpdateSiteLanguages(in *operatorpb.UpdateSiteLanguagesRequest) (
-	*operatorpb.UpdateSiteLanguagesResponse, error,
+	_ *operatorpb.UpdateSiteLanguagesResponse, err error,
 ) {
+
+	snapshots := audit.Snapshots{TargetID: ctxdata.OperatorCodeFromCtx(l.ctx)}
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "site.languages.update", &err, func(err error) audit.Operation {
+		return snapshots.Operation("site", err)
+	})()
 	// 归属取自认证上下文，旧 RPC 域名字段不参与站点选择。
 	operatorCode := ctxdata.OperatorCodeFromCtx(l.ctx)
 	if operatorCode == "" {
@@ -58,17 +64,30 @@ func (l *UpdateSiteLanguagesLogic) UpdateSiteLanguages(in *operatorpb.UpdateSite
 	if err != nil {
 		return nil, err
 	}
+	var names map[string]string
 	if len(plan.activateCodes) > 0 {
 		if l.svcCtx.CoreRpc == nil {
 			return nil, status.Error(codes.FailedPrecondition, "language RPC is not configured")
 		}
-		if err := l.validateLanguageActivation(operatorCode, plan.activateCodes); err != nil {
+		names, err = l.validateLanguageActivation(operatorCode, plan.activateCodes)
+		if err != nil {
 			return nil, err
 		}
 	}
 	// 空列表会关闭本站全部已分配语言；事务保存只改勾选状态，不新增或删除分配。
 	if err := l.saveLanguageSelection(before, plan); err != nil {
 		return nil, err
+	}
+	if l.svcCtx.LogCenterRpc != nil {
+		previous := make([]string, 0, len(before.rows))
+		for _, row := range before.rows {
+			if row.Status == 1 {
+				previous = append(previous, row.LanguageCode)
+			}
+		}
+		sort.Strings(previous)
+		snapshots.Before = map[string]any{"codes": previous}
+		snapshots.After = map[string]any{"codes": languageCodes, "names": names}
 	}
 	return &operatorpb.UpdateSiteLanguagesResponse{LanguageCodes: languageCodes}, nil
 }
@@ -233,24 +252,27 @@ func normalizeSiteLanguageCodes(values []string) ([]string, error) {
 }
 
 // validateLanguageActivation 校验本次新开启的选项，已开启选项保留原选择。
-func (l *UpdateSiteLanguagesLogic) validateLanguageActivation(operatorCode string, codesToEnable []string) error {
-	if len(codesToEnable) == 0 {
-		return nil
-	}
+func (l *UpdateSiteLanguagesLogic) validateLanguageActivation(operatorCode string, codesToEnable []string) (map[string]string, error) {
 	// 复用本站 Core RPC 分页查询，只核对本次由关闭改为开启的语言是否仍可用。
 	rows, err := listSiteLanguages(l.ctx, l.svcCtx, operatorCode)
 	if err != nil {
 		if l.ctx.Err() != nil {
-			return status.FromContextError(l.ctx.Err()).
+			return nil, status.FromContextError(l.ctx.Err()).
 				Err()
 		}
-		return status.Error(codes.Unavailable, "query languages failed")
+		return nil, status.Error(codes.Unavailable, "query languages failed")
 	}
 	for _, code := range codesToEnable {
 		row := rows[code]
 		if row == nil || row.GetDisabled() != 0 {
-			return status.Errorf(codes.InvalidArgument, "language is unavailable: %s", code)
+			return nil, status.Errorf(codes.InvalidArgument, "language is unavailable: %s", code)
 		}
 	}
-	return nil
+	names := make(map[string]string, len(rows))
+	for code, row := range rows {
+		if row != nil {
+			names[code] = row.GetName()
+		}
+	}
+	return names, nil
 }

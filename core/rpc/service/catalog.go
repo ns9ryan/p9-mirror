@@ -109,23 +109,42 @@ func (d *Deps) CreateMenu(ctx context.Context, req CreateMenuReq) (*model.Menu, 
 }
 
 func (d *Deps) UpdateMenu(ctx context.Context, req UpdateMenuReq) error {
+	_, _, err := d.UpdateMenuWithSnapshots(ctx, req)
+	return err
+}
+
+func (d *Deps) UpdateMenuWithSnapshots(ctx context.Context, req UpdateMenuReq) (model.Menu, model.Menu, error) {
 	row, err := d.menuByID(ctx, req.ID)
 	if err != nil {
-		return err
+		return model.Menu{}, model.Menu{}, err
 	}
 	if err := d.prepareMenuUpdate(ctx, row, &req); err != nil {
-		return err
+		return model.Menu{}, model.Menu{}, err
 	}
-	return d.applyMenuUpdate(ctx, row.ID, req)
+	updated, err := d.applyMenuUpdate(ctx, row.ID, req)
+	if err != nil {
+		return model.Menu{}, model.Menu{}, err
+	}
+	return row, menuFromEnt(updated), nil
 }
 
 func (d *Deps) DeleteMenus(ctx context.Context, ids []int64) error {
+	_, err := d.DeleteMenusWithSnapshot(ctx, ids)
+	return err
+}
+
+func (d *Deps) DeleteMenusWithSnapshot(ctx context.Context, ids []int64) (*model.Menu, error) {
+	var deleted *model.Menu
 	for _, id := range ids {
-		if err := d.deleteMenu(ctx, id); err != nil {
-			return err
+		row, err := d.deleteMenu(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		if len(ids) == 1 {
+			deleted = &row
 		}
 	}
-	return nil
+	return deleted, nil
 }
 
 func (d *Deps) CreateAPI(ctx context.Context, req CreateAPIReq) (*model.API, error) {
@@ -154,6 +173,11 @@ func (d *Deps) CreateAPI(ctx context.Context, req CreateAPIReq) (*model.API, err
 	return &a, nil
 }
 
+type APIRef struct {
+	Path   string
+	Method string
+}
+
 type RegisterMenuReq struct {
 	Name       string
 	Title      string
@@ -167,6 +191,7 @@ type RegisterMenuReq struct {
 	Sort       int
 	Disabled   int16
 	ParentName string
+	APIs       []APIRef
 }
 
 // 注册目录。menus: 菜单，apis: API，items: 多语言词条，langs: 语言列表。
@@ -210,6 +235,12 @@ func (d *Deps) RegisterCatalog(ctx context.Context, menus []RegisterMenuReq, api
 			}
 		}
 		if err := d.markInit(ctx, InitKeyAPI); err != nil {
+			return err
+		}
+	}
+
+	if len(menus) > 0 {
+		if err := d.bindRegisterMenuAPIs(ctx, menus); err != nil {
 			return err
 		}
 	}
@@ -298,6 +329,45 @@ func (d *Deps) linkRegisterMenuParents(ctx context.Context, menus []RegisterMenu
 	return nil
 }
 
+func (d *Deps) bindRegisterMenuAPIs(ctx context.Context, menus []RegisterMenuReq) error {
+	for _, m := range menus {
+		if err := d.bindMenuAPIs(ctx, m.Name, m.APIs); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (d *Deps) bindMenuAPIs(ctx context.Context, name string, refs []APIRef) error {
+	name = strings.TrimSpace(name)
+	row, err := d.Client.Menu.Query().Where(menu.NameEQ(name)).Only(ctx)
+	if err != nil {
+		return err
+	}
+	ids := make([]int64, 0, len(refs))
+	for _, ref := range refs {
+		method := strings.ToUpper(strings.TrimSpace(ref.Method))
+		path := strings.TrimSpace(ref.Path)
+		if method == "" || path == "" {
+			continue
+		}
+		a, err := d.Client.API.Query().Where(api.MethodEQ(method), api.PathEQ(path)).Only(ctx)
+		if ent.IsNotFound(err) {
+			logx.Infof("catalog menu %s skip missing api %s %s", name, method, path)
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		ids = append(ids, a.ID)
+	}
+	upd := d.Client.Menu.UpdateOne(row).ClearApis()
+	if len(ids) > 0 {
+		upd = upd.AddAPIIDs(ids...)
+	}
+	return upd.Exec(ctx)
+}
+
 func (d *Deps) RegisterAPI(ctx context.Context, req CreateAPIReq) (*model.API, error) {
 	return d.registerAPI(ctx, req, false)
 }
@@ -339,41 +409,59 @@ func (d *Deps) registerAPI(ctx context.Context, req CreateAPIReq, insertOnly boo
 }
 
 func (d *Deps) UpdateAPI(ctx context.Context, req UpdateAPIReq) error {
+	_, _, err := d.UpdateAPIWithSnapshots(ctx, req)
+	return err
+}
+
+func (d *Deps) UpdateAPIWithSnapshots(ctx context.Context, req UpdateAPIReq) (before, after model.API, err error) {
 	row, err := d.apiByID(ctx, req.ID)
 	if err != nil {
-		return err
+		return before, after, err
 	}
 	next := apiFromUpdate(row, req)
 	norm, err := normalizeAPI(next.Method, next.Path, next.Description, next.APIGroup, next.ServiceName, next.IsRequired)
 	if err != nil {
-		return err
+		return before, after, err
 	}
 	taken, err := d.apiKeyTaken(ctx, norm.Method, norm.Path, row.ID)
 	if err != nil {
-		return err
+		return before, after, err
 	}
 	if taken {
-		return xerr.BadRequest(coreI18n.APIExists)
+		return before, after, xerr.BadRequest(coreI18n.APIExists)
 	}
-	if err := d.Client.API.UpdateOneID(row.ID).
+	updated, err := d.Client.API.UpdateOneID(row.ID).
 		SetDescription(norm.Description).SetAPIGroup(norm.APIGroup).SetMethod(norm.Method).
 		SetPath(norm.Path).SetIsRequired(norm.IsRequired).SetServiceName(norm.ServiceName).
-		Exec(ctx); err != nil {
-		return err
+		Save(ctx)
+	if err != nil {
+		return before, after, err
 	}
 	if row.Path != norm.Path || row.Method != norm.Method {
-		return d.rewriteAPIPolicies(row.Path, row.Method, norm.Path, norm.Method)
+		if err := d.rewriteAPIPolicies(row.Path, row.Method, norm.Path, norm.Method); err != nil {
+			return before, after, err
+		}
 	}
-	return nil
+	return row, apiFromEnt(updated), nil
 }
 
 func (d *Deps) DeleteAPIs(ctx context.Context, ids []int64) error {
+	_, err := d.DeleteAPIsWithName(ctx, ids)
+	return err
+}
+
+func (d *Deps) DeleteAPIsWithName(ctx context.Context, ids []int64) (string, error) {
+	var deletedName string
 	for _, id := range ids {
-		if err := d.deleteAPI(ctx, id); err != nil {
-			return err
+		name, err := d.deleteAPI(ctx, id)
+		if err != nil {
+			return "", err
+		}
+		if len(ids) == 1 {
+			deletedName = name
 		}
 	}
-	return nil
+	return deletedName, nil
 }
 
 func (d *Deps) SuperRoles(ctx context.Context) ([]*ent.Role, error) {
@@ -407,7 +495,7 @@ func (d *Deps) prepareMenuUpdate(ctx context.Context, row model.Menu, req *Updat
 	return d.assertMenuParent(ctx, row.ID, parentID)
 }
 
-func (d *Deps) applyMenuUpdate(ctx context.Context, id int64, req UpdateMenuReq) error {
+func (d *Deps) applyMenuUpdate(ctx context.Context, id int64, req UpdateMenuReq) (*ent.Menu, error) {
 	upd := d.Client.Menu.UpdateOneID(id)
 	if req.ParentID != nil {
 		upd.SetParentID(*req.ParentID)
@@ -445,35 +533,45 @@ func (d *Deps) applyMenuUpdate(ctx context.Context, id int64, req UpdateMenuReq)
 	if req.Disabled != nil {
 		upd.SetDisabled(*req.Disabled)
 	}
-	return upd.Exec(ctx)
+	return upd.Save(ctx)
 }
 
-func (d *Deps) deleteMenu(ctx context.Context, id int64) error {
-	if _, err := d.menuByID(ctx, id); err != nil {
-		return err
+func (d *Deps) deleteMenu(ctx context.Context, id int64) (model.Menu, error) {
+	row, err := d.menuByID(ctx, id)
+	if err != nil {
+		return row, err
 	}
 	n, err := d.Client.Menu.Query().Where(menu.ParentIDEQ(id)).Count(ctx)
 	if err != nil {
-		return err
+		return row, err
 	}
 	if n > 0 {
-		return xerr.BadRequest(coreI18n.MenuHasChildren)
+		return row, xerr.BadRequest(coreI18n.MenuHasChildren)
 	}
-	if _, err := d.Client.Menu.UpdateOneID(id).ClearRoles().Save(ctx); err != nil {
-		return err
+	if _, err := d.Client.Menu.UpdateOneID(id).ClearRoles().ClearApis().Save(ctx); err != nil {
+		return row, err
 	}
-	return d.Client.Menu.DeleteOneID(id).Exec(ctx)
+	if err := d.Client.Menu.DeleteOneID(id).Exec(ctx); err != nil {
+		return row, err
+	}
+	return row, nil
 }
 
-func (d *Deps) deleteAPI(ctx context.Context, id int64) error {
+func (d *Deps) deleteAPI(ctx context.Context, id int64) (string, error) {
 	row, err := d.apiByID(ctx, id)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if err := d.removeAPIPolicies(row.Path, row.Method); err != nil {
-		return err
+		return "", err
 	}
-	return d.Client.API.DeleteOneID(id).Exec(ctx)
+	if _, err := d.Client.API.UpdateOneID(id).ClearMenus().Save(ctx); err != nil {
+		return "", err
+	}
+	if err := d.Client.API.DeleteOneID(id).Exec(ctx); err != nil {
+		return "", err
+	}
+	return row.Method + " " + row.Path, nil
 }
 
 func (d *Deps) menuByID(ctx context.Context, id int64) (model.Menu, error) {
@@ -545,7 +643,8 @@ func (d *Deps) assertMenuParent(ctx context.Context, id, parentID int64) error {
 }
 
 func (d *Deps) grantMenuToSupers(ctx context.Context, menuID int64) error {
-	roles, err := d.SuperRoles(ctxdata.SkipTenant(ctx))
+	ctx = ctxdata.SkipTenant(ctx)
+	roles, err := d.SuperRoles(ctx)
 	if err != nil {
 		return err
 	}

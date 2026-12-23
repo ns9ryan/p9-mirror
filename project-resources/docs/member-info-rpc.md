@@ -2,7 +2,7 @@
 
 当前仅提供 CRM Member 服务的两个 RPC，GetBasicInfo，GetVerificationStatus；调用方需更新生成代码/依赖。
 
-协议：proto/crm.proto、proto/types/member.proto。两个方法统一接收 GetMemberContextRequest，唯一业务参数为 member_id（正整数）。
+协议：proto/crm.proto、proto/types/member.proto。两个方法统一接收 GetMemberContextRequest，支持 member_id（正整数）或 member_code（会员编码），优先使用有效的 member_id。
 
 ## 返回字段
 
@@ -27,6 +27,8 @@
 | has_email | member_auth.email_ciphertext 非NULL且非空 |
 | has_phone | member_auth.phone_ciphertext 非NULL且非空 |
 | has_withdrawal_password | member_auth.withdrawal_password_hash 非NULL且非空 |
+| has_real_name | member_profile.real_name_ciphertext 非 NULL 且非空，缺少会员资料时为 false |
+| has_bank_card | 暂固定为 false，尚未接入银行卡绑定状态 |
 | register_ip | member.register_ip，可空 |
 | register_device_code | member.register_device_code，可空 |
 

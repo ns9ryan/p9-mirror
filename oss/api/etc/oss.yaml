@@ -17,17 +17,33 @@ cros_conf:
 
 # 进程级上传规则，不进 Provider。单位 MB。
 upload:
+  image_limits: # Redis故障时每实例每账号滚动60秒最多5次，配置更严时取较小值；降级期间不累计共享日额度。
+    enabled: true # 开启共享限制；false关闭，旧配置缺少此块时保持关闭。
+    redis: # OSS API复用现有Redis，所有实例必须使用同一计数库；连接字段修改后重启API。
+      address: "127.0.0.1:6379" # 本地已有Redis入口；服务器填写原部署Redis的可达地址。
+      username: "" # 默认账号留空，开启ACL时填写对应账号。
+      password: "" # 对应Redis账号密码；当前本地Redis未启用密码。
+      db: 0 # 计数库编号；键使用oss:image前缀，与已有业务键隔离。
+    account_per_minute: 20 # 单账号滚动60秒最多20次；失败尝试也计频率。
+    account_burst: 5 # 短时最多连续5次，令牌按20次/分钟匀速补充，即默认每3秒补1次。
+    operator_per_minute: 100 # 同分站全部账号滚动60秒合计最多100次。
+    account_daily_count: 100 # 单账号每日最多成功100张。
+    account_daily_mib: 200 # 单账号每日最多成功200MiB，张数或容量先到即拒绝。
+    operator_daily_count: 500 # 同分站每日合计最多成功500张；总站使用独立汇总额度。
+    operator_daily_mib: 1024 # 同分站每日合计最多成功1024MiB，即1GiB。
+    day_utc_offset_minutes: 480 # 每日零点固定UTC偏移分钟，范围-720～840；480为北京时间。
   max_size_mb: 32              # POST /file/upload 单文件上限
   multipart_memory_mb: 32      # multipart 内存阈值，超出落临时文件
   presign_max_size_mb: 2048    # 预签名直传上限
   presign_ttl: 600             # 预签名 PUT 有效秒数
   allowed_extensions:          # 空或不配 = 允许全部后缀
     - jpg
+    - jpeg
     - png
   # 请求未带 scene 时使用，必须出现在下面 scenes。
   default_scene: public
   # 业务场景：scene → { visibility: public|private }。不要写桶名。
-  # 运行时对齐到 oss.buckets 里同 mode 的桶。未列出的 scene 请求失败。
+  # 运行时按mode选择桶；未列出的合法scene按通用图片规则进入公开桶。
   # public 为通用上传，logo 为站点 Logo。以后要加例如：
   #   idcard:
   #     visibility: private    # 同时需要 mode: private 的桶
@@ -36,14 +52,41 @@ upload:
       visibility: public
     logo:
       visibility: public
-    # 总网默认 VIP 图标，按固定等级范围分目录。
+      image: # 两个后台上传最终由OSS统一检查，直接调用OSS也执行同一规则。
+        size: "any" # 不要求固定宽高；固定尺寸写成120x120，x或X均可。
+        max_size_kb: 32768 # 单文件上限KiB，最大32768，仍受max_size_mb限制。
+        max_width: 4096 # 最大宽度像素，0使用4096，最大8192。
+        max_height: 4096 # 最大高度像素，0使用4096，最大8192；总像素上限16777216。
+    image: # 总站及分站通用公开图片；后台上传省略scene时使用此场景。
+      visibility: public
+      image:
+        size: "any" # 不绑定VIP、Logo或头像用途；图片仍须为完整JPG、JPEG或PNG。
+        max_size_kb: 32768 # 单文件32MiB；降低此值即可限制通用图片大小。
+        max_width: 4096 # 最大宽度像素。
+        max_height: 4096 # 最大高度像素。
+    # VIP图片只限制图片规格，等级关系由业务保存接口处理，不再提交min_level。
     vipicon:
       visibility: public
+      image:
+        size: "115x165" # VIP固定宽x高；需要120x120时在此修改，总站分站共用。
+        max_size_kb: 200 # 单文件KiB上限；0使用通用默认32768。
+        max_width: 4096 # 解码宽度上限像素。
+        max_height: 4096 # 解码高度上限像素。
     # 总站默认头像与头像框，对应 avatar-resource 下两个目录。
     default_avatar:
       visibility: public
+      image:
+        size: "200x200" # 默认头像固定宽x高；完整PNG和JPEG均可。
+        max_size_kb: 200 # 单文件KiB上限；0使用通用默认32768。
+        max_width: 4096 # 解码宽度上限像素。
+        max_height: 4096 # 解码高度上限像素。
     default_avatar_frame:
       visibility: public
+      image:
+        size: "145x145" # 默认头像框固定宽x高，不再附加透明图案校验。
+        max_size_kb: 200 # 单文件KiB上限；0使用通用默认32768。
+        max_width: 4096 # 解码宽度上限像素。
+        max_height: 4096 # 解码高度上限像素。
 
 # 存储驱动。未配 oss_rpc 时本进程直连；配了则档案/服务商走 RPC。
 oss:
@@ -69,11 +112,11 @@ core_rpc:
     - 192.168.0.15:19000
   timeout: 10000
 
-# 分站上传可另配 operator_core_rpc；原 core_rpc 保持不变。
-# operator_core_rpc:
-#   endpoints:
-#     - operator-core-rpc:19000
-#   timeout: 10000
+# 分站上传及图片引用校验独立认证；启动登记两个接口，登记失败时退出。
+operator_core_rpc:
+  endpoints:
+    - 192.168.10.220:39000 # OSS连接node01分站Core，上传及带scene的校验用分站认证头选择。
+  timeout: 10000 # 调用分站Core的超时，单位毫秒。
 
 # 档案 / 服务商。不配则退化成纯对象存储。
 oss_rpc:

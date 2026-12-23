@@ -15,11 +15,9 @@ import (
 	"oa.98ent.com/p9/operator-game/rpc/ent/game"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gamecategory"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gamechatlog"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gamedeposit"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gameorder"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gamehomepagelayout"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gameprovider"
-	"oa.98ent.com/p9/operator-game/rpc/ent/gamewithdraw"
+	"oa.98ent.com/p9/operator-game/rpc/ent/gametag"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -80,14 +78,12 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			game.Table:         game.ValidColumn,
-			gamecategory.Table: gamecategory.ValidColumn,
-			gamechannel.Table:  gamechannel.ValidColumn,
-			gamechatlog.Table:  gamechatlog.ValidColumn,
-			gamedeposit.Table:  gamedeposit.ValidColumn,
-			gameorder.Table:    gameorder.ValidColumn,
-			gameprovider.Table: gameprovider.ValidColumn,
-			gamewithdraw.Table: gamewithdraw.ValidColumn,
+			game.Table:               game.ValidColumn,
+			gamecategory.Table:       gamecategory.ValidColumn,
+			gamechannel.Table:        gamechannel.ValidColumn,
+			gamehomepagelayout.Table: gamehomepagelayout.ValidColumn,
+			gameprovider.Table:       gameprovider.ValidColumn,
+			gametag.Table:            gametag.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

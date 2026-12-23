@@ -5,11 +5,15 @@ package handler
 
 import (
 	"net/http"
+	"time"
 
+	agentauditlog "oa.98ent.com/p9/agent-admin-api/internal/handler/agent/auditlog"
 	agentauth "oa.98ent.com/p9/agent-admin-api/internal/handler/agent/auth"
 	agentloginlog "oa.98ent.com/p9/agent-admin-api/internal/handler/agent/loginlog"
 	agentmanage "oa.98ent.com/p9/agent-admin-api/internal/handler/agent/manage"
 	agentmenu "oa.98ent.com/p9/agent-admin-api/internal/handler/agent/menu"
+	agentprofile "oa.98ent.com/p9/agent-admin-api/internal/handler/agent/profile"
+	membermanage "oa.98ent.com/p9/agent-admin-api/internal/handler/member/manage"
 	ping "oa.98ent.com/p9/agent-admin-api/internal/handler/ping"
 	public "oa.98ent.com/p9/agent-admin-api/internal/handler/public"
 	"oa.98ent.com/p9/agent-admin-api/internal/svc"
@@ -18,6 +22,32 @@ import (
 )
 
 func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt},
+			[]rest.Route{
+				{
+					// 我的登录日志（来自 Log Center）
+					Method:  http.MethodPost,
+					Path:    "/agent/audit/login/list",
+					Handler: agentauditlog.ListMyAuditLoginLogsHandler(serverCtx),
+				},
+				{
+					// 操作日志动作键选项列表
+					Method:  http.MethodGet,
+					Path:    "/agent/audit/op/action-keys",
+					Handler: agentauditlog.ListAuditOpActionKeysHandler(serverCtx),
+				},
+				{
+					// 我的操作日志（来自 Log Center）
+					Method:  http.MethodPost,
+					Path:    "/agent/audit/op/list",
+					Handler: agentauditlog.ListMyAuditOpLogsHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
 	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{serverCtx.Jwt},
@@ -57,10 +87,76 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.Jwt},
 			[]rest.Route{
 				{
+					// 检查代理账号是否已存在
+					Method:  http.MethodGet,
+					Path:    "/agent/check-account",
+					Handler: agentmanage.CheckAgentAccountHandler(serverCtx),
+				},
+				{
 					// 当前代理添加直属下级
 					Method:  http.MethodPost,
 					Path:    "/agent/create",
 					Handler: agentmanage.AddSubAgentHandler(serverCtx),
+				},
+				{
+					// 软删除代理
+					Method:  http.MethodPost,
+					Path:    "/agent/delete",
+					Handler: agentmanage.DeleteAgentHandler(serverCtx),
+				},
+				{
+					// 代理详情
+					Method:  http.MethodGet,
+					Path:    "/agent/detail",
+					Handler: agentmanage.GetAgentDetailHandler(serverCtx),
+				},
+				{
+					// 代理列表
+					Method:  http.MethodPost,
+					Path:    "/agent/list",
+					Handler: agentmanage.ListAgentsHandler(serverCtx),
+				},
+				{
+					// 操作日志列表
+					Method:  http.MethodPost,
+					Path:    "/agent/op-log/list",
+					Handler: agentmanage.ListAgentOpLogsHandler(serverCtx),
+				},
+				{
+					// 修改代理出款限制
+					Method:  http.MethodPost,
+					Path:    "/agent/update/payout-restricted",
+					Handler: agentmanage.UpdateAgentPayoutRestrictedHandler(serverCtx),
+				},
+				{
+					// 修改代理资料
+					Method:  http.MethodPost,
+					Path:    "/agent/update/profile",
+					Handler: agentmanage.UpdateAgentProfileHandler(serverCtx),
+				},
+				{
+					// 修改代理备注
+					Method:  http.MethodPost,
+					Path:    "/agent/update/remark",
+					Handler: agentmanage.UpdateAgentRemarkHandler(serverCtx),
+				},
+				{
+					// 重置代理登录密码
+					Method:  http.MethodPost,
+					Path:    "/agent/update/reset-password",
+					Handler: agentmanage.ResetAgentLoginPasswordHandler(serverCtx),
+				},
+				{
+					// 修改代理占成
+					Method:  http.MethodPost,
+					Path:    "/agent/update/share-rate",
+					Handler: agentmanage.UpdateAgentShareRateHandler(serverCtx),
+				},
+				{
+					// 修改代理状态
+					Method:  http.MethodPost,
+					Path:    "/agent/update/status",
+					Handler: agentmanage.UpdateAgentStatusHandler(serverCtx),
 				},
 			}...,
 		),
@@ -78,6 +174,115 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				},
 			}...,
 		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt},
+			[]rest.Route{
+				{
+					// 获取本人资料
+					Method:  http.MethodGet,
+					Path:    "/agent/profile",
+					Handler: agentprofile.GetSelfProfileHandler(serverCtx),
+				},
+				{
+					// 修改本人登录密码
+					Method:  http.MethodPost,
+					Path:    "/agent/profile/password",
+					Handler: agentprofile.UpdateSelfLoginPasswordHandler(serverCtx),
+				},
+				{
+					// 修改本人资料
+					Method:  http.MethodPost,
+					Path:    "/agent/profile/update",
+					Handler: agentprofile.UpdateSelfProfileHandler(serverCtx),
+				},
+				{
+					// 修改本人提现密码
+					Method:  http.MethodPost,
+					Path:    "/agent/profile/withdraw-password",
+					Handler: agentprofile.UpdateSelfWithdrawPasswordHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt},
+			[]rest.Route{
+				{
+					// 检查会员账号是否已存在
+					Method:  http.MethodGet,
+					Path:    "/member/check-account",
+					Handler: membermanage.CheckMemberAccountHandler(serverCtx),
+				},
+				{
+					// 创建会员
+					Method:  http.MethodPost,
+					Path:    "/member/create",
+					Handler: membermanage.CreateMemberHandler(serverCtx),
+				},
+				{
+					// 会员存款记录（终态）
+					Method:  http.MethodPost,
+					Path:    "/member/deposit-record/list",
+					Handler: membermanage.ListMemberDepositRecordsHandler(serverCtx),
+				},
+				{
+					// 会员详情
+					Method:  http.MethodGet,
+					Path:    "/member/detail",
+					Handler: membermanage.GetMemberDetailHandler(serverCtx),
+				},
+				{
+					// 会员列表
+					Method:  http.MethodPost,
+					Path:    "/member/list",
+					Handler: membermanage.ListMembersHandler(serverCtx),
+				},
+				{
+					// 修改会员联系资料
+					Method:  http.MethodPost,
+					Path:    "/member/update/contact",
+					Handler: membermanage.UpdateMemberContactHandler(serverCtx),
+				},
+				{
+					// 修改会员备注
+					Method:  http.MethodPost,
+					Path:    "/member/update/remark",
+					Handler: membermanage.UpdateMemberRemarkHandler(serverCtx),
+				},
+				{
+					// 修改会员状态
+					Method:  http.MethodPost,
+					Path:    "/member/update/status",
+					Handler: membermanage.UpdateMemberStatusHandler(serverCtx),
+				},
+				{
+					// 修改会员功能开关
+					Method:  http.MethodPost,
+					Path:    "/member/update/switch",
+					Handler: membermanage.UpdateMemberSwitchHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.Jwt},
+			[]rest.Route{
+				{
+					// 发送会员联系方式绑定验证码
+					Method:  http.MethodPost,
+					Path:    "/member/contact/binding-codes/send",
+					Handler: membermanage.SendMemberContactBindingCodeHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithTimeout(45000*time.Millisecond),
 	)
 
 	server.AddRoutes(

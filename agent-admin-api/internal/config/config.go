@@ -16,8 +16,23 @@ type Config struct {
 	OperatorCoreRpc zrpc.RpcClientConf
 	// 后台CRM RPC配置
 	CrmRpc zrpc.RpcClientConf
+	// 审计日志 RPC配置
+	LogCenterRpc zrpc.RpcClientConf
 	// 国际化配置
 	I18n i18n.Config
+	// 会员钱包RPC配置
+	MemberWalletRpc zrpc.RpcClientConf
+	// 后台基础服务 RPC配置
+	OperatorBaseRpc zrpc.RpcClientConf
+}
+
+// HasLogCenter 判断是否配置了审计日志 RPC，未配置时审计相关接口返回空数据
+func (c Config) HasLogCenter() bool {
+	rpcConf := c.LogCenterRpc
+	if len(rpcConf.Endpoints) > 0 || rpcConf.Target != "" {
+		return true
+	}
+	return len(rpcConf.Etcd.Hosts) > 0 && rpcConf.Etcd.Key != ""
 }
 
 // IsDebug 是否为调试模式

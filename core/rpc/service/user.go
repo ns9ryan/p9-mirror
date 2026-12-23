@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"oa.98ent.com/p9/common/audit"
+	"reflect"
 	"strings"
 	"time"
 
@@ -121,6 +123,10 @@ func (d *Deps) CreateUser(ctx context.Context, claims *ctxdata.Claims, req Creat
 }
 
 func (d *Deps) UpdateUser(ctx context.Context, claims *ctxdata.Claims, req UpdateUserReq) error {
+	return d.UpdateUserWithAudit(ctx, claims, req, nil)
+}
+
+func (d *Deps) UpdateUserWithAudit(ctx context.Context, claims *ctxdata.Claims, req UpdateUserReq, snapshots *audit.Snapshots) error {
 	u, err := d.mustTenantUser(ctx, claims, req.ID)
 	if err != nil {
 		return err
@@ -143,10 +149,34 @@ func (d *Deps) UpdateUser(ctx context.Context, claims *ctxdata.Claims, req Updat
 			}
 		}
 	}
-	return upd.Exec(ctx)
+	if snapshots == nil {
+		return upd.Exec(ctx)
+	}
+	updated, err := upd.Save(ctx)
+	if err != nil {
+		return err
+	}
+	snapshots.Before = userAuditFields(u)
+	after := userFromEnt(updated)
+	snapshots.After = userAuditFields(after)
+	var changed []string
+	if !reflect.DeepEqual(u.Mobile, after.Mobile) {
+		changed = append(changed, "mobile")
+	}
+	if !reflect.DeepEqual(u.Email, after.Email) {
+		changed = append(changed, "email")
+	}
+	if len(changed) > 0 {
+		snapshots.After["_changedFields"] = changed
+	}
+	return nil
 }
 
 func (d *Deps) UpdateUserIpWhitelist(ctx context.Context, claims *ctxdata.Claims, req UpdateUserIpWhitelistReq) error {
+	return d.UpdateUserIpWhitelistWithAudit(ctx, claims, req, nil)
+}
+
+func (d *Deps) UpdateUserIpWhitelistWithAudit(ctx context.Context, claims *ctxdata.Claims, req UpdateUserIpWhitelistReq, snapshots *audit.Snapshots) error {
 	if req.IPWhitelistEnabled != 0 && req.IPWhitelistEnabled != 1 {
 		return xerr.BadRequest(coreI18n.InvalidParam)
 	}
@@ -161,33 +191,51 @@ func (d *Deps) UpdateUserIpWhitelist(ctx context.Context, claims *ctxdata.Claims
 	if err != nil {
 		return err
 	}
-	return d.Client.User.UpdateOneID(u.ID).
+	upd := d.Client.User.UpdateOneID(u.ID).
 		SetIPWhitelistEnabled(req.IPWhitelistEnabled).
-		SetIPWhitelist(list).
-		Exec(ctx)
+		SetIPWhitelist(list)
+	if snapshots == nil {
+		return upd.Exec(ctx)
+	}
+	updated, err := upd.Save(ctx)
+	if err != nil {
+		return err
+	}
+	snapshots.Before = whitelistAuditFields(u)
+	snapshots.After = whitelistAuditFields(userFromEnt(updated))
+	return nil
 }
 
 func (d *Deps) DeleteUsers(ctx context.Context, claims *ctxdata.Claims, ids []int64) error {
+	_, err := d.DeleteUsersWithName(ctx, claims, ids)
+	return err
+}
+
+func (d *Deps) DeleteUsersWithName(ctx context.Context, claims *ctxdata.Claims, ids []int64) (string, error) {
+	var deletedName string
 	if claims == nil {
-		return xerr.Unauthorized(coreI18n.Unauthorized)
+		return "", xerr.Unauthorized(coreI18n.Unauthorized)
 	}
 	for _, id := range ids {
 		if id == claims.UserID {
-			return xerr.BadRequest(coreI18n.UserCannotDeleteSelf)
+			return "", xerr.BadRequest(coreI18n.UserCannotDeleteSelf)
 		}
 		u, err := d.mustTenantUser(ctx, claims, id)
 		if err != nil {
-			return err
+			return "", err
 		}
 		if u.IsSuperAdmin {
-			return xerr.Forbidden(coreI18n.UserCannotDeleteRoot)
+			return "", xerr.Forbidden(coreI18n.UserCannotDeleteRoot)
 		}
 		if err := d.Client.User.UpdateOneID(u.ID).SetDeletedAt(time.Now()).Exec(ctx); err != nil {
-			return err
+			return "", err
 		}
 		_ = d.RotateSalt(ctx, u.ID)
+		if len(ids) == 1 {
+			deletedName = u.Username
+		}
 	}
-	return nil
+	return deletedName, nil
 }
 
 // GetUser 根据用户ID获取用户
@@ -243,11 +291,35 @@ func (d *Deps) ListUsers(ctx context.Context, claims *ctxdata.Claims, req UserLi
 }
 
 func (d *Deps) BindUserRoles(ctx context.Context, claims *ctxdata.Claims, req BindRolesReq) error {
+	return d.BindUserRolesWithAudit(ctx, claims, req, nil)
+}
+
+func (d *Deps) BindUserRolesWithAudit(ctx context.Context, claims *ctxdata.Claims, req BindRolesReq, snapshots *audit.Snapshots) error {
 	u, err := d.mustTenantUser(ctx, claims, req.UserID)
 	if err != nil {
 		return err
 	}
-	return d.bindRoles(ctx, u, req.RoleIDs)
+	if snapshots == nil {
+		return d.bindRoles(ctx, u, req.RoleIDs)
+	}
+	load := func() (map[string]string, error) {
+		rows, err := d.Client.User.Query().Where(user.ID(u.ID)).QueryRoles().All(ctx)
+		names := make(map[string]string, len(rows))
+		for _, row := range rows {
+			names[row.RoleCode] = row.RoleName
+		}
+		return names, err
+	}
+	before, beforeErr := load()
+	if err := d.bindRoles(ctx, u, req.RoleIDs); err != nil {
+		return err
+	}
+	after, afterErr := load()
+	if beforeErr == nil && afterErr == nil {
+		snapshots.Before = map[string]any{"username": u.Username, "items": before}
+		snapshots.After = map[string]any{"username": u.Username, "items": after}
+	}
+	return nil
 }
 
 func (d *Deps) bindRoles(ctx context.Context, u *model.User, roleIDs []int64) error {

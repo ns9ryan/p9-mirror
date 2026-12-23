@@ -107,3 +107,57 @@ func (s *OperatorServiceServer) GetOperatorInfo(ctx context.Context, in *operato
 	l := operatorservicelogic.NewGetOperatorInfoLogic(ctx, s.svcCtx)
 	return l.GetOperatorInfo(in)
 }
+
+// 获取注册配置
+func (s *OperatorServiceServer) GetRegisterConfig(ctx context.Context, in *operatorpb.GetRegisterConfigRequest) (*operatorpb.GetRegisterConfigResponse, error) {
+	l := operatorservicelogic.NewGetRegisterConfigLogic(ctx, s.svcCtx)
+	return l.GetRegisterConfig(in)
+}
+
+// 获取登录配置
+func (s *OperatorServiceServer) GetLoginConfig(ctx context.Context, in *operatorpb.GetLoginConfigRequest) (*operatorpb.GetLoginConfigResponse, error) {
+	l := operatorservicelogic.NewGetLoginConfigLogic(ctx, s.svcCtx)
+	return l.GetLoginConfig(in)
+}
+
+// agent保存分站维护指令；维护业务在base处理，不修改Core管理员表。
+func (s *OperatorServiceServer) ApplyMaintenance(ctx context.Context, in *operatorpb.ApplyMaintenanceReq) (*operatorpb.ApplyMaintenanceResp, error) {
+	l := operatorservicelogic.NewApplyMaintenanceLogic(ctx, s.svcCtx)
+	return l.ApplyMaintenance(in)
+}
+
+// 推进到期任务并返回待执行或待提醒事件，空闲最长30秒补漏。
+func (s *OperatorServiceServer) PollMaintenance(ctx context.Context, in *operatorpb.PollMaintenanceReq) (*operatorpb.PollMaintenanceResp, error) {
+	l := operatorservicelogic.NewPollMaintenanceLogic(ctx, s.svcCtx)
+	return l.PollMaintenance(in)
+}
+
+// opmess已受理的事件停止补发，不表示用户已读。
+func (s *OperatorServiceServer) AcknowledgeMaintenance(ctx context.Context, in *operatorpb.AcknowledgeMaintenanceReq) (*operatorpb.MaintenanceActionResp, error) {
+	l := operatorservicelogic.NewAcknowledgeMaintenanceLogic(ctx, s.svcCtx)
+	return l.AcknowledgeMaintenance(in)
+}
+
+// 公开只读查询分站维护状态。
+func (s *OperatorServiceServer) MaintenanceStatus(ctx context.Context, in *operatorpb.MaintenanceStatusReq) (*operatorpb.MaintenanceStatusResp, error) {
+	l := operatorservicelogic.NewMaintenanceStatusLogic(ctx, s.svcCtx)
+	return l.MaintenanceStatus(in)
+}
+
+// 公开只读查询指定分站维护事件的时间及文案，不返回内部快照。
+func (s *OperatorServiceServer) MaintenanceDetail(ctx context.Context, in *operatorpb.MaintenanceDetailReq) (*operatorpb.MaintenanceDetailResp, error) {
+	l := operatorservicelogic.NewMaintenanceDetailLogic(ctx, s.svcCtx)
+	return l.MaintenanceDetail(in)
+}
+
+// 保存当前页旧Salt快照，重复调用返回已保存结果。
+func (s *OperatorServiceServer) PrepareMaintenanceRotation(ctx context.Context, in *operatorpb.PrepareMaintenanceRotationReq) (*operatorpb.MaintenanceEvent, error) {
+	l := operatorservicelogic.NewPrepareMaintenanceRotationLogic(ctx, s.svcCtx)
+	return l.PrepareMaintenanceRotation(in)
+}
+
+// 当前页Salt全部处理后推进分页；最后一页完成才允许发送退出提醒。
+func (s *OperatorServiceServer) CompleteMaintenanceRotation(ctx context.Context, in *operatorpb.CompleteMaintenanceRotationReq) (*operatorpb.MaintenanceActionResp, error) {
+	l := operatorservicelogic.NewCompleteMaintenanceRotationLogic(ctx, s.svcCtx)
+	return l.CompleteMaintenanceRotation(in)
+}

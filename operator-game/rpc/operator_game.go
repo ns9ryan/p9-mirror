@@ -4,11 +4,12 @@ import (
 	"flag"
 	"fmt"
 
-	gameorderserviceServer "oa.98ent.com/p9/operator-game/rpc/internal/server/gameorderservice"
+	gametagserviceServer "oa.98ent.com/p9/operator-game/rpc/internal/server/gametagservice"
 
 	"oa.98ent.com/p9/operator-game/rpc/internal/config"
 	gamecategoryserviceServer "oa.98ent.com/p9/operator-game/rpc/internal/server/gamecategoryservice"
 	gamechannelserviceServer "oa.98ent.com/p9/operator-game/rpc/internal/server/gamechannelservice"
+	gamehomepagelayoutservice "oa.98ent.com/p9/operator-game/rpc/internal/server/gamehomepagelayoutservice"
 	gameproviderserviceServer "oa.98ent.com/p9/operator-game/rpc/internal/server/gameproviderservice"
 	gameserviceServer "oa.98ent.com/p9/operator-game/rpc/internal/server/gameservice"
 	publishdataservice "oa.98ent.com/p9/operator-game/rpc/internal/server/publishdataservice"
@@ -37,8 +38,9 @@ func main() {
 		operator_game.RegisterGameCategoryServiceServer(grpcServer, gamecategoryserviceServer.NewGameCategoryServiceServer(ctx))
 		operator_game.RegisterGameProviderServiceServer(grpcServer, gameproviderserviceServer.NewGameProviderServiceServer(ctx))
 		operator_game.RegisterGameChannelServiceServer(grpcServer, gamechannelserviceServer.NewGameChannelServiceServer(ctx))
+		operator_game.RegisterGameTagServiceServer(grpcServer, gametagserviceServer.NewGameTagServiceServer(ctx))
+		operator_game.RegisterGameHomepageLayoutServiceServer(grpcServer, gamehomepagelayoutservice.NewGameHomepageLayoutServiceServer(ctx))
 		operator_game.RegisterPublishDataServiceServer(grpcServer, publishdataservice.NewPublishDataServiceServer(ctx))
-		operator_game.RegisterGameOrderServiceServer(grpcServer, gameorderserviceServer.NewGameOrderServiceServer(ctx))
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)

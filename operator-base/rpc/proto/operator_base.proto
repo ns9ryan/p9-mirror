@@ -56,4 +56,25 @@ service OperatorService {
 
   // 获取分站信息
   rpc GetOperatorInfo(operator_base_operator.GetOperatorInfoRequest) returns (operator_base_operator.GetOperatorInfoResponse);
+
+  // 获取注册配置
+  rpc GetRegisterConfig(operator_base_operator.GetRegisterConfigRequest) returns (operator_base_operator.GetRegisterConfigResponse);
+
+  // 获取登录配置
+  rpc GetLoginConfig(operator_base_operator.GetLoginConfigRequest) returns (operator_base_operator.GetLoginConfigResponse);
+
+  // agent保存分站维护指令；维护业务在base处理，不修改Core管理员表。
+  rpc ApplyMaintenance(operator_base_operator.ApplyMaintenanceReq) returns (operator_base_operator.ApplyMaintenanceResp);
+  // 推进到期任务并返回待执行或待提醒事件，空闲最长30秒补漏。
+  rpc PollMaintenance(operator_base_operator.PollMaintenanceReq) returns (operator_base_operator.PollMaintenanceResp);
+  // opmess已受理的事件停止补发，不表示用户已读。
+  rpc AcknowledgeMaintenance(operator_base_operator.AcknowledgeMaintenanceReq) returns (operator_base_operator.MaintenanceActionResp);
+  // 公开只读查询分站维护状态。
+  rpc MaintenanceStatus(operator_base_operator.MaintenanceStatusReq) returns (operator_base_operator.MaintenanceStatusResp);
+  // 公开只读查询指定分站维护事件的时间及文案，不返回内部快照。
+  rpc MaintenanceDetail(operator_base_operator.MaintenanceDetailReq) returns (operator_base_operator.MaintenanceDetailResp);
+  // 保存当前页旧Salt快照，重复调用返回已保存结果。
+  rpc PrepareMaintenanceRotation(operator_base_operator.PrepareMaintenanceRotationReq) returns (operator_base_operator.MaintenanceEvent);
+  // 当前页Salt全部处理后推进分页；最后一页完成才允许发送退出提醒。
+  rpc CompleteMaintenanceRotation(operator_base_operator.CompleteMaintenanceRotationReq) returns (operator_base_operator.MaintenanceActionResp);
 }

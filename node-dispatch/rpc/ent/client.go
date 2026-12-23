@@ -17,6 +17,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/dispatchtask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/node"
+	"oa.98ent.com/p9/node-dispatch/rpc/ent/noticetask"
 	"oa.98ent.com/p9/node-dispatch/rpc/ent/operatornode"
 )
 
@@ -29,6 +30,8 @@ type Client struct {
 	DispatchTask *DispatchTaskClient
 	// Node is the client for interacting with the Node builders.
 	Node *NodeClient
+	// NoticeTask is the client for interacting with the NoticeTask builders.
+	NoticeTask *NoticeTaskClient
 	// OperatorNode is the client for interacting with the OperatorNode builders.
 	OperatorNode *OperatorNodeClient
 }
@@ -44,6 +47,7 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.DispatchTask = NewDispatchTaskClient(c.config)
 	c.Node = NewNodeClient(c.config)
+	c.NoticeTask = NewNoticeTaskClient(c.config)
 	c.OperatorNode = NewOperatorNodeClient(c.config)
 }
 
@@ -139,6 +143,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:       cfg,
 		DispatchTask: NewDispatchTaskClient(cfg),
 		Node:         NewNodeClient(cfg),
+		NoticeTask:   NewNoticeTaskClient(cfg),
 		OperatorNode: NewOperatorNodeClient(cfg),
 	}, nil
 }
@@ -161,6 +166,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:       cfg,
 		DispatchTask: NewDispatchTaskClient(cfg),
 		Node:         NewNodeClient(cfg),
+		NoticeTask:   NewNoticeTaskClient(cfg),
 		OperatorNode: NewOperatorNodeClient(cfg),
 	}, nil
 }
@@ -192,6 +198,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	c.DispatchTask.Use(hooks...)
 	c.Node.Use(hooks...)
+	c.NoticeTask.Use(hooks...)
 	c.OperatorNode.Use(hooks...)
 }
 
@@ -200,6 +207,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	c.DispatchTask.Intercept(interceptors...)
 	c.Node.Intercept(interceptors...)
+	c.NoticeTask.Intercept(interceptors...)
 	c.OperatorNode.Intercept(interceptors...)
 }
 
@@ -210,6 +218,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DispatchTask.mutate(ctx, m)
 	case *NodeMutation:
 		return c.Node.mutate(ctx, m)
+	case *NoticeTaskMutation:
+		return c.NoticeTask.mutate(ctx, m)
 	case *OperatorNodeMutation:
 		return c.OperatorNode.mutate(ctx, m)
 	default:
@@ -531,6 +541,139 @@ func (c *NodeClient) mutate(ctx context.Context, m *NodeMutation) (Value, error)
 	}
 }
 
+// NoticeTaskClient is a client for the NoticeTask schema.
+type NoticeTaskClient struct {
+	config
+}
+
+// NewNoticeTaskClient returns a client for the NoticeTask from the given config.
+func NewNoticeTaskClient(c config) *NoticeTaskClient {
+	return &NoticeTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `noticetask.Hooks(f(g(h())))`.
+func (c *NoticeTaskClient) Use(hooks ...Hook) {
+	c.hooks.NoticeTask = append(c.hooks.NoticeTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `noticetask.Intercept(f(g(h())))`.
+func (c *NoticeTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.NoticeTask = append(c.inters.NoticeTask, interceptors...)
+}
+
+// Create returns a builder for creating a NoticeTask entity.
+func (c *NoticeTaskClient) Create() *NoticeTaskCreate {
+	mutation := newNoticeTaskMutation(c.config, OpCreate)
+	return &NoticeTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of NoticeTask entities.
+func (c *NoticeTaskClient) CreateBulk(builders ...*NoticeTaskCreate) *NoticeTaskCreateBulk {
+	return &NoticeTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *NoticeTaskClient) MapCreateBulk(slice any, setFunc func(*NoticeTaskCreate, int)) *NoticeTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &NoticeTaskCreateBulk{err: fmt.Errorf("calling to NoticeTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*NoticeTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &NoticeTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for NoticeTask.
+func (c *NoticeTaskClient) Update() *NoticeTaskUpdate {
+	mutation := newNoticeTaskMutation(c.config, OpUpdate)
+	return &NoticeTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *NoticeTaskClient) UpdateOne(_m *NoticeTask) *NoticeTaskUpdateOne {
+	mutation := newNoticeTaskMutation(c.config, OpUpdateOne, withNoticeTask(_m))
+	return &NoticeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *NoticeTaskClient) UpdateOneID(id int64) *NoticeTaskUpdateOne {
+	mutation := newNoticeTaskMutation(c.config, OpUpdateOne, withNoticeTaskID(id))
+	return &NoticeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for NoticeTask.
+func (c *NoticeTaskClient) Delete() *NoticeTaskDelete {
+	mutation := newNoticeTaskMutation(c.config, OpDelete)
+	return &NoticeTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *NoticeTaskClient) DeleteOne(_m *NoticeTask) *NoticeTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *NoticeTaskClient) DeleteOneID(id int64) *NoticeTaskDeleteOne {
+	builder := c.Delete().Where(noticetask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &NoticeTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for NoticeTask.
+func (c *NoticeTaskClient) Query() *NoticeTaskQuery {
+	return &NoticeTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeNoticeTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a NoticeTask entity by its id.
+func (c *NoticeTaskClient) Get(ctx context.Context, id int64) (*NoticeTask, error) {
+	return c.Query().Where(noticetask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *NoticeTaskClient) GetX(ctx context.Context, id int64) *NoticeTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *NoticeTaskClient) Hooks() []Hook {
+	return c.hooks.NoticeTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *NoticeTaskClient) Interceptors() []Interceptor {
+	return c.inters.NoticeTask
+}
+
+func (c *NoticeTaskClient) mutate(ctx context.Context, m *NoticeTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&NoticeTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&NoticeTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&NoticeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&NoticeTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown NoticeTask mutation op: %q", m.Op())
+	}
+}
+
 // OperatorNodeClient is a client for the OperatorNode schema.
 type OperatorNodeClient struct {
 	config
@@ -683,9 +826,9 @@ func (c *OperatorNodeClient) mutate(ctx context.Context, m *OperatorNodeMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		DispatchTask, Node, OperatorNode []ent.Hook
+		DispatchTask, Node, NoticeTask, OperatorNode []ent.Hook
 	}
 	inters struct {
-		DispatchTask, Node, OperatorNode []ent.Interceptor
+		DispatchTask, Node, NoticeTask, OperatorNode []ent.Interceptor
 	}
 )

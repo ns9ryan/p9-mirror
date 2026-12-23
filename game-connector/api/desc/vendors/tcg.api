@@ -1,0 +1,26 @@
+syntax = "v1"
+
+// TC-Gaming (TCG) seamless wallet callback. TCG posts every method to the one merchant URL /tcg/ as a form with "params" and
+// "sign": sign = hex(sha256(params + merchant_sign_key)), params = base64(DES-ECB/PKCS5(merchant_des_key, JSON)). The method
+// is a field of the decrypted JSON: sgb (balance), db (debit), cr (credit), rsv (reserve a stake), crsv (confirm reserve),
+// cnrsv (cancel reserve), scs (check transaction status). Usernames are "<prefix><account>".
+// Every answer is HTTP 200 JSON {status, error_desc, ...}: status 0 success, 1 failure. A batch stops at the first failed
+// transaction and answers it with the balances of the ones before. Balances are decimal numbers; a ref_no is the transaction
+// id and a repeat of one is answered with the balance of its first answer.
+// db / cr are standalone moves (no bet to settle), rsv holds a stake as an open bet, crsv settles it at 0 and cnrsv refunds it.
+type (
+	TcgReq {
+		Params string `form:"params,optional"`
+		Sign   string `form:"sign,optional"`
+	}
+)
+
+@server (
+	prefix:  /tcg
+	group:   tcg
+	timeout: 30s
+)
+service gateway {
+	@handler Dispatch
+	post / (TcgReq)
+}

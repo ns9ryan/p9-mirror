@@ -83,3 +83,9 @@ func (s *OperatorServiceServer) Delete(ctx context.Context, in *operatorpb.Delet
 	l := operatorservicelogic.NewDeleteLogic(ctx, s.svcCtx)
 	return l.Delete(in)
 }
+
+// 获取所有已发布分站时区
+func (s *OperatorServiceServer) ListPublishedTimezones(ctx context.Context, in *operatorpb.ListPublishedTimezonesRequest) (*operatorpb.ListPublishedTimezonesResponse, error) {
+	l := operatorservicelogic.NewListPublishedTimezonesLogic(ctx, s.svcCtx)
+	return l.ListPublishedTimezones(in)
+}

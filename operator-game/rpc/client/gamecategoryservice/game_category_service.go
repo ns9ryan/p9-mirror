@@ -18,6 +18,8 @@ type (
 	GetGameCategoryListResp    = operator_game.GetGameCategoryListResp
 	GetGameCategoryRequest     = operator_game.GetGameCategoryRequest
 	GetGameCategoryResp        = operator_game.GetGameCategoryResp
+	PinTopGameCategoryRequest  = operator_game.PinTopGameCategoryRequest
+	PinTopGameCategoryResp     = operator_game.PinTopGameCategoryResp
 	UpdateGameCategoryRequest  = operator_game.UpdateGameCategoryRequest
 	UpdateGameCategoryResp     = operator_game.UpdateGameCategoryResp
 
@@ -28,6 +30,8 @@ type (
 		GetGameCategory(ctx context.Context, in *GetGameCategoryRequest, opts ...grpc.CallOption) (*GetGameCategoryResp, error)
 		// 更新游戏分类
 		UpdateGameCategory(ctx context.Context, in *UpdateGameCategoryRequest, opts ...grpc.CallOption) (*UpdateGameCategoryResp, error)
+		// 游戏分类置顶
+		PinTopGameCategory(ctx context.Context, in *PinTopGameCategoryRequest, opts ...grpc.CallOption) (*PinTopGameCategoryResp, error)
 	}
 
 	defaultGameCategoryService struct {
@@ -57,4 +61,10 @@ func (m *defaultGameCategoryService) GetGameCategory(ctx context.Context, in *Ge
 func (m *defaultGameCategoryService) UpdateGameCategory(ctx context.Context, in *UpdateGameCategoryRequest, opts ...grpc.CallOption) (*UpdateGameCategoryResp, error) {
 	client := operator_game.NewGameCategoryServiceClient(m.cli.Conn())
 	return client.UpdateGameCategory(ctx, in, opts...)
+}
+
+// 游戏分类置顶
+func (m *defaultGameCategoryService) PinTopGameCategory(ctx context.Context, in *PinTopGameCategoryRequest, opts ...grpc.CallOption) (*PinTopGameCategoryResp, error) {
+	client := operator_game.NewGameCategoryServiceClient(m.cli.Conn())
+	return client.PinTopGameCategory(ctx, in, opts...)
 }

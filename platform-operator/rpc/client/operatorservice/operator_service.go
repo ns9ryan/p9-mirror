@@ -37,6 +37,8 @@ type (
 		HandlePublishResult(ctx context.Context, in *operatorpb.HandlePublishResultRequest, opts ...grpc.CallOption) (*operatorpb.HandlePublishResultResponse, error)
 		// 删除分站
 		Delete(ctx context.Context, in *operatorpb.DeleteOperatorRequest, opts ...grpc.CallOption) (*operatorpb.DeleteOperatorResponse, error)
+		// 获取所有已发布分站时区
+		ListPublishedTimezones(ctx context.Context, in *operatorpb.ListPublishedTimezonesRequest, opts ...grpc.CallOption) (*operatorpb.ListPublishedTimezonesResponse, error)
 	}
 
 	defaultOperatorService struct {
@@ -108,4 +110,10 @@ func (m *defaultOperatorService) HandlePublishResult(ctx context.Context, in *op
 func (m *defaultOperatorService) Delete(ctx context.Context, in *operatorpb.DeleteOperatorRequest, opts ...grpc.CallOption) (*operatorpb.DeleteOperatorResponse, error) {
 	client := platformoperatorrpc.NewOperatorServiceClient(m.cli.Conn())
 	return client.Delete(ctx, in, opts...)
+}
+
+// 获取所有已发布分站时区
+func (m *defaultOperatorService) ListPublishedTimezones(ctx context.Context, in *operatorpb.ListPublishedTimezonesRequest, opts ...grpc.CallOption) (*operatorpb.ListPublishedTimezonesResponse, error) {
+	client := platformoperatorrpc.NewOperatorServiceClient(m.cli.Conn())
+	return client.ListPublishedTimezones(ctx, in, opts...)
 }

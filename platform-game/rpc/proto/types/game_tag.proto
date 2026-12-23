@@ -1,0 +1,198 @@
+syntax = "proto3";
+
+package platform_game;
+
+option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
+
+import "types/game_provider.proto";
+
+// GameCheckItem 游戏勾选项（用于创建/更新请求）
+message TagGameCheckItem {
+    string code = 1;  // 游戏编码
+    string category_code = 2;  // 分类代码
+    string provider_code = 3;  // 供应商代码
+    int32 check_status = 4;  // 1=勾选，2=未勾选
+}
+
+// TagGameCheckItemWithName 游戏勾选项详情（用于返回结果展示）
+message TagGameCheckItemWithName {
+    string code = 1;  // 游戏编码
+    string name = 2;  // 游戏名称
+    int32 check_status = 3;  // 1=勾选，2=未勾选
+}
+
+// GameTagInfo 游戏标签信息
+message GameTagInfo {
+    int64 id = 1;
+    string name = 2;  // 标签名称
+    string name_i18n = 3;  // 标签名称多语言（JSON格式）
+    repeated string match_keywords = 4;  // 匹配关键字
+    int64 sort_no = 5;  // 排序号
+    int64 status = 6;  // 1.正常, 2.暂停
+    int64 game_count = 7;  // 游戏数量
+    string source = 8;  // 源数据（JSON字符串）
+    int32 deleted_at = 9;  // 软删除时间戳(0表示未删除)
+    string user_code = 10;  // 操作员代码
+    string user_name = 11;  // 操作员名称
+    int64 created_at = 12;
+    int64 updated_at = 13;
+}
+
+// GetGameTagListRequest 获取游戏标签列表请求
+message GetGameTagListRequest {
+    int32 page = 1;
+    int32 page_size = 2;
+    string name = 3;  // 按名称搜索
+    int32 status = 4;  // 按状态筛选
+    int32 is_deleted = 5;  // 0=未删除, 1=已删除, 其他=不过滤
+}
+
+// GetGameTagListResp 游戏标签列表响应
+message GetGameTagListResp {
+    int32 code = 1;
+    string message = 2;
+    repeated GameTagInfo items = 3;
+    int64 total = 4;
+    int32 page = 5;
+    int32 page_size = 6;
+}
+
+message GetGameTagRequest {
+    int32 tag_id = 1;
+    int32 game_check_page = 2;  // 游戏勾选列表页码
+    int32 game_check_page_size = 3;  // 游戏勾选列表每页大小
+    int32 game_check_status = 4;  // 游戏勾选状态筛选（1=勾选, 2=未勾选, 其他=不过滤）
+    string game_check_category_code = 5;  // 游戏勾选列表按类别筛选
+    string game_check_provider_code = 6;  // 游戏勾选列表按供应商筛选
+}
+
+message GetGameTagResp {
+    GameTagInfo item = 1;
+    repeated TagGameCheckItemWithName game_check_list = 2;  // 游戏勾选列表（分页）
+    int64 game_check_total = 3;  // 游戏总数
+    int32 game_check_page = 4;  // 当前页
+    int32 game_check_page_size = 5;  // 每页大小
+}
+
+
+
+// CreateGameTagRequest 新增游戏标签请求
+message CreateGameTagRequest {
+    string name = 1;  // 标签名称（必填）
+    string name_i18n = 2;  // 标签名称多语言（JSON格式）
+    repeated string match_keywords = 3;  // 匹配关键字
+    int64 status = 4;  // 状态
+    repeated TagGameCheckItem game_check_list = 5;  // 游戏勾选列表（1=勾选，2=未勾选）
+}
+
+// CreateGameTagResp 新增游戏标签响应
+message CreateGameTagResp {
+    int32 code = 1;
+    string message = 2;
+    GameTagInfo data = 3;
+}
+
+// UpdateGameTagRequest 修改游戏标签请求
+message UpdateGameTagRequest {
+    int64 id = 1;  // 标签ID
+    string name = 2;  // 标签名称
+    string name_i18n = 3;  // 标签名称多语言（JSON格式）
+    repeated string match_keywords = 4;  // 匹配关键字
+    int64 sort_no = 5;  // 排序号
+    int64 status = 6;  // 状态
+    repeated TagGameCheckItem game_check_list = 7;  // 游戏勾选列表（1=勾选，2=未勾选）
+}
+
+// UpdateGameTagResp 修改游戏标签响应
+message UpdateGameTagResp {
+    int32 code = 1;
+    string message = 2;
+    GameTagInfo data = 3;
+}
+
+// DeleteGameTagRequest 软删除游戏标签请求
+message DeleteGameTagRequest {
+    int64 id = 1;
+}
+
+// DeleteGameTagResp 软删除游戏标签响应
+message DeleteGameTagResp {
+    int32 code = 1;
+    string message = 2;
+}
+
+message GameName {
+    string code = 1;  // 游戏代码
+    string name = 2;  // 游戏名称
+}
+
+// TagGameProviderDetail 游戏供应商详情
+message TagGameProviderDetail {
+    string provider_code = 1;  // 供应商代码
+    GameProviderSettings provider_settings = 2;  // 供应商设置
+    repeated GameName game_list = 3;  // 游戏列表
+}
+
+// TagGameRelationDetail 游戏关联关系详情
+message TagGameRelationDetail {
+    string category_code = 1;  // 分类代码
+    repeated TagGameProviderDetail provider_list = 2;  // 供应商列表
+}
+
+// GetGameTagRelationDetailRequest 获取游戏标签关联关系详情请求
+message GetGameTagRelationDetailRequest {
+    int64 tag_id = 1;  // 标签ID
+}
+
+// GetGameTagRelationDetailResp 获取游戏标签关联关系详情响应
+message GetGameTagRelationDetailResp {
+    int32 code = 1;
+    string message = 2;
+    repeated TagGameRelationDetail items = 3;
+}
+
+// ========== 游戏标签自动匹配相关消息 ==========
+
+// AutoMatchGameTagRequest 游戏标签自动匹配请求
+message AutoMatchGameTagRequest {
+    int64 ven_id = 1;      // 厂商ID，0表示全部
+    int64 after_id = 2;    // 分页游标，首页传0
+    int32 limit = 3;       // 页大小 (1-200，默认200)
+}
+
+// AutoMatchGameTagStats 自动匹配统计信息
+message AutoMatchGameTagStats {
+    int64 total_rows = 1;        // 本页总行数
+    int64 matched_count = 2;     // 匹配成功数
+    int64 unlinked_count = 3;    // 找不到关联游戏的数
+    int64 no_category_tag = 4;   // 没有分类标签的数
+    int64 added_tags_count = 5;  // 本页新增的标签关联数
+}
+
+// AutoMatchGameTagResponse 游戏标签自动匹配响应
+message AutoMatchGameTagResponse {
+    int32 code = 1;
+    string message = 2;
+    AutoMatchGameTagStats stats = 3;     // 本页统计
+    int64 next_after_id = 4;             // 下一页游标
+    bool done = 5;                       // 是否已完成全部数据
+    int64 total_all = 6;                 // 全部数据总数
+}
+
+// PinTopGameTagRequest 置顶游戏标签请求
+message PinTopGameTagRequest {
+    int64 tag_id = 1;  // 标签ID
+}
+
+// PinTopGameTagResp 置顶游戏标签响应
+message PinTopGameTagResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+}
+
+// GameTag 游戏标签
+message GameTag {
+  int64 id = 1;
+  string name = 2;
+  map<string, string> name_i18n = 3;
+}

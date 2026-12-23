@@ -29,7 +29,8 @@ func NewGetGameProviderListLogic(ctx context.Context, svcCtx *svc.ServiceContext
 
 // 获取游戏供应商列表
 func (l *GetGameProviderListLogic) GetGameProviderList(in *platformgame.GetGameProviderListRequest) (*platformgame.GetGameProviderListResp, error) {
-	l.Infof("[RPC GetGameProviderList] received req: page=%d, page_size=%d", in.Page, in.PageSize)
+	l.Infof("[RPC GetGameProviderList] received req: page=%d, page_size=%d, provider_code=%s, channel_code=%s, allowed_country_code=%s, blocked_country_code=%s, status=%d, is_deleted=%d",
+		in.Page, in.PageSize, in.ProviderCode, in.ChannelCode, in.AllowedCountryCode, in.BlockedCountryCode, in.Status, in.IsDeleted)
 	if l.svcCtx == nil || l.svcCtx.DAOManager == nil {
 		l.Errorf("[RPC GetGameProviderList] DAO Manager not available")
 		return &platformgame.GetGameProviderListResp{
@@ -46,6 +47,11 @@ func (l *GetGameProviderListLogic) GetGameProviderList(in *platformgame.GetGameP
 		in.GetIsDeleted(),
 		in.GetStatus(),
 		in.GetProviderCode(),
+		in.GetChannelCode(),
+		in.GetName(),
+		in.GetAbbreviation(),
+		in.GetAllowedCountryCode(),
+		in.GetBlockedCountryCode(),
 		offset,
 		pageSize,
 	)
@@ -56,12 +62,27 @@ func (l *GetGameProviderListLogic) GetGameProviderList(in *platformgame.GetGameP
 			Message: fmt.Sprintf("query failed: %v", err),
 		}, nil
 	}
+	providerList := make([]*platformgame.ProviderInfo, 0, len(providers))
+	for _, provider := range providers {
+		if provider == nil {
+			continue
+		}
+		channelName := ""
+		channel, err := l.svcCtx.DAOManager.GameChannel.GetGameChannelByCode(l.ctx, provider.ChannelCode)
+		if err != nil {
+			l.Errorf("[RPC GetGameProviderList] get channel by code failed: %v", err)
+		}
+		if err == nil && channel != nil {
+			channelName = channel.Name
+		}
+		providerList = append(providerList, logic.ProviderModelToProto(provider, channelName))
+	}
 
 	l.Infof("[RPC GetGameProviderList] success: total=%d", total)
 	return &platformgame.GetGameProviderListResp{
 		Code:    constant.CodeSuccess,
 		Message: "success",
-		Items:   logic.ProviderModelToProtoList(providers),
+		Items:   providerList,
 		Total:   int64(total),
 	}, nil
 }

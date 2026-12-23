@@ -9,6 +9,30 @@ import (
 	"oa.98ent.com/p9/platform-operator/rpc/ent"
 )
 
+// The MaintenanceDeliveryFunc type is an adapter to allow the use of ordinary
+// function as MaintenanceDelivery mutator.
+type MaintenanceDeliveryFunc func(context.Context, *ent.MaintenanceDeliveryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MaintenanceDeliveryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MaintenanceDeliveryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MaintenanceDeliveryMutation", m)
+}
+
+// The MaintenanceLogFunc type is an adapter to allow the use of ordinary
+// function as MaintenanceLog mutator.
+type MaintenanceLogFunc func(context.Context, *ent.MaintenanceLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MaintenanceLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MaintenanceLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MaintenanceLogMutation", m)
+}
+
 // The OperatorFunc type is an adapter to allow the use of ordinary
 // function as Operator mutator.
 type OperatorFunc func(context.Context, *ent.OperatorMutation) (ent.Value, error)
@@ -67,6 +91,18 @@ func (f OperatorLanguageAllocationFunc) Mutate(ctx context.Context, m ent.Mutati
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorLanguageAllocationMutation", m)
+}
+
+// The OperatorMaintenanceFunc type is an adapter to allow the use of ordinary
+// function as OperatorMaintenance mutator.
+type OperatorMaintenanceFunc func(context.Context, *ent.OperatorMaintenanceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OperatorMaintenanceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OperatorMaintenanceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OperatorMaintenanceMutation", m)
 }
 
 // The OperatorProfileFunc type is an adapter to allow the use of ordinary

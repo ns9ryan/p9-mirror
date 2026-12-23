@@ -1,5 +1,10 @@
 syntax = "proto3";
 
+message ApiRef {
+  string path = 1;
+  string method = 2;
+}
+
 message RegisterMenuReq {
   string name = 1;
   string title = 2;
@@ -13,6 +18,7 @@ message RegisterMenuReq {
   int32 sort = 10;
   int32 disabled = 11;
   string parent_name = 12;
+  repeated ApiRef apis = 13;
 }
 
 message RegisterCatalogReq {

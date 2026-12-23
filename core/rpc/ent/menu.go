@@ -56,9 +56,11 @@ type Menu struct {
 type MenuEdges struct {
 	// Roles holds the value of the roles edge.
 	Roles []*Role `json:"roles,omitempty"`
+	// Apis holds the value of the apis edge.
+	Apis []*API `json:"apis,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // RolesOrErr returns the Roles value or an error if the edge
@@ -68,6 +70,15 @@ func (e MenuEdges) RolesOrErr() ([]*Role, error) {
 		return e.Roles, nil
 	}
 	return nil, &NotLoadedError{edge: "roles"}
+}
+
+// ApisOrErr returns the Apis value or an error if the edge
+// was not loaded in eager-loading.
+func (e MenuEdges) ApisOrErr() ([]*API, error) {
+	if e.loadedTypes[1] {
+		return e.Apis, nil
+	}
+	return nil, &NotLoadedError{edge: "apis"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -202,6 +213,11 @@ func (_m *Menu) Value(name string) (ent.Value, error) {
 // QueryRoles queries the "roles" edge of the Menu entity.
 func (_m *Menu) QueryRoles() *RoleQuery {
 	return NewMenuClient(_m.config).QueryRoles(_m)
+}
+
+// QueryApis queries the "apis" edge of the Menu entity.
+func (_m *Menu) QueryApis() *APIQuery {
+	return NewMenuClient(_m.config).QueryApis(_m)
 }
 
 // Update returns a builder for updating this Menu.

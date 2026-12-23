@@ -7,6 +7,8 @@ import (
 	"oa.98ent.com/p9/core/common/coreadapt"
 	"oa.98ent.com/p9/core/common/middleware"
 	"oa.98ent.com/p9/core/rpc/coreclient"
+	pb "oa.98ent.com/p9/log-center/rpc/types/logcenter"
+	"oa.98ent.com/p9/log-center/sdk"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/rest"
@@ -14,6 +16,7 @@ import (
 )
 
 type ServiceContext struct {
+	AuditQuery      *sdk.QueryClient
 	Config          config.Config
 	Core            coreclient.Core  // Core RPC客户端
 	Authority       rest.Middleware  // 权限中间件
@@ -36,6 +39,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	logx.Must(err)
 
 	return &ServiceContext{
+		AuditQuery:      newAuditQuery(c),
 		Trans:           trans,
 		Config:          c,
 		Core:            coreCli,
@@ -45,4 +49,13 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		ActionLog:       middleware.ActionLog(coreadapt.ActionRecorder(coreCli)),
 		ErrorLog:        middleware.ErrorLog(c.Name, coreadapt.ErrorRecorder(coreCli)),
 	}
+}
+
+func newAuditQuery(c config.Config) *sdk.QueryClient {
+	if c.LogCenterRpc == nil {
+		return nil
+	}
+	zrpc.DontLogClientContentForMethod(pb.LogCenter_ListEvents_FullMethodName)
+	zrpc.DontLogClientContentForMethod(pb.LogCenter_GetEvent_FullMethodName)
+	return sdk.NewQueryClient(pb.NewLogCenterClient(zrpc.MustNewClient(*c.LogCenterRpc).Conn()))
 }

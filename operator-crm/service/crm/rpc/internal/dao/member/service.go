@@ -1,11 +1,23 @@
 package member
 
 import (
+	"context"
+
 	"entgo.io/ent/dialect"
 
+	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/operator-crm/ent"
 	"oa.98ent.com/p9/operator-crm/service/crm/rpc/internal/dao"
 )
+
+// agentScopeFromCtx 调用方是代理身份时返回其 ID（作为会员归属范围限制），管理员返回 0（不限）。
+func agentScopeFromCtx(ctx context.Context) int64 {
+	c := ctxdata.ClaimsFromCtx(ctx)
+	if c != nil && c.UserType.IsAgent() {
+		return c.UserID
+	}
+	return 0
+}
 
 // Service 会员数据访问
 type Service struct {

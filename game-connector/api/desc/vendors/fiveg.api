@@ -1,0 +1,91 @@
+syntax = "v1"
+
+// 5G seamless wallet callbacks, mounted at /api. Every call is a GET with query parameters and every answer is HTTP 200 JSON
+// {status_code, ...}: 0 success, 1 failure (bad query, unknown or expired access_token, wallet error), 2 the call could not be
+// processed (retry), 3 insufficient balance, and 2 on bet is a repeated txn_id (the balance of the first answer is returned).
+// The access_token was issued at game launch and stands for the player (session wallet:5g:session:<token>); resultex has no
+// token and names the player by member_id. Amounts and balances are integer cents.
+// bet opens a bet under txn_id; result settles it (a repeat is answered with the first balance); reward pays a campaign bonus
+// that had no bet; resultex settles a round the normal result never reached; logout ends the session.
+type (
+	FivegAuthReq {
+		AccessToken string `form:"access_token"`
+		Step        int    `form:"step,optional"`
+	}
+	FivegTokenReq {
+		AccessToken string `form:"access_token"`
+		GameId      string `form:"game_id,optional"`
+	}
+	FivegBetReq {
+		AccessToken string `form:"access_token"`
+		TxnId       string `form:"txn_id"`
+		TotalBet    uint64 `form:"total_bet"`
+		GameId      string `form:"game_id"`
+		Ts          uint64 `form:"ts,optional"`
+	}
+	FivegResultReq {
+		AccessToken string  `form:"access_token"`
+		TxnId       string  `form:"txn_id"`
+		TotalWin    uint64  `form:"total_win,optional"`
+		BonusWin    uint64  `form:"bonus_win,optional"`
+		HasBonus    int     `form:"has_bonus,optional"`
+		GameId      string  `form:"game_id"`
+		Ts          uint64  `form:"ts,optional"`
+		JpContrib   float64 `form:"jp_contrib,optional"`
+	}
+	FivegRewardReq {
+		AccessToken string `form:"access_token"`
+		BonusId     string `form:"bonus_id"`
+		BonusType   string `form:"bonus_type,optional"`
+		GameId      string `form:"game_id,optional"`
+		BonusAmount uint64 `form:"bonus_amount,optional"`
+		CampaignId  string `form:"campaign_id,optional"`
+		Ts          uint64 `form:"ts,optional"`
+	}
+	FivegResultExReq {
+		MemberId string `form:"member_id"`
+		TxnId    string `form:"txn_id"`
+		TotalWin uint64 `form:"total_win,optional"`
+		BonusWin uint64 `form:"bonus_win,optional"`
+		HasBonus int    `form:"has_bonus,optional"`
+		GameId   string `form:"game_id,optional"`
+		Ts       uint64 `form:"ts,optional"`
+	}
+	FivegBalanceReq {
+		AccessToken string `form:"access_token"`
+	}
+)
+
+@server (
+	prefix:  /api
+	group:   fiveg
+	timeout: 30s
+)
+service gateway {
+	// The player behind an access_token, and the balance
+	@handler Authenticate
+	get /authenticate (FivegAuthReq)
+
+	// Ends the session
+	@handler Logout
+	get /logout (FivegTokenReq)
+
+	@handler GetBalance
+	get /getbalance (FivegBalanceReq)
+
+	// A bet
+	@handler Bet
+	get /bet (FivegBetReq)
+
+	// The result of a bet
+	@handler Result
+	get /result (FivegResultReq)
+
+	// A campaign bonus
+	@handler Reward
+	get /reward (FivegRewardReq)
+
+	// A result for a round that never got one; no token
+	@handler ResultEx
+	get /resultex (FivegResultExReq)
+}

@@ -17,7 +17,7 @@ GOFMT ?= gofmt "-s"
 GOFILES := $(shell find . -name "*.go")
 
 STYLE := go_zero
-MODULE := $(shell go list -m)
+MODULE := $(shell GOWORK=off go list -m)
 
 API_FILE := api/desc/main.api
 API_DIR := api
@@ -34,10 +34,17 @@ ENT_DIR := rpc/ent
 
 # The arch of the build | 构建的架构
 GOARCH=amd64
-DOCKER_PLATFORM=linux/amd64
+DOCKER_PLATFORM=linux/$(GOARCH)
 
 # The repository of docker | Docker 仓库地址
-DOCKER_REPO=192.168.0.15:5000/p9
+# Docker 开发仓库地址
+DOCKER_DEV_REGISTRY_HOST ?= 192.168.10.220:5000# Docker 开发仓库地址
+DOCKER_DEV_REPO ?= $(DOCKER_DEV_REGISTRY_HOST)/p9# Docker 开发仓库地址
+# Docker 公网仓库地址
+DOCKER_TEST_REGISTRY_HOST ?= # Docker 公网仓库地址
+DOCKER_TEST_REPO ?= $(DOCKER_TEST_REGISTRY_HOST)/p9# Docker 公网仓库地址
+DOCKER_TEST_USERNAME ?= # Docker 公网仓库用户名
+DOCKER_TEST_PASSWORD ?= # Docker 公网仓库密码
 
 .PHONY: fmt api rpc gen swagger docker publish-docker build-win build-mac build-linux help
 
@@ -63,16 +70,47 @@ gen: api rpc swagger # Generate all | 生成所有代码
 
 .PHONY: docker
 docker: build-linux # Build the docker image | 构建 docker 镜像
-	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-api -t $(DOCKER_REPO)/$(SERVICE_DASH)-api:${VERSION} .
-	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-rpc -t $(DOCKER_REPO)/$(SERVICE_DASH)-rpc:${VERSION} .
-	@echo "Build docker successfully"
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-api -t $(DOCKER_DEV_REPO)/$(SERVICE_DASH)-api:${VERSION} .
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-rpc -t $(DOCKER_DEV_REPO)/$(SERVICE_DASH)-rpc:${VERSION} .
+	@echo "Build dev docker successfully"
 
 .PHONY: publish-docker
 publish-docker: # Publish docker image | 发布 docker 镜像
-	docker push $(DOCKER_REPO)/$(SERVICE_DASH)-rpc:${VERSION}
-	docker push $(DOCKER_REPO)/$(SERVICE_DASH)-api:${VERSION}
-	@echo "Publish docker successfully"
+	docker push $(DOCKER_DEV_REPO)/$(SERVICE_DASH)-rpc:${VERSION}
+	docker push $(DOCKER_DEV_REPO)/$(SERVICE_DASH)-api:${VERSION}
+	@echo "Publish dev docker successfully"
 
+# Docker login | 登录公网 Docker Registry ------------------------------------------------------------
+.PHONY: docker-test-login
+docker-test-login: # 登录公网 Docker Registry
+ifndef DOCKER_TEST_REGISTRY_HOST
+	$(error DOCKER_TEST_REGISTRY_HOST is required, example: make docker-test-login DOCKER_TEST_REGISTRY_HOST=1.2.3.4:5000 DOCKER_TEST_USERNAME=admin)
+endif
+	@if [ -z "$(DOCKER_TEST_USERNAME)" ]; then \
+		docker login $(DOCKER_TEST_REGISTRY_HOST); \
+	elif [ -n "$$DOCKER_TEST_PASSWORD" ]; then \
+		echo "$$DOCKER_TEST_PASSWORD" | docker login $(DOCKER_TEST_REGISTRY_HOST) -u $(DOCKER_TEST_USERNAME) --password-stdin; \
+	else \
+		docker login $(DOCKER_TEST_REGISTRY_HOST) -u $(DOCKER_TEST_USERNAME); \
+		@echo "Docker test login successfully"; \
+	fi
+
+.PHONY: docker-test
+docker-test: build-linux # 构建 RPC 镜像
+ifndef DOCKER_TEST_REGISTRY_HOST
+	$(error DOCKER_TEST_REGISTRY_HOST is required, example: make docker-test DOCKER_TEST_REGISTRY_HOST=1.2.3.4:5000)
+endif
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-api -t $(DOCKER_TEST_REPO)/$(SERVICE_DASH)-api:${VERSION} .
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-rpc -t $(DOCKER_TEST_REPO)/$(SERVICE_DASH)-rpc:$(VERSION) .
+	@echo "Docker test build successfully"
+
+.PHONY: publish-docker-test
+publish-docker-test: docker-test-login # 登录公网 Registry 后推送 RPC 镜像
+	docker push $(DOCKER_TEST_REPO)/$(SERVICE_DASH)-api:$(VERSION)
+	docker push $(DOCKER_TEST_REPO)/$(SERVICE_DASH)-rpc:$(VERSION)
+	@echo "Docker test publish successfully"
+
+# Build | 编译 可执行文件 ------------------------------------------------------------
 .PHONY: build-win
 build-win: # Build project for Windows | 构建Windows下的可执行文件
 	env CGO_ENABLED=0 GOOS=windows GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_rpc.exe ./rpc/operator_report.go

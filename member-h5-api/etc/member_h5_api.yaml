@@ -1,0 +1,34 @@
+Name: member_h5_api
+Host: 0.0.0.0
+Port: 38012
+Mode: dev
+
+OperatorBaseRpc:
+  Endpoints:
+    - 192.168.10.220:39001
+  Timeout: 2000
+
+CrmRpc:
+  Endpoints:
+    - 192.168.10.220:39002
+  Timeout: 2000
+
+OperatorWalletRpc:
+  Endpoints:
+    - 192.168.10.220:39005
+  Timeout: 2000
+
+OperatorGameRpc:
+  Endpoints:
+    - 192.168.10.220:39003
+  Timeout: 2000
+
+IntegrationRpc:
+  Endpoints:
+    - 192.168.10.220:19005
+  Timeout: 2000
+
+CoreRpc:
+  Endpoints:
+    - 192.168.10.220:19000
+  Timeout: 2000

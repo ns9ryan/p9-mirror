@@ -30,10 +30,14 @@ func NewGameChannelListLogic(ctx context.Context, svcCtx *svc.ServiceContext) *G
 
 func (l *GameChannelListLogic) GameChannelList(req *types.GameChannelListReq) (resp *types.GameChannelListResp, err error) {
 	pbReq := &pb.GetGameChannelListRequest{
-		Page:        int32(req.Page),
-		PageSize:    int32(req.PageSize),
-		ChannelCode: req.ChannelCode,
-		Status:      int32(req.Status),
+		Page:         int32(req.Page),
+		PageSize:     int32(req.PageSize),
+		ChannelCode:  req.ChannelCode,
+		CategoryCode: req.CategoryCode,
+		ProviderCode: req.ProviderCode,
+		Name:         req.Name,
+		LoadType:     req.LoadType,
+		Status:       int32(req.Status),
 	}
 
 	pbResp, err := l.svcCtx.OperatorGameGrpcClient.GetGameChannelServiceClient().GetGameChannelList(l.ctx, pbReq)

@@ -3,10 +3,7 @@ package gamecategoryservicelogic
 import (
 	"context"
 
-	"oa.98ent.com/p9/common/ctxdata"
-	"oa.98ent.com/p9/operator-game/rpc/internal/dao"
 	"oa.98ent.com/p9/operator-game/rpc/internal/svc"
-	"oa.98ent.com/p9/operator-game/rpc/internal/utils"
 	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -36,29 +33,7 @@ func (l *GetGameCategoryListLogic) GetGameCategoryList(in *operator_game.GetGame
 		}, nil
 	}
 
-	page, pageSize := utils.HandlePage(int64(in.Page), int64(in.PageSize))
-	offset := (page - 1) * pageSize
-
-	opts := []dao.GameCategoryListOption{
-		dao.WithGameCategoryOffset(offset),
-		dao.WithGameCategoryLimit(pageSize),
-	}
-
-	// 从上下文获取 OperatorCode
-	operatorCode := ctxdata.OperatorCodeFromCtx(l.ctx)
-	if operatorCode != "" {
-		l.Infof("[RPC GetGameCategoryList] operator code: %s", operatorCode)
-		opts = append(opts, dao.WithCategoryOpCode(operatorCode))
-	}
-
-	if in.CategoryCode != "" {
-		opts = append(opts, dao.WithCategoryCode(in.CategoryCode))
-	}
-	if in.Status > 0 {
-		opts = append(opts, dao.WithGameCategoryStatus(int64(in.Status)))
-	}
-
-	gcs, err := l.svcCtx.DAOManager.GameCategory.GetGameCategoryList(l.ctx, opts...)
+	gcs, total, err := l.svcCtx.DAOManager.GameCategory.GetGameCategoryList(l.ctx, in)
 	if err != nil {
 		l.Errorf("[RPC GetGameCategoryList] query failed: %v", err)
 		return &operator_game.GetGameCategoryListResp{
@@ -67,31 +42,28 @@ func (l *GetGameCategoryListLogic) GetGameCategoryList(in *operator_game.GetGame
 		}, nil
 	}
 
-	total, err := l.svcCtx.DAOManager.GameCategory.CountGameCategoryList(l.ctx, opts...)
-	if err != nil {
-		l.Errorf("[RPC GetGameCategoryList] count failed: %v", err)
-		return &operator_game.GetGameCategoryListResp{
-			Code:    500,
-			Message: "failed to count game category list: " + err.Error(),
-		}, nil
-	}
-
 	var items []*operator_game.GameCategoryInfo
 	for _, gc := range gcs {
 		items = append(items, &operator_game.GameCategoryInfo{
 			Id:           gc.ID,
 			CategoryCode: gc.CategoryCode,
+			Name:         gc.Name,
+			NameI18N:     gc.NameI18n,
 			SortNo:       int32(gc.SortNo),
 			Status:       int32(gc.Status),
 			CreatedAt:    gc.CreatedAt.UnixMilli(),
 			UpdatedAt:    gc.UpdatedAt.UnixMilli(),
+			UserCode:     gc.UserCode,
+			UserName:     gc.UserName,
 		})
 	}
 
 	return &operator_game.GetGameCategoryListResp{
-		Code:    0,
-		Message: "ok",
-		Items:   items,
-		Total:   int64(total),
+		Code:     0,
+		Message:  "ok",
+		Items:    items,
+		Total:    int64(total),
+		Page:     in.Page,
+		PageSize: in.PageSize,
 	}, nil
 }

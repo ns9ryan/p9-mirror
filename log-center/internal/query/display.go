@@ -1,3 +1,4 @@
+// 本文件负责面向接口消费者的审计展示字段。
 package query
 
 import (
@@ -11,6 +12,7 @@ type Display struct {
 	Args map[string]any `json:"args"`
 }
 
+// buildDisplay 根据审计事件构造前端展示键和模板参数。
 func buildDisplay(event Event, key string, rawRules json.RawMessage) *Display {
 	var rules struct {
 		Status *struct {
@@ -52,6 +54,7 @@ func buildDisplay(event Event, key string, rawRules json.RawMessage) *Display {
 	return &Display{Key: key, Args: args}
 }
 
+// snapshotStatus 读取快照中的状态值。
 func snapshotStatus(snapshot json.RawMessage, path string, values map[string]string) (any, bool) {
 	if path != "" {
 		for _, field := range strings.Split(path, ".") {

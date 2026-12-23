@@ -1,0 +1,141 @@
+syntax = "v1"
+
+import "common.api"
+
+// Vendor mapping tables: how each vendor names our currencies, devices and languages.
+// The three groups are identical apart from table and column names (see internal/logic/bovendormap).
+
+type (
+	VendorCurrItem {
+		Id      int64  `json:"id,optional"`
+		VenCode string `json:"ven_code,optional"`
+		VenCurr  string `json:"ven_curr,optional"`
+		CurrId   string `json:"curr_id,optional"`
+	}
+	VendorCurrCreateReq {
+		Code       int              `json:"code,optional"`
+		Action     int              `json:"action,optional"`
+		Param      []VendorCurrItem  `json:"param,optional"`
+		Credential BoCredential     `json:"credential,optional"`
+	}
+	VendorCurrUpdateReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      VendorCurrItem  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/vendor/curr
+	group:      bovendorcurr
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Add one or several currency mappings; all items are tried and failures are reported together"
+	@handler Create
+	post /create (VendorCurrCreateReq) returns (BoResp)
+
+	@doc "Delete mappings by id; each is archived to the _deleted table first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the given fields of one mapping (by id)"
+	@handler Update
+	post /update (VendorCurrUpdateReq) returns (BoResp)
+
+	@doc "Page through the mappings with the currency name, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+
+type (
+	VendorDeviceItem {
+		Id      int64  `json:"id,optional"`
+		VenCode string `json:"ven_code,optional"`
+		VenDevice  string `json:"ven_device,optional"`
+		DeviceId   string `json:"device_id,optional"`
+	}
+	VendorDeviceCreateReq {
+		Code       int              `json:"code,optional"`
+		Action     int              `json:"action,optional"`
+		Param      []VendorDeviceItem  `json:"param,optional"`
+		Credential BoCredential     `json:"credential,optional"`
+	}
+	VendorDeviceUpdateReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      VendorDeviceItem  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/vendor/device
+	group:      bovendordevice
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Add one or several device mappings; all items are tried and failures are reported together"
+	@handler Create
+	post /create (VendorDeviceCreateReq) returns (BoResp)
+
+	@doc "Delete mappings by id; each is archived to the _deleted table first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the given fields of one mapping (by id)"
+	@handler Update
+	post /update (VendorDeviceUpdateReq) returns (BoResp)
+
+	@doc "Page through the mappings with the device name, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}
+
+type (
+	VendorLangItem {
+		Id      int64  `json:"id,optional"`
+		VenCode string `json:"ven_code,optional"`
+		VenLang  string `json:"ven_lang,optional"`
+		LangId   string `json:"lang_id,optional"`
+	}
+	VendorLangCreateReq {
+		Code       int              `json:"code,optional"`
+		Action     int              `json:"action,optional"`
+		Param      []VendorLangItem  `json:"param,optional"`
+		Credential BoCredential     `json:"credential,optional"`
+	}
+	VendorLangUpdateReq {
+		Code       int            `json:"code,optional"`
+		Action     int            `json:"action,optional"`
+		Param      VendorLangItem  `json:"param,optional"`
+		Credential BoCredential   `json:"credential,optional"`
+	}
+)
+
+@server (
+	prefix:     /ns9/api/gvg/bo/vendor/lang
+	group:      bovendorlang
+	timeout:    30s
+	middleware: ForceJSON,BoAuth
+)
+service gateway {
+	@doc "Add one or several language mappings; all items are tried and failures are reported together"
+	@handler Create
+	post /create (VendorLangCreateReq) returns (BoResp)
+
+	@doc "Delete mappings by id; each is archived to the _deleted table first"
+	@handler Delete
+	post /delete (BoDeleteReq) returns (BoResp)
+
+	@doc "Change the given fields of one mapping (by id)"
+	@handler Update
+	post /update (VendorLangUpdateReq) returns (BoResp)
+
+	@doc "Page through the mappings with the language name, newest first"
+	@handler List
+	post /list (BoListReq) returns (BoListResp)
+}

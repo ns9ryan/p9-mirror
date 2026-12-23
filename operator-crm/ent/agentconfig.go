@@ -24,11 +24,11 @@ type AgentConfig struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Operator Code | 分站编码
 	OperatorCode string `json:"operator_code,omitempty"`
-	// 最高占成比例，百分比，0~100（100=100%）
+	// 最高占成比例，百分比，0~100放大10000倍（1000000=100%）
 	MaxShareRate int64 `json:"max_share_rate,omitempty"`
-	// 申请最低占成比例，百分比，0~100（100=100%）
+	// 申请最低占成比例，百分比，0~100放大10000倍（1000000=100%）
 	ApplyMinShareRate int64 `json:"apply_min_share_rate,omitempty"`
-	// 申请最高占成比例，百分比，0~100（100=100%）
+	// 申请最高占成比例，百分比，0~100放大10000倍（1000000=100%）
 	ApplyMaxShareRate int64 `json:"apply_max_share_rate,omitempty"`
 	// 代理最大会员数（现金）
 	CashMaxMemberCount int64 `json:"cash_max_member_count,omitempty"`

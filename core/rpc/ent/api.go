@@ -33,8 +33,29 @@ type API struct {
 	// Required 0 no 1 yes | 是否必选 0 否 1 是
 	IsRequired int16 `json:"is_required,omitempty"`
 	// Service name | 服务名
-	ServiceName  string `json:"service_name,omitempty"`
+	ServiceName string `json:"service_name,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the APIQuery when eager-loading is set.
+	Edges        APIEdges `json:"edges"`
 	selectValues sql.SelectValues
+}
+
+// APIEdges holds the relations/edges for other nodes in the graph.
+type APIEdges struct {
+	// Menus holds the value of the menus edge.
+	Menus []*Menu `json:"menus,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [1]bool
+}
+
+// MenusOrErr returns the Menus value or an error if the edge
+// was not loaded in eager-loading.
+func (e APIEdges) MenusOrErr() ([]*Menu, error) {
+	if e.loadedTypes[0] {
+		return e.Menus, nil
+	}
+	return nil, &NotLoadedError{edge: "menus"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -128,6 +149,11 @@ func (_m *API) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *API) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
+}
+
+// QueryMenus queries the "menus" edge of the API entity.
+func (_m *API) QueryMenus() *MenuQuery {
+	return NewAPIClient(_m.config).QueryMenus(_m)
 }
 
 // Update returns a builder for updating this API.

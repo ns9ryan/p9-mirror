@@ -469,6 +469,31 @@ var (
 			},
 		},
 	}
+	// SysMenuAPIColumns holds the columns for the "sys_menu_api" table.
+	SysMenuAPIColumns = []*schema.Column{
+		{Name: "menu_id", Type: field.TypeInt64, SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "api_id", Type: field.TypeInt64, SchemaType: map[string]string{"postgres": "bigint"}},
+	}
+	// SysMenuAPITable holds the schema information for the "sys_menu_api" table.
+	SysMenuAPITable = &schema.Table{
+		Name:       "sys_menu_api",
+		Columns:    SysMenuAPIColumns,
+		PrimaryKey: []*schema.Column{SysMenuAPIColumns[0], SysMenuAPIColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "sys_menu_api_menu_id",
+				Columns:    []*schema.Column{SysMenuAPIColumns[0]},
+				RefColumns: []*schema.Column{SysMenuColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "sys_menu_api_api_id",
+				Columns:    []*schema.Column{SysMenuAPIColumns[1]},
+				RefColumns: []*schema.Column{SysAPIColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// SysRoleMenuColumns holds the columns for the "sys_role_menu" table.
 	SysRoleMenuColumns = []*schema.Column{
 		{Name: "role_id", Type: field.TypeInt64, SchemaType: map[string]string{"postgres": "bigint"}},
@@ -532,6 +557,7 @@ var (
 		SysRoleTable,
 		SysInitTable,
 		SysUserTable,
+		SysMenuAPITable,
 		SysRoleMenuTable,
 		SysUserRoleTable,
 	}
@@ -574,6 +600,8 @@ func init() {
 	SysUserTable.Annotation = &entsql.Annotation{
 		Table: "sys_user",
 	}
+	SysMenuAPITable.ForeignKeys[0].RefTable = SysMenuTable
+	SysMenuAPITable.ForeignKeys[1].RefTable = SysAPITable
 	SysRoleMenuTable.ForeignKeys[0].RefTable = SysRoleTable
 	SysRoleMenuTable.ForeignKeys[1].RefTable = SysMenuTable
 	SysUserRoleTable.ForeignKeys[0].RefTable = SysUserTable

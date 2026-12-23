@@ -33,6 +33,36 @@ func (s *Service) getDepositOrder(ctx context.Context, orderID int64, fields ...
 	return row, nil
 }
 
+// DepositOrderBrief 订单审核状态摘要，供审计 before 快照使用。
+type DepositOrderBrief struct {
+	Status             int32
+	ReviewerId         int64
+	WalletCreditStatus int32
+	OrderNo            string
+}
+
+// GetMemberDepositOrderBrief 查询订单当前状态与审核人（不做状态校验）。
+func (s *Service) GetMemberDepositOrderBrief(ctx context.Context, orderID int64) (*DepositOrderBrief, error) {
+	if orderID <= 0 {
+		return nil, xerr.BadRequest(i18n.InvalidParam)
+	}
+	row, err := s.getDepositOrder(ctx, orderID,
+		memberdepositorder.FieldStatus,
+		memberdepositorder.FieldReviewerID,
+		memberdepositorder.FieldWalletCreditStatus,
+		memberdepositorder.FieldOrderNo,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &DepositOrderBrief{
+		Status:             int32(row.Status),
+		ReviewerId:         row.ReviewerID,
+		WalletCreditStatus: int32(row.WalletCreditStatus),
+		OrderNo:            row.OrderNo,
+	}, nil
+}
+
 // ClaimMemberDepositOrder 领取审核。
 // 乐观并发：WHERE id=:id AND status IN(11,12) AND reviewer_id=0，影响行数=0 时报具体原因。
 func (s *Service) ClaimMemberDepositOrder(ctx context.Context, orderID int64) (*memberdepositorderpb.ClaimMemberDepositOrderResp, error) {
@@ -225,14 +255,14 @@ func (s *Service) ApproveMemberDepositOrder(ctx context.Context, in *memberdepos
 		return nil, err
 	}
 	return &memberdepositorderpb.ApproveMemberDepositOrderResp{
-		OrderId:               in.OrderId,
-		Status:                int32(newStatus),
-		MemberId:              preRow.MemberID,
-		DepositAmount:         preRow.DepositAmount,
-		ApprovedAt:            auditAt.Unix(),
-		OrderNo:               preRow.OrderNo,
-		SiteCurrency:          preRow.SiteCurrency,
-		ActualReceivedAmount:  preRow.ActualReceivedAmount,
+		OrderId:              in.OrderId,
+		Status:               int32(newStatus),
+		MemberId:             preRow.MemberID,
+		DepositAmount:        preRow.DepositAmount,
+		ApprovedAt:           auditAt.Unix(),
+		OrderNo:              preRow.OrderNo,
+		SiteCurrency:         preRow.SiteCurrency,
+		ActualReceivedAmount: preRow.ActualReceivedAmount,
 	}, nil
 }
 

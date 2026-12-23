@@ -1,0 +1,59 @@
+syntax = "v1"
+
+// WM wallet callbacks. WM posts form-encoded bodies to one URL and picks the operation with "cmd":
+// CallBalance, PointInout, TimeoutBetReturn, SendMemberReport. The URL is /wm/transfer, and also bare "/"
+// when the request host is wm.vendor (the host rule shared with other vendors, see handler/hostroute).
+// Every call carries WM's static "signature" (the secret in the WM vendor config).
+// Answers are always HTTP 200 {"errorCode":0,"result":{...}} or {"errorCode":<n>,"errorMessage":".."}:
+// 10001 invalid request / failed, 10805 insufficient balance, 900 unsupported cmd.
+// PointInout "code": 0 slot net settlement, 1 credit (settles the round), 2 debit (bet), 3/4/5 recheck and
+// re-payout adjustments. TimeoutBetReturn rolls back a code 2 debit; a code 1 rollback is refused.
+// SendMemberReport (JSON) stores each row's valid turnover under its bet dealids; the sweeper confirms it later.
+type (
+	WmReq {
+		Cmd         string `json:"cmd,optional" form:"cmd,optional"`
+		Signature   string `json:"signature,optional" form:"signature,optional"`
+		User        string `json:"user,optional" form:"user,optional"`
+		Money       string `json:"money,optional" form:"money,optional"`
+		RequestDate string `json:"requestDate,optional" form:"requestDate,optional"`
+		Dealid      string `json:"dealid,optional" form:"dealid,optional"`
+		Gtype       string `json:"gtype,optional" form:"gtype,optional"`
+		Type        string `json:"type,optional" form:"type,optional"`
+		Betdetail   string `json:"betdetail,optional" form:"betdetail,optional"`
+		Gameno      string `json:"gameno,optional" form:"gameno,optional"`
+		Code        string `json:"code,optional" form:"code,optional"`
+		Category    string `json:"category,optional" form:"category,optional"`
+		BetId       string `json:"betId,optional" form:"betId,optional"`
+		Payout      string `json:"payout,optional" form:"payout,optional"`
+		// SendMemberReport only (WM posts it as JSON): the settled bets with their valid turnover.
+		Result []WmReportItem `json:"result,optional"`
+	}
+	WmReportItem {
+		User           string `json:"user,optional"`
+		BetId          string `json:"betId,optional"`
+		Bet            string `json:"bet,optional"`
+		Validbet       string `json:"validbet,optional"`
+		BetWalletId    string `json:"betwalletid,optional"`
+		ResultWalletId string `json:"resultwalletid,optional"`
+	}
+)
+
+@server (
+	prefix:  /wm
+	group:   wm
+	timeout: 30s
+)
+service gateway {
+	@handler Transfer
+	post /transfer (WmReq)
+}
+
+// The bare-root form of the same endpoint, used when the host is wm.vendor.
+@server (
+	group:   wm
+	timeout: 30s
+)
+service gateway {
+	@handler Root
+	post / (WmReq)
+}

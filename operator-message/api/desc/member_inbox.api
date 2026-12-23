@@ -1,0 +1,112 @@
+syntax = "v1"
+
+type (
+    // 当前登录的通知会话已退出，不代表CRM其他业务的登录令牌已撤销。
+    MemberLogoutResponse {
+        Success bool `json:"success"` // true表示已阻止旧Token访问通知并完成本次登录的MQTT撤销。
+    }
+    // 会员登录后领取独立MQTT凭据；Broker只授予当前会员精确主题的读取权限。
+    MemberMQTTResponse {
+        Broker string `json:"broker"` // 浏览器可达的WS/WSS入口，与后端管理入口分开配置。
+        Username string `json:"username"` // 订阅身份，原样使用；签名模式须使用清洁会话。
+        Password string `json:"password"` // 短期签名或旧版随机密码，绑定本次订阅身份，不写日志。
+        ClientID string `json:"client_id"` // 本次连接的随机ID，重复领取会更换，避免多个页面互相踢下线。
+        Topic string `json:"topic"` // 只读notice/partner/分站编码/member/会员ID，不允许通配订阅或发布。
+        ExpiresAt int64 `json:"expires_at"` // 到期Unix秒，不晚于登录。到期前或Broker重启后重新领取并连接。
+        QoS int64 `json:"qos"` // 固定1，提醒可能重复，按notice_id去重后补查收件箱。
+    }
+    // 内部临时Token联调，全部接口须Authorization: Bearer access_token_会员ID_签发Unix秒_有效秒数_分站编码。
+    // 仅解析格式及有效期，无签名认证；身份从Token获取，旧身份参数可省略，传入时须一致。
+    MemberInboxRequest {
+        OperatorCode string `json:"operator_code,optional"` // 可省略；非空时必须与Token中的分站编码一致。
+        MemberID int64 `json:"member_id,optional"` // 可省略或0；非0时必须与Token中的会员ID一致。
+    }
+    // GET查询的旧身份参数可省略，临时Token只通过Authorization传入，不放URL。
+    MemberInboxQueryRequest {
+        OperatorCode string `form:"operator_code,optional"` // 可省略；非空时必须与Token中的分站编码一致。
+        MemberID int64 `form:"member_id,optional"` // 可省略或0；非0时必须与Token中的会员ID一致。
+    }
+    // 分页查询临时Token声明会员的有效收件，列表不加载正文。
+    ListMemberNoticesRequest {
+        OperatorCode string `json:"operator_code,optional"` // 可省略；非空时必须与Token中的分站编码一致。
+        MemberID int64 `json:"member_id,optional"` // 可省略或0；非0时必须与Token中的会员ID一致。
+        Page int64 `json:"page,optional"` // 非正数使用1。
+        PageSize int64 `json:"page_size,optional"` // 非正数使用20，大于100使用100。
+    }
+    // 会员可见通知，ID与MQTT提醒的notice_id一致，不返回其他会员状态。
+    MemberNoticeInfo {
+        Id int64 `json:"id"` // member_notice主键，用于详情和单条已读。
+        Titles []NoticeText `json:"titles"` // 完整多语言标题，保留原文。
+        Contents []NoticeText `json:"contents"` // 详情包含完整正文；列表为[]。
+        CreatedAt int64 `json:"created_at"` // 创建Unix毫秒，列表按创建时间及收件关系ID倒序。
+        ScheduledAt int64 `json:"scheduled_at"` // 计划发送Unix毫秒，0立即；未到时间不展示。
+        ExpiresAt int64 `json:"expires_at"` // 过期Unix毫秒，0不过期；已过期不展示。
+        IsRead bool `json:"is_read"` // 该会员read_at有值为true，与MQTT确认无关。
+        ReadAt int64 `json:"read_at"` // 首次阅读Unix毫秒，0未读。
+    }
+    // 该会员有效收件分页结果，查询不改变已读状态。
+    ListMemberNoticesResponse {
+        List []MemberNoticeInfo `json:"list"` // 本页通知，空结果为[]。
+        Total int64 `json:"total"` // 已到发送时间、未过期且未清空的总数。
+    }
+    // 详情范围通过GET URL参数传递，不自动标记已读。
+    MemberNoticeDetailRequest {
+        OperatorCode string `form:"operator_code,optional"` // 可省略；非空时必须与Token中的分站编码一致。
+        MemberID int64 `form:"member_id,optional"` // 可省略或0；非0时必须与Token中的会员ID一致。
+        Id int64 `form:"id"` // 正整数，通知主键，与MQTT的notice_id一致。
+    }
+    // 临时Token声明会员的一条有效收件详情。
+    MemberNoticeDetailResponse {
+        Notice MemberNoticeInfo `json:"notice"` // 包含全部语言的标题、正文及该会员阅读状态。
+    }
+    // 有效未读数量；已清空、过期和未到发送时间均不计入。
+    MemberUnreadCountResponse {
+        Count int64 `json:"count"` // 临时Token声明会员的未读通知数。
+    }
+    // 按本会员收件记录标记单条已读，不新增关系或修改其他会员状态。
+    ReadMemberNoticeRequest {
+        OperatorCode string `json:"operator_code,optional"` // 可省略；非空时必须与Token中的分站编码一致。
+        MemberID int64 `json:"member_id,optional"` // 可省略或0；非0时必须与Token中的会员ID一致。
+        Id int64 `json:"id"` // 正整数，通知主键，与MQTT的notice_id一致。
+    }
+    // 首次阅读时间；重复调用返回原值，清空或不可见通知返回404。
+    ReadMemberNoticeResponse {
+        ReadAt int64 `json:"read_at"` // 首次阅读Unix毫秒。
+    }
+    // 单条原子更新成功后返回，不改变正文或MQTT提醒状态。
+    MemberNoticeActionResponse {
+        Count int64 `json:"count"` // 本次新已读或新清空数量，重复操作为0。
+    }
+)
+
+@server (
+    group: membernotice
+    prefix: /member/notice
+    timeout: 10s
+)
+service operator_message {
+    @doc "退出当前会员通知会话；无需请求体，须在清除Token前调用，重复退出幂等"
+    @handler MemberLogout
+    post /logout returns (MemberLogoutResponse)
+    @doc "内部临时会员Token领取MQTT只读凭据；当前不验证Token签名，不影响登录主流程"
+    @handler MemberMqtt
+    post /mqtt returns (MemberMQTTResponse)
+    @doc "临时会员Token查询收件列表；检查格式、有效期及退出标记，不验证签名"
+    @handler ListMemberNotices
+    post /list (ListMemberNoticesRequest) returns (ListMemberNoticesResponse)
+    @doc "临时会员Token查询详情，不自动标记已读"
+    @handler MemberNoticeDetail
+    get /detail (MemberNoticeDetailRequest) returns (MemberNoticeDetailResponse)
+    @doc "临时会员Token查询未读数，排除清空、过期及尚未发送的通知"
+    @handler MemberUnreadCount
+    get /unread (MemberInboxQueryRequest) returns (MemberUnreadCountResponse)
+    @doc "临时会员Token标记单条已读，保留首次时间"
+    @handler ReadMemberNotice
+    post /read (ReadMemberNoticeRequest) returns (ReadMemberNoticeResponse)
+    @doc "临时会员Token标记全部已读，只更新有效未读，不恢复已清空通知"
+    @handler ReadAllMemberNotices
+    post /read-all (MemberInboxRequest) returns (MemberNoticeActionResponse)
+    @doc "临时会员Token清空收件，只填个人删除时间，不删正文或伪造已读"
+    @handler ClearMemberNotices
+    post /clear (MemberInboxRequest) returns (MemberNoticeActionResponse)
+}

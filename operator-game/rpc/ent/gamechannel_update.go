@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"oa.98ent.com/p9/operator-game/rpc/ent/gamechannel"
 	"oa.98ent.com/p9/operator-game/rpc/ent/predicate"
@@ -28,16 +29,36 @@ func (_u *GameChannelUpdate) Where(ps ...predicate.GameChannel) *GameChannelUpda
 	return _u
 }
 
-// SetOpCode sets the "op_code" field.
-func (_u *GameChannelUpdate) SetOpCode(v string) *GameChannelUpdate {
-	_u.mutation.SetOpCode(v)
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *GameChannelUpdate) SetUpdatedAt(v time.Time) *GameChannelUpdate {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
-// SetNillableOpCode sets the "op_code" field if the given value is not nil.
-func (_u *GameChannelUpdate) SetNillableOpCode(v *string) *GameChannelUpdate {
+// SetUserCode sets the "user_code" field.
+func (_u *GameChannelUpdate) SetUserCode(v string) *GameChannelUpdate {
+	_u.mutation.SetUserCode(v)
+	return _u
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_u *GameChannelUpdate) SetNillableUserCode(v *string) *GameChannelUpdate {
 	if v != nil {
-		_u.SetOpCode(*v)
+		_u.SetUserCode(*v)
+	}
+	return _u
+}
+
+// SetUserName sets the "user_name" field.
+func (_u *GameChannelUpdate) SetUserName(v string) *GameChannelUpdate {
+	_u.mutation.SetUserName(v)
+	return _u
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_u *GameChannelUpdate) SetNillableUserName(v *string) *GameChannelUpdate {
+	if v != nil {
+		_u.SetUserName(*v)
 	}
 	return _u
 }
@@ -53,6 +74,26 @@ func (_u *GameChannelUpdate) SetNillableChannelCode(v *string) *GameChannelUpdat
 	if v != nil {
 		_u.SetChannelCode(*v)
 	}
+	return _u
+}
+
+// SetName sets the "name" field.
+func (_u *GameChannelUpdate) SetName(v string) *GameChannelUpdate {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *GameChannelUpdate) SetNillableName(v *string) *GameChannelUpdate {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
+}
+
+// ClearName clears the value of the "name" field.
+func (_u *GameChannelUpdate) ClearName() *GameChannelUpdate {
+	_u.mutation.ClearName()
 	return _u
 }
 
@@ -98,6 +139,24 @@ func (_u *GameChannelUpdate) AddLoadType(v int64) *GameChannelUpdate {
 	return _u
 }
 
+// SetCategoryList sets the "category_list" field.
+func (_u *GameChannelUpdate) SetCategoryList(v []string) *GameChannelUpdate {
+	_u.mutation.SetCategoryList(v)
+	return _u
+}
+
+// AppendCategoryList appends value to the "category_list" field.
+func (_u *GameChannelUpdate) AppendCategoryList(v []string) *GameChannelUpdate {
+	_u.mutation.AppendCategoryList(v)
+	return _u
+}
+
+// ClearCategoryList clears the value of the "category_list" field.
+func (_u *GameChannelUpdate) ClearCategoryList() *GameChannelUpdate {
+	_u.mutation.ClearCategoryList()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *GameChannelUpdate) SetStatus(v int64) *GameChannelUpdate {
 	_u.mutation.ResetStatus()
@@ -119,34 +178,6 @@ func (_u *GameChannelUpdate) AddStatus(v int64) *GameChannelUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *GameChannelUpdate) SetCreatedAt(v time.Time) *GameChannelUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *GameChannelUpdate) SetNillableCreatedAt(v *time.Time) *GameChannelUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_u *GameChannelUpdate) SetUpdatedAt(v time.Time) *GameChannelUpdate {
-	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_u *GameChannelUpdate) SetNillableUpdatedAt(v *time.Time) *GameChannelUpdate {
-	if v != nil {
-		_u.SetUpdatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the GameChannelMutation object of the builder.
 func (_u *GameChannelUpdate) Mutation() *GameChannelMutation {
 	return _u.mutation
@@ -154,6 +185,9 @@ func (_u *GameChannelUpdate) Mutation() *GameChannelMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *GameChannelUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -179,7 +213,52 @@ func (_u *GameChannelUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *GameChannelUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if gamechannel.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized gamechannel.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := gamechannel.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
+// check runs all checks and user-defined validators on the builder.
+func (_u *GameChannelUpdate) check() error {
+	if v, ok := _u.mutation.UserCode(); ok {
+		if err := gamechannel.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.user_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.UserName(); ok {
+		if err := gamechannel.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "GameChannel.user_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ChannelCode(); ok {
+		if err := gamechannel.ChannelCodeValidator(v); err != nil {
+			return &ValidationError{Name: "channel_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.channel_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Name(); ok {
+		if err := gamechannel.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "GameChannel.name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := gamechannel.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "GameChannel.status": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *GameChannelUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(gamechannel.Table, gamechannel.Columns, sqlgraph.NewFieldSpec(gamechannel.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -188,11 +267,23 @@ func (_u *GameChannelUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			}
 		}
 	}
-	if value, ok := _u.mutation.OpCode(); ok {
-		_spec.SetField(gamechannel.FieldOpCode, field.TypeString, value)
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(gamechannel.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.UserCode(); ok {
+		_spec.SetField(gamechannel.FieldUserCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UserName(); ok {
+		_spec.SetField(gamechannel.FieldUserName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ChannelCode(); ok {
 		_spec.SetField(gamechannel.FieldChannelCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(gamechannel.FieldName, field.TypeString, value)
+	}
+	if _u.mutation.NameCleared() {
+		_spec.ClearField(gamechannel.FieldName, field.TypeString)
 	}
 	if value, ok := _u.mutation.SortNo(); ok {
 		_spec.SetField(gamechannel.FieldSortNo, field.TypeInt64, value)
@@ -206,17 +297,22 @@ func (_u *GameChannelUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.AddedLoadType(); ok {
 		_spec.AddField(gamechannel.FieldLoadType, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.CategoryList(); ok {
+		_spec.SetField(gamechannel.FieldCategoryList, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedCategoryList(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, gamechannel.FieldCategoryList, value)
+		})
+	}
+	if _u.mutation.CategoryListCleared() {
+		_spec.ClearField(gamechannel.FieldCategoryList, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(gamechannel.FieldStatus, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(gamechannel.FieldStatus, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(gamechannel.FieldCreatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(gamechannel.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -238,16 +334,36 @@ type GameChannelUpdateOne struct {
 	mutation *GameChannelMutation
 }
 
-// SetOpCode sets the "op_code" field.
-func (_u *GameChannelUpdateOne) SetOpCode(v string) *GameChannelUpdateOne {
-	_u.mutation.SetOpCode(v)
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *GameChannelUpdateOne) SetUpdatedAt(v time.Time) *GameChannelUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
-// SetNillableOpCode sets the "op_code" field if the given value is not nil.
-func (_u *GameChannelUpdateOne) SetNillableOpCode(v *string) *GameChannelUpdateOne {
+// SetUserCode sets the "user_code" field.
+func (_u *GameChannelUpdateOne) SetUserCode(v string) *GameChannelUpdateOne {
+	_u.mutation.SetUserCode(v)
+	return _u
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_u *GameChannelUpdateOne) SetNillableUserCode(v *string) *GameChannelUpdateOne {
 	if v != nil {
-		_u.SetOpCode(*v)
+		_u.SetUserCode(*v)
+	}
+	return _u
+}
+
+// SetUserName sets the "user_name" field.
+func (_u *GameChannelUpdateOne) SetUserName(v string) *GameChannelUpdateOne {
+	_u.mutation.SetUserName(v)
+	return _u
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_u *GameChannelUpdateOne) SetNillableUserName(v *string) *GameChannelUpdateOne {
+	if v != nil {
+		_u.SetUserName(*v)
 	}
 	return _u
 }
@@ -263,6 +379,26 @@ func (_u *GameChannelUpdateOne) SetNillableChannelCode(v *string) *GameChannelUp
 	if v != nil {
 		_u.SetChannelCode(*v)
 	}
+	return _u
+}
+
+// SetName sets the "name" field.
+func (_u *GameChannelUpdateOne) SetName(v string) *GameChannelUpdateOne {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *GameChannelUpdateOne) SetNillableName(v *string) *GameChannelUpdateOne {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
+}
+
+// ClearName clears the value of the "name" field.
+func (_u *GameChannelUpdateOne) ClearName() *GameChannelUpdateOne {
+	_u.mutation.ClearName()
 	return _u
 }
 
@@ -308,6 +444,24 @@ func (_u *GameChannelUpdateOne) AddLoadType(v int64) *GameChannelUpdateOne {
 	return _u
 }
 
+// SetCategoryList sets the "category_list" field.
+func (_u *GameChannelUpdateOne) SetCategoryList(v []string) *GameChannelUpdateOne {
+	_u.mutation.SetCategoryList(v)
+	return _u
+}
+
+// AppendCategoryList appends value to the "category_list" field.
+func (_u *GameChannelUpdateOne) AppendCategoryList(v []string) *GameChannelUpdateOne {
+	_u.mutation.AppendCategoryList(v)
+	return _u
+}
+
+// ClearCategoryList clears the value of the "category_list" field.
+func (_u *GameChannelUpdateOne) ClearCategoryList() *GameChannelUpdateOne {
+	_u.mutation.ClearCategoryList()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *GameChannelUpdateOne) SetStatus(v int64) *GameChannelUpdateOne {
 	_u.mutation.ResetStatus()
@@ -326,34 +480,6 @@ func (_u *GameChannelUpdateOne) SetNillableStatus(v *int64) *GameChannelUpdateOn
 // AddStatus adds value to the "status" field.
 func (_u *GameChannelUpdateOne) AddStatus(v int64) *GameChannelUpdateOne {
 	_u.mutation.AddStatus(v)
-	return _u
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (_u *GameChannelUpdateOne) SetCreatedAt(v time.Time) *GameChannelUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *GameChannelUpdateOne) SetNillableCreatedAt(v *time.Time) *GameChannelUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_u *GameChannelUpdateOne) SetUpdatedAt(v time.Time) *GameChannelUpdateOne {
-	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_u *GameChannelUpdateOne) SetNillableUpdatedAt(v *time.Time) *GameChannelUpdateOne {
-	if v != nil {
-		_u.SetUpdatedAt(*v)
-	}
 	return _u
 }
 
@@ -377,6 +503,9 @@ func (_u *GameChannelUpdateOne) Select(field string, fields ...string) *GameChan
 
 // Save executes the query and returns the updated GameChannel entity.
 func (_u *GameChannelUpdateOne) Save(ctx context.Context) (*GameChannel, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -402,7 +531,52 @@ func (_u *GameChannelUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *GameChannelUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if gamechannel.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized gamechannel.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := gamechannel.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
+// check runs all checks and user-defined validators on the builder.
+func (_u *GameChannelUpdateOne) check() error {
+	if v, ok := _u.mutation.UserCode(); ok {
+		if err := gamechannel.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.user_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.UserName(); ok {
+		if err := gamechannel.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "GameChannel.user_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ChannelCode(); ok {
+		if err := gamechannel.ChannelCodeValidator(v); err != nil {
+			return &ValidationError{Name: "channel_code", err: fmt.Errorf(`ent: validator failed for field "GameChannel.channel_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Name(); ok {
+		if err := gamechannel.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "GameChannel.name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := gamechannel.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "GameChannel.status": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *GameChannelUpdateOne) sqlSave(ctx context.Context) (_node *GameChannel, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(gamechannel.Table, gamechannel.Columns, sqlgraph.NewFieldSpec(gamechannel.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -428,11 +602,23 @@ func (_u *GameChannelUpdateOne) sqlSave(ctx context.Context) (_node *GameChannel
 			}
 		}
 	}
-	if value, ok := _u.mutation.OpCode(); ok {
-		_spec.SetField(gamechannel.FieldOpCode, field.TypeString, value)
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(gamechannel.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.UserCode(); ok {
+		_spec.SetField(gamechannel.FieldUserCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UserName(); ok {
+		_spec.SetField(gamechannel.FieldUserName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ChannelCode(); ok {
 		_spec.SetField(gamechannel.FieldChannelCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(gamechannel.FieldName, field.TypeString, value)
+	}
+	if _u.mutation.NameCleared() {
+		_spec.ClearField(gamechannel.FieldName, field.TypeString)
 	}
 	if value, ok := _u.mutation.SortNo(); ok {
 		_spec.SetField(gamechannel.FieldSortNo, field.TypeInt64, value)
@@ -446,17 +632,22 @@ func (_u *GameChannelUpdateOne) sqlSave(ctx context.Context) (_node *GameChannel
 	if value, ok := _u.mutation.AddedLoadType(); ok {
 		_spec.AddField(gamechannel.FieldLoadType, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.CategoryList(); ok {
+		_spec.SetField(gamechannel.FieldCategoryList, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedCategoryList(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, gamechannel.FieldCategoryList, value)
+		})
+	}
+	if _u.mutation.CategoryListCleared() {
+		_spec.ClearField(gamechannel.FieldCategoryList, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(gamechannel.FieldStatus, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(gamechannel.FieldStatus, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(gamechannel.FieldCreatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(gamechannel.FieldUpdatedAt, field.TypeTime, value)
 	}
 	_node = &GameChannel{config: _u.config}
 	_spec.Assign = _node.assignValues

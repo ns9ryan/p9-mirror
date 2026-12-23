@@ -15,6 +15,9 @@ service operator_game {
 
 	@handler GameCategoryUpdate
 	post /update (GameCategoryUpdateReq) returns (GameCategoryResp)
+
+	@handler PinTopGameCategory
+	post /pin-top (PinTopGameCategoryReq) returns (PinTopGameCategoryResp)
 }
 
 // ========== Game Category ==========
@@ -26,18 +29,23 @@ type GameCategoryResp {
 	Status       int32  `json:"status" comment:"状态：1启用/2禁用"`
 	CreatedAt    int64  `json:"created_at" comment:"创建时间戳"`
 	UpdatedAt    int64  `json:"updated_at" comment:"更新时间戳"`
+	UserCode     string `json:"user_code,omitempty" comment:"操作员代码"`
+	UserName     string `json:"user_name,omitempty" comment:"操作员名称"`
 }
 
 type GameCategoryListReq {
 	Page         int64  `form:"page,optional" comment:"页码（默认1）"`
 	PageSize     int64  `form:"page_size,optional" comment:"每页大小（默认15）"`
 	CategoryCode string `form:"category_code,optional" comment:"分类编码"`
+    Name         string `form:"name,optional" comment:"分类名称"`
 	Status       int16  `form:"status,optional" comment:"状态筛选：1启用/2禁用"`
 }
 
 type GameCategoryListResp {
 	List []GameCategoryResp `json:"list" comment:"分类列表"`
 	Total int64              `json:"total" comment:"总数"`
+	Page int64              `json:"page" comment:"页码"`
+	PageSize int64           `json:"page_size" comment:"每页大小"`
 }
 
 type GameCategoryGetReq {
@@ -48,4 +56,12 @@ type GameCategoryUpdateReq {
 	ID          int64  `json:"id" binding:"required" comment:"分类ID"`
 	SortNo      int32  `json:"sort_no,optional" comment:"排序号"`
 	Status      int16  `json:"status,optional" comment:"状态：1启用/2禁用"`
+}
+
+// ========== Pin Top Game Category ==========
+type PinTopGameCategoryReq {
+	CategoryCode string `json:"category_code" binding:"required" comment:"分类编码"`
+}
+
+type PinTopGameCategoryResp {
 }

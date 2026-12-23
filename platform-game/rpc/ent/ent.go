@@ -12,18 +12,15 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"oa.98ent.com/p9/platform-game/rpc/ent/currency"
 	"oa.98ent.com/p9/platform-game/rpc/ent/game"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamecategory"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/gamecurrency"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gamehomepagelayout"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gameprovider"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamesynccheckpoint"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operator"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgame"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgamecategory"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgamechannel"
-	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgameprovider"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametag"
+	"oa.98ent.com/p9/platform-game/rpc/ent/gametagrelation"
+	"oa.98ent.com/p9/platform-game/rpc/ent/operatorgameallocation"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -84,18 +81,15 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			currency.Table:             currency.ValidColumn,
-			game.Table:                 game.ValidColumn,
-			gamecategory.Table:         gamecategory.ValidColumn,
-			gamechannel.Table:          gamechannel.ValidColumn,
-			gamecurrency.Table:         gamecurrency.ValidColumn,
-			gameprovider.Table:         gameprovider.ValidColumn,
-			gamesynccheckpoint.Table:   gamesynccheckpoint.ValidColumn,
-			operator.Table:             operator.ValidColumn,
-			operatorgame.Table:         operatorgame.ValidColumn,
-			operatorgamecategory.Table: operatorgamecategory.ValidColumn,
-			operatorgamechannel.Table:  operatorgamechannel.ValidColumn,
-			operatorgameprovider.Table: operatorgameprovider.ValidColumn,
+			game.Table:                   game.ValidColumn,
+			gamecategory.Table:           gamecategory.ValidColumn,
+			gamechannel.Table:            gamechannel.ValidColumn,
+			gamehomepagelayout.Table:     gamehomepagelayout.ValidColumn,
+			gameprovider.Table:           gameprovider.ValidColumn,
+			gamesynccheckpoint.Table:     gamesynccheckpoint.ValidColumn,
+			gametag.Table:                gametag.ValidColumn,
+			gametagrelation.Table:        gametagrelation.ValidColumn,
+			operatorgameallocation.Table: operatorgameallocation.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

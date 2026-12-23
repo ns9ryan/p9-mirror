@@ -6,6 +6,7 @@ import (
 	"oa.98ent.com/p9/node-dispatch/rpc/internal/callback"
 	"oa.98ent.com/p9/node-dispatch/rpc/internal/config"
 	"oa.98ent.com/p9/node-dispatch/rpc/internal/connection"
+	"oa.98ent.com/p9/node-dispatch/rpc/internal/noticeconnection"
 	"oa.98ent.com/p9/node-dispatch/rpc/internal/task"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -14,11 +15,12 @@ import (
 
 // ServiceContext 服务上下文
 type ServiceContext struct {
-	Config      config.Config
-	DB          *ent.Client         // Ent数据库客户端
-	Connections *connection.Manager // 节点连接管理器
-	Task        *task.Service       // 调度任务服务
-	Callback    *callback.Client    // HTTP回调客户端
+	Config            config.Config
+	DB                *ent.Client               // Ent数据库客户端
+	Connections       *connection.Manager       // 节点连接管理器
+	Task              *task.Service             // 调度任务服务
+	Callback          *callback.Client          // HTTP回调客户端
+	NoticeConnections *noticeconnection.Manager // 分站通知连接，与 Agent 连接表分开。
 }
 
 // NewServiceContext 创建服务上下文
@@ -43,6 +45,8 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	// 创建节点连接管理器
 	connections := connection.NewManager()
+	// 通知实例单独登记，不读写原节点记录。
+	noticeConnections := noticeconnection.NewManager()
 
 	// 创建调度任务服务
 	taskService := task.NewService(db, connections)
@@ -53,10 +57,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	// 返回服务上下文
 	return &ServiceContext{
-		Config:      c,
-		DB:          db,
-		Connections: connections,
-		Task:        taskService,
-		Callback:    callbackClient,
+		Config:            c,
+		DB:                db,
+		Connections:       connections,
+		Task:              taskService,
+		Callback:          callbackClient,
+		NoticeConnections: noticeConnections, // 独立的分站通知连接表。
 	}
 }

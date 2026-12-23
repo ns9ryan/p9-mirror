@@ -13,7 +13,7 @@ import (
 )
 
 // Value 返回数据库保存值和公开地址。已配置前缀下的 URL 转为 Key，其他旧 URL 保持原样。
-// Key 必须由调用方继续校验素材目录；空值不拼接，缺少前缀时不把 Key 当作完整地址返回。
+// 此处只转换安全的地址和Key，素材目录与站点由对应保存入口校验；空值不拼接，缺前缀时Key不能展示。
 func Value(value, baseURL string) (string, string, error) {
 	// 空图片保持为空；先限制保存值长度，避免超出原字段长度约定。
 	value = strings.TrimSpace(value)

@@ -4,56 +4,92 @@ package operator_game;
 
 option go_package = "oa.98ent.com/p9/operator-game/rpc/pb/operator_game";
 
+// GameProviderSettings 供应商设置
+message GameProviderSettings {
+    repeated string allowed_countries = 1;  // 允许国家代码列表
+    repeated string blocked_countries = 2;  // 受限国家代码列表
+}
+
+// 供应商code信息
+message GameProviderCodeInfo {
+    string code = 1;  // 供应商编码
+    string name = 2;  // 供应商名称
+}
+
 // ProviderInfo 供应商信息
 message ProviderInfo {
-    int64 id = 1;
-    string provider_code = 2;
-    string channel_code = 3;
-    string logo_url = 4;
-    int32 sort_no = 5;
-    int32 status = 6;
-    int64 created_at = 7;
-    int64 updated_at = 8;
+    int64 id = 1;  // 供应商ID
+    string provider_code = 2;  // 供应商编码
+    string channel_code = 3;  // 渠道编码
+    string provider_name = 4;  // 供应商名称
+    string channel_name = 5;  // 渠道名称
+    string abbreviation = 6;  // 供应商简称
+    string logo_url = 7;  // logo网址
+    int32 sort_no = 8;  // 排序号
+    int32 status = 9;  // 供应商状态(1=启用, 2=禁用)
+    int64 created_at = 10;  // 创建时间戳
+    int64 updated_at = 11;  // 更新时间戳
+    GameProviderSettings settings = 12;  // 供应商配置
+    string user_code = 13;  // 操作员代码
+    string user_name = 14;  // 操作员名称
 }
 
 // GetGameProviderListRequest 获取游戏供应商列表请求
 message GetGameProviderListRequest {
-    int32 page = 1;
-    int32 page_size = 2;
-    string provider_code = 3;
-    int32 status = 4;
+    int32 page = 1;  // 页码
+    int32 page_size = 2;  // 每页大小
+    string provider_code = 3;  // 供应商编码过滤
+    string channel_code = 4;  // 渠道编码过滤
+    string name = 5;  // 供应商名称过滤
+    string abbreviation = 6;  // 供应商简称过滤
+    string allowed_country_code = 7;  // 不测国家编码过滤
+    string blocked_country_code = 8;  // 受限国家编码过滤
+    int32 status = 9;  // 供应商状态过滤
 }
 
 // GetGameProviderListResp 游戏供应商列表响应
 message GetGameProviderListResp {
-    int32 code = 1;
-    string message = 2;
-    repeated ProviderInfo items = 3;
-    int64 total = 4;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    repeated ProviderInfo items = 3;  // 供应商信息列表
+    int64 total = 4;  // 总数
+    int32 page = 5;  // 当前页码
+    int32 page_size = 6;  // 每页大小
 }
 
 // GetGameProviderRequest 获取单个游戏供应商请求
 message GetGameProviderRequest {
-    int64 id = 1;
+    int64 id = 1;  // 供应商ID
 }
 
 // GetGameProviderResp 获取单个游戏供应商响应
 message GetGameProviderResp {
-    int32 code = 1;
-    string message = 2;
-    ProviderInfo data = 3;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    ProviderInfo data = 3;  // 供应商信息
 }
 
 // UpdateGameProviderRequest 更新供应商请求
 message UpdateGameProviderRequest {
-    int64 id = 1;
-    int32 sort_no = 2;
-    int32 status = 3;
+    int64 id = 1;  // 供应商ID
+    int32 sort_no = 2;  // 排序号
+    int32 status = 3;  // 供应商状态
 }
 
 // UpdateGameProviderResp 更新供应商响应
 message UpdateGameProviderResp {
-    int32 code = 1;
-    string message = 2;
-    ProviderInfo data = 3;
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
+    ProviderInfo data = 3;  // 更新后的供应商信息
+}
+
+// PinTopGameProviderRequest 置顶游戏供应商请求
+message PinTopGameProviderRequest {
+    string provider_code = 1;  // 供应商编码
+}
+
+// PinTopGameProviderResp 置顶游戏供应商响应
+message PinTopGameProviderResp {
+    int32 code = 1;  // 返回状态码
+    string message = 2;  // 返回信息
 }

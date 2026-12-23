@@ -1,0 +1,70 @@
+syntax = "v1"
+
+// Digmaan (cockfight) seamless wallet callbacks. Digmaan posts form or JSON bodies to /digmaan/get_balance, /bet and
+// /cancel_bet (each also with the ".aspx" suffix) and answers in XML: <get_balance|bet|cancel_bet><status_code>..
+// </status_code><status_text>..</status_text>[<balance>][<ref_id>]</...>. Every call carries api_key and agent_code
+// of the Digmaan vendor config. status_code: "00" ok, "88" insufficient fund, "99" player suspended / login id not
+// found, "01" general error or bad request, "61.01" bad api_key/agent_code. A bet is identified by its ticket_id; a
+// cancel is the order "cancel:<ticket_id>".
+// GET /digmaan/launch?t=<token> is the one-time page a launch url points to: it posts the Digmaan session to the game.
+type (
+	DigmaanBalanceReq {
+		ApiKey    string `json:"api_key,optional" form:"api_key,optional"`
+		AgentCode string `json:"agent_code,optional" form:"agent_code,optional"`
+		LoginId   string `json:"login_id,optional" form:"login_id,optional"`
+	}
+	DigmaanBetReq {
+		ApiKey          string  `json:"api_key,optional" form:"api_key,optional"`
+		AgentCode       string  `json:"agent_code,optional" form:"agent_code,optional"`
+		TicketId        int64   `json:"ticket_id,optional" form:"ticket_id,optional"`
+		LoginId         string  `json:"login_id,optional" form:"login_id,optional"`
+		ArenaCode       string  `json:"arena_code,optional" form:"arena_code,optional"`
+		MatchNo         string  `json:"match_no,optional" form:"match_no,optional"`
+		MatchDate       string  `json:"match_date,optional" form:"match_date,optional"`
+		FightNo         int     `json:"fight_no,optional" form:"fight_no,optional"`
+		FightDatetime   string  `json:"fight_datetime,optional" form:"fight_datetime,optional"`
+		BetOn           string  `json:"bet_on,optional" form:"bet_on,optional"`
+		OddsGiven       float64 `json:"odds_given,optional" form:"odds_given,optional"`
+		Stake           int     `json:"stake,optional" form:"stake,optional"`
+		StakeMoney      float64 `json:"stake_money,optional" form:"stake_money,optional"`
+		CreatedDatetime string  `json:"created_datetime,optional" form:"created_datetime,optional"`
+	}
+	DigmaanCancelBetReq {
+		ApiKey    string `json:"api_key,optional" form:"api_key,optional"`
+		AgentCode string `json:"agent_code,optional" form:"agent_code,optional"`
+		TicketId  int64  `json:"ticket_id,optional" form:"ticket_id,optional"`
+		LoginId   string `json:"login_id,optional" form:"login_id,optional"`
+	}
+	DigmaanLaunchReq {
+		T string `form:"t,optional"`
+	}
+)
+
+@server (
+	prefix:  /digmaan
+	group:   digmaan
+	timeout: 30s
+)
+service gateway {
+	@handler Balance
+	post /get_balance (DigmaanBalanceReq)
+
+	@handler BalanceAspx
+	post /get_balance.aspx (DigmaanBalanceReq)
+
+	@handler Bet
+	post /bet (DigmaanBetReq)
+
+	@handler BetAspx
+	post /bet.aspx (DigmaanBetReq)
+
+	@handler CancelBet
+	post /cancel_bet (DigmaanCancelBetReq)
+
+	@handler CancelBetAspx
+	post /cancel_bet.aspx (DigmaanCancelBetReq)
+
+	@doc "One-time launch page"
+	@handler LaunchPage
+	get /launch (DigmaanLaunchReq)
+}

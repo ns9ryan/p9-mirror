@@ -9,7 +9,7 @@ service operator_report {
 	// 会员增长趋势
 	@handler GetMemberGrowthTrend
 	post /get-member-growth-trend (MemberGrowthTrendRequest) returns (MemberGrowthTrendResponse)
-	
+
 	// 会员概览（总数、新增、活跃等）
 	@handler GetMemberSummary
 	get /get-member-summary (MemberSummaryRequest) returns (MemberSummaryResponse)
@@ -31,6 +31,7 @@ type MemberGrowthTrendRequest {
 	AgentId     string `json:"agent_id,optional"`     // 代理ID (可选，不传则统计整个分站)
 	Source      string `json:"source,optional"`       // 来源过滤 (可选)
 	Type        string `json:"type"`         // 统计类型: register(注册数)、login(登录数)、retention(留存率)
+    Timezone    string `json:"timezone,optional"`    // 时区
 }
 
 type MemberGrowthTrendResponse {
@@ -45,6 +46,7 @@ type MemberGrowthTrendResponse {
 
 type MemberSummaryRequest {
 	AgentId string `json:"agent_id,optional"` // 代理ID (可选，不传则统计整个分站)
+    Timezone    string `json:"timezone,optional"`    // 时区
 }
 
 type MemberSummary {

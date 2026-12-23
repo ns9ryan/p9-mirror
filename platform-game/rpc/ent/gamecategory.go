@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -16,27 +17,30 @@ import (
 type GameCategory struct {
 	config `json:"-"`
 	// ID of the ent.
+	// Primary key | 主键ID
 	ID int64 `json:"id,omitempty"`
-	// SourceID holds the value of the "source_id" field.
-	SourceID int64 `json:"source_id,omitempty"`
-	// CategoryCode holds the value of the "category_code" field.
-	CategoryCode string `json:"category_code,omitempty"`
-	// SourceCategoryCode holds the value of the "source_category_code" field.
-	SourceCategoryCode string `json:"source_category_code,omitempty"`
-	// SourceSortNo holds the value of the "source_sort_no" field.
-	SourceSortNo int64 `json:"source_sort_no,omitempty"`
-	// SortNo holds the value of the "sort_no" field.
-	SortNo int64 `json:"sort_no,omitempty"`
-	// SourceStatus holds the value of the "source_status" field.
-	SourceStatus int64 `json:"source_status,omitempty"`
-	// Status holds the value of the "status" field.
-	Status int64 `json:"status,omitempty"`
-	// DeletedAt holds the value of the "deleted_at" field.
-	DeletedAt time.Time `json:"deleted_at,omitempty"`
-	// CreatedAt holds the value of the "created_at" field.
+	// Created At | 创建时间
 	CreatedAt time.Time `json:"created_at,omitempty"`
-	// UpdatedAt holds the value of the "updated_at" field.
-	UpdatedAt    time.Time `json:"updated_at,omitempty"`
+	// Updated At | 更新时间
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// 操作员代码
+	UserCode string `json:"user_code,omitempty"`
+	// 操作员名称
+	UserName string `json:"user_name,omitempty"`
+	// 分类编码
+	CategoryCode string `json:"category_code,omitempty"`
+	// 分类名称
+	Name string `json:"name,omitempty"`
+	// 名称多语言
+	NameI18n map[string]string `json:"name_i18n,omitempty"`
+	// 排序号
+	SortNo int64 `json:"sort_no,omitempty"`
+	// 状态
+	Status int64 `json:"status,omitempty"`
+	// 源数据
+	Source map[string]interface{} `json:"source,omitempty"`
+	// DeletedAt holds the value of the "deleted_at" field.
+	DeletedAt    time.Time `json:"deleted_at,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -45,11 +49,13 @@ func (*GameCategory) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case gamecategory.FieldID, gamecategory.FieldSourceID, gamecategory.FieldSourceSortNo, gamecategory.FieldSortNo, gamecategory.FieldSourceStatus, gamecategory.FieldStatus:
+		case gamecategory.FieldNameI18n, gamecategory.FieldSource:
+			values[i] = new([]byte)
+		case gamecategory.FieldID, gamecategory.FieldSortNo, gamecategory.FieldStatus:
 			values[i] = new(sql.NullInt64)
-		case gamecategory.FieldCategoryCode, gamecategory.FieldSourceCategoryCode:
+		case gamecategory.FieldUserCode, gamecategory.FieldUserName, gamecategory.FieldCategoryCode, gamecategory.FieldName:
 			values[i] = new(sql.NullString)
-		case gamecategory.FieldDeletedAt, gamecategory.FieldCreatedAt, gamecategory.FieldUpdatedAt:
+		case gamecategory.FieldCreatedAt, gamecategory.FieldUpdatedAt, gamecategory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -72,54 +78,6 @@ func (_m *GameCategory) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
-		case gamecategory.FieldSourceID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field source_id", values[i])
-			} else if value.Valid {
-				_m.SourceID = value.Int64
-			}
-		case gamecategory.FieldCategoryCode:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field category_code", values[i])
-			} else if value.Valid {
-				_m.CategoryCode = value.String
-			}
-		case gamecategory.FieldSourceCategoryCode:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_category_code", values[i])
-			} else if value.Valid {
-				_m.SourceCategoryCode = value.String
-			}
-		case gamecategory.FieldSourceSortNo:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field source_sort_no", values[i])
-			} else if value.Valid {
-				_m.SourceSortNo = value.Int64
-			}
-		case gamecategory.FieldSortNo:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field sort_no", values[i])
-			} else if value.Valid {
-				_m.SortNo = value.Int64
-			}
-		case gamecategory.FieldSourceStatus:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field source_status", values[i])
-			} else if value.Valid {
-				_m.SourceStatus = value.Int64
-			}
-		case gamecategory.FieldStatus:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = value.Int64
-			}
-		case gamecategory.FieldDeletedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
-			} else if value.Valid {
-				_m.DeletedAt = value.Time
-			}
 		case gamecategory.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -131,6 +89,64 @@ func (_m *GameCategory) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
+			}
+		case gamecategory.FieldUserCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_code", values[i])
+			} else if value.Valid {
+				_m.UserCode = value.String
+			}
+		case gamecategory.FieldUserName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_name", values[i])
+			} else if value.Valid {
+				_m.UserName = value.String
+			}
+		case gamecategory.FieldCategoryCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field category_code", values[i])
+			} else if value.Valid {
+				_m.CategoryCode = value.String
+			}
+		case gamecategory.FieldName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field name", values[i])
+			} else if value.Valid {
+				_m.Name = value.String
+			}
+		case gamecategory.FieldNameI18n:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field name_i18n", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.NameI18n); err != nil {
+					return fmt.Errorf("unmarshal field name_i18n: %w", err)
+				}
+			}
+		case gamecategory.FieldSortNo:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field sort_no", values[i])
+			} else if value.Valid {
+				_m.SortNo = value.Int64
+			}
+		case gamecategory.FieldStatus:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field status", values[i])
+			} else if value.Valid {
+				_m.Status = value.Int64
+			}
+		case gamecategory.FieldSource:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Source); err != nil {
+					return fmt.Errorf("unmarshal field source: %w", err)
+				}
+			}
+		case gamecategory.FieldDeletedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
+			} else if value.Valid {
+				_m.DeletedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -168,35 +184,38 @@ func (_m *GameCategory) String() string {
 	var builder strings.Builder
 	builder.WriteString("GameCategory(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("source_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceID))
-	builder.WriteString(", ")
-	builder.WriteString("category_code=")
-	builder.WriteString(_m.CategoryCode)
-	builder.WriteString(", ")
-	builder.WriteString("source_category_code=")
-	builder.WriteString(_m.SourceCategoryCode)
-	builder.WriteString(", ")
-	builder.WriteString("source_sort_no=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceSortNo))
-	builder.WriteString(", ")
-	builder.WriteString("sort_no=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SortNo))
-	builder.WriteString(", ")
-	builder.WriteString("source_status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceStatus))
-	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
-	builder.WriteString("deleted_at=")
-	builder.WriteString(_m.DeletedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("user_code=")
+	builder.WriteString(_m.UserCode)
+	builder.WriteString(", ")
+	builder.WriteString("user_name=")
+	builder.WriteString(_m.UserName)
+	builder.WriteString(", ")
+	builder.WriteString("category_code=")
+	builder.WriteString(_m.CategoryCode)
+	builder.WriteString(", ")
+	builder.WriteString("name=")
+	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	builder.WriteString("name_i18n=")
+	builder.WriteString(fmt.Sprintf("%v", _m.NameI18n))
+	builder.WriteString(", ")
+	builder.WriteString("sort_no=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SortNo))
+	builder.WriteString(", ")
+	builder.WriteString("status=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("source=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	builder.WriteString("deleted_at=")
+	builder.WriteString(_m.DeletedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

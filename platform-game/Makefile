@@ -1,110 +1,150 @@
-# Custom configuration | 独立配置
-SERVICE=platform-game
-SERVICE_STYLE=platform_game
-SERVICE_LOWER=platform-game
-SERVICE_SNAKE=platform_game
-SERVICE_DASH=platform-game
+# ---- 仓库独立配置，新建仓库时需要修改 ----
 
-# The project version, if you don't use git, you should set it manually | 项目版本，如果不使用git请手动设置
-# VERSION=$(shell git describe --tags --always)
-VERSION=1.0.0
+MODULE := oa.98ent.com/p9/platform-game
+RPC_PROTO := platform_game.proto
+BUILD_NAME := platform_game
 
-PROJECT_STYLE=go_zero
+# 镜像版本
+VERSION ?= 1.0.0
 
-GOCTL ?= goctl
+# ---- 下面的配置通常不需要修改 ----
+
+PROJECT := $(notdir $(MODULE))
+
 GO ?= go
+GOCTL ?= goctl
 GOFMT ?= gofmt "-s"
 GOFILES := $(shell find . -name "*.go")
 
 STYLE := go_zero
-MODULE := $(shell go list -m)
 
+# 构建
+GOARCH ?= amd64
+LDFLAGS := -s -w
+
+# Docker
+DOCKER_PLATFORM ?= linux/$(GOARCH)
+
+# The repository of docker | Docker 仓库地址
+# Docker 开发仓库地址
+DOCKER_DEV_REGISTRY_HOST ?= 192.168.10.220:5000# Docker 开发仓库地址
+DOCKER_DEV_REPO ?= $(DOCKER_DEV_REGISTRY_HOST)/p9# Docker 开发仓库地址
+# Docker 公网仓库地址
+DOCKER_TEST_REGISTRY_HOST ?= # Docker 公网仓库地址
+DOCKER_TEST_REPO ?= $(DOCKER_TEST_REGISTRY_HOST)/p9# Docker 公网仓库地址
+DOCKER_TEST_USERNAME ?= # Docker 公网仓库用户名
+DOCKER_TEST_PASSWORD ?= # Docker 公网仓库密码
+
+# API
 API_FILE := api/desc/main.api
 API_DIR := api
 
-RPC_PROTO ?= rpc/proto/platform_game.proto
+# RPC
 RPC_PROTO_PATH := rpc/proto
-RPC_DIR := rpc
-
-# Ent
+# Ent 目录
 ENT_DIR := rpc/ent
 
-# The list of Ent tables | Ent 表列表
-ENT_TABLES=Game GameCategory GameProvider GameChannel GameCurrency GameSyncCheckpoint Currency
+# Ent 表列表
+ENT_TABLES := Game GameCategory GameProvider GameChannel GameCurrency GameSyncCheckpoint Currency
 
-# The arch of the build | 构建的架构
-GOARCH=amd64
-DOCKER_PLATFORM=linux/amd64
+.PHONY: fmt api rpc ent-new ent gen swagger docker publish-docker docker-test-login docker-test publish-docker-test build-linux build-mac build-win help
 
-# The repository of docker | Docker 仓库地址
-DOCKER_REPO=192.168.0.15:5000/p9
-
-.PHONY: fmt api rpc gen swagger docker publish-docker build-win build-mac build-linux help
-
-fmt: # Format the codes | 格式化代码
+fmt: # 格式化代码
 	$(GOFMT) -w $(GOFILES)
 
-api: # Generate API files | 生成 API 的代码
+api: # 生成 API 代码
 	$(GOCTL) api go --api $(API_FILE) --dir $(API_DIR) --style=$(STYLE)
 
-rpc: # Generate RPC files from proto | 生成 RPC 的代码
-	cd $(RPC_PROTO_PATH) && $(GOCTL) rpc protoc platform_game.proto --go_out=../.. --go-grpc_out=../.. --zrpc_out=.. --go_opt=module=$(MODULE) --go-grpc_opt=module=$(MODULE) --module=$(MODULE) -I . --multiple --name-from-filename --style=$(STYLE)
+rpc: # 生成 RPC 代码
+	cd $(RPC_PROTO_PATH) && $(GOCTL) rpc protoc $(RPC_PROTO) --go_out=../.. --go-grpc_out=../.. --zrpc_out=.. --go_opt=module=$(MODULE) --go-grpc_opt=module=$(MODULE) --module=$(MODULE) -I . --multiple --name-from-filename --style=$(STYLE)
 
-rpc-vendor: # Generate RPC files from proto | 生成 RPC 的代码
+rpc-vendor: # 从 vendor.proto 生成 RPC 代码
 	cd $(RPC_PROTO_PATH) && $(GOCTL) rpc protoc vendor.proto --go_out=../.. --go-grpc_out=../.. --zrpc_out=.. --go_opt=module=$(MODULE) --go-grpc_opt=module=$(MODULE) --module=$(MODULE) -I . --multiple --name-from-filename --style=$(STYLE)
 
-model: # 生成 Model 代码
-	goctl model pg datasource \
-	--url="postgres://root:root@127.0.0.1:5432/app?sslmode=disable" \
-	--table="game,game_category,game_provider,game_channel,game_currency,game_sync_checkpoint,currency" \
-	--dir ./rpc/model \
-	--style=$(STYLE)
-
 .PHONY: ent-new
-ent-new: # 创建新的 Ent Schema，需要指定 Ent 表列表
+ent-new: # 创建新的 Ent Schema，需要指定 name 参数
 	cd rpc && GOWORK=off $(GO) run -mod=mod entgo.io/ent/cmd/ent new $(ENT_TABLES)
 
 .PHONY: ent
 ent: # 生成 Ent 代码
 	GOWORK=off $(GO) generate ./$(ENT_DIR)
 
-swagger: # Generate Swagger API documentation | 生成 API Swagger 文档
+swagger: # 生成 API Swagger 文档
 	mkdir -p api/swagger
-	$(GOCTL) api swagger --filename=$(SERVICE_STYLE) --dir=./api/swagger --api=$(API_FILE)
+	$(GOCTL) api swagger --filename=$(BUILD_NAME) --dir=./api/swagger --api=$(API_FILE)
 	@echo "Generate Swagger files successfully"
 
-gen: api rpc swagger # Generate all | 生成所有代码
+.PHONY: gen
+gen: api rpc ent swagger # 生成所有代码
 
-.PHONY: docker
-docker: build-linux # Build the docker image | 构建 docker 镜像
-	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-api -t $(DOCKER_REPO)/$(SERVICE_DASH)-api:${VERSION} .
-	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-rpc -t $(DOCKER_REPO)/$(SERVICE_DASH)-rpc:${VERSION} .
-	@echo "Build docker successfully"
-
-.PHONY: publish-docker
-publish-docker: # Publish docker image | 发布 docker 镜像
-	docker push $(DOCKER_REPO)/$(SERVICE_DASH)-rpc:${VERSION}
-	docker push $(DOCKER_REPO)/$(SERVICE_DASH)-api:${VERSION}
-	@echo "Publish docker successfully"
-
-.PHONY: build-win
-build-win: # Build project for Windows | 构建Windows下的可执行文件
-	env CGO_ENABLED=0 GOOS=windows GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_rpc.exe ./rpc/$(SERVICE_STYLE).go
-	env CGO_ENABLED=0 GOOS=windows GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_api.exe ./api/platform_game.go
-	@echo "Build project for Windows successfully"
+# 编译可执行文件 ----------------------------------------------------------------
+.PHONY: build-linux
+build-linux: export CGO_ENABLED := 0
+build-linux: export GOOS := linux
+build-linux: export GOARCH := $(GOARCH)
+build-linux: # 编译 Linux 可执行文件
+	$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(BUILD_NAME)_rpc rpc/$(BUILD_NAME).go
+	$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(BUILD_NAME)_api api/$(BUILD_NAME).go
 
 .PHONY: build-mac
-build-mac: # Build project for MacOS | 构建MacOS下的可执行文件
-	env CGO_ENABLED=0 GOOS=darwin GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_rpc ./rpc/$(SERVICE_STYLE).go
-	env CGO_ENABLED=0 GOOS=darwin GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_api ./api/platform_game.go
-	@echo "Build project for MacOS successfully"
+build-mac: export CGO_ENABLED := 0
+build-mac: export GOOS := darwin
+build-mac: export GOARCH := $(GOARCH)
+build-mac: # 编译 MacOS 可执行文件
+	$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(BUILD_NAME)_rpc rpc/$(BUILD_NAME).go
+	$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(BUILD_NAME)_api api/$(BUILD_NAME).go
 
-.PHONY: build-linux
-build-linux: # Build project for Linux | 构建Linux下的可执行文件
-	env CGO_ENABLED=0 GOOS=linux GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_rpc ./rpc/$(SERVICE_STYLE).go
-	env CGO_ENABLED=0 GOOS=linux GOARCH=$(GOARCH) go build -ldflags "$(LDFLAGS)" -trimpath -o $(SERVICE_STYLE)_api ./api/platform_game.go
-	@echo "Build project for Linux successfully"
+.PHONY: build-win
+build-win: export CGO_ENABLED := 0
+build-win: export GOOS := windows
+build-win: export GOARCH := $(GOARCH)
+build-win: # 编译 Windows 可执行文件
+	$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(BUILD_NAME)_rpc.exe rpc/$(BUILD_NAME).go
+	$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(BUILD_NAME)_api.exe api/$(BUILD_NAME).go
+
+# Docker 镜像构建 ----------------------------------------------------------------
+.PHONY: docker
+docker: build-linux # 构建 Docker 镜像
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-api -t $(DOCKER_DEV_REPO)/$(PROJECT)-api:$(VERSION) .
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-rpc -t $(DOCKER_DEV_REPO)/$(PROJECT)-rpc:$(VERSION) .
+	@echo "Docker dev build successfully"
+
+.PHONY: publish-docker
+publish-docker: # 发布 Docker 镜像
+	docker push $(DOCKER_DEV_REPO)/$(PROJECT)-api:$(VERSION)
+	docker push $(DOCKER_DEV_REPO)/$(PROJECT)-rpc:$(VERSION)
+	@echo "Docker dev publish successfully"
+
+# Docker 登录 | 登录公网 Docker Registry --------------------------------------------------
+.PHONY: docker-test-login
+docker-test-login: # 登录公网 Docker Registry
+ifndef DOCKER_TEST_REGISTRY_HOST
+	$(error DOCKER_TEST_REGISTRY_HOST is required, example: make docker-test-login DOCKER_TEST_REGISTRY_HOST=1.2.3.4:5000 DOCKER_TEST_USERNAME=admin)
+endif
+	@if [ -z "$(DOCKER_TEST_USERNAME)" ]; then \
+		docker login $(DOCKER_TEST_REGISTRY_HOST); \
+	elif [ -n "$$DOCKER_TEST_PASSWORD" ]; then \
+		echo "$$DOCKER_TEST_PASSWORD" | docker login $(DOCKER_TEST_REGISTRY_HOST) -u $(DOCKER_TEST_USERNAME) --password-stdin; \
+	else \
+		docker login $(DOCKER_TEST_REGISTRY_HOST) -u $(DOCKER_TEST_USERNAME); \
+	fi
+	@echo "Docker test login successfully"
+
+.PHONY: docker-test
+docker-test: build-linux # 构建测试环境 Docker 镜像
+ifndef DOCKER_TEST_REGISTRY_HOST
+	$(error DOCKER_TEST_REGISTRY_HOST is required, example: make docker-test DOCKER_TEST_REGISTRY_HOST=1.2.3.4:5000)
+endif
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-api -t $(DOCKER_TEST_REPO)/$(PROJECT)-api:$(VERSION) .
+	docker build --platform $(DOCKER_PLATFORM) -f Dockerfile-rpc -t $(DOCKER_TEST_REPO)/$(PROJECT)-rpc:$(VERSION) .
+	@echo "Docker test build successfully"
+
+.PHONY: publish-docker-test
+publish-docker-test: docker-test-login # 登录公网 Registry 后推送 Docker 镜像
+	docker push $(DOCKER_TEST_REPO)/$(PROJECT)-api:$(VERSION)
+	docker push $(DOCKER_TEST_REPO)/$(PROJECT)-rpc:$(VERSION)
+	@echo "Docker test publish successfully"
 
 .PHONY: help
-help: # Show help | 显示帮助
+help: # 显示帮助
 	@grep -E '^[a-zA-Z0-9 -]+:.*#'  Makefile | sort | while read -r l; do printf "\033[1;32m$$(echo $$l | cut -f 1 -d':')\033[00m:$$(echo $$l | cut -f 2- -d'#')\n"; done

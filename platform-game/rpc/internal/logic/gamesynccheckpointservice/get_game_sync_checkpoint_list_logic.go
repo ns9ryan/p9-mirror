@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"oa.98ent.com/p9/platform-game/rpc/ent"
 	"oa.98ent.com/p9/platform-game/rpc/ent/gamesynccheckpoint"
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/logic"
@@ -59,19 +60,6 @@ func (l *GetGameSyncCheckpointListLogic) GetGameSyncCheckpointList(in *platformg
 		query = query.Where(gamesynccheckpoint.CreatedAtLTE(endTime))
 	}
 
-	sortBy := "created_at"
-	sortOrder := "desc"
-
-	switch sortBy {
-	case "id", "created_at", "last_sync_at":
-	default:
-		sortBy = "created_at"
-	}
-
-	if sortOrder != "asc" && sortOrder != "desc" {
-		sortOrder = "desc"
-	}
-
 	total, err := query.Clone().Count(l.ctx)
 	if err != nil {
 		l.Errorf("[RPC GetGameSyncCheckpointList] count failed: %v", err)
@@ -86,8 +74,7 @@ func (l *GetGameSyncCheckpointListLogic) GetGameSyncCheckpointList(in *platformg
 	// 获取当前页分类数据
 	checkpoints, err := query.
 		Order(
-			gamesynccheckpoint.ByCreatedAt(), // 按创建时间升序
-			gamesynccheckpoint.ByID(),        // 创建时间相同时按ID升序
+			ent.Desc(gamesynccheckpoint.FieldCreatedAt),
 		).
 		Offset(int(offset)).
 		Limit(int(pageSize)).
@@ -109,11 +96,4 @@ func (l *GetGameSyncCheckpointListLogic) GetGameSyncCheckpointList(in *platformg
 		Page:     int32(page),
 		PageSize: int32(pageSize),
 	}, nil
-}
-
-func derefString(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
 }

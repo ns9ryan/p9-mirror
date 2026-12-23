@@ -45,6 +45,8 @@ func (Menu) Fields() []ent.Field {
 func (Menu) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("roles", Role.Type).Ref("menus"),
+		edge.To("apis", API.Type).
+			StorageKey(edge.Table("sys_menu_api"), edge.Columns("menu_id", "api_id")),
 	}
 }
 

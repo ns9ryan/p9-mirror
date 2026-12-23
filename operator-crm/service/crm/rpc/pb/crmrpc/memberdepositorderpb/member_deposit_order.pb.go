@@ -126,7 +126,9 @@ func (x *AddMemberDepositOrderReq) GetCurrencyFactor() int64 {
 type AddMemberDepositOrderResp struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 新建订单ID
-	Id            int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 订单号
+	OrderNo       string `protobuf:"bytes,2,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -166,6 +168,13 @@ func (x *AddMemberDepositOrderResp) GetId() int64 {
 		return x.Id
 	}
 	return 0
+}
+
+func (x *AddMemberDepositOrderResp) GetOrderNo() string {
+	if x != nil {
+		return x.OrderNo
+	}
+	return ""
 }
 
 // ClaimMemberDepositOrderReq 领取审核请求
@@ -1197,7 +1206,9 @@ type ListMemberDepositOrdersReq struct {
 	// 多状态筛选（优先于 status 字段）；空=不限；值范围：1 待审核 2 冻结 3 解冻 4 通过 5 拒绝 6 支付成功 7 支付失败 8 支付拒绝 11 待一审 12 待二审
 	Statuses []int32 `protobuf:"varint,15,rep,packed,name=statuses,proto3" json:"statuses,omitempty"`
 	// 会员编码模糊搜索（member.code Contains），空=不限；由 API 层将 member_id 整数转换为字符串后传入
-	MemberCode    *string `protobuf:"bytes,16,opt,name=member_code,json=memberCode,proto3,oneof" json:"member_code,omitempty"`
+	MemberCode *string `protobuf:"bytes,16,opt,name=member_code,json=memberCode,proto3,oneof" json:"member_code,omitempty"`
+	// 代理 ID 精确过滤，0 不限；代理身份调用时受数据范围限制（只能命中自己的 agent_id）
+	AgentId       *int64 `protobuf:"varint,17,opt,name=agent_id,json=agentId,proto3,oneof" json:"agent_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1344,6 +1355,13 @@ func (x *ListMemberDepositOrdersReq) GetMemberCode() string {
 	return ""
 }
 
+func (x *ListMemberDepositOrdersReq) GetAgentId() int64 {
+	if x != nil && x.AgentId != nil {
+		return *x.AgentId
+	}
+	return 0
+}
+
 // ListMemberDepositOrdersResp 存款订单列表响应
 type ListMemberDepositOrdersResp struct {
 	state         protoimpl.MessageState        `protogen:"open.v1"`
@@ -1399,38 +1417,49 @@ func (x *ListMemberDepositOrdersResp) GetTotal() int64 {
 
 // MemberDepositOrderItem 存款订单详情项（用于详情接口）
 type MemberDepositOrderItem struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	Id       int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	MemberId int64                  `protobuf:"varint,2,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 订单 ID
+	Id int64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 会员 ID
+	MemberId int64 `protobuf:"varint,2,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
 	// 代理类型 1 现金 2 信用
-	AgentType     int32  `protobuf:"varint,4,opt,name=agent_type,json=agentType,proto3" json:"agent_type,omitempty"`
+	AgentType int32 `protobuf:"varint,4,opt,name=agent_type,json=agentType,proto3" json:"agent_type,omitempty"`
+	// 代理线路代码
 	AgentLineCode string `protobuf:"bytes,5,opt,name=agent_line_code,json=agentLineCode,proto3" json:"agent_line_code,omitempty"`
-	AgentId       int64  `protobuf:"varint,8,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// 代理 ID
+	AgentId int64 `protobuf:"varint,8,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	// 订单状态 1 待审核 2 冻结 3 解冻 4 通过 5 拒绝
-	Status          int32  `protobuf:"varint,9,opt,name=status,proto3" json:"status,omitempty"`
-	DepositAmount   int64  `protobuf:"varint,10,opt,name=deposit_amount,json=depositAmount,proto3" json:"deposit_amount,omitempty"`
+	Status int32 `protobuf:"varint,9,opt,name=status,proto3" json:"status,omitempty"`
+	// 存款金额（最小货币单位）
+	DepositAmount int64 `protobuf:"varint,10,opt,name=deposit_amount,json=depositAmount,proto3" json:"deposit_amount,omitempty"`
+	// 存款货币
 	DepositCurrency string `protobuf:"bytes,11,opt,name=deposit_currency,json=depositCurrency,proto3" json:"deposit_currency,omitempty"`
 	// 审核阶段数
-	AuditStages int32   `protobuf:"varint,12,opt,name=audit_stages,json=auditStages,proto3" json:"audit_stages,omitempty"`
-	FeeRate     float64 `protobuf:"fixed64,13,opt,name=fee_rate,json=feeRate,proto3" json:"fee_rate,omitempty"`
-	// 奖金比例（已乘以 10000 存储，如 1.5% 存为 150）
+	AuditStages int32 `protobuf:"varint,12,opt,name=audit_stages,json=auditStages,proto3" json:"audit_stages,omitempty"`
+	// 费率（小数，如 0.015 表示 1.5%）
+	FeeRate float64 `protobuf:"fixed64,13,opt,name=fee_rate,json=feeRate,proto3" json:"fee_rate,omitempty"`
+	// 奖金比例（已乘以 10000 存储，如 1.5% 存为 15000）
 	BonusRate int64 `protobuf:"varint,14,opt,name=bonus_rate,json=bonusRate,proto3" json:"bonus_rate,omitempty"`
 	// 洗码倍数（整数，前端直接传入，不放大）
 	RolloverMultiplier int64 `protobuf:"varint,15,opt,name=rollover_multiplier,json=rolloverMultiplier,proto3" json:"rollover_multiplier,omitempty"`
-	FeeAmount          int64 `protobuf:"varint,16,opt,name=fee_amount,json=feeAmount,proto3" json:"fee_amount,omitempty"`
-	BonusAmount        int64 `protobuf:"varint,17,opt,name=bonus_amount,json=bonusAmount,proto3" json:"bonus_amount,omitempty"`
-	ReceivedAmount     int64 `protobuf:"varint,18,opt,name=received_amount,json=receivedAmount,proto3" json:"received_amount,omitempty"`
+	// 手续费金额（最小货币单位）
+	FeeAmount int64 `protobuf:"varint,16,opt,name=fee_amount,json=feeAmount,proto3" json:"fee_amount,omitempty"`
+	// 奖金金额（最小货币单位）
+	BonusAmount int64 `protobuf:"varint,17,opt,name=bonus_amount,json=bonusAmount,proto3" json:"bonus_amount,omitempty"`
+	// 实收金额（最小货币单位）
+	ReceivedAmount int64 `protobuf:"varint,18,opt,name=received_amount,json=receivedAmount,proto3" json:"received_amount,omitempty"`
 	// 存款方式： 1 加密货币 2 人工入账
 	DepositType int32 `protobuf:"varint,19,opt,name=deposit_type,json=depositType,proto3" json:"deposit_type,omitempty"`
-	// 费率模式
+	// 费率模式 1 按比例收费 2 固定金额
 	FeeMode int32 `protobuf:"varint,22,opt,name=fee_mode,json=feeMode,proto3" json:"fee_mode,omitempty"`
 	// 创建人类型 1:管理员 2:代理
 	CreatorUtype int32 `protobuf:"varint,24,opt,name=creator_utype,json=creatorUtype,proto3" json:"creator_utype,omitempty"`
 	// 创建人用户ID
 	CreatorUid int64 `protobuf:"varint,25,opt,name=creator_uid,json=creatorUid,proto3" json:"creator_uid,omitempty"`
 	// 创建时间 unix 秒
-	CreatedAt int64   `protobuf:"varint,26,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	Notes     *string `protobuf:"bytes,28,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
+	CreatedAt int64 `protobuf:"varint,26,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// 备注
+	Notes *string `protobuf:"bytes,28,opt,name=notes,proto3,oneof" json:"notes,omitempty"`
 	// 订单号
 	OrderNo string `protobuf:"bytes,29,opt,name=order_no,json=orderNo,proto3" json:"order_no,omitempty"`
 	// 站点货币
@@ -1678,8 +1707,10 @@ func (x *MemberDepositOrderItem) GetUpdaterUid() int64 {
 // GetMemberTodayDepositReq 获取会员今日有效充值金额请求
 type GetMemberTodayDepositReq struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 会员ID
-	MemberId      int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	// 会员ID，与 member_code 二选一
+	MemberId int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	// 会员编号，与 member_id 二选一
+	MemberCode    *string `protobuf:"bytes,2,opt,name=member_code,json=memberCode,proto3,oneof" json:"member_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1719,6 +1750,13 @@ func (x *GetMemberTodayDepositReq) GetMemberId() int64 {
 		return x.MemberId
 	}
 	return 0
+}
+
+func (x *GetMemberTodayDepositReq) GetMemberCode() string {
+	if x != nil && x.MemberCode != nil {
+		return *x.MemberCode
+	}
+	return ""
 }
 
 // GetMemberTodayDepositResp 获取会员今日有效充值金额响应
@@ -1779,8 +1817,10 @@ func (x *GetMemberTodayDepositResp) GetTodayDepositCount() int64 {
 // GetMemberDepositStatReq 按时间范围统计会员充值金额和次数请求
 type GetMemberDepositStatReq struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 会员ID，必填
+	// 会员ID，与 member_code 二选一
 	MemberId int64 `protobuf:"varint,1,opt,name=member_id,json=memberId,proto3" json:"member_id,omitempty"`
+	// 会员编号，与 member_id 二选一
+	MemberCode *string `protobuf:"bytes,4,opt,name=member_code,json=memberCode,proto3,oneof" json:"member_code,omitempty"`
 	// 统计起始时间 unix 秒（含），0 不限
 	TimeStart int64 `protobuf:"varint,2,opt,name=time_start,json=timeStart,proto3" json:"time_start,omitempty"`
 	// 统计结束时间 unix 秒（含），0 不限
@@ -1824,6 +1864,13 @@ func (x *GetMemberDepositStatReq) GetMemberId() int64 {
 		return x.MemberId
 	}
 	return 0
+}
+
+func (x *GetMemberDepositStatReq) GetMemberCode() string {
+	if x != nil && x.MemberCode != nil {
+		return *x.MemberCode
+	}
+	return ""
 }
 
 func (x *GetMemberDepositStatReq) GetTimeStart() int64 {
@@ -2581,9 +2628,10 @@ const file_types_member_deposit_order_proto_rawDesc = "" +
 	"bonus_rate\x18\x04 \x01(\x03R\tbonusRate\x12!\n" +
 	"\fdeposit_type\x18\x05 \x01(\x05R\vdepositType\x12)\n" +
 	"\x10deposit_currency\x18\x06 \x01(\tR\x0fdepositCurrency\x12'\n" +
-	"\x0fcurrency_factor\x18\a \x01(\x03R\x0ecurrencyFactor\"+\n" +
+	"\x0fcurrency_factor\x18\a \x01(\x03R\x0ecurrencyFactor\"F\n" +
 	"\x19AddMemberDepositOrderResp\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"7\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
+	"\border_no\x18\x02 \x01(\tR\aorderNo\"7\n" +
 	"\x1aClaimMemberDepositOrderReq\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\x03R\aorderId\"q\n" +
 	"\x1bClaimMemberDepositOrderResp\x12\x19\n" +
@@ -2672,7 +2720,7 @@ const file_types_member_deposit_order_proto_rawDesc = "" +
 	"\fbonus_amount\x18\x1b \x01(\x03R\vbonusAmountB\x17\n" +
 	"\x15_third_party_order_noB\x17\n" +
 	"\x15_payment_receive_infoB\x14\n" +
-	"\x12_payment_send_info\"\xbd\x05\n" +
+	"\x12_payment_send_info\"\xea\x05\n" +
 	"\x1aListMemberDepositOrdersReq\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x16\n" +
@@ -2693,14 +2741,16 @@ const file_types_member_deposit_order_proto_rawDesc = "" +
 	"\ttime_type\x18\x0e \x01(\x05R\btimeType\x12\x1a\n" +
 	"\bstatuses\x18\x0f \x03(\x05R\bstatuses\x12$\n" +
 	"\vmember_code\x18\x10 \x01(\tH\x06R\n" +
-	"memberCode\x88\x01\x01B\x13\n" +
+	"memberCode\x88\x01\x01\x12\x1e\n" +
+	"\bagent_id\x18\x11 \x01(\x03H\aR\aagentId\x88\x01\x01B\x13\n" +
 	"\x11_deposit_currencyB\v\n" +
 	"\t_order_noB\x11\n" +
 	"\x0f_member_accountB\x17\n" +
 	"\x15_third_party_order_noB\x0e\n" +
 	"\f_reviewer_idB\x0f\n" +
 	"\r_claim_statusB\x0e\n" +
-	"\f_member_code\"}\n" +
+	"\f_member_codeB\v\n" +
+	"\t_agent_id\"}\n" +
 	"\x1bListMemberDepositOrdersResp\x12H\n" +
 	"\x04list\x18\x01 \x03(\v24.crm_member_deposit_order.MemberDepositOrderListItemR\x04list\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\"\xbe\b\n" +
@@ -2743,17 +2793,23 @@ const file_types_member_deposit_order_proto_rawDesc = "" +
 	"\x06_notesB\x17\n" +
 	"\x15_third_party_order_noB\x17\n" +
 	"\x15_payment_receive_infoB\x14\n" +
-	"\x12_payment_send_info\"7\n" +
+	"\x12_payment_send_info\"m\n" +
 	"\x18GetMemberTodayDepositReq\x12\x1b\n" +
-	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\"}\n" +
+	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12$\n" +
+	"\vmember_code\x18\x02 \x01(\tH\x00R\n" +
+	"memberCode\x88\x01\x01B\x0e\n" +
+	"\f_member_code\"}\n" +
 	"\x19GetMemberTodayDepositResp\x120\n" +
 	"\x14today_deposit_amount\x18\x01 \x01(\x03R\x12todayDepositAmount\x12.\n" +
-	"\x13today_deposit_count\x18\x02 \x01(\x03R\x11todayDepositCount\"p\n" +
+	"\x13today_deposit_count\x18\x02 \x01(\x03R\x11todayDepositCount\"\xa6\x01\n" +
 	"\x17GetMemberDepositStatReq\x12\x1b\n" +
-	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12\x1d\n" +
+	"\tmember_id\x18\x01 \x01(\x03R\bmemberId\x12$\n" +
+	"\vmember_code\x18\x04 \x01(\tH\x00R\n" +
+	"memberCode\x88\x01\x01\x12\x1d\n" +
 	"\n" +
 	"time_start\x18\x02 \x01(\x03R\ttimeStart\x12\x19\n" +
-	"\btime_end\x18\x03 \x01(\x03R\atimeEnd\"f\n" +
+	"\btime_end\x18\x03 \x01(\x03R\atimeEndB\x0e\n" +
+	"\f_member_code\"f\n" +
 	"\x18GetMemberDepositStatResp\x12%\n" +
 	"\x0edeposit_amount\x18\x01 \x01(\x03R\rdepositAmount\x12#\n" +
 	"\rdeposit_count\x18\x02 \x01(\x03R\fdepositCount\"\xf7\x02\n" +
@@ -2889,6 +2945,8 @@ func file_types_member_deposit_order_proto_init() {
 	file_types_member_deposit_order_proto_msgTypes[14].OneofWrappers = []any{}
 	file_types_member_deposit_order_proto_msgTypes[15].OneofWrappers = []any{}
 	file_types_member_deposit_order_proto_msgTypes[17].OneofWrappers = []any{}
+	file_types_member_deposit_order_proto_msgTypes[18].OneofWrappers = []any{}
+	file_types_member_deposit_order_proto_msgTypes[20].OneofWrappers = []any{}
 	file_types_member_deposit_order_proto_msgTypes[25].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

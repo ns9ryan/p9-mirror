@@ -8,11 +8,14 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"oa.98ent.com/p9/platform-operator/rpc/ent"
+	"oa.98ent.com/p9/platform-operator/rpc/ent/maintenancedelivery"
+	"oa.98ent.com/p9/platform-operator/rpc/ent/maintenancelog"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operator"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatoradmin"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatoragentlineallocation"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatordomain"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatorlanguageallocation"
+	"oa.98ent.com/p9/platform-operator/rpc/ent/operatormaintenance"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatorprofile"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/operatorregionallocation"
 	"oa.98ent.com/p9/platform-operator/rpc/ent/predicate"
@@ -72,6 +75,60 @@ func (f TraverseFunc) Traverse(ctx context.Context, q ent.Query) error {
 		return err
 	}
 	return f(ctx, query)
+}
+
+// The MaintenanceDeliveryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MaintenanceDeliveryFunc func(context.Context, *ent.MaintenanceDeliveryQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MaintenanceDeliveryFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MaintenanceDeliveryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MaintenanceDeliveryQuery", q)
+}
+
+// The TraverseMaintenanceDelivery type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMaintenanceDelivery func(context.Context, *ent.MaintenanceDeliveryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMaintenanceDelivery) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMaintenanceDelivery) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MaintenanceDeliveryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MaintenanceDeliveryQuery", q)
+}
+
+// The MaintenanceLogFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MaintenanceLogFunc func(context.Context, *ent.MaintenanceLogQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MaintenanceLogFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MaintenanceLogQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MaintenanceLogQuery", q)
+}
+
+// The TraverseMaintenanceLog type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMaintenanceLog func(context.Context, *ent.MaintenanceLogQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMaintenanceLog) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMaintenanceLog) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MaintenanceLogQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MaintenanceLogQuery", q)
 }
 
 // The OperatorFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -209,6 +266,33 @@ func (f TraverseOperatorLanguageAllocation) Traverse(ctx context.Context, q ent.
 	return fmt.Errorf("unexpected query type %T. expect *ent.OperatorLanguageAllocationQuery", q)
 }
 
+// The OperatorMaintenanceFunc type is an adapter to allow the use of ordinary function as a Querier.
+type OperatorMaintenanceFunc func(context.Context, *ent.OperatorMaintenanceQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f OperatorMaintenanceFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.OperatorMaintenanceQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.OperatorMaintenanceQuery", q)
+}
+
+// The TraverseOperatorMaintenance type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseOperatorMaintenance func(context.Context, *ent.OperatorMaintenanceQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseOperatorMaintenance) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseOperatorMaintenance) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.OperatorMaintenanceQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.OperatorMaintenanceQuery", q)
+}
+
 // The OperatorProfileFunc type is an adapter to allow the use of ordinary function as a Querier.
 type OperatorProfileFunc func(context.Context, *ent.OperatorProfileQuery) (ent.Value, error)
 
@@ -266,6 +350,10 @@ func (f TraverseOperatorRegionAllocation) Traverse(ctx context.Context, q ent.Qu
 // NewQuery returns the generic Query interface for the given typed query.
 func NewQuery(q ent.Query) (Query, error) {
 	switch q := q.(type) {
+	case *ent.MaintenanceDeliveryQuery:
+		return &query[*ent.MaintenanceDeliveryQuery, predicate.MaintenanceDelivery, maintenancedelivery.OrderOption]{typ: ent.TypeMaintenanceDelivery, tq: q}, nil
+	case *ent.MaintenanceLogQuery:
+		return &query[*ent.MaintenanceLogQuery, predicate.MaintenanceLog, maintenancelog.OrderOption]{typ: ent.TypeMaintenanceLog, tq: q}, nil
 	case *ent.OperatorQuery:
 		return &query[*ent.OperatorQuery, predicate.Operator, operator.OrderOption]{typ: ent.TypeOperator, tq: q}, nil
 	case *ent.OperatorAdminQuery:
@@ -276,6 +364,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.OperatorDomainQuery, predicate.OperatorDomain, operatordomain.OrderOption]{typ: ent.TypeOperatorDomain, tq: q}, nil
 	case *ent.OperatorLanguageAllocationQuery:
 		return &query[*ent.OperatorLanguageAllocationQuery, predicate.OperatorLanguageAllocation, operatorlanguageallocation.OrderOption]{typ: ent.TypeOperatorLanguageAllocation, tq: q}, nil
+	case *ent.OperatorMaintenanceQuery:
+		return &query[*ent.OperatorMaintenanceQuery, predicate.OperatorMaintenance, operatormaintenance.OrderOption]{typ: ent.TypeOperatorMaintenance, tq: q}, nil
 	case *ent.OperatorProfileQuery:
 		return &query[*ent.OperatorProfileQuery, predicate.OperatorProfile, operatorprofile.OrderOption]{typ: ent.TypeOperatorProfile, tq: q}, nil
 	case *ent.OperatorRegionAllocationQuery:

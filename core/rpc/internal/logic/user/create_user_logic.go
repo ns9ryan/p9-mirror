@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/ctxdata"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/logic"
@@ -27,7 +28,14 @@ func NewCreateUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Create
 	}
 }
 
-func (l *CreateUserLogic) CreateUser(in *core.CreateUserReq) (*core.UserPublic, error) {
+func (l *CreateUserLogic) CreateUser(in *core.CreateUserReq) (result *core.UserPublic, err error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "user.create", &err, func(businessErr error) audit.Operation {
+		operation := audit.Resource(audit.TargetAdminUser, result.GetId())
+		if businessErr == nil {
+			operation.After = map[string]any{"username": result.GetUsername()}
+		}
+		return operation
+	})()
 	u, err := l.svcCtx.Deps.CreateUser(l.ctx, ctxdata.ClaimsFromCtx(l.ctx), service.CreateUserReq{
 		Username: in.Username, Password: in.Password, DisplayName: in.DisplayName,
 		Mobile: in.Mobile, Email: in.Email, Status: int16(in.Status), RoleIDs: in.RoleIds,

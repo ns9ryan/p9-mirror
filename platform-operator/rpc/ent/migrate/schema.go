@@ -9,6 +9,68 @@ import (
 )
 
 var (
+	// OperatorMaintenanceDeliveryColumns holds the columns for the "operator_maintenance_delivery" table.
+	OperatorMaintenanceDeliveryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "delivery_no", Type: field.TypeString, Unique: true, Size: 64},
+		{Name: "operator_id", Type: field.TypeInt64},
+		{Name: "operator_code", Type: field.TypeString, Size: 64},
+		{Name: "sender_id", Type: field.TypeInt64},
+		{Name: "payload", Type: field.TypeJSON},
+		{Name: "status", Type: field.TypeInt64, Default: 0},
+		{Name: "attempt_count", Type: field.TypeInt64, Default: 0},
+		{Name: "task_no", Type: field.TypeString, Default: ""},
+		{Name: "next_attempt_at", Type: field.TypeTime},
+		{Name: "lease_token", Type: field.TypeString, Default: ""},
+		{Name: "lease_until", Type: field.TypeTime, Nullable: true},
+		{Name: "last_error", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "received_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// OperatorMaintenanceDeliveryTable holds the schema information for the "operator_maintenance_delivery" table.
+	OperatorMaintenanceDeliveryTable = &schema.Table{
+		Name:       "operator_maintenance_delivery",
+		Columns:    OperatorMaintenanceDeliveryColumns,
+		PrimaryKey: []*schema.Column{OperatorMaintenanceDeliveryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "maintenancedelivery_status_next_attempt_at",
+				Unique:  false,
+				Columns: []*schema.Column{OperatorMaintenanceDeliveryColumns[6], OperatorMaintenanceDeliveryColumns[9]},
+			},
+		},
+	}
+	// MaintenanceLogColumns holds the columns for the "maintenance_log" table.
+	MaintenanceLogColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "messages", Type: field.TypeJSON, Nullable: true, Comment: "维护多语言纯文案；当前计划更新，日志和事件保留原快照"},
+		{Name: "request_no", Type: field.TypeString, Size: 64, Comment: "同管理员同操作重试编号"},
+		{Name: "request_hash", Type: field.TypeString, Size: 64, Comment: "规范化业务请求SHA-256"},
+		{Name: "sender_id", Type: field.TypeInt64, Comment: "Core核实的总站管理员ID"},
+		{Name: "action", Type: field.TypeString, Size: 16, Comment: "apply设置、open开放、kick踢管理员"},
+		{Name: "targets", Type: field.TypeJSON, Comment: "本次核实分站ID和编码快照"},
+		{Name: "results", Type: field.TypeJSON, Comment: "各分站新版本及投递通知ID"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "本次设置提交UTC时间"},
+	}
+	// MaintenanceLogTable holds the schema information for the "maintenance_log" table.
+	MaintenanceLogTable = &schema.Table{
+		Name:       "maintenance_log",
+		Comment:    "分站后台维护操作日志及去重结果",
+		Columns:    MaintenanceLogColumns,
+		PrimaryKey: []*schema.Column{MaintenanceLogColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "maintenancelog_sender_id_request_no",
+				Unique:  true,
+				Columns: []*schema.Column{MaintenanceLogColumns[4], MaintenanceLogColumns[2]},
+			},
+			{
+				Name:    "maintenancelog_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{MaintenanceLogColumns[8], MaintenanceLogColumns[0]},
+			},
+		},
+	}
 	// OperatorColumns holds the columns for the "operator" table.
 	OperatorColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
@@ -173,6 +235,28 @@ var (
 			},
 		},
 	}
+	// OperatorMaintenanceColumns holds the columns for the "operator_maintenance" table.
+	OperatorMaintenanceColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "messages", Type: field.TypeJSON, Nullable: true, Comment: "维护多语言纯文案；当前计划更新，日志和事件保留原快照"},
+		{Name: "operator_id", Type: field.TypeInt64, Unique: true, Comment: "资料RPC核实的分站ID"},
+		{Name: "operator_code", Type: field.TypeString, Unique: true, Size: 64, Comment: "分站编码快照"},
+		{Name: "revision", Type: field.TypeInt64, Comment: "0尚无设置，每次操作递增", Default: 0},
+		{Name: "starts_at", Type: field.TypeTime, Nullable: true, Comment: "当前后台维护开始UTC时间"},
+		{Name: "ends_at", Type: field.TypeTime, Nullable: true, Comment: "当前后台维护结束UTC时间"},
+		{Name: "auto_open", Type: field.TypeBool, Comment: "true到结束时间自动开放，false须手动开放，历史计划默认手动", Default: false},
+		{Name: "notify_before", Type: field.TypeBool, Comment: "提前两分钟提醒管理员，会员暂不处理", Default: false},
+		{Name: "notice_id", Type: field.TypeInt64, Comment: "最新维护任务ID；沿用notice_id字段以兼容接口", Default: 0},
+		{Name: "sender_id", Type: field.TypeInt64, Comment: "最新操作的总站管理员ID", Default: 0},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "设置保存时间，不代表分站执行时间"},
+	}
+	// OperatorMaintenanceTable holds the schema information for the "operator_maintenance" table.
+	OperatorMaintenanceTable = &schema.Table{
+		Name:       "operator_maintenance",
+		Comment:    "总站分站后台维护计划",
+		Columns:    OperatorMaintenanceColumns,
+		PrimaryKey: []*schema.Column{OperatorMaintenanceColumns[0]},
+	}
 	// OperatorProfileColumns holds the columns for the "operator_profile" table.
 	OperatorProfileColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
@@ -230,17 +314,26 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		OperatorMaintenanceDeliveryTable,
+		MaintenanceLogTable,
 		OperatorTable,
 		OperatorAdminTable,
 		OperatorAgentLineAllocationTable,
 		OperatorDomainTable,
 		OperatorLanguageAllocationTable,
+		OperatorMaintenanceTable,
 		OperatorProfileTable,
 		OperatorRegionAllocationTable,
 	}
 )
 
 func init() {
+	OperatorMaintenanceDeliveryTable.Annotation = &entsql.Annotation{
+		Table: "operator_maintenance_delivery",
+	}
+	MaintenanceLogTable.Annotation = &entsql.Annotation{
+		Table: "maintenance_log",
+	}
 	OperatorTable.Annotation = &entsql.Annotation{
 		Table: "operator",
 	}
@@ -259,6 +352,9 @@ func init() {
 	OperatorLanguageAllocationTable.ForeignKeys[0].RefTable = OperatorTable
 	OperatorLanguageAllocationTable.Annotation = &entsql.Annotation{
 		Table: "operator_language_allocation",
+	}
+	OperatorMaintenanceTable.Annotation = &entsql.Annotation{
+		Table: "operator_maintenance",
 	}
 	OperatorProfileTable.ForeignKeys[0].RefTable = OperatorTable
 	OperatorProfileTable.Annotation = &entsql.Annotation{

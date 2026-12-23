@@ -14,12 +14,39 @@ type AddAgentResp struct {
 }
 
 type AddSubAgentReq struct {
-	Account    string `json:"account"`
-	Password   string `json:"password"`
-	AgentType  int32  `json:"agent_type"`
-	ShareRate  int32  `json:"share_rate"`
-	RegisterIp string `json:"register_ip,optional"`
-	Remark     string `json:"remark,optional"`
+	Account          string `json:"account" validate:"required,min=4,max=20"`
+	Password         string `json:"password" validate:"required,min=8,max=32"`
+	WithdrawPassword string `json:"withdraw_password" validate:"omitempty,len=6,numeric"`
+	AgentType        int32  `json:"agent_type" validate:"required,oneof=1 2"`
+	ShareRate        int32  `json:"share_rate" validate:"required,gte=0,lte=1000000"`
+	RegisterIp       string `json:"register_ip,optional"`
+	Remark           string `json:"remark,optional"`
+}
+
+type AgentListItem struct {
+	Id                int64  `json:"id"`
+	Account           string `json:"account"`
+	Level             int32  `json:"level"`
+	LevelAlias        string `json:"level_alias"`
+	ParentId          int64  `json:"parent_id"`
+	ParentAccount     string `json:"parent_account"`
+	TopId             int64  `json:"top_id"`
+	TopAccount        string `json:"top_account"`
+	RegisterSource    int32  `json:"register_source"`
+	DirectMemberCount int64  `json:"direct_member_count"`
+	DirectAgentCount  int64  `json:"direct_agent_count"`
+	TotalMemberCount  int64  `json:"total_member_count"`
+	TotalAgentCount   int64  `json:"total_agent_count"`
+	ShareRate         int32  `json:"share_rate"`
+	WalletBalance     int64  `json:"wallet_balance"`
+	TotalCommission   int64  `json:"total_commission"`
+	UnpaidCommission  int64  `json:"unpaid_commission"`
+	Status            int32  `json:"status"`
+	PayoutRestricted  int32  `json:"payout_restricted"`
+	Remark            string `json:"remark"`
+	PromoLink         string `json:"promo_link"`
+	RegisterAt        int64  `json:"register_at"`
+	LastLoginAt       int64  `json:"last_login_at"`
 }
 
 type AgentLoginLogItem struct {
@@ -39,8 +66,136 @@ type AgentLoginLogItem struct {
 	ResultLabel     string `json:"result_label"`
 }
 
+type AgentOpLogItem struct {
+	Id              int64  `json:"id"`
+	OpTargetId      int64  `json:"op_target_id"`
+	OpTargetType    int32  `json:"op_target_type"`
+	OpTargetAccount string `json:"op_target_account"`
+	AdminId         int64  `json:"admin_id"`
+	AdminType       int32  `json:"admin_type"`
+	AdminAccount    string `json:"admin_account"`
+	Action          string `json:"action"`
+	BeforeValue     string `json:"before_value"`
+	AfterValue      string `json:"after_value"`
+	ClientIp        string `json:"client_ip"`
+	LoginDevice     string `json:"login_device"`
+	Udid            string `json:"udid"`
+	OperatedAt      int64  `json:"operated_at"`
+	Result          int32  `json:"result"`
+	FailReason      string `json:"fail_reason"`
+}
+
+type AgentProfile struct {
+	AgentId           int64  `json:"agent_id"`
+	Remark            string `json:"remark"`
+	Status            int32  `json:"status"`
+	RegisterSource    int32  `json:"register_source"`
+	PromoCode         string `json:"promo_code"`
+	ParentAccount     string `json:"parent_account"`
+	RegisterAt        int64  `json:"register_at"`
+	LastLoginAt       int64  `json:"last_login_at"`
+	LastLoginIp       string `json:"last_login_ip"`
+	LastLoginUdid     string `json:"last_login_udid"`
+	ShareRate         int32  `json:"share_rate"`
+	LoginCount        int64  `json:"login_count"`
+	InviteMemberCount int64  `json:"invite_member_count"`
+	PayoutRestricted  int32  `json:"payout_restricted"`
+	AgentType         int32  `json:"agent_type"`
+	AvatarUrl         string `json:"avatar_url"`
+	Realname          string `json:"realname"`
+	Telegram          string `json:"telegram"`
+	Facebook          string `json:"facebook"`
+	Whatsapp          string `json:"whatsapp"`
+	Mobile            string `json:"mobile"`
+	Nickname          string `json:"nickname"`
+	IdDocumentNo      string `json:"id_document_no"`
+	Zalo              string `json:"zalo"`
+	Twitter           string `json:"twitter"`
+	Line              string `json:"line"`
+	Email             string `json:"email"`
+}
+
+type AuditActionKeyOption struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+type AuditLoginLogItem struct {
+	EventId      int64  `json:"event_id"`
+	ActorId      string `json:"actor_id"`
+	ActorAccount string `json:"actor_account"`
+	EventTimeMs  int64  `json:"event_time_ms"`
+	Status       string `json:"status"`
+	StatusLabel  string `json:"status_label"`
+	Ip           string `json:"ip"`
+	Udid         string `json:"udid"`
+	DeviceType   string `json:"device_type"`
+	ActionKey    string `json:"action_key"`
+	FailReason   string `json:"fail_reason"`
+}
+
+type AuditOpLogItem struct {
+	EventId           int64  `json:"event_id"`
+	ActorId           string `json:"actor_id"`
+	ActorAccount      string `json:"actor_account"`
+	EventTimeMs       int64  `json:"event_time_ms"`
+	Status            string `json:"status"`
+	StatusLabel       string `json:"status_label"`
+	Ip                string `json:"ip"`
+	ActionKey         string `json:"action_key"`
+	TargetType        string `json:"target_type"`
+	TargetId          string `json:"target_id"`
+	BeforeSnapshot    string `json:"before_snapshot"`
+	AfterSnapshot     string `json:"after_snapshot"`
+	ChangeDescription string `json:"change_description"`
+	FailReason        string `json:"fail_reason"`
+	DurationMs        int64  `json:"duration_ms"`
+}
+
 type BaseMsgResp struct {
 	Result string `json:"result"`
+}
+
+type CheckAgentAccountReq struct {
+	Account string `form:"account" validate:"required,min=4,max=20"`
+}
+
+type CheckAgentAccountResp struct {
+	Exists bool `json:"exists"`
+}
+
+type CheckMemberAccountReq struct {
+	Account string `form:"account" validate:"required,min=4,max=20"`
+}
+
+type CheckMemberAccountResp struct {
+	Exists bool `json:"exists"`
+}
+
+type ContactBindingCodeProof struct {
+	RecordId         int64  `json:"record_id"`
+	VerificationCode string `json:"verification_code"`
+}
+
+type CreateMemberReq struct {
+	Account  string `json:"account" validate:"required,min=4,max=20"`
+	Password string `json:"password" validate:"required,min=8,max=32"`
+	Nickname string `json:"nickname,optional"`
+	Remark   string `json:"remark,optional"`
+}
+
+type CreateMemberResp struct {
+	Id             int64  `json:"id"`
+	Code           string `json:"code"`
+	MemberGlobalId string `json:"member_global_id"`
+}
+
+type DeleteAgentReq struct {
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+}
+
+type GetAgentDetailReq struct {
+	Id int64 `form:"id" validate:"required,gt=0"`
 }
 
 type GetEnabledI18nLangsReq struct {
@@ -51,6 +206,10 @@ type GetI18nDictReq struct {
 	I18nCode  string `form:"i18n_code"`
 	I18nGroup string `form:"i18n_group,optional"`
 	Lang      string `form:"lang,optional"`
+}
+
+type GetMemberDetailReq struct {
+	Id int64 `form:"id" validate:"required,gt=0"`
 }
 
 type I18nDictResp struct {
@@ -93,6 +252,121 @@ type ListAgentLoginLogsResp struct {
 	Total int64               `json:"total"`
 }
 
+type ListAgentOpLogsReq struct {
+	OpTargetId   int64 `json:"op_target_id"`
+	OpTargetType int32 `json:"op_target_type" validate:"oneof=0 1 2"`
+	Page         int32 `json:"page,optional" validate:"gte=0"`
+	PageSize     int32 `json:"page_size,optional" validate:"gte=0,lte=100"`
+	TimeStart    int64 `json:"time_start,optional" validate:"gte=0"`
+	TimeEnd      int64 `json:"time_end,optional" validate:"gte=0"`
+	Result       int32 `json:"result,optional" validate:"oneof=0 1 2"`
+}
+
+type ListAgentOpLogsResp struct {
+	List  []AgentOpLogItem `json:"list"`
+	Total int64            `json:"total"`
+}
+
+type ListAgentsReq struct {
+	Page             int32  `json:"page,optional" validate:"gte=0"`
+	PageSize         int32  `json:"page_size,optional" validate:"gte=0,lte=100"`
+	RegisterSource   int32  `json:"register_source,optional" validate:"oneof=0 1 2 3 4"`
+	Level            int32  `json:"level,optional" validate:"gte=0"`
+	Status           int32  `json:"status,optional" validate:"oneof=0 1 2 3"`
+	PayoutRestricted int32  `json:"payout_restricted,optional" validate:"oneof=0 1 2 3"`
+	TimeFilterType   int32  `json:"time_filter_type,optional" validate:"oneof=0 1 2"`
+	TimeStart        int64  `json:"time_start,optional" validate:"gte=0"`
+	TimeEnd          int64  `json:"time_end,optional" validate:"gte=0"`
+	NumberFilterType int32  `json:"number_filter_type,optional" validate:"oneof=0 1 2 3 4 5"`
+	NumberMin        int64  `json:"number_min,optional" validate:"gte=0"`
+	NumberMax        int64  `json:"number_max,optional" validate:"gte=0"`
+	AgentFilterType  int32  `json:"agent_filter_type,optional" validate:"oneof=0 1 2"`
+	AgentKeyword     string `json:"agent_keyword,optional"`
+}
+
+type ListAgentsResp struct {
+	List  []AgentListItem `json:"list"`
+	Total int64           `json:"total"`
+}
+
+type ListAuditLoginLogsReq struct {
+	Page         int32  `json:"page,optional" validate:"gte=0"`
+	PageSize     int32  `json:"page_size,optional" validate:"gte=0,lte=100"`
+	TimeStart    int64  `json:"time_start,optional" validate:"gte=0"`
+	TimeEnd      int64  `json:"time_end,optional" validate:"gte=0"`
+	Status       string `json:"status,optional"`
+	ActorAccount string `json:"actor_account,optional"`
+}
+
+type ListAuditLoginLogsResp struct {
+	List     []AuditLoginLogItem `json:"list"`
+	Page     int32               `json:"page"`
+	PageSize int32               `json:"page_size"`
+	HasMore  bool                `json:"has_more"`
+}
+
+type ListAuditOpActionKeysResp struct {
+	List []AuditActionKeyOption `json:"list"`
+}
+
+type ListAuditOpLogsReq struct {
+	Page         int32  `json:"page,optional" validate:"gte=0"`
+	PageSize     int32  `json:"page_size,optional" validate:"gte=0,lte=100"`
+	TimeStart    int64  `json:"time_start,optional" validate:"gte=0"`
+	TimeEnd      int64  `json:"time_end,optional" validate:"gte=0"`
+	Status       string `json:"status,optional"`
+	ActionKey    string `json:"action_key,optional"`
+	ActorAccount string `json:"actor_account,optional"`
+	TargetId     string `json:"target_id,optional"`
+}
+
+type ListAuditOpLogsResp struct {
+	List     []AuditOpLogItem `json:"list"`
+	Page     int32            `json:"page"`
+	PageSize int32            `json:"page_size"`
+	HasMore  bool             `json:"has_more"`
+}
+
+type ListMemberDepositRecordsReq struct {
+	MemberId          int64   `json:"member_id,optional" validate:"gte=0"`
+	Page              int32   `json:"page,optional" validate:"gte=0"`
+	PageSize          int32   `json:"page_size,optional" validate:"gte=0,lte=100"`
+	DepositType       int32   `json:"deposit_type,optional" validate:"oneof=0 1 2 3"`
+	TimeStart         int64   `json:"time_start,optional" validate:"gte=0"`
+	TimeEnd           int64   `json:"time_end,optional" validate:"gte=0"`
+	OrderNo           string  `json:"order_no,optional"`
+	ThirdPartyOrderNo string  `json:"third_party_order_no,optional"`
+	MemberAccount     string  `json:"member_account,optional"`
+	AgentId           int64   `json:"agent_id,optional" validate:"gte=0"`
+	Statuses          []int32 `json:"statuses,optional"`
+}
+
+type ListMemberDepositRecordsResp struct {
+	List  []MemberDepositRecordItem `json:"list"`
+	Total int64                     `json:"total"`
+}
+
+type ListMembersReq struct {
+	Page            int32  `json:"page,optional" validate:"gte=0"`
+	PageSize        int32  `json:"page_size,optional" validate:"gte=0,lte=100"`
+	Keyword         string `json:"keyword,optional"`
+	Status          int64  `json:"status,optional" validate:"oneof=0 1 2 3"`
+	AgentId         int64  `json:"agent_id,optional" validate:"gte=0"`
+	TimeType        int32  `json:"time_type,optional" validate:"oneof=0 1 2"`
+	TimeStart       int64  `json:"time_start,optional" validate:"gte=0"`
+	TimeEnd         int64  `json:"time_end,optional" validate:"gte=0"`
+	BettingDisabled bool   `json:"betting_disabled,optional"`
+	NoPhone         bool   `json:"no_phone,optional"`
+	NoEmail         bool   `json:"no_email,optional"`
+	Deposited       bool   `json:"deposited,optional"`
+	NotDeposited    bool   `json:"not_deposited,optional"`
+}
+
+type ListMembersResp struct {
+	List  []MemberListItem `json:"list"`
+	Total int64            `json:"total"`
+}
+
 type LoginReq struct {
 	Account      string `json:"account"`
 	Password     string `json:"password"`
@@ -108,6 +382,73 @@ type LoginResp struct {
 
 type LogoutReq struct {
 	RefreshToken string `json:"refresh_token"`
+}
+
+type MemberDepositRecordItem struct {
+	Id                   int64  `json:"id"`
+	OrderNo              string `json:"order_no"`
+	MemberId             int64  `json:"member_id"`
+	MemberAccount        string `json:"member_account"`
+	MemberCode           string `json:"member_code"`
+	DepositType          int32  `json:"deposit_type"`
+	DepositCurrency      string `json:"deposit_currency"`
+	DepositAmount        int64  `json:"deposit_amount"`
+	FeeAmount            int64  `json:"fee_amount"`
+	ReceivedAmount       int64  `json:"received_amount"`
+	ActualReceivedAmount int64  `json:"actual_received_amount"`
+	BonusAmount          int64  `json:"bonus_amount"`
+	Status               int32  `json:"status"`
+	CreateAt             int64  `json:"create_at"`
+	AuditedAt            int64  `json:"audited_at"`
+	ThirdPartyOrderNo    string `json:"third_party_order_no"`
+}
+
+type MemberDetailResp struct {
+	Id                 int64  `json:"id"`
+	Code               string `json:"code"`
+	Account            string `json:"account,optional"`
+	Nickname           string `json:"nickname"`
+	AgentId            int64  `json:"agent_id"`
+	AgentAccount       string `json:"agent_account"`
+	AgentLineCode      string `json:"agent_line_code"`
+	Status             int64  `json:"status"`
+	ChatDisabled       bool   `json:"chat_disabled"`
+	BettingDisabled    bool   `json:"betting_disabled"`
+	WithdrawalDisabled bool   `json:"withdrawal_disabled"`
+	RegisterMethod     string `json:"register_method"`
+	RegisterChannel    string `json:"register_channel"`
+	CreatedAt          int64  `json:"created_at"`
+	RegisterIp         string `json:"register_ip,optional"`
+	RegisterDeviceCode string `json:"register_device_code,optional"`
+	RegisterDomain     string `json:"register_domain,optional"`
+	LastLoginAt        int64  `json:"last_login_at,optional"`
+	LastLoginIp        string `json:"last_login_ip,optional"`
+	InviterMemberId    int64  `json:"inviter_member_id,optional"`
+	Remark             string `json:"remark,optional"`
+	Gender             int64  `json:"gender"`
+	Birthday           string `json:"birthday,optional"`
+	RegionCode         string `json:"region_code,optional"`
+}
+
+type MemberListItem struct {
+	Id                 int64  `json:"id"`
+	Code               string `json:"code"`
+	Account            string `json:"account"`
+	Nickname           string `json:"nickname"`
+	AgentId            int64  `json:"agent_id"`
+	AgentAccount       string `json:"agent_account"`
+	Status             int64  `json:"status"`
+	ChatDisabled       bool   `json:"chat_disabled"`
+	BettingDisabled    bool   `json:"betting_disabled"`
+	WithdrawalDisabled bool   `json:"withdrawal_disabled"`
+	RegisterMethod     string `json:"register_method"`
+	RegisterChannel    string `json:"register_channel"`
+	CreatedAt          int64  `json:"created_at"`
+	LastLoginAt        int64  `json:"last_login_at,optional"`
+	LastLoginIp        string `json:"last_login_ip,optional"`
+	Phone              string `json:"phone,optional"`
+	Email              string `json:"email,optional"`
+	Remark             string `json:"remark,optional"`
 }
 
 type MenuNode struct {
@@ -139,9 +480,52 @@ type RefreshReq struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+type ResetAgentLoginPasswordReq struct {
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+}
+
+type ResetAgentLoginPasswordResp struct {
+	Password string `json:"password"`
+}
+
 type SelfPasswordReq struct {
 	OldPassword string `json:"old_password"`
 	Password    string `json:"password"`
+}
+
+type SelfUpdateAgentProfileReq struct {
+	FieldType    int32  `json:"field_type" validate:"required,oneof=0 2 3 4 5 6 7 8 9 10 11 12"`
+	Realname     string `json:"realname,optional"`
+	Telegram     string `json:"telegram,optional"`
+	Facebook     string `json:"facebook,optional"`
+	Whatsapp     string `json:"whatsapp,optional"`
+	Mobile       string `json:"mobile,optional"`
+	Nickname     string `json:"nickname,optional"`
+	IdDocumentNo string `json:"id_document_no,optional"`
+	Zalo         string `json:"zalo,optional"`
+	Twitter      string `json:"twitter,optional"`
+	Line         string `json:"line,optional"`
+	Email        string `json:"email,optional"`
+}
+
+type SelfUpdateLoginPasswordReq struct {
+	OldPassword string `json:"old_password" validate:"required"`
+	Password    string `json:"password" validate:"required"`
+}
+
+type SelfUpdateWithdrawPasswordReq struct {
+	Password string `json:"password" validate:"required,len=6,numeric"`
+}
+
+type SendMemberContactBindingCodeReq struct {
+	MemberId int64  `json:"member_id" validate:"required,gt=0"`
+	Channel  int32  `json:"channel" validate:"required,oneof=1 2"`
+	Target   string `json:"target" validate:"required"`
+}
+
+type SendMemberContactBindingCodeResp struct {
+	RecordId  int64 `json:"record_id"`
+	ExpiresAt int64 `json:"expires_at"`
 }
 
 type TokenInfo struct {
@@ -149,6 +533,71 @@ type TokenInfo struct {
 	RefreshToken  string `json:"refresh_token"`
 	Expire        int64  `json:"expire"`
 	RefreshExpire int64  `json:"refresh_expire"`
+}
+
+type UpdateAgentPayoutRestrictedReq struct {
+	AgentId          int64 `json:"agent_id" validate:"required,gt=0"`
+	PayoutRestricted int32 `json:"payout_restricted" validate:"required,oneof=1 2 3"`
+}
+
+type UpdateAgentProfileReq struct {
+	AgentId      int64  `json:"agent_id" validate:"required,gt=0"`
+	FieldType    int32  `json:"field_type" validate:"required,oneof=0 1 2 3 4 5 6 7 8 9 10 11 12"`
+	AvatarUrl    string `json:"avatar_url,optional"`
+	Realname     string `json:"realname,optional"`
+	Telegram     string `json:"telegram,optional"`
+	Facebook     string `json:"facebook,optional"`
+	Whatsapp     string `json:"whatsapp,optional"`
+	Mobile       string `json:"mobile,optional"`
+	Nickname     string `json:"nickname,optional"`
+	IdDocumentNo string `json:"id_document_no,optional"`
+	Zalo         string `json:"zalo,optional"`
+	Twitter      string `json:"twitter,optional"`
+	Line         string `json:"line,optional"`
+	Email        string `json:"email,optional"`
+}
+
+type UpdateAgentRemarkReq struct {
+	AgentId int64  `json:"agent_id" validate:"required,gt=0"`
+	Remark  string `json:"remark"`
+}
+
+type UpdateAgentShareRateReq struct {
+	AgentId   int64 `json:"agent_id" validate:"required,gt=0"`
+	ShareRate int32 `json:"share_rate" validate:"required,gte=0,lte=1000000"`
+}
+
+type UpdateAgentStatusReq struct {
+	AgentId int64 `json:"agent_id" validate:"required,gt=0"`
+	Status  int32 `json:"status" validate:"required,oneof=1 2 3"`
+}
+
+type UpdateMemberContactReq struct {
+	MemberId          int64                    `json:"member_id" validate:"required,gt=0"`
+	AvatarId          int64                    `json:"avatar_id,optional" validate:"gte=0"`
+	AvatarFrameId     int64                    `json:"avatar_frame_id,optional" validate:"gte=0"`
+	Nickname          string                   `json:"nickname,optional"`
+	RealName          string                   `json:"real_name,optional"`
+	Phone             string                   `json:"phone,optional"`
+	Email             string                   `json:"email,optional"`
+	PhoneVerification *ContactBindingCodeProof `json:"phone_verification,optional"`
+	EmailVerification *ContactBindingCodeProof `json:"email_verification,optional"`
+}
+
+type UpdateMemberRemarkReq struct {
+	MemberId int64  `json:"member_id" validate:"required,gt=0"`
+	Remark   string `json:"remark"`
+}
+
+type UpdateMemberStatusReq struct {
+	MemberId int64 `json:"member_id" validate:"required,gt=0"`
+	Status   int64 `json:"status" validate:"required,oneof=1 2 3"`
+}
+
+type UpdateMemberSwitchReq struct {
+	MemberId   int64 `json:"member_id" validate:"required,gt=0"`
+	SwitchType int32 `json:"switch_type" validate:"required,oneof=1 2 3"`
+	Disabled   bool  `json:"disabled"`
 }
 
 type UserPublic struct {

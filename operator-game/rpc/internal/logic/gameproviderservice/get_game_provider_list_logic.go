@@ -3,10 +3,7 @@ package gameproviderservicelogic
 import (
 	"context"
 
-	"oa.98ent.com/p9/common/ctxdata"
-	"oa.98ent.com/p9/operator-game/rpc/internal/dao"
 	"oa.98ent.com/p9/operator-game/rpc/internal/svc"
-	"oa.98ent.com/p9/operator-game/rpc/internal/utils"
 	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -36,28 +33,7 @@ func (l *GetGameProviderListLogic) GetGameProviderList(in *operator_game.GetGame
 		}, nil
 	}
 
-	page, pageSize := utils.HandlePage(int64(in.Page), int64(in.PageSize))
-	offset := (page - 1) * pageSize
-
-	opts := []dao.GameProviderListOption{
-		dao.WithGameProviderOffset(offset),
-		dao.WithGameProviderLimit(pageSize),
-	}
-
-	// 从上下文获取 OperatorCode
-	operatorCode := ctxdata.OperatorCodeFromCtx(l.ctx)
-	if operatorCode != "" {
-		opts = append(opts, dao.WithProviderOpCode(operatorCode))
-	}
-
-	if in.ProviderCode != "" {
-		opts = append(opts, dao.WithProviderCode(in.ProviderCode))
-	}
-	if in.Status > 0 {
-		opts = append(opts, dao.WithGameProviderStatus(int64(in.Status)))
-	}
-
-	gps, err := l.svcCtx.DAOManager.GameProvider.GetGameProviderList(l.ctx, opts...)
+	gps, total, err := l.svcCtx.DAOManager.GameProvider.GetGameProviderList(l.ctx, in)
 	if err != nil {
 		l.Errorf("[RPC GetGameProviderList] query failed: %v", err)
 		return &operator_game.GetGameProviderListResp{
@@ -66,33 +42,45 @@ func (l *GetGameProviderListLogic) GetGameProviderList(in *operator_game.GetGame
 		}, nil
 	}
 
-	total, err := l.svcCtx.DAOManager.GameProvider.CountGameProviderList(l.ctx, opts...)
-	if err != nil {
-		l.Errorf("[RPC GetGameProviderList] count failed: %v", err)
-		return &operator_game.GetGameProviderListResp{
-			Code:    500,
-			Message: "failed to count game provider list: " + err.Error(),
-		}, nil
-	}
-
 	var items []*operator_game.ProviderInfo
 	for _, gp := range gps {
+		// 转换 Settings
+		var settings *operator_game.GameProviderSettings
+		if gp.Settings != nil {
+			settings = &operator_game.GameProviderSettings{
+				AllowedCountries: gp.Settings.AllowedCountries,
+				BlockedCountries: gp.Settings.BlockedCountries,
+			}
+		}
+		channel, _ := l.svcCtx.DAOManager.GameChannel.GetGameChannelByCode(l.ctx, gp.ChannelCode)
+		channelName := ""
+		if channel != nil {
+			channelName = channel.Name
+		}
 		items = append(items, &operator_game.ProviderInfo{
 			Id:           gp.ID,
 			ProviderCode: gp.ProviderCode,
 			ChannelCode:  gp.ChannelCode,
+			ProviderName: gp.Name,
+			ChannelName:  channelName,
+			Abbreviation: gp.Abbreviation,
 			LogoUrl:      gp.LogoURL,
 			SortNo:       int32(gp.SortNo),
 			Status:       int32(gp.Status),
 			CreatedAt:    gp.CreatedAt.UnixMilli(),
 			UpdatedAt:    gp.UpdatedAt.UnixMilli(),
+			Settings:     settings,
+			UserCode:     gp.UserCode,
+			UserName:     gp.UserName,
 		})
 	}
 
 	return &operator_game.GetGameProviderListResp{
-		Code:    0,
-		Message: "ok",
-		Items:   items,
-		Total:   int64(total),
+		Code:     0,
+		Message:  "ok",
+		Items:    items,
+		Total:    int64(total),
+		Page:     in.Page,
+		PageSize: in.PageSize,
 	}, nil
 }

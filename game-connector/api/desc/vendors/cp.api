@@ -1,0 +1,53 @@
+syntax = "v1"
+
+// CP vendor wallet callbacks, mounted at /balance (CP chose the path). CP posts either a JSON body or a
+// form with the fields appid, time, token and message, where message is itself a JSON string holding
+// the real request (game_key, sub_uid, game_id, bet_info ...).
+// Answers: HTTP 200 {"code":0,"msg":"success","data":{balance,currency,updated_ms}} or
+// {"code":<n>,"message":".."} (1110 bad body, 1116 no such player, 1117 insufficient, 1118 no such order,
+// 1119 duplicate, 1199 other). A message that is not valid JSON gets HTTP 400 {"error":"invalid message"}.
+// CP sends a token we do not verify (the legacy gateway has a TODO for it too).
+type (
+	CpRequest {
+		AppId   string `json:"appid,optional" form:"appid,optional"`
+		Time    int64  `json:"time,optional" form:"time,optional"`
+		Token   string `json:"token,optional" form:"token,optional"`
+		Message string `json:"message,optional" form:"message,optional"`
+	}
+	CpRespData {
+		Balance   float64 `json:"balance"`
+		Currency  string  `json:"currency"`
+		UpdatedMs int64   `json:"updated_ms,omitempty"`
+	}
+	CpResp {
+		Code int        `json:"code"`
+		Msg  string     `json:"msg"`
+		Data CpRespData `json:"data"`
+	}
+)
+
+@server (
+	prefix:  /balance
+	group:   cp
+	timeout: 30s
+)
+service gateway {
+	@handler BalanceGet
+	post /get (CpRequest)
+
+	@doc "Bet and settle in one call"
+	@handler TransferInOut
+	post /transferInOut (CpRequest)
+
+	@doc "Bet"
+	@handler TransferOut
+	post /transferOut (CpRequest)
+
+	@doc "Payout"
+	@handler TransferIn
+	post /transferIn (CpRequest)
+
+	@doc "Cancel a bet"
+	@handler CancelOut
+	post /cancelOut (CpRequest)
+}

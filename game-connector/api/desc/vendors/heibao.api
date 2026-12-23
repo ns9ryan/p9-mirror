@@ -1,0 +1,28 @@
+syntax = "v1"
+
+// Heibao (BP_) settlement callback. Heibao posts one JSON envelope to /heibao/transfer:
+// {operatorID, rd, t, sign, data} where data is the settlement as a JSON string. sign = md5 over the sorted
+// "name=value" pairs of operatorID, rd, t and data joined by "&", with "&key=<secret>" appended (lower-case hex).
+// Amounts in the data are integers in 0.0001 units.
+// Answers are HTTP 200 {rd, t, sign, code[, data]} signed the same way; data is {"co":<balance>,"cy":"<currency>"}.
+// code 0 success, 10 insufficient balance, 10001 any failure (bad body, bad sign, unknown round, wallet error).
+type (
+	HeibaoReq {
+		OperatorID string `json:"operatorID,optional"`
+		Rd         string `json:"rd,optional"`
+		T          string `json:"t,optional"`
+		Sign       string `json:"sign,optional"`
+		Data       string `json:"data,optional"`
+	}
+)
+
+@server (
+	prefix:     /heibao
+	group:      heibao
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@handler Transfer
+	post /transfer (HeibaoReq)
+}

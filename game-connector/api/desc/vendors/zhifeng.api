@@ -1,0 +1,48 @@
+syntax = "v1"
+
+// Zhifeng (OneAPI game aggregator) callbacks, JSON. Every call carries the X-Signature header: hex HMAC-SHA256 of
+// the body keyed with x_api_secret (the Zhifeng vendor config). The logic reads the raw body itself (each call has
+// its own fields), so the request type only names the trace id.
+//
+// The /wallet/* paths are shared with other vendors on the same protocol (LuciferGaming); the vendor is told apart
+// by the request host (X-Forwarded-Host, else Host), e.g. "zhifeng.vendor.prod" -> zhifeng. The /sports/* paths are
+// Zhifeng's alone.
+//
+// Answers are always HTTP 200. Success: {"traceId":"..","status":"SC_OK","data":{"username","currency","balance",
+// "timestamp"}}. Failure: {"traceId":"..","status":"<code>"} with SC_INVALID_REQUEST, SC_INVALID_SIGNATURE,
+// SC_USER_NOT_EXISTS, SC_WRONG_CURRENCY (only USD is accepted), SC_INSUFFICIENT_FUNDS, SC_TRANSACTION_NOT_EXISTS or
+// SC_UNKNOWN_ERROR.
+type (
+	ZhifengReq {
+		TraceId string `json:"traceId,optional"`
+	}
+)
+
+@server (
+	prefix:     /sports
+	group:      zhifeng
+	timeout:    30s
+	middleware: ForceJSON
+)
+service gateway {
+	@doc "Sports bet: a single, or a parlay with one order per leg"
+	@handler SportsBet
+	post /bet (ZhifengReq)
+
+	@doc "Lower a bet's stake and give the difference back"
+	@handler SportsUpdateBet
+	post /update-bet (ZhifengReq)
+
+	@handler SportsRefund
+	post /refund (ZhifengReq)
+
+	@handler SportsSettled
+	post /settled (ZhifengReq)
+
+	@doc "Change a settled bet's result: a credit or a debit of the difference"
+	@handler SportsResettle
+	post /resettle (ZhifengReq)
+
+	@handler SportsAdjustment
+	post /adjustment (ZhifengReq)
+}

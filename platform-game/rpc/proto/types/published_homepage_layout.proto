@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package platform_game;
+
+option go_package = "oa.98ent.com/p9/platform-game/rpc/pb/platform_game";
+
+// PublishedGameHomepageLayoutInfo 已发布的游戏首页版面信息
+message PublishedGameHomepageLayoutInfo {
+    int64 id = 1;  // 版面配ID
+    string code = 2;  // 版面编码
+    int32 status = 3;  // 版面配置状态(1=启用, 2=禁用)
+    string sections = 4;  // 版面组件JSON
+    int64 created_at = 5;  // 创建时间戳
+    int64 updated_at = 6;  // 更新时间戳
+}
+
+// GetPublishedGameHomepageLayoutListRequest 获取已发布游戏首页版面列表请求
+message GetPublishedGameHomepageLayoutListRequest {
+}
+
+// GetPublishedGameHomepageLayoutListResp 已发布游戏首页版面列表响应
+message GetPublishedGameHomepageLayoutListResp {
+    repeated PublishedGameHomepageLayoutInfo items = 1;  // 版面配置列表
+}

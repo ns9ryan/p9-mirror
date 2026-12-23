@@ -1,0 +1,258 @@
+syntax = "v1"
+
+// SoftSwiss casino-aggregator wallet callbacks. Every request body is JSON signed with X-REQUEST-SIGN (hex
+// HMAC-SHA256 of the raw body, keyed with the vendor's secret_key); the logic checks it against the raw body.
+// The prefix keeps the legacy spelling "softsiwss": SoftSwiss is configured with that URL.
+//
+// Amounts are decimal strings (^\d{1,18}(\.\d{1,12})?$), times are RFC 3339.
+// Unlike most vendors SoftSwiss reads the HTTP status: success is 200; a business failure is 400 and an
+// internal one 500, both with the Twirp-style body {"code","msg","meta":{"api_code","api_message","balance"}}.
+// api_code: 100 insufficient funds (meta.balance is set), 400 invalid request, 403 bad signature, 503 internal.
+//
+// Round/BetWin carries a bet and/or a win. Round/Finish closes a round that was left open. Round/Rollback undoes
+// earlier transactions. Freespins/Freechips/Bonus Finish pay out a grant made by Issue. Promo/* are
+// tournament and tip transactions. Issue and Cancel are not SoftSwiss callbacks: our own platform calls them
+// (signed the same way) and the gateway forwards them to SoftSwiss.
+type (
+	SsErrorMeta {
+		ApiCode    string `json:"api_code"`
+		ApiMessage string `json:"api_message"`
+		Balance    string `json:"balance,omitempty"`
+	}
+	SsError {
+		Code string      `json:"code"`
+		Msg  string      `json:"msg,omitempty"`
+		Meta SsErrorMeta `json:"meta"`
+	}
+	SsBalanceRes {
+		Balance string `json:"balance"`
+	}
+
+	SsBalanceReq {
+		PlayerId string `json:"player_id,optional"`
+		Currency string `json:"currency,optional"`
+		WalletId string `json:"wallet_id,optional"`
+		GameId   string `json:"game_id,optional"`
+	}
+
+	SsJackpotBreakdown {
+		Id           string `json:"id,optional"`
+		Contribution string `json:"contribution,optional"`
+		Win          string `json:"win,optional"`
+	}
+	SsJackpotDetails {
+		TotalContribution string               `json:"total_contribution,optional"`
+		TotalWin          string               `json:"total_win,optional"`
+		Breakdown         []SsJackpotBreakdown `json:"breakdown,optional"`
+	}
+	SsBetWinTx {
+		Id             string            `json:"id,optional"`
+		Type           string            `json:"type,optional"`
+		Amount         string            `json:"amount,optional"`
+		BetType        string            `json:"bet_type,optional"`
+		JackpotDetails *SsJackpotDetails `json:"jackpot_details,optional"`
+	}
+	SsBetWinReq {
+		PlayerId     string       `json:"player_id,optional"`
+		Currency     string       `json:"currency,optional"`
+		GameId       string       `json:"game_id,optional"`
+		RoundId      string       `json:"round_id,optional"`
+		Finished     bool         `json:"finished,optional"`
+		Transactions []SsBetWinTx `json:"transactions,optional"`
+		WalletId     string       `json:"wallet_id,optional"`
+	}
+	SsBetWinResTx {
+		Id          string `json:"id"`
+		IdCasino    string `json:"id_casino"`
+		ProcessedAt string `json:"processed_at,omitempty"`
+		BonusAmount string `json:"bonus_amount"`
+	}
+	SsBetWinRes {
+		RoundIdCasino string          `json:"round_id_casino"`
+		Transactions  []SsBetWinResTx `json:"transactions"`
+		Balance       string          `json:"balance"`
+	}
+
+	SsFinishReq {
+		PlayerId string `json:"player_id,optional"`
+		Currency string `json:"currency,optional"`
+		RoundId  string `json:"round_id,optional"`
+		WalletId string `json:"wallet_id,optional"`
+	}
+
+	SsRollbackTx {
+		Id         string `json:"id,optional"`
+		OriginalId string `json:"original_id,optional"`
+	}
+	SsRollbackReq {
+		PlayerId     string         `json:"player_id,optional"`
+		Currency     string         `json:"currency,optional"`
+		GameId       string         `json:"game_id,optional"`
+		RoundId      string         `json:"round_id,optional"`
+		Finished     bool           `json:"finished,optional"`
+		Transactions []SsRollbackTx `json:"transactions,optional"`
+		WalletId     string         `json:"wallet_id,optional"`
+	}
+	SsRollbackResTx {
+		Id          string `json:"id"`
+		IdCasino    string `json:"id_casino"`
+		ProcessedAt string `json:"processed_at,omitempty"`
+	}
+	SsRollbackRes {
+		Balance       string            `json:"balance"`
+		RoundIdCasino string            `json:"round_id_casino"`
+		Transactions  []SsRollbackResTx `json:"transactions"`
+	}
+
+	// Freespins, Freechips and Bonus Finish share this body; round_id is sent by Pragmatic Play games only.
+	SsIssueFinishReq {
+		IssueId  string   `json:"issue_id,optional"`
+		Amount   string   `json:"amount,optional"`
+		WalletId string   `json:"wallet_id,optional"`
+		Payload  string   `json:"payload,optional"`
+		RoundId  []string `json:"round_id,optional"`
+	}
+
+	SsPromoDetails {
+		Wager string `json:"wager,optional"`
+	}
+	SsPromoWinReq {
+		Provider  string          `json:"provider,optional"`
+		PlayerId  string          `json:"player_id,optional"`
+		Currency  string          `json:"currency,optional"`
+		Amount    string          `json:"amount,optional"`
+		Id        string          `json:"id,optional"`
+		EventId   string          `json:"event_id,optional"`
+		EventType string          `json:"event_type,optional"`
+		Details   *SsPromoDetails `json:"details,optional"`
+	}
+	SsPromoBetReq {
+		Provider  string `json:"provider,optional"`
+		PlayerId  string `json:"player_id,optional"`
+		Currency  string `json:"currency,optional"`
+		Amount    string `json:"amount,optional"`
+		Id        string `json:"id,optional"`
+		EventId   string `json:"event_id,optional"`
+		EventType string `json:"event_type,optional"`
+	}
+	SsPromoPrizeReq {
+		Provider  string `json:"provider,optional"`
+		PlayerId  string `json:"player_id,optional"`
+		Prize     string `json:"prize,optional"`
+		Id        string `json:"id,optional"`
+		EventId   string `json:"event_id,optional"`
+		EventType string `json:"event_type,optional"`
+	}
+	SsPromoRollbackReq {
+		PlayerId   string `json:"player_id,optional"`
+		Id         string `json:"id,optional"`
+		OriginalId string `json:"original_id,optional"`
+		Currency   string `json:"currency,optional"`
+	}
+	// SsPromoRes answers Promo/Win, Promo/Bet and Promo/Rollback.
+	SsPromoRes {
+		Balance     string `json:"balance"`
+		Id          string `json:"id"`
+		IdCasino    string `json:"id_casino"`
+		ProcessedAt string `json:"processed_at,omitempty"`
+		BonusAmount string `json:"bonus_amount,omitempty"`
+	}
+	SsPromoPrizeRes {
+		Id          string `json:"id"`
+		IdCasino    string `json:"id_casino"`
+		ProcessedAt string `json:"processed_at,omitempty"`
+	}
+
+	SsPlayer {
+		Id           string   `json:"id,optional"`
+		WalletId     string   `json:"wallet_id,optional"`
+		Email        string   `json:"email,optional"`
+		Firstname    string   `json:"firstname,optional"`
+		Lastname     string   `json:"lastname,optional"`
+		Nickname     string   `json:"nickname,optional"`
+		DateOfBirth  string   `json:"date_of_birth,optional"`
+		RegisteredAt string   `json:"registered_at,optional"`
+		Country      string   `json:"country,optional"`
+		Tags         []string `json:"tags,optional"`
+		Currency     string   `json:"currency,optional"`
+	}
+	// SsIssueReq grants free spins (freespins_quantity), free chips (chip_value) or a bonus (bonus_type).
+	SsIssueReq {
+		CasinoId          string   `json:"casino_id,optional"`
+		IssueId           string   `json:"issue_id,optional"`
+		Games             []string `json:"games,optional"`
+		FreespinsQuantity *int     `json:"freespins_quantity,optional"`
+		BetLevel          int      `json:"bet_level,optional"`
+		ChipValue         string   `json:"chip_value,optional"`
+		ChipCount         int      `json:"chip_count,optional"`
+		MaxWin            string   `json:"max_win,optional"`
+		BonusType         string   `json:"bonus_type,optional"`
+		ValidUntil        string   `json:"valid_until,optional"`
+		Player            SsPlayer `json:"player,optional"`
+		Payload           string   `json:"payload,optional"`
+	}
+	SsCancelReq {
+		CasinoId string `json:"casino_id,optional"`
+		IssueId  string `json:"issue_id,optional"`
+		Provider string `json:"provider,optional"`
+	}
+)
+
+@server (
+	prefix:  /softsiwss/v2
+	group:   softswiss
+	timeout: 30s
+)
+service gateway {
+	@doc "A bet and/or a win of a round"
+	@handler RoundBetWin
+	post /a8r_casino.Round/BetWin (SsBetWinReq) returns (SsBetWinRes)
+
+	@doc "Close a round that was left open"
+	@handler RoundFinish
+	post /a8r_casino.Round/Finish (SsFinishReq) returns (SsBalanceRes)
+
+	@doc "Undo earlier bets or wins"
+	@handler RoundRollback
+	post /a8r_casino.Round/Rollback (SsRollbackReq) returns (SsRollbackRes)
+
+	@doc "Player balance"
+	@handler PlayerBalance
+	post /a8r_casino.Player/Balance (SsBalanceReq) returns (SsBalanceRes)
+
+	@doc "Winnings of a free-spins grant"
+	@handler FreespinsFinish
+	post /a8r_casino.Freespins/Finish (SsIssueFinishReq) returns (SsBalanceRes)
+
+	@doc "Winnings of a free-chips grant"
+	@handler FreechipsFinish
+	post /a8r_casino.Freechips/Finish (SsIssueFinishReq) returns (SsBalanceRes)
+
+	@doc "Winnings of a bonus-buy grant"
+	@handler BonusFinish
+	post /a8r_casino.Bonus/Finish (SsIssueFinishReq) returns (SsBalanceRes)
+
+	@doc "Promo win (tournament prize in cash)"
+	@handler PromoWin
+	post /a8r_casino.Promo/Win (SsPromoWinReq) returns (SsPromoRes)
+
+	@doc "Promo bet (tip)"
+	@handler PromoBet
+	post /a8r_casino.Promo/Bet (SsPromoBetReq) returns (SsPromoRes)
+
+	@doc "Non-cash prize: nothing moves, the call is only recorded"
+	@handler PromoPrize
+	post /a8r_casino.Promo/Prize (SsPromoPrizeReq) returns (SsPromoPrizeRes)
+
+	@doc "Undo a promo bet"
+	@handler PromoRollback
+	post /a8r_casino.Promo/Rollback (SsPromoRollbackReq) returns (SsPromoRes)
+
+	@doc "Platform to SoftSwiss: issue free spins, free chips or a bonus"
+	@handler Issue
+	post /a8r_casino.Issue (SsIssueReq)
+
+	@doc "Platform to SoftSwiss: cancel an issued grant"
+	@handler Cancel
+	post /a8r_casino.Cancel (SsCancelReq)
+}

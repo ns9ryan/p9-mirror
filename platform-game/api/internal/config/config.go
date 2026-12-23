@@ -13,8 +13,8 @@ import (
 type Config struct {
 	rest.RestConf
 
-	Swagger         SwaggerConfig `yaml:"Swagger" json:"Swagger"`
 	PlatformGameRpc zrpc.RpcClientConf
+	PlatformBaseRpc zrpc.RpcClientConf
 	CoreRpc         zrpc.RpcClientConf
 	I18n            i18n.Config `yaml:"I18n" json:"I18n"` // 国际化配置
 	PartnerMode     string      `yaml:"PartnerMode" json:"PartnerMode,optional"`

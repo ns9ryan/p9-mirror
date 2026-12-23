@@ -42,7 +42,7 @@ type AgentUser struct {
 	AgentType int64 `json:"agent_type,omitempty"`
 	// 代理子线路编码
 	AgentLineCode string `json:"agent_line_code,omitempty"`
-	// 当前占成比例，百分比，0~100（100=100%）
+	// 当前占成比例，百分比，0~100放大10000倍（1000000=100%）
 	ShareRate int64 `json:"share_rate,omitempty"`
 	// 1正常 2冻结 3禁用
 	Status int64 `json:"status,omitempty"`

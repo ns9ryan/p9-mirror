@@ -1,0 +1,37 @@
+syntax = "v1"
+
+// TFGaming (esports) wallet callbacks. Four bare paths: GET /wallet?loginName=, POST /transfer (shared with CFA88,
+// told apart by the request host, "tfgaming.vendor.prod" -> tfgaming), POST /rollback and POST /token/validate.
+// The wallet calls carry the private_token of the TFGaming vendor config in the Authorization header, /token/validate
+// the callback_auth_token; a wrong one is HTTP 401 (HTTP 400 on /token/validate).
+// POST /transfer and /rollback body: {loginName, amount, placeBet, ticketNum, description, ticketDetail{currency}}.
+// placeBet true is a bet (amount negative: the stake); false is a settlement (ticketNum is "<bet ticketNum>_<time>";
+// amount >= 0 the payout, description "Unsettlement" takes a payout back). /rollback cancels a bet whose answer
+// timed out. Success is HTTP 200 with an empty object; failures are HTTP 400 {"message":".."} (500 when the player
+// lock cannot be taken).
+type (
+	TfgamingBalanceReq {
+		LoginName string `form:"loginName,optional"`
+	}
+	TfgamingReq {
+		LoginName string `json:"loginName,optional"`
+	}
+)
+
+@server (
+	group:   tfgaming
+	timeout: 30s
+)
+service gateway {
+	@doc "Member balance"
+	@handler Balance
+	get /wallet (TfgamingBalanceReq)
+
+	@doc "Cancel a bet whose answer timed out"
+	@handler Rollback
+	post /rollback (TfgamingReq)
+
+	@doc "Check the member token of a game launch"
+	@handler TokenValidate
+	post /token/validate (TfgamingReq)
+}

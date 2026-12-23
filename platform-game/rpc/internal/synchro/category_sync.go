@@ -2,17 +2,18 @@ package game_sync
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"oa.98ent.com/p9/game-connector/rpc/client/vendorgameservice"
 	"oa.98ent.com/p9/platform-game/rpc/ent"
 	"oa.98ent.com/p9/platform-game/rpc/internal/config"
 	"oa.98ent.com/p9/platform-game/rpc/internal/constant"
 	"oa.98ent.com/p9/platform-game/rpc/internal/dao"
-	"oa.98ent.com/p9/platform-game/rpc/internal/locales"
+	"oa.98ent.com/p9/platform-game/rpc/internal/utils"
 	"oa.98ent.com/p9/platform-game/rpc/pb/platform_game"
-	"oa.98ent.com/p9/platform-game/rpc/pb/vendors"
 )
 
 // ===== 分类同步服务 =====
@@ -36,12 +37,12 @@ func NewCategorySyncService(ctx context.Context, config config.Config, daoManage
 }
 
 // 预检查分类同步
-func (s *CategorySyncService) Preview(ctx context.Context, client vendors.VendorGameServiceClient, req *platform_game.SyncPreviewRequest, isGetRemoteClient bool) (*platform_game.SyncPreviewResp, *RemoteCategoryResponse, error) {
+func (s *CategorySyncService) Preview(ctx context.Context, client vendorgameservice.VendorGameService, req *platform_game.SyncPreviewRequest) (*platform_game.SyncPreviewResp, *RemoteCategoryResponse, error) {
 	s.Info("[分类预检查] 开始执行")
 
 	// 获取远程分类数据
 	s.Info("[分类预检查] 正在调用 GetGameCategory RPC")
-	remoteResp, err := s.getRemoteGameCategory(ctx, client, isGetRemoteClient)
+	remoteResp, err := s.getRemoteGameCategory(ctx, client)
 	if err != nil {
 		s.Errorf("❌ [分类预检查] 获取测试数据失败: %v", err)
 		return nil, nil, err
@@ -76,7 +77,7 @@ func (s *CategorySyncService) Preview(ctx context.Context, client vendors.Vendor
 			RemoteData: remoteItems,
 			LocalIndex: localIndexInterface,
 			CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-				remoteCategory := item.(*vendors.GameCategoryInfo)
+				remoteCategory := item.(*vendorgameservice.GameCategoryInfo)
 				localIdx := make(map[string]*ent.GameCategory)
 				for k, v := range localIndex {
 					localIdx[k] = v.(*ent.GameCategory)
@@ -96,7 +97,7 @@ func (s *CategorySyncService) Preview(ctx context.Context, client vendors.Vendor
 		RemoteData: remoteItems,
 		LocalIndex: localIndexInterface,
 		CompareFunc: func(item interface{}, localIndex map[string]interface{}) *platform_game.SyncDiff {
-			remoteCategory := item.(*vendors.GameCategoryInfo)
+			remoteCategory := item.(*vendorgameservice.GameCategoryInfo)
 			localIdx := make(map[string]*ent.GameCategory)
 			for k, v := range localIndex {
 				localIdx[k] = v.(*ent.GameCategory)
@@ -114,7 +115,7 @@ func (s *CategorySyncService) Preview(ctx context.Context, client vendors.Vendor
 }
 
 // processCategoryData 处理分类数据的创建和更新（从 Run 提取的业务逻辑）
-func (s *CategorySyncService) processCategoryDataWithProgress(ctx context.Context, remoteData []*vendors.GameCategoryInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
+func (s *CategorySyncService) processCategoryDataWithProgress(ctx context.Context, remoteData []*vendorgameservice.GameCategoryInfo, applyResult *Apply, syncCols []string, checkpointID int64) error {
 	i := 0
 	counterMap := make(map[string]int) // 用于记录每个 source_category_code 的计数，确保唯一性
 	nameMap := make(map[string]string)
@@ -129,17 +130,37 @@ func (s *CategorySyncService) processCategoryDataWithProgress(ctx context.Contex
 		// 更新计数器
 		counterMap[remoteCat.Code]++
 		i++
-		gameCategoryRecord, err := s.DAOManager.GameCategory.GetGameCategoryBySourceCode(ctx, remoteCat.Code)
-		categoryCode := remoteCat.Code + "_" + fmt.Sprintf("%d", i)
+		gameCategoryRecord, err := s.DAOManager.GameCategory.GetGameCategoryByCode(ctx, remoteCat.Code)
+		categoryCode := remoteCat.Code
+		nameI18n := map[string]string{}
+		for _, v := range remoteCat.Names {
+			for lang := range v.Values {
+				nameI18n[lang] = v.Values[lang]
+			}
+		}
+		status := int64(remoteCat.Status)
+		// 如果远程分类状态为 0，则默认设置为 2（禁用状态）
+		if status == 0 {
+			status = constant.CloseStatus
+		}
+		sourceData := map[string]interface{}{}
+		jsonData, _ := json.Marshal(remoteCat)
+		_ = json.Unmarshal(jsonData, &sourceData)
+		var sortNo int64
+		if remoteCat.Weight <= 0 {
+			sortNo = remoteCat.Id + 10000
+		} else {
+			sortNo = remoteCat.Weight + 10000
+		}
 		if err != nil || gameCategoryRecord == nil {
 			createList = append(createList, s.DAOManager.DB.GameCategory.Create().
-				SetSourceID(remoteCat.Id).
+				SetID(remoteCat.Id).
 				SetCategoryCode(categoryCode).
-				SetSourceCategoryCode(remoteCat.Code).
-				SetSortNo(remoteCat.Id).
-				SetSourceSortNo(0).
-				SetStatus(int64(remoteCat.Status)).
-				SetSourceStatus(int64(remoteCat.Status)).
+				SetName(remoteCat.Name).
+				SetNameI18n(nameI18n).
+				SetSortNo(sortNo).
+				SetStatus(status).
+				SetSource(sourceData).
 				SetCreatedAt(time.Now()).
 				SetUpdatedAt(time.Now()))
 		} else {
@@ -147,29 +168,24 @@ func (s *CategorySyncService) processCategoryDataWithProgress(ctx context.Contex
 				s.Infof("[分类同步] 检测到需要更新的分类: %s", remoteCat.Code)
 				update := s.DAOManager.DB.GameCategory.
 					UpdateOneID(gameCategoryRecord.ID).
-					SetUpdatedAt(time.Now())
+					SetUpdatedAt(time.Now()).
+					SetSource(sourceData)
 
 				if len(syncCols) == 0 {
-					syncCols = append(syncCols, "category_code")
-					syncCols = append(syncCols, "source_category_code")
-					syncCols = append(syncCols, "source_status")
-					syncCols = append(syncCols, "source_sort_no")
+					syncCols = append(syncCols, "name")
+					syncCols = append(syncCols, "name_i18n")
 				}
 
 				for _, col := range syncCols {
 					switch col {
-					case "category_code":
-						update.SetCategoryCode(categoryCode)
-					case "source_category_code":
-						update.SetSourceCategoryCode(remoteCat.Code)
+					case "name":
+						update.SetName(remoteCat.Name)
+					case "name_i18n":
+						update.SetNameI18n(nameI18n)
 					case "status":
-						update.SetStatus(int64(remoteCat.Status))
-					case "source_status":
-						update.SetSourceStatus(int64(remoteCat.Status))
+						update.SetStatus(status)
 					case "sort_no":
-						update.SetSortNo(remoteCat.Id)
-					case "source_sort_no":
-						update.SetSourceSortNo(0)
+						update.SetSortNo(sortNo)
 					}
 				}
 
@@ -193,20 +209,15 @@ func (s *CategorySyncService) processCategoryDataWithProgress(ctx context.Contex
 			applyResult.Created += int32(len(records))
 		}
 	}
-	// 将 nameMap 写入本地 JSON 文件
-	if err := locales.MergeLocalJSON("game_category_name_map.json", nameMap, constant.CategoryBiz); err != nil {
-		s.Errorf("[分类同步] 保存名称映射失败: %v", err)
-		// 不返回错误，继续执行后续逻辑
-	}
 	return nil
 }
 
 // Run 执行分类同步
-func (s *CategorySyncService) Run(ctx context.Context, client vendors.VendorGameServiceClient, syncCols []string, checkpointID int64, isGetRemoteClient bool) error {
+func (s *CategorySyncService) Run(ctx context.Context, client vendorgameservice.VendorGameService, syncCols []string, checkpointID int64) error {
 	s.Infof("[分类同步] ===== 开始执行同步 =====")
 	// 先执行预检查
 	s.Infof("[分类同步] 执行预检查")
-	previewResp, remoteResp, err := s.Preview(ctx, client, nil, isGetRemoteClient)
+	previewResp, remoteResp, err := s.Preview(ctx, client, nil)
 	if err != nil {
 		s.Errorf("[分类同步] 预检查失败: %v", err)
 		return err
@@ -241,10 +252,6 @@ func (s *CategorySyncService) Run(ctx context.Context, client vendors.VendorGame
 		}
 		batch := remoteResp.Data[i:end]
 		s.Infof("[分类同步] 处理批次: start=%d, end=%d", i, end)
-		// 模拟等待
-		s.Debugf("[进度队列] 模拟处理延迟: 表=category, checkpointID=%d", checkpointID)
-		time.Sleep(1000 * time.Millisecond)
-		s.Debugf("[进度队列] 开始处理消息: 表=category, checkpointID=%d", checkpointID)
 		err = s.processCategoryDataWithProgress(ctx, batch, apply, syncCols, checkpointID)
 		if err != nil {
 			s.Errorf("[分类同步] 处理分类数据失败: %v", err)
@@ -310,14 +317,14 @@ func (s *CategorySyncService) fetchLocal(ctx context.Context) ([]*ent.GameCatego
 	// 构建本地分类索引（按上游分类编码）
 	index := make(map[string]*ent.GameCategory)
 	for _, cat := range categories {
-		index[cat.SourceCategoryCode] = cat
+		index[cat.CategoryCode] = cat
 	}
 
 	return categories, index, nil
 }
 
 // 比较单个分类的本地和远程数据
-func (s *CategorySyncService) compareAll(remote *vendors.GameCategoryInfo, localIndex map[string]*ent.GameCategory) *platform_game.SyncDiff {
+func (s *CategorySyncService) compareAll(remote *vendorgameservice.GameCategoryInfo, localIndex map[string]*ent.GameCategory) *platform_game.SyncDiff {
 	local, exists := localIndex[remote.Code]
 
 	// 初始化差异记录
@@ -340,11 +347,12 @@ func (s *CategorySyncService) compareAll(remote *vendors.GameCategoryInfo, local
 	return diff
 }
 
-func (s *CategorySyncService) compare(diff *platform_game.SyncDiff, remote *vendors.GameCategoryInfo, local *ent.GameCategory) bool {
-	if local.SourceStatus != int64(remote.Status) {
+func (s *CategorySyncService) compare(diff *platform_game.SyncDiff, remote *vendorgameservice.GameCategoryInfo, local *ent.GameCategory) bool {
+	if !utils.ObjectEqual(local.Source, remote) {
 		diff.Action = constant.SyncActionUpdate
-		diff.Reason = fmt.Sprintf("分类状态变更: %d -> %d", local.SourceStatus, remote.Status)
-		diff.ConflictType = "status_changed"
+		diff.Reason = fmt.Sprintf("分类变更: %s -> %s", utils.JSON(local.Source), utils.JSON(remote))
+		diff.ConflictType = "source_changed"
+		s.Infof("[分类同步] 检测到分类变更")
 		return true
 	}
 	diff.Action = constant.SyncActionNoop
@@ -353,7 +361,7 @@ func (s *CategorySyncService) compare(diff *platform_game.SyncDiff, remote *vend
 }
 
 // 逆向同步：检查本地数据在远程是否存在，不存在则软删除
-func (s *CategorySyncService) ReverseSync(ctx context.Context, client vendors.VendorGameServiceClient, remoteResp *RemoteCategoryResponse, apply *Apply) (*Apply, error) {
+func (s *CategorySyncService) ReverseSync(ctx context.Context, client vendorgameservice.VendorGameService, remoteResp *RemoteCategoryResponse, apply *Apply) (*Apply, error) {
 	s.Infof("[分类逆向同步] 开始执行逆向同步")
 
 	// 获取远程分类数据
@@ -378,12 +386,12 @@ func (s *CategorySyncService) ReverseSync(ctx context.Context, client vendors.Ve
 	// 打印本地所有分类编码
 	for _, localCat := range localCategories {
 		s.Debugf("[分类逆向同步] 本地分类编码: %s (ID: %d, deleted_at: %v)",
-			localCat.SourceCategoryCode, localCat.ID, localCat.DeletedAt)
+			localCat.CategoryCode, localCat.ID, localCat.DeletedAt)
 	}
 
 	for _, localCat := range localCategories {
 		// 如果本地分类在远程不存在，则软删除
-		if !remoteIndex[localCat.SourceCategoryCode] {
+		if !remoteIndex[localCat.CategoryCode] {
 			_, err := s.DAOManager.GameCategory.UpdateGameCategory(ctx, localCat.ID, map[string]interface{}{"deleted_at": time.Now()})
 			if err != nil {
 				s.Errorf("❌ [分类逆向同步] 软删除失败: %v", err)
@@ -391,7 +399,7 @@ func (s *CategorySyncService) ReverseSync(ctx context.Context, client vendors.Ve
 				continue
 			}
 			apply.Deleted++
-			s.Infof("[分类逆向同步] ✓ 已软删除分类: %s (ID: %d)", localCat.SourceCategoryCode, localCat.ID)
+			s.Infof("[分类逆向同步] ✓ 已软删除分类: %s (ID: %d)", localCat.CategoryCode, localCat.ID)
 		}
 	}
 
@@ -403,41 +411,17 @@ func (s *CategorySyncService) ReverseSync(ctx context.Context, client vendors.Ve
 	return apply, nil
 }
 
-func (s *CategorySyncService) getRemoteGameCategory(ctx context.Context, client vendors.VendorGameServiceClient, isGetRemoteClient bool) (*RemoteCategoryResponse, error) {
-	if isGetRemoteClient {
-		s.Infof("[同步数据源] 正在获取远程分类数据...")
-		remoteResp, err := client.GetGameCategory(ctx, &vendors.Empty{})
-		if err != nil {
-			s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
-			return nil, err
-		}
-		s.Infof("[同步数据源] ✓ 获取远程分类数据成功, 共 %d 条", len(remoteResp.CategoryList))
-		return &RemoteCategoryResponse{Data: remoteResp.CategoryList}, nil
-	} else {
-		s.Infof("[同步数据源] 📂 准备加载本地分类数据...")
-		s.Infof("[同步数据源]    - 数据源: vendor_remote/category.json")
-		var list []*vendors.GameCategoryInfo
-		if err := locales.LoadLocalVendorRemoteJSON("category.json", &list); err != nil {
-			s.Errorf("[同步数据源] ❌ 读取 category.json 失败: %v", err)
-			return &RemoteCategoryResponse{Data: []*vendors.GameCategoryInfo{}}, err
-		}
-
-		// 转换 vendors.GameCategoryInfo 为 platformgame.CategoryInfo
-		categoryList := make([]*vendors.GameCategoryInfo, 0, len(list))
-		for _, item := range list {
-			categoryList = append(categoryList, &vendors.GameCategoryInfo{
-				Id:      item.Id,
-				Code:    item.Code,
-				Name:    item.Name,
-				Status:  item.Status,
-				Channel: item.Channel,
-			})
-		}
-		s.Infof("[同步数据源] ✓ 获取本地分类数据成功, 共 %d 条", len(categoryList))
-		return &RemoteCategoryResponse{Data: categoryList}, nil
+func (s *CategorySyncService) getRemoteGameCategory(ctx context.Context, client vendorgameservice.VendorGameService) (*RemoteCategoryResponse, error) {
+	s.Infof("[同步数据源] 正在获取远程分类数据...")
+	remoteResp, err := client.GetGameCategory(ctx, &vendorgameservice.Empty{})
+	if err != nil {
+		s.Errorf("❌ [同步数据源] 获取远程数据失败: %v", err)
+		return nil, err
 	}
+	s.Infof("[同步数据源] ✓ 获取远程分类数据成功, 共 %d 条", len(remoteResp.CategoryList))
+	return &RemoteCategoryResponse{Data: remoteResp.CategoryList}, nil
 }
 
 type RemoteCategoryResponse struct {
-	Data []*vendors.GameCategoryInfo `json:"data"`
+	Data []*vendorgameservice.GameCategoryInfo `json:"data"`
 }

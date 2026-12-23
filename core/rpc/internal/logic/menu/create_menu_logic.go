@@ -3,6 +3,7 @@ package menu
 import (
 	"context"
 
+	"oa.98ent.com/p9/common/audit"
 	"oa.98ent.com/p9/common/xerr"
 	"oa.98ent.com/p9/core/rpc/internal/logic"
 	"oa.98ent.com/p9/core/rpc/internal/svc"
@@ -26,7 +27,14 @@ func NewCreateMenuLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Create
 	}
 }
 
-func (l *CreateMenuLogic) CreateMenu(in *core.CreateMenuReq) (*core.MenuInfo, error) {
+func (l *CreateMenuLogic) CreateMenu(in *core.CreateMenuReq) (result *core.MenuInfo, err error) {
+	defer audit.Change(l.ctx, l.svcCtx.LogCenterRpc, "menu.create", &err, func(businessErr error) audit.Operation {
+		operation := audit.Resource(audit.TargetMenu, result.GetId())
+		if businessErr == nil {
+			operation.After = map[string]any{"title": result.GetTitle(), "name": result.GetName()}
+		}
+		return operation
+	})()
 	row, err := l.svcCtx.Deps.CreateMenu(l.ctx, service.CreateMenuReq{
 		ParentID: in.ParentId, MenuType: int16(in.MenuType), Path: in.Path, Name: in.Name, Component: in.Component,
 		Redirect: in.Redirect, Title: in.Title, Icon: in.Icon, Permission: in.Permission,

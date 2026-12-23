@@ -1,4 +1,6 @@
 # Binaries for programs and plugins
+/platform_message_api
+/platform_message_rpc
 *.exe
 *.exe~
 *.dll

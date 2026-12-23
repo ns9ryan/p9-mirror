@@ -1,0 +1,21 @@
+# RPC服务配置：hq-bo 目录拉取 (VendorGameService)、game-user-service 进游戏 (GameUserService)
+Name:     game-connector-rpc  # RPC服务名称
+ListenOn: 0.0.0.0:19100             # RPC监听地址
+Mode:     dev                      # 运行模式 dev|test|rt|pre|pro
+Timeout:  30000                    # 请求超时, 毫秒 (目录拉取可能较大)
+CpuThreshold: 0                # 0=关闭 CPU 降载 (厂商回调不能被降载拒绝；go-zero 范围是 [0:1000)，原代码的 1000 即关闭)
+
+# gRPC 连接参数，均可省略
+KeepAliveTime:    2m               # 服务端 keepalive ping 间隔
+KeepAliveTimeout: 20s              # keepalive 超时
+MaxReceiveSize:   0                # 0=gRPC 默认
+MaxSendSize:      0                # 0=gRPC 默认
+
+# etcd 配置中心：同 API，业务配置在 <Key>/ 下并热更新。
+# 环境变量 ETCD_ENDPOINTS / ETCD_CONFIG_KEY 设置时覆盖这里的值。
+# 注意：这里不填 Etcd (zrpc 自带注册用它自己的 key 布局，hq-bo 等按平台布局找本服务)。
+# 注册到平台发现：设置环境变量 ADVERTISE_HOST + ADVERTISE_PORT (可选 SERVICE_NAME, ETCD_NAMESPACE, ETCD_REGISTER_TTL)。
+ConfigCenter:
+  Hosts:
+    - 127.0.0.1:2379           # Etcd地址
+  Key: /game-connector    # 配置前缀

@@ -74,10 +74,10 @@ const (
 )
 
 const (
-	CategoryBiz     = "game.category"
-	ProviderBiz     = "game.provider"
-	ChannelBiz      = "game.channel"
-	GameCurrencyBiz = "game.currency"
+	CategoryBiz           = "game.category"
+	ProviderBiz           = "game.provider"
+	ChannelBiz            = "game.channel"
+	GameHomepageLayoutBiz = "game.homepagelayout"
 )
 
 const (

@@ -15,10 +15,13 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"oa.98ent.com/p9/operator-base/rpc/ent/maintenancecommand"
+	"oa.98ent.com/p9/operator-base/rpc/ent/maintenanceevent"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operator"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatoragentline"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatordomain"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorlanguage"
+	"oa.98ent.com/p9/operator-base/rpc/ent/operatormaintenance"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorregion"
 	"oa.98ent.com/p9/operator-base/rpc/ent/operatorsitesetting"
 )
@@ -28,6 +31,10 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// MaintenanceCommand is the client for interacting with the MaintenanceCommand builders.
+	MaintenanceCommand *MaintenanceCommandClient
+	// MaintenanceEvent is the client for interacting with the MaintenanceEvent builders.
+	MaintenanceEvent *MaintenanceEventClient
 	// Operator is the client for interacting with the Operator builders.
 	Operator *OperatorClient
 	// OperatorAgentLine is the client for interacting with the OperatorAgentLine builders.
@@ -36,6 +43,8 @@ type Client struct {
 	OperatorDomain *OperatorDomainClient
 	// OperatorLanguage is the client for interacting with the OperatorLanguage builders.
 	OperatorLanguage *OperatorLanguageClient
+	// OperatorMaintenance is the client for interacting with the OperatorMaintenance builders.
+	OperatorMaintenance *OperatorMaintenanceClient
 	// OperatorRegion is the client for interacting with the OperatorRegion builders.
 	OperatorRegion *OperatorRegionClient
 	// OperatorSiteSetting is the client for interacting with the OperatorSiteSetting builders.
@@ -51,10 +60,13 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.MaintenanceCommand = NewMaintenanceCommandClient(c.config)
+	c.MaintenanceEvent = NewMaintenanceEventClient(c.config)
 	c.Operator = NewOperatorClient(c.config)
 	c.OperatorAgentLine = NewOperatorAgentLineClient(c.config)
 	c.OperatorDomain = NewOperatorDomainClient(c.config)
 	c.OperatorLanguage = NewOperatorLanguageClient(c.config)
+	c.OperatorMaintenance = NewOperatorMaintenanceClient(c.config)
 	c.OperatorRegion = NewOperatorRegionClient(c.config)
 	c.OperatorSiteSetting = NewOperatorSiteSettingClient(c.config)
 }
@@ -149,10 +161,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	return &Tx{
 		ctx:                 ctx,
 		config:              cfg,
+		MaintenanceCommand:  NewMaintenanceCommandClient(cfg),
+		MaintenanceEvent:    NewMaintenanceEventClient(cfg),
 		Operator:            NewOperatorClient(cfg),
 		OperatorAgentLine:   NewOperatorAgentLineClient(cfg),
 		OperatorDomain:      NewOperatorDomainClient(cfg),
 		OperatorLanguage:    NewOperatorLanguageClient(cfg),
+		OperatorMaintenance: NewOperatorMaintenanceClient(cfg),
 		OperatorRegion:      NewOperatorRegionClient(cfg),
 		OperatorSiteSetting: NewOperatorSiteSettingClient(cfg),
 	}, nil
@@ -174,10 +189,13 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	return &Tx{
 		ctx:                 ctx,
 		config:              cfg,
+		MaintenanceCommand:  NewMaintenanceCommandClient(cfg),
+		MaintenanceEvent:    NewMaintenanceEventClient(cfg),
 		Operator:            NewOperatorClient(cfg),
 		OperatorAgentLine:   NewOperatorAgentLineClient(cfg),
 		OperatorDomain:      NewOperatorDomainClient(cfg),
 		OperatorLanguage:    NewOperatorLanguageClient(cfg),
+		OperatorMaintenance: NewOperatorMaintenanceClient(cfg),
 		OperatorRegion:      NewOperatorRegionClient(cfg),
 		OperatorSiteSetting: NewOperatorSiteSettingClient(cfg),
 	}, nil
@@ -186,7 +204,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		Operator.
+//		MaintenanceCommand.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -209,8 +227,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Operator, c.OperatorAgentLine, c.OperatorDomain, c.OperatorLanguage,
-		c.OperatorRegion, c.OperatorSiteSetting,
+		c.MaintenanceCommand, c.MaintenanceEvent, c.Operator, c.OperatorAgentLine,
+		c.OperatorDomain, c.OperatorLanguage, c.OperatorMaintenance, c.OperatorRegion,
+		c.OperatorSiteSetting,
 	} {
 		n.Use(hooks...)
 	}
@@ -220,8 +239,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Operator, c.OperatorAgentLine, c.OperatorDomain, c.OperatorLanguage,
-		c.OperatorRegion, c.OperatorSiteSetting,
+		c.MaintenanceCommand, c.MaintenanceEvent, c.Operator, c.OperatorAgentLine,
+		c.OperatorDomain, c.OperatorLanguage, c.OperatorMaintenance, c.OperatorRegion,
+		c.OperatorSiteSetting,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -230,6 +250,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *MaintenanceCommandMutation:
+		return c.MaintenanceCommand.mutate(ctx, m)
+	case *MaintenanceEventMutation:
+		return c.MaintenanceEvent.mutate(ctx, m)
 	case *OperatorMutation:
 		return c.Operator.mutate(ctx, m)
 	case *OperatorAgentLineMutation:
@@ -238,12 +262,280 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OperatorDomain.mutate(ctx, m)
 	case *OperatorLanguageMutation:
 		return c.OperatorLanguage.mutate(ctx, m)
+	case *OperatorMaintenanceMutation:
+		return c.OperatorMaintenance.mutate(ctx, m)
 	case *OperatorRegionMutation:
 		return c.OperatorRegion.mutate(ctx, m)
 	case *OperatorSiteSettingMutation:
 		return c.OperatorSiteSetting.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// MaintenanceCommandClient is a client for the MaintenanceCommand schema.
+type MaintenanceCommandClient struct {
+	config
+}
+
+// NewMaintenanceCommandClient returns a client for the MaintenanceCommand from the given config.
+func NewMaintenanceCommandClient(c config) *MaintenanceCommandClient {
+	return &MaintenanceCommandClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `maintenancecommand.Hooks(f(g(h())))`.
+func (c *MaintenanceCommandClient) Use(hooks ...Hook) {
+	c.hooks.MaintenanceCommand = append(c.hooks.MaintenanceCommand, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `maintenancecommand.Intercept(f(g(h())))`.
+func (c *MaintenanceCommandClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MaintenanceCommand = append(c.inters.MaintenanceCommand, interceptors...)
+}
+
+// Create returns a builder for creating a MaintenanceCommand entity.
+func (c *MaintenanceCommandClient) Create() *MaintenanceCommandCreate {
+	mutation := newMaintenanceCommandMutation(c.config, OpCreate)
+	return &MaintenanceCommandCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MaintenanceCommand entities.
+func (c *MaintenanceCommandClient) CreateBulk(builders ...*MaintenanceCommandCreate) *MaintenanceCommandCreateBulk {
+	return &MaintenanceCommandCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MaintenanceCommandClient) MapCreateBulk(slice any, setFunc func(*MaintenanceCommandCreate, int)) *MaintenanceCommandCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MaintenanceCommandCreateBulk{err: fmt.Errorf("calling to MaintenanceCommandClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MaintenanceCommandCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MaintenanceCommandCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MaintenanceCommand.
+func (c *MaintenanceCommandClient) Update() *MaintenanceCommandUpdate {
+	mutation := newMaintenanceCommandMutation(c.config, OpUpdate)
+	return &MaintenanceCommandUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MaintenanceCommandClient) UpdateOne(_m *MaintenanceCommand) *MaintenanceCommandUpdateOne {
+	mutation := newMaintenanceCommandMutation(c.config, OpUpdateOne, withMaintenanceCommand(_m))
+	return &MaintenanceCommandUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MaintenanceCommandClient) UpdateOneID(id int64) *MaintenanceCommandUpdateOne {
+	mutation := newMaintenanceCommandMutation(c.config, OpUpdateOne, withMaintenanceCommandID(id))
+	return &MaintenanceCommandUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MaintenanceCommand.
+func (c *MaintenanceCommandClient) Delete() *MaintenanceCommandDelete {
+	mutation := newMaintenanceCommandMutation(c.config, OpDelete)
+	return &MaintenanceCommandDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MaintenanceCommandClient) DeleteOne(_m *MaintenanceCommand) *MaintenanceCommandDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MaintenanceCommandClient) DeleteOneID(id int64) *MaintenanceCommandDeleteOne {
+	builder := c.Delete().Where(maintenancecommand.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MaintenanceCommandDeleteOne{builder}
+}
+
+// Query returns a query builder for MaintenanceCommand.
+func (c *MaintenanceCommandClient) Query() *MaintenanceCommandQuery {
+	return &MaintenanceCommandQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMaintenanceCommand},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MaintenanceCommand entity by its id.
+func (c *MaintenanceCommandClient) Get(ctx context.Context, id int64) (*MaintenanceCommand, error) {
+	return c.Query().Where(maintenancecommand.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MaintenanceCommandClient) GetX(ctx context.Context, id int64) *MaintenanceCommand {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MaintenanceCommandClient) Hooks() []Hook {
+	return c.hooks.MaintenanceCommand
+}
+
+// Interceptors returns the client interceptors.
+func (c *MaintenanceCommandClient) Interceptors() []Interceptor {
+	return c.inters.MaintenanceCommand
+}
+
+func (c *MaintenanceCommandClient) mutate(ctx context.Context, m *MaintenanceCommandMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MaintenanceCommandCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MaintenanceCommandUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MaintenanceCommandUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MaintenanceCommandDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MaintenanceCommand mutation op: %q", m.Op())
+	}
+}
+
+// MaintenanceEventClient is a client for the MaintenanceEvent schema.
+type MaintenanceEventClient struct {
+	config
+}
+
+// NewMaintenanceEventClient returns a client for the MaintenanceEvent from the given config.
+func NewMaintenanceEventClient(c config) *MaintenanceEventClient {
+	return &MaintenanceEventClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `maintenanceevent.Hooks(f(g(h())))`.
+func (c *MaintenanceEventClient) Use(hooks ...Hook) {
+	c.hooks.MaintenanceEvent = append(c.hooks.MaintenanceEvent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `maintenanceevent.Intercept(f(g(h())))`.
+func (c *MaintenanceEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MaintenanceEvent = append(c.inters.MaintenanceEvent, interceptors...)
+}
+
+// Create returns a builder for creating a MaintenanceEvent entity.
+func (c *MaintenanceEventClient) Create() *MaintenanceEventCreate {
+	mutation := newMaintenanceEventMutation(c.config, OpCreate)
+	return &MaintenanceEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MaintenanceEvent entities.
+func (c *MaintenanceEventClient) CreateBulk(builders ...*MaintenanceEventCreate) *MaintenanceEventCreateBulk {
+	return &MaintenanceEventCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MaintenanceEventClient) MapCreateBulk(slice any, setFunc func(*MaintenanceEventCreate, int)) *MaintenanceEventCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MaintenanceEventCreateBulk{err: fmt.Errorf("calling to MaintenanceEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MaintenanceEventCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MaintenanceEventCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MaintenanceEvent.
+func (c *MaintenanceEventClient) Update() *MaintenanceEventUpdate {
+	mutation := newMaintenanceEventMutation(c.config, OpUpdate)
+	return &MaintenanceEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MaintenanceEventClient) UpdateOne(_m *MaintenanceEvent) *MaintenanceEventUpdateOne {
+	mutation := newMaintenanceEventMutation(c.config, OpUpdateOne, withMaintenanceEvent(_m))
+	return &MaintenanceEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MaintenanceEventClient) UpdateOneID(id int64) *MaintenanceEventUpdateOne {
+	mutation := newMaintenanceEventMutation(c.config, OpUpdateOne, withMaintenanceEventID(id))
+	return &MaintenanceEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MaintenanceEvent.
+func (c *MaintenanceEventClient) Delete() *MaintenanceEventDelete {
+	mutation := newMaintenanceEventMutation(c.config, OpDelete)
+	return &MaintenanceEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MaintenanceEventClient) DeleteOne(_m *MaintenanceEvent) *MaintenanceEventDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MaintenanceEventClient) DeleteOneID(id int64) *MaintenanceEventDeleteOne {
+	builder := c.Delete().Where(maintenanceevent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MaintenanceEventDeleteOne{builder}
+}
+
+// Query returns a query builder for MaintenanceEvent.
+func (c *MaintenanceEventClient) Query() *MaintenanceEventQuery {
+	return &MaintenanceEventQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMaintenanceEvent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MaintenanceEvent entity by its id.
+func (c *MaintenanceEventClient) Get(ctx context.Context, id int64) (*MaintenanceEvent, error) {
+	return c.Query().Where(maintenanceevent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MaintenanceEventClient) GetX(ctx context.Context, id int64) *MaintenanceEvent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MaintenanceEventClient) Hooks() []Hook {
+	return c.hooks.MaintenanceEvent
+}
+
+// Interceptors returns the client interceptors.
+func (c *MaintenanceEventClient) Interceptors() []Interceptor {
+	return c.inters.MaintenanceEvent
+}
+
+func (c *MaintenanceEventClient) mutate(ctx context.Context, m *MaintenanceEventMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MaintenanceEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MaintenanceEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MaintenanceEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MaintenanceEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MaintenanceEvent mutation op: %q", m.Op())
 	}
 }
 
@@ -891,6 +1183,139 @@ func (c *OperatorLanguageClient) mutate(ctx context.Context, m *OperatorLanguage
 	}
 }
 
+// OperatorMaintenanceClient is a client for the OperatorMaintenance schema.
+type OperatorMaintenanceClient struct {
+	config
+}
+
+// NewOperatorMaintenanceClient returns a client for the OperatorMaintenance from the given config.
+func NewOperatorMaintenanceClient(c config) *OperatorMaintenanceClient {
+	return &OperatorMaintenanceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `operatormaintenance.Hooks(f(g(h())))`.
+func (c *OperatorMaintenanceClient) Use(hooks ...Hook) {
+	c.hooks.OperatorMaintenance = append(c.hooks.OperatorMaintenance, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `operatormaintenance.Intercept(f(g(h())))`.
+func (c *OperatorMaintenanceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OperatorMaintenance = append(c.inters.OperatorMaintenance, interceptors...)
+}
+
+// Create returns a builder for creating a OperatorMaintenance entity.
+func (c *OperatorMaintenanceClient) Create() *OperatorMaintenanceCreate {
+	mutation := newOperatorMaintenanceMutation(c.config, OpCreate)
+	return &OperatorMaintenanceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OperatorMaintenance entities.
+func (c *OperatorMaintenanceClient) CreateBulk(builders ...*OperatorMaintenanceCreate) *OperatorMaintenanceCreateBulk {
+	return &OperatorMaintenanceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OperatorMaintenanceClient) MapCreateBulk(slice any, setFunc func(*OperatorMaintenanceCreate, int)) *OperatorMaintenanceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OperatorMaintenanceCreateBulk{err: fmt.Errorf("calling to OperatorMaintenanceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OperatorMaintenanceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OperatorMaintenanceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OperatorMaintenance.
+func (c *OperatorMaintenanceClient) Update() *OperatorMaintenanceUpdate {
+	mutation := newOperatorMaintenanceMutation(c.config, OpUpdate)
+	return &OperatorMaintenanceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OperatorMaintenanceClient) UpdateOne(_m *OperatorMaintenance) *OperatorMaintenanceUpdateOne {
+	mutation := newOperatorMaintenanceMutation(c.config, OpUpdateOne, withOperatorMaintenance(_m))
+	return &OperatorMaintenanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OperatorMaintenanceClient) UpdateOneID(id int64) *OperatorMaintenanceUpdateOne {
+	mutation := newOperatorMaintenanceMutation(c.config, OpUpdateOne, withOperatorMaintenanceID(id))
+	return &OperatorMaintenanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OperatorMaintenance.
+func (c *OperatorMaintenanceClient) Delete() *OperatorMaintenanceDelete {
+	mutation := newOperatorMaintenanceMutation(c.config, OpDelete)
+	return &OperatorMaintenanceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OperatorMaintenanceClient) DeleteOne(_m *OperatorMaintenance) *OperatorMaintenanceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OperatorMaintenanceClient) DeleteOneID(id int64) *OperatorMaintenanceDeleteOne {
+	builder := c.Delete().Where(operatormaintenance.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OperatorMaintenanceDeleteOne{builder}
+}
+
+// Query returns a query builder for OperatorMaintenance.
+func (c *OperatorMaintenanceClient) Query() *OperatorMaintenanceQuery {
+	return &OperatorMaintenanceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOperatorMaintenance},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OperatorMaintenance entity by its id.
+func (c *OperatorMaintenanceClient) Get(ctx context.Context, id int64) (*OperatorMaintenance, error) {
+	return c.Query().Where(operatormaintenance.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OperatorMaintenanceClient) GetX(ctx context.Context, id int64) *OperatorMaintenance {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *OperatorMaintenanceClient) Hooks() []Hook {
+	return c.hooks.OperatorMaintenance
+}
+
+// Interceptors returns the client interceptors.
+func (c *OperatorMaintenanceClient) Interceptors() []Interceptor {
+	return c.inters.OperatorMaintenance
+}
+
+func (c *OperatorMaintenanceClient) mutate(ctx context.Context, m *OperatorMaintenanceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OperatorMaintenanceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OperatorMaintenanceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OperatorMaintenanceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OperatorMaintenanceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OperatorMaintenance mutation op: %q", m.Op())
+	}
+}
+
 // OperatorRegionClient is a client for the OperatorRegion schema.
 type OperatorRegionClient struct {
 	config
@@ -1192,11 +1617,13 @@ func (c *OperatorSiteSettingClient) mutate(ctx context.Context, m *OperatorSiteS
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Operator, OperatorAgentLine, OperatorDomain, OperatorLanguage, OperatorRegion,
+		MaintenanceCommand, MaintenanceEvent, Operator, OperatorAgentLine,
+		OperatorDomain, OperatorLanguage, OperatorMaintenance, OperatorRegion,
 		OperatorSiteSetting []ent.Hook
 	}
 	inters struct {
-		Operator, OperatorAgentLine, OperatorDomain, OperatorLanguage, OperatorRegion,
+		MaintenanceCommand, MaintenanceEvent, Operator, OperatorAgentLine,
+		OperatorDomain, OperatorLanguage, OperatorMaintenance, OperatorRegion,
 		OperatorSiteSetting []ent.Interceptor
 	}
 )

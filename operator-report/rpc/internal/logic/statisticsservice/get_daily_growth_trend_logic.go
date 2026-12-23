@@ -35,26 +35,33 @@ func (l *GetDailyGrowthTrendLogic) GetDailyGrowthTrend(in *operator_report.Membe
 	}
 	opCode := in.OpCode
 
-	l.Infof("[GetDailyGrowthTrend] request - opCode: %s, agentId: %s, type: %s, granularity: %s, source: %s",
-		opCode, in.AgentId, in.Type, in.Granularity, in.Source)
+	// 根据时区解析日期
+	timezone := in.Timezone
+	if timezone == "" {
+		timezone = "Asia/Shanghai" // 默认使用 Asia/Shanghai
+	}
+	loc, err := time.LoadLocation(timezone)
+	if err != nil {
+		l.Errorf("[GetDailyGrowthTrend] invalid timezone: %s, error: %v", timezone, err)
+		return &operator_report.MemberGrowthTrendResponse{}, fmt.Errorf("invalid timezone: %s", timezone)
+	}
 
-	// 解析日期
-	startDate, err := time.Parse("2006-01-02", in.StartDate)
+	// 将客户端日期字符串解析为用户时区的时间
+	// ParseInLocation 返回的 time.Time 的 Unix 时间戳对应正确的 UTC 时刻
+	startDate, err := time.ParseInLocation("2006-01-02", in.StartDate, loc)
 	if err != nil {
 		l.Errorf("[GetDailyGrowthTrend] invalid start date: %s", in.StartDate)
 		return &operator_report.MemberGrowthTrendResponse{}, fmt.Errorf("invalid start date format")
 	}
 
-	endDate, err := time.Parse("2006-01-02", in.EndDate)
+	endDate, err := time.ParseInLocation("2006-01-02", in.EndDate, loc)
 	if err != nil {
 		l.Errorf("[GetDailyGrowthTrend] invalid end date: %s", in.EndDate)
 		return &operator_report.MemberGrowthTrendResponse{}, fmt.Errorf("invalid end date format")
 	}
-	// 将 EndDate 设置为该天的最后一刻（23:59:59）
-	// 这样可以包含 EndDate 这一整天的数据
-	endDate = endDate.AddDate(0, 0, 1).Add(-time.Second)
 
-	l.Infof("[GetDailyGrowthTrend] parsed dates - startDate: %v, endDate: %v", startDate, endDate)
+	// 将 EndDate 设置为该天的最后一刻（23:59:59）以包含整天的数据
+	endDate = endDate.AddDate(0, 0, 1).Add(-time.Second)
 
 	// 查询数据
 	param := dao.MemberGrowthTrendParam{
@@ -65,6 +72,7 @@ func (l *GetDailyGrowthTrendLogic) GetDailyGrowthTrend(in *operator_report.Membe
 		EndDate:     endDate,
 		Granularity: in.Granularity,
 		Type:        in.Type,
+		Timezone:    timezone,
 	}
 
 	if l.svcCtx == nil || l.svcCtx.DAOManager == nil {

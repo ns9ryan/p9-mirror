@@ -1,0 +1,12 @@
+# 服务账号仅允许向分站会员主题发布，不允许订阅会员通知。
+user svc-member-notice
+topic write notice/partner/+/member/+
+
+# 两个测试会员分别只能读取自己的精确主题，不能读其他分站、会员或向主题发布。
+user test-member-1
+topic read notice/partner/OP_MQTT_TEST/member/1
+# 本地业务联调会员1，保留原隔离测试主题供自动化验证。
+topic read notice/partner/OP_617E72/member/1
+
+user test-member-2
+topic read notice/partner/OP_MQTT_TEST/member/2

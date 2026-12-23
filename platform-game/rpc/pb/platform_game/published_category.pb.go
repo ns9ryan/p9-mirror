@@ -24,12 +24,14 @@ const (
 // PublishedGameCategoryInfo 已发布的游戏分类信息
 type PublishedGameCategoryInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	CategoryCode  string                 `protobuf:"bytes,2,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`
-	SortNo        int64                  `protobuf:"varint,3,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`
-	Status        int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`
-	CreatedAt     int64                  `protobuf:"varint,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     int64                  `protobuf:"varint,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                                                                      // 分类ID
+	CategoryCode  string                 `protobuf:"bytes,2,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`                                                               // 分类编码
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                                                                                   // 分类名称
+	NameI18N      map[string]string      `protobuf:"bytes,4,rep,name=name_i18n,json=nameI18n,proto3" json:"name_i18n,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 分类名称多语言
+	SortNo        int64                  `protobuf:"varint,5,opt,name=sort_no,json=sortNo,proto3" json:"sort_no,omitempty"`                                                                                // 排序号
+	Status        int32                  `protobuf:"varint,6,opt,name=status,proto3" json:"status,omitempty"`                                                                                              // 分类状态(1=启用, 2=禁用)
+	CreatedAt     int64                  `protobuf:"varint,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`                                                                       // 创建时间戳
+	UpdatedAt     int64                  `protobuf:"varint,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`                                                                       // 更新时间戳
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -78,6 +80,20 @@ func (x *PublishedGameCategoryInfo) GetCategoryCode() string {
 	return ""
 }
 
+func (x *PublishedGameCategoryInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PublishedGameCategoryInfo) GetNameI18N() map[string]string {
+	if x != nil {
+		return x.NameI18N
+	}
+	return nil
+}
+
 func (x *PublishedGameCategoryInfo) GetSortNo() int64 {
 	if x != nil {
 		return x.SortNo
@@ -109,9 +125,9 @@ func (x *PublishedGameCategoryInfo) GetUpdatedAt() int64 {
 // GetPublishedGameCategoryListRequest 获取已发布游戏分类列表请求
 type GetPublishedGameCategoryListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	OpCode        string                 `protobuf:"bytes,1,opt,name=op_code,json=opCode,proto3" json:"op_code,omitempty"`
-	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	OperatorCode  string                 `protobuf:"bytes,1,opt,name=operator_code,json=operatorCode,proto3" json:"operator_code,omitempty"` // 分站代码
+	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`                                    // 页码
+	PageSize      int32                  `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`            // 每页大小
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -146,9 +162,9 @@ func (*GetPublishedGameCategoryListRequest) Descriptor() ([]byte, []int) {
 	return file_types_published_category_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetPublishedGameCategoryListRequest) GetOpCode() string {
+func (x *GetPublishedGameCategoryListRequest) GetOperatorCode() string {
 	if x != nil {
-		return x.OpCode
+		return x.OperatorCode
 	}
 	return ""
 }
@@ -170,10 +186,10 @@ func (x *GetPublishedGameCategoryListRequest) GetPageSize() int32 {
 // GetPublishedGameCategoryListResp 已发布游戏分类列表响应
 type GetPublishedGameCategoryListResp struct {
 	state         protoimpl.MessageState       `protogen:"open.v1"`
-	Items         []*PublishedGameCategoryInfo `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	Total         int64                        `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
-	Page          int32                        `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32                        `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Items         []*PublishedGameCategoryInfo `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`                        // 分类信息列表
+	Total         int64                        `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`                       // 总数
+	Page          int32                        `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`                         // 当前页码
+	PageSize      int32                        `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"` // 每页大小
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -240,18 +256,23 @@ var File_types_published_category_proto protoreflect.FileDescriptor
 
 const file_types_published_category_proto_rawDesc = "" +
 	"\n" +
-	"\x1etypes/published_category.proto\x12\rplatform_game\"\xbf\x01\n" +
+	"\x1etypes/published_category.proto\x12\rplatform_game\"\xe5\x02\n" +
 	"\x19PublishedGameCategoryInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12#\n" +
-	"\rcategory_code\x18\x02 \x01(\tR\fcategoryCode\x12\x17\n" +
-	"\asort_no\x18\x03 \x01(\x03R\x06sortNo\x12\x16\n" +
-	"\x06status\x18\x04 \x01(\x05R\x06status\x12\x1d\n" +
+	"\rcategory_code\x18\x02 \x01(\tR\fcategoryCode\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12S\n" +
+	"\tname_i18n\x18\x04 \x03(\v26.platform_game.PublishedGameCategoryInfo.NameI18nEntryR\bnameI18n\x12\x17\n" +
+	"\asort_no\x18\x05 \x01(\x03R\x06sortNo\x12\x16\n" +
+	"\x06status\x18\x06 \x01(\x05R\x06status\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\x03R\tcreatedAt\x12\x1d\n" +
+	"created_at\x18\a \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x06 \x01(\x03R\tupdatedAt\"o\n" +
-	"#GetPublishedGameCategoryListRequest\x12\x17\n" +
-	"\aop_code\x18\x01 \x01(\tR\x06opCode\x12\x12\n" +
+	"updated_at\x18\b \x01(\x03R\tupdatedAt\x1a;\n" +
+	"\rNameI18nEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"{\n" +
+	"#GetPublishedGameCategoryListRequest\x12#\n" +
+	"\roperator_code\x18\x01 \x01(\tR\foperatorCode\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\"\xa9\x01\n" +
 	" GetPublishedGameCategoryListResp\x12>\n" +
@@ -272,19 +293,21 @@ func file_types_published_category_proto_rawDescGZIP() []byte {
 	return file_types_published_category_proto_rawDescData
 }
 
-var file_types_published_category_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_types_published_category_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_types_published_category_proto_goTypes = []any{
 	(*PublishedGameCategoryInfo)(nil),           // 0: platform_game.PublishedGameCategoryInfo
 	(*GetPublishedGameCategoryListRequest)(nil), // 1: platform_game.GetPublishedGameCategoryListRequest
 	(*GetPublishedGameCategoryListResp)(nil),    // 2: platform_game.GetPublishedGameCategoryListResp
+	nil,                                         // 3: platform_game.PublishedGameCategoryInfo.NameI18nEntry
 }
 var file_types_published_category_proto_depIdxs = []int32{
-	0, // 0: platform_game.GetPublishedGameCategoryListResp.items:type_name -> platform_game.PublishedGameCategoryInfo
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3, // 0: platform_game.PublishedGameCategoryInfo.name_i18n:type_name -> platform_game.PublishedGameCategoryInfo.NameI18nEntry
+	0, // 1: platform_game.GetPublishedGameCategoryListResp.items:type_name -> platform_game.PublishedGameCategoryInfo
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_types_published_category_proto_init() }
@@ -298,7 +321,7 @@ func file_types_published_category_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_published_category_proto_rawDesc), len(file_types_published_category_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -815,6 +815,22 @@ type ApiAuthReq struct {
 	Data []ApiAuthItem `json:"data,optional"`
 }
 
+// Preview APIs of selected menus | 预览勾选菜单将开通的接口
+type GetMenuAPIsReq struct {
+	// Menu IDs | 菜单ID
+	MenuIds []int64 `json:"menu_ids,optional"`
+}
+
+// Menu bound API item | 菜单绑定的接口
+type MenuAPIItem struct {
+	// Path | 路径
+	Path string `json:"path"`
+	// Method | HTTP 方法
+	Method string `json:"method"`
+	// Description | 描述词条
+	Description string `json:"description"`
+}
+
 // Login log | 登录日志
 type LoginLogInfo struct {
 	// ID | 日志ID

@@ -14,7 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"oa.98ent.com/p9/operator-game/rpc/ent/game"
 	"oa.98ent.com/p9/operator-game/rpc/ent/predicate"
-	"oa.98ent.com/p9/operator-game/rpc/ent/schema"
+	"oa.98ent.com/p9/operator-game/rpc/pb/operator_game"
 )
 
 // GameUpdate is the builder for updating Game entities.
@@ -30,16 +30,36 @@ func (_u *GameUpdate) Where(ps ...predicate.Game) *GameUpdate {
 	return _u
 }
 
-// SetOpCode sets the "op_code" field.
-func (_u *GameUpdate) SetOpCode(v string) *GameUpdate {
-	_u.mutation.SetOpCode(v)
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *GameUpdate) SetUpdatedAt(v time.Time) *GameUpdate {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
-// SetNillableOpCode sets the "op_code" field if the given value is not nil.
-func (_u *GameUpdate) SetNillableOpCode(v *string) *GameUpdate {
+// SetUserCode sets the "user_code" field.
+func (_u *GameUpdate) SetUserCode(v string) *GameUpdate {
+	_u.mutation.SetUserCode(v)
+	return _u
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_u *GameUpdate) SetNillableUserCode(v *string) *GameUpdate {
 	if v != nil {
-		_u.SetOpCode(*v)
+		_u.SetUserCode(*v)
+	}
+	return _u
+}
+
+// SetUserName sets the "user_name" field.
+func (_u *GameUpdate) SetUserName(v string) *GameUpdate {
+	_u.mutation.SetUserName(v)
+	return _u
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_u *GameUpdate) SetNillableUserName(v *string) *GameUpdate {
+	if v != nil {
+		_u.SetUserName(*v)
 	}
 	return _u
 }
@@ -55,33 +75,6 @@ func (_u *GameUpdate) SetNillableGameCode(v *string) *GameUpdate {
 	if v != nil {
 		_u.SetGameCode(*v)
 	}
-	return _u
-}
-
-// SetSourceID sets the "source_id" field.
-func (_u *GameUpdate) SetSourceID(v int64) *GameUpdate {
-	_u.mutation.ResetSourceID()
-	_u.mutation.SetSourceID(v)
-	return _u
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_u *GameUpdate) SetNillableSourceID(v *int64) *GameUpdate {
-	if v != nil {
-		_u.SetSourceID(*v)
-	}
-	return _u
-}
-
-// AddSourceID adds value to the "source_id" field.
-func (_u *GameUpdate) AddSourceID(v int64) *GameUpdate {
-	_u.mutation.AddSourceID(v)
-	return _u
-}
-
-// ClearSourceID clears the value of the "source_id" field.
-func (_u *GameUpdate) ClearSourceID() *GameUpdate {
-	_u.mutation.ClearSourceID()
 	return _u
 }
 
@@ -146,13 +139,13 @@ func (_u *GameUpdate) ClearChannelCode() *GameUpdate {
 }
 
 // SetCurrencyList sets the "currency_list" field.
-func (_u *GameUpdate) SetCurrencyList(v []schema.CurrencyInfo) *GameUpdate {
+func (_u *GameUpdate) SetCurrencyList(v []string) *GameUpdate {
 	_u.mutation.SetCurrencyList(v)
 	return _u
 }
 
 // AppendCurrencyList appends value to the "currency_list" field.
-func (_u *GameUpdate) AppendCurrencyList(v []schema.CurrencyInfo) *GameUpdate {
+func (_u *GameUpdate) AppendCurrencyList(v []string) *GameUpdate {
 	_u.mutation.AppendCurrencyList(v)
 	return _u
 }
@@ -160,6 +153,24 @@ func (_u *GameUpdate) AppendCurrencyList(v []schema.CurrencyInfo) *GameUpdate {
 // ClearCurrencyList clears the value of the "currency_list" field.
 func (_u *GameUpdate) ClearCurrencyList() *GameUpdate {
 	_u.mutation.ClearCurrencyList()
+	return _u
+}
+
+// SetTagList sets the "tag_list" field.
+func (_u *GameUpdate) SetTagList(v []*operator_game.GameTag) *GameUpdate {
+	_u.mutation.SetTagList(v)
+	return _u
+}
+
+// AppendTagList appends value to the "tag_list" field.
+func (_u *GameUpdate) AppendTagList(v []*operator_game.GameTag) *GameUpdate {
+	_u.mutation.AppendTagList(v)
+	return _u
+}
+
+// ClearTagList clears the value of the "tag_list" field.
+func (_u *GameUpdate) ClearTagList() *GameUpdate {
+	_u.mutation.ClearTagList()
 	return _u
 }
 
@@ -293,34 +304,6 @@ func (_u *GameUpdate) AddStatus(v int64) *GameUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *GameUpdate) SetCreatedAt(v time.Time) *GameUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *GameUpdate) SetNillableCreatedAt(v *time.Time) *GameUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_u *GameUpdate) SetUpdatedAt(v time.Time) *GameUpdate {
-	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_u *GameUpdate) SetNillableUpdatedAt(v *time.Time) *GameUpdate {
-	if v != nil {
-		_u.SetUpdatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the GameMutation object of the builder.
 func (_u *GameUpdate) Mutation() *GameMutation {
 	return _u.mutation
@@ -328,6 +311,9 @@ func (_u *GameUpdate) Mutation() *GameMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *GameUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -353,7 +339,77 @@ func (_u *GameUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *GameUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if game.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized game.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := game.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
+// check runs all checks and user-defined validators on the builder.
+func (_u *GameUpdate) check() error {
+	if v, ok := _u.mutation.UserCode(); ok {
+		if err := game.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "Game.user_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.UserName(); ok {
+		if err := game.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "Game.user_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.GameCode(); ok {
+		if err := game.GameCodeValidator(v); err != nil {
+			return &ValidationError{Name: "game_code", err: fmt.Errorf(`ent: validator failed for field "Game.game_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CategoryCode(); ok {
+		if err := game.CategoryCodeValidator(v); err != nil {
+			return &ValidationError{Name: "category_code", err: fmt.Errorf(`ent: validator failed for field "Game.category_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ProviderCode(); ok {
+		if err := game.ProviderCodeValidator(v); err != nil {
+			return &ValidationError{Name: "provider_code", err: fmt.Errorf(`ent: validator failed for field "Game.provider_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ChannelCode(); ok {
+		if err := game.ChannelCodeValidator(v); err != nil {
+			return &ValidationError{Name: "channel_code", err: fmt.Errorf(`ent: validator failed for field "Game.channel_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ProviderKey(); ok {
+		if err := game.ProviderKeyValidator(v); err != nil {
+			return &ValidationError{Name: "provider_key", err: fmt.Errorf(`ent: validator failed for field "Game.provider_key": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Name(); ok {
+		if err := game.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Game.name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ImageURL(); ok {
+		if err := game.ImageURLValidator(v); err != nil {
+			return &ValidationError{Name: "image_url", err: fmt.Errorf(`ent: validator failed for field "Game.image_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := game.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Game.status": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *GameUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(game.Table, game.Columns, sqlgraph.NewFieldSpec(game.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -362,20 +418,17 @@ func (_u *GameUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.OpCode(); ok {
-		_spec.SetField(game.FieldOpCode, field.TypeString, value)
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(game.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.UserCode(); ok {
+		_spec.SetField(game.FieldUserCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UserName(); ok {
+		_spec.SetField(game.FieldUserName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.GameCode(); ok {
 		_spec.SetField(game.FieldGameCode, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.SourceID(); ok {
-		_spec.SetField(game.FieldSourceID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedSourceID(); ok {
-		_spec.AddField(game.FieldSourceID, field.TypeInt64, value)
-	}
-	if _u.mutation.SourceIDCleared() {
-		_spec.ClearField(game.FieldSourceID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.CategoryCode(); ok {
 		_spec.SetField(game.FieldCategoryCode, field.TypeString, value)
@@ -405,6 +458,17 @@ func (_u *GameUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CurrencyListCleared() {
 		_spec.ClearField(game.FieldCurrencyList, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TagList(); ok {
+		_spec.SetField(game.FieldTagList, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedTagList(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, game.FieldTagList, value)
+		})
+	}
+	if _u.mutation.TagListCleared() {
+		_spec.ClearField(game.FieldTagList, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ProviderKey(); ok {
 		_spec.SetField(game.FieldProviderKey, field.TypeString, value)
@@ -442,12 +506,6 @@ func (_u *GameUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(game.FieldStatus, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(game.FieldCreatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(game.FieldUpdatedAt, field.TypeTime, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{game.Label}
@@ -468,16 +526,36 @@ type GameUpdateOne struct {
 	mutation *GameMutation
 }
 
-// SetOpCode sets the "op_code" field.
-func (_u *GameUpdateOne) SetOpCode(v string) *GameUpdateOne {
-	_u.mutation.SetOpCode(v)
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *GameUpdateOne) SetUpdatedAt(v time.Time) *GameUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
-// SetNillableOpCode sets the "op_code" field if the given value is not nil.
-func (_u *GameUpdateOne) SetNillableOpCode(v *string) *GameUpdateOne {
+// SetUserCode sets the "user_code" field.
+func (_u *GameUpdateOne) SetUserCode(v string) *GameUpdateOne {
+	_u.mutation.SetUserCode(v)
+	return _u
+}
+
+// SetNillableUserCode sets the "user_code" field if the given value is not nil.
+func (_u *GameUpdateOne) SetNillableUserCode(v *string) *GameUpdateOne {
 	if v != nil {
-		_u.SetOpCode(*v)
+		_u.SetUserCode(*v)
+	}
+	return _u
+}
+
+// SetUserName sets the "user_name" field.
+func (_u *GameUpdateOne) SetUserName(v string) *GameUpdateOne {
+	_u.mutation.SetUserName(v)
+	return _u
+}
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (_u *GameUpdateOne) SetNillableUserName(v *string) *GameUpdateOne {
+	if v != nil {
+		_u.SetUserName(*v)
 	}
 	return _u
 }
@@ -493,33 +571,6 @@ func (_u *GameUpdateOne) SetNillableGameCode(v *string) *GameUpdateOne {
 	if v != nil {
 		_u.SetGameCode(*v)
 	}
-	return _u
-}
-
-// SetSourceID sets the "source_id" field.
-func (_u *GameUpdateOne) SetSourceID(v int64) *GameUpdateOne {
-	_u.mutation.ResetSourceID()
-	_u.mutation.SetSourceID(v)
-	return _u
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_u *GameUpdateOne) SetNillableSourceID(v *int64) *GameUpdateOne {
-	if v != nil {
-		_u.SetSourceID(*v)
-	}
-	return _u
-}
-
-// AddSourceID adds value to the "source_id" field.
-func (_u *GameUpdateOne) AddSourceID(v int64) *GameUpdateOne {
-	_u.mutation.AddSourceID(v)
-	return _u
-}
-
-// ClearSourceID clears the value of the "source_id" field.
-func (_u *GameUpdateOne) ClearSourceID() *GameUpdateOne {
-	_u.mutation.ClearSourceID()
 	return _u
 }
 
@@ -584,13 +635,13 @@ func (_u *GameUpdateOne) ClearChannelCode() *GameUpdateOne {
 }
 
 // SetCurrencyList sets the "currency_list" field.
-func (_u *GameUpdateOne) SetCurrencyList(v []schema.CurrencyInfo) *GameUpdateOne {
+func (_u *GameUpdateOne) SetCurrencyList(v []string) *GameUpdateOne {
 	_u.mutation.SetCurrencyList(v)
 	return _u
 }
 
 // AppendCurrencyList appends value to the "currency_list" field.
-func (_u *GameUpdateOne) AppendCurrencyList(v []schema.CurrencyInfo) *GameUpdateOne {
+func (_u *GameUpdateOne) AppendCurrencyList(v []string) *GameUpdateOne {
 	_u.mutation.AppendCurrencyList(v)
 	return _u
 }
@@ -598,6 +649,24 @@ func (_u *GameUpdateOne) AppendCurrencyList(v []schema.CurrencyInfo) *GameUpdate
 // ClearCurrencyList clears the value of the "currency_list" field.
 func (_u *GameUpdateOne) ClearCurrencyList() *GameUpdateOne {
 	_u.mutation.ClearCurrencyList()
+	return _u
+}
+
+// SetTagList sets the "tag_list" field.
+func (_u *GameUpdateOne) SetTagList(v []*operator_game.GameTag) *GameUpdateOne {
+	_u.mutation.SetTagList(v)
+	return _u
+}
+
+// AppendTagList appends value to the "tag_list" field.
+func (_u *GameUpdateOne) AppendTagList(v []*operator_game.GameTag) *GameUpdateOne {
+	_u.mutation.AppendTagList(v)
+	return _u
+}
+
+// ClearTagList clears the value of the "tag_list" field.
+func (_u *GameUpdateOne) ClearTagList() *GameUpdateOne {
+	_u.mutation.ClearTagList()
 	return _u
 }
 
@@ -731,34 +800,6 @@ func (_u *GameUpdateOne) AddStatus(v int64) *GameUpdateOne {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *GameUpdateOne) SetCreatedAt(v time.Time) *GameUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *GameUpdateOne) SetNillableCreatedAt(v *time.Time) *GameUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_u *GameUpdateOne) SetUpdatedAt(v time.Time) *GameUpdateOne {
-	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_u *GameUpdateOne) SetNillableUpdatedAt(v *time.Time) *GameUpdateOne {
-	if v != nil {
-		_u.SetUpdatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the GameMutation object of the builder.
 func (_u *GameUpdateOne) Mutation() *GameMutation {
 	return _u.mutation
@@ -779,6 +820,9 @@ func (_u *GameUpdateOne) Select(field string, fields ...string) *GameUpdateOne {
 
 // Save executes the query and returns the updated Game entity.
 func (_u *GameUpdateOne) Save(ctx context.Context) (*Game, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -804,7 +848,77 @@ func (_u *GameUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *GameUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if game.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized game.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := game.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
+// check runs all checks and user-defined validators on the builder.
+func (_u *GameUpdateOne) check() error {
+	if v, ok := _u.mutation.UserCode(); ok {
+		if err := game.UserCodeValidator(v); err != nil {
+			return &ValidationError{Name: "user_code", err: fmt.Errorf(`ent: validator failed for field "Game.user_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.UserName(); ok {
+		if err := game.UserNameValidator(v); err != nil {
+			return &ValidationError{Name: "user_name", err: fmt.Errorf(`ent: validator failed for field "Game.user_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.GameCode(); ok {
+		if err := game.GameCodeValidator(v); err != nil {
+			return &ValidationError{Name: "game_code", err: fmt.Errorf(`ent: validator failed for field "Game.game_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CategoryCode(); ok {
+		if err := game.CategoryCodeValidator(v); err != nil {
+			return &ValidationError{Name: "category_code", err: fmt.Errorf(`ent: validator failed for field "Game.category_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ProviderCode(); ok {
+		if err := game.ProviderCodeValidator(v); err != nil {
+			return &ValidationError{Name: "provider_code", err: fmt.Errorf(`ent: validator failed for field "Game.provider_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ChannelCode(); ok {
+		if err := game.ChannelCodeValidator(v); err != nil {
+			return &ValidationError{Name: "channel_code", err: fmt.Errorf(`ent: validator failed for field "Game.channel_code": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ProviderKey(); ok {
+		if err := game.ProviderKeyValidator(v); err != nil {
+			return &ValidationError{Name: "provider_key", err: fmt.Errorf(`ent: validator failed for field "Game.provider_key": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Name(); ok {
+		if err := game.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Game.name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ImageURL(); ok {
+		if err := game.ImageURLValidator(v); err != nil {
+			return &ValidationError{Name: "image_url", err: fmt.Errorf(`ent: validator failed for field "Game.image_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := game.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Game.status": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *GameUpdateOne) sqlSave(ctx context.Context) (_node *Game, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(game.Table, game.Columns, sqlgraph.NewFieldSpec(game.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -830,20 +944,17 @@ func (_u *GameUpdateOne) sqlSave(ctx context.Context) (_node *Game, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.OpCode(); ok {
-		_spec.SetField(game.FieldOpCode, field.TypeString, value)
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(game.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.UserCode(); ok {
+		_spec.SetField(game.FieldUserCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UserName(); ok {
+		_spec.SetField(game.FieldUserName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.GameCode(); ok {
 		_spec.SetField(game.FieldGameCode, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.SourceID(); ok {
-		_spec.SetField(game.FieldSourceID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedSourceID(); ok {
-		_spec.AddField(game.FieldSourceID, field.TypeInt64, value)
-	}
-	if _u.mutation.SourceIDCleared() {
-		_spec.ClearField(game.FieldSourceID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.CategoryCode(); ok {
 		_spec.SetField(game.FieldCategoryCode, field.TypeString, value)
@@ -873,6 +984,17 @@ func (_u *GameUpdateOne) sqlSave(ctx context.Context) (_node *Game, err error) {
 	}
 	if _u.mutation.CurrencyListCleared() {
 		_spec.ClearField(game.FieldCurrencyList, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TagList(); ok {
+		_spec.SetField(game.FieldTagList, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedTagList(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, game.FieldTagList, value)
+		})
+	}
+	if _u.mutation.TagListCleared() {
+		_spec.ClearField(game.FieldTagList, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ProviderKey(); ok {
 		_spec.SetField(game.FieldProviderKey, field.TypeString, value)
@@ -909,12 +1031,6 @@ func (_u *GameUpdateOne) sqlSave(ctx context.Context) (_node *Game, err error) {
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(game.FieldStatus, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(game.FieldCreatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(game.FieldUpdatedAt, field.TypeTime, value)
 	}
 	_node = &Game{config: _u.config}
 	_spec.Assign = _node.assignValues
