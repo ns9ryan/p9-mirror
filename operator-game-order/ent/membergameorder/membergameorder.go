@@ -38,6 +38,8 @@ const (
 	FieldMemberWinLoss = "member_win_loss"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldVersion holds the string denoting the version field in the database.
+	FieldVersion = "version"
 	// FieldGameBetOperationID holds the string denoting the game_bet_operation_id field in the database.
 	FieldGameBetOperationID = "game_bet_operation_id"
 	// FieldBetAt holds the string denoting the bet_at field in the database.
@@ -63,6 +65,7 @@ var Columns = []string{
 	FieldBetAmount,
 	FieldMemberWinLoss,
 	FieldStatus,
+	FieldVersion,
 	FieldGameBetOperationID,
 	FieldBetAt,
 	FieldSettledAt,
@@ -110,6 +113,8 @@ var (
 	DefaultStatus int64
 	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	StatusValidator func(int64) error
+	// VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	VersionValidator func(int64) error
 )
 
 // OrderOption defines the ordering options for the MemberGameOrder queries.
@@ -178,6 +183,11 @@ func ByMemberWinLoss(opts ...sql.OrderTermOption) OrderOption {
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+}
+
+// ByVersion orders the results by the version field.
+func ByVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
 // ByGameBetOperationID orders the results by the game_bet_operation_id field.

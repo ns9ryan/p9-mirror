@@ -135,6 +135,12 @@ func (_c *MemberGameOrderCreate) SetNillableStatus(v *int64) *MemberGameOrderCre
 	return _c
 }
 
+// SetVersion sets the "version" field.
+func (_c *MemberGameOrderCreate) SetVersion(v int64) *MemberGameOrderCreate {
+	_c.mutation.SetVersion(v)
+	return _c
+}
+
 // SetGameBetOperationID sets the "game_bet_operation_id" field.
 func (_c *MemberGameOrderCreate) SetGameBetOperationID(v uuid.UUID) *MemberGameOrderCreate {
 	_c.mutation.SetGameBetOperationID(v)
@@ -305,6 +311,14 @@ func (_c *MemberGameOrderCreate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "MemberGameOrder.status": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.Version(); !ok {
+		return &ValidationError{Name: "version", err: errors.New(`ent: missing required field "MemberGameOrder.version"`)}
+	}
+	if v, ok := _c.mutation.Version(); ok {
+		if err := membergameorder.VersionValidator(v); err != nil {
+			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "MemberGameOrder.version": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.BetAt(); !ok {
 		return &ValidationError{Name: "bet_at", err: errors.New(`ent: missing required field "MemberGameOrder.bet_at"`)}
 	}
@@ -388,6 +402,10 @@ func (_c *MemberGameOrderCreate) createSpec() (*MemberGameOrder, *sqlgraph.Creat
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(membergameorder.FieldStatus, field.TypeInt64, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.Version(); ok {
+		_spec.SetField(membergameorder.FieldVersion, field.TypeInt64, value)
+		_node.Version = value
 	}
 	if value, ok := _c.mutation.GameBetOperationID(); ok {
 		_spec.SetField(membergameorder.FieldGameBetOperationID, field.TypeUUID, value)
@@ -504,6 +522,24 @@ func (u *MemberGameOrderUpsert) UpdateStatus() *MemberGameOrderUpsert {
 // AddStatus adds v to the "status" field.
 func (u *MemberGameOrderUpsert) AddStatus(v int64) *MemberGameOrderUpsert {
 	u.Add(membergameorder.FieldStatus, v)
+	return u
+}
+
+// SetVersion sets the "version" field.
+func (u *MemberGameOrderUpsert) SetVersion(v int64) *MemberGameOrderUpsert {
+	u.Set(membergameorder.FieldVersion, v)
+	return u
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *MemberGameOrderUpsert) UpdateVersion() *MemberGameOrderUpsert {
+	u.SetExcluded(membergameorder.FieldVersion)
+	return u
+}
+
+// AddVersion adds v to the "version" field.
+func (u *MemberGameOrderUpsert) AddVersion(v int64) *MemberGameOrderUpsert {
+	u.Add(membergameorder.FieldVersion, v)
 	return u
 }
 
@@ -666,6 +702,27 @@ func (u *MemberGameOrderUpsertOne) AddStatus(v int64) *MemberGameOrderUpsertOne 
 func (u *MemberGameOrderUpsertOne) UpdateStatus() *MemberGameOrderUpsertOne {
 	return u.Update(func(s *MemberGameOrderUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *MemberGameOrderUpsertOne) SetVersion(v int64) *MemberGameOrderUpsertOne {
+	return u.Update(func(s *MemberGameOrderUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// AddVersion adds v to the "version" field.
+func (u *MemberGameOrderUpsertOne) AddVersion(v int64) *MemberGameOrderUpsertOne {
+	return u.Update(func(s *MemberGameOrderUpsert) {
+		s.AddVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *MemberGameOrderUpsertOne) UpdateVersion() *MemberGameOrderUpsertOne {
+	return u.Update(func(s *MemberGameOrderUpsert) {
+		s.UpdateVersion()
 	})
 }
 
@@ -997,6 +1054,27 @@ func (u *MemberGameOrderUpsertBulk) AddStatus(v int64) *MemberGameOrderUpsertBul
 func (u *MemberGameOrderUpsertBulk) UpdateStatus() *MemberGameOrderUpsertBulk {
 	return u.Update(func(s *MemberGameOrderUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *MemberGameOrderUpsertBulk) SetVersion(v int64) *MemberGameOrderUpsertBulk {
+	return u.Update(func(s *MemberGameOrderUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// AddVersion adds v to the "version" field.
+func (u *MemberGameOrderUpsertBulk) AddVersion(v int64) *MemberGameOrderUpsertBulk {
+	return u.Update(func(s *MemberGameOrderUpsert) {
+		s.AddVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *MemberGameOrderUpsertBulk) UpdateVersion() *MemberGameOrderUpsertBulk {
+	return u.Update(func(s *MemberGameOrderUpsert) {
+		s.UpdateVersion()
 	})
 }
 

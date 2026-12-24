@@ -24,6 +24,7 @@ var (
 		{Name: "bet_amount", Type: field.TypeInt64, Comment: "投注金额"},
 		{Name: "member_win_loss", Type: field.TypeInt64, Nullable: true, Comment: "会员净输赢, 正数盈利, 负数亏损, 零表示无输赢"},
 		{Name: "status", Type: field.TypeInt64, Comment: "订单状态: 1待结算, 2已结算, 3已取消", Default: 1, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "version", Type: field.TypeInt64, Comment: "订单状态版本号"},
 		{Name: "game_bet_operation_id", Type: field.TypeUUID, Nullable: true, Comment: "GameBet钱包操作唯一标识"},
 		{Name: "bet_at", Type: field.TypeTime, Comment: "投注时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
 		{Name: "settled_at", Type: field.TypeTime, Nullable: true, Comment: "结算时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
@@ -43,37 +44,37 @@ var (
 			{
 				Name:    "idx_member_game_order_bet",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[14], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
 			},
 			{
 				Name:    "idx_member_game_order_member_bet",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[5], MemberGameOrderColumns[14], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[5], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
 			},
 			{
 				Name:    "idx_member_game_order_status_bet",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[12], MemberGameOrderColumns[14], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[12], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
 			},
 			{
 				Name:    "idx_member_game_order_provider_bet",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[6], MemberGameOrderColumns[14], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[6], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
 			},
 			{
 				Name:    "idx_member_game_order_category_bet",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[7], MemberGameOrderColumns[14], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[7], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
 			},
 			{
 				Name:    "idx_member_game_order_game_bet",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[8], MemberGameOrderColumns[14], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[8], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
 			},
 			{
 				Name:    "idx_member_game_order_settled",
 				Unique:  false,
-				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[15], MemberGameOrderColumns[0]},
+				Columns: []*schema.Column{MemberGameOrderColumns[3], MemberGameOrderColumns[16], MemberGameOrderColumns[0]},
 			},
 		},
 	}

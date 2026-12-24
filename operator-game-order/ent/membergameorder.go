@@ -43,6 +43,8 @@ type MemberGameOrder struct {
 	MemberWinLoss *int64 `json:"member_win_loss,omitempty"`
 	// 订单状态: 1待结算, 2已结算, 3已取消
 	Status int64 `json:"status,omitempty"`
+	// 订单状态版本号
+	Version int64 `json:"version,omitempty"`
 	// GameBet钱包操作唯一标识
 	GameBetOperationID *uuid.UUID `json:"game_bet_operation_id,omitempty"`
 	// 投注时间
@@ -59,7 +61,7 @@ func (*MemberGameOrder) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case membergameorder.FieldGameBetOperationID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case membergameorder.FieldID, membergameorder.FieldBetAmount, membergameorder.FieldMemberWinLoss, membergameorder.FieldStatus:
+		case membergameorder.FieldID, membergameorder.FieldBetAmount, membergameorder.FieldMemberWinLoss, membergameorder.FieldStatus, membergameorder.FieldVersion:
 			values[i] = new(sql.NullInt64)
 		case membergameorder.FieldOperatorCode, membergameorder.FieldOrderNo, membergameorder.FieldProviderCode, membergameorder.FieldCategoryCode, membergameorder.FieldGameCode, membergameorder.FieldGameRoundNo:
 			values[i] = new(sql.NullString)
@@ -162,6 +164,12 @@ func (_m *MemberGameOrder) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Status = value.Int64
 			}
+		case membergameorder.FieldVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field version", values[i])
+			} else if value.Valid {
+				_m.Version = value.Int64
+			}
 		case membergameorder.FieldGameBetOperationID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field game_bet_operation_id", values[i])
@@ -257,6 +265,9 @@ func (_m *MemberGameOrder) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Version))
 	builder.WriteString(", ")
 	if v := _m.GameBetOperationID; v != nil {
 		builder.WriteString("game_bet_operation_id=")

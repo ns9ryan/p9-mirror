@@ -136,6 +136,10 @@ func init() {
 	membergameorder.DefaultStatus = membergameorderDescStatus.Default.(int64)
 	// membergameorder.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	membergameorder.StatusValidator = membergameorderDescStatus.Validators[0].(func(int64) error)
+	// membergameorderDescVersion is the schema descriptor for version field.
+	membergameorderDescVersion := membergameorderFields[10].Descriptor()
+	// membergameorder.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	membergameorder.VersionValidator = membergameorderDescVersion.Validators[0].(func(int64) error)
 }
 
 const (

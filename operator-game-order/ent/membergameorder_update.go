@@ -82,6 +82,27 @@ func (_u *MemberGameOrderUpdate) AddStatus(v int64) *MemberGameOrderUpdate {
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *MemberGameOrderUpdate) SetVersion(v int64) *MemberGameOrderUpdate {
+	_u.mutation.ResetVersion()
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *MemberGameOrderUpdate) SetNillableVersion(v *int64) *MemberGameOrderUpdate {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// AddVersion adds value to the "version" field.
+func (_u *MemberGameOrderUpdate) AddVersion(v int64) *MemberGameOrderUpdate {
+	_u.mutation.AddVersion(v)
+	return _u
+}
+
 // SetSettledAt sets the "settled_at" field.
 func (_u *MemberGameOrderUpdate) SetSettledAt(v time.Time) *MemberGameOrderUpdate {
 	_u.mutation.SetSettledAt(v)
@@ -156,6 +177,11 @@ func (_u *MemberGameOrderUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "MemberGameOrder.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Version(); ok {
+		if err := membergameorder.VersionValidator(v); err != nil {
+			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "MemberGameOrder.version": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -191,6 +217,12 @@ func (_u *MemberGameOrderUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(membergameorder.FieldStatus, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(membergameorder.FieldVersion, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedVersion(); ok {
+		_spec.AddField(membergameorder.FieldVersion, field.TypeInt64, value)
 	}
 	if _u.mutation.GameBetOperationIDCleared() {
 		_spec.ClearField(membergameorder.FieldGameBetOperationID, field.TypeUUID)
@@ -272,6 +304,27 @@ func (_u *MemberGameOrderUpdateOne) SetNillableStatus(v *int64) *MemberGameOrder
 // AddStatus adds value to the "status" field.
 func (_u *MemberGameOrderUpdateOne) AddStatus(v int64) *MemberGameOrderUpdateOne {
 	_u.mutation.AddStatus(v)
+	return _u
+}
+
+// SetVersion sets the "version" field.
+func (_u *MemberGameOrderUpdateOne) SetVersion(v int64) *MemberGameOrderUpdateOne {
+	_u.mutation.ResetVersion()
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *MemberGameOrderUpdateOne) SetNillableVersion(v *int64) *MemberGameOrderUpdateOne {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// AddVersion adds value to the "version" field.
+func (_u *MemberGameOrderUpdateOne) AddVersion(v int64) *MemberGameOrderUpdateOne {
+	_u.mutation.AddVersion(v)
 	return _u
 }
 
@@ -362,6 +415,11 @@ func (_u *MemberGameOrderUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "MemberGameOrder.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Version(); ok {
+		if err := membergameorder.VersionValidator(v); err != nil {
+			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "MemberGameOrder.version": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -414,6 +472,12 @@ func (_u *MemberGameOrderUpdateOne) sqlSave(ctx context.Context) (_node *MemberG
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
 		_spec.AddField(membergameorder.FieldStatus, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(membergameorder.FieldVersion, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedVersion(); ok {
+		_spec.AddField(membergameorder.FieldVersion, field.TypeInt64, value)
 	}
 	if _u.mutation.GameBetOperationIDCleared() {
 		_spec.ClearField(membergameorder.FieldGameBetOperationID, field.TypeUUID)

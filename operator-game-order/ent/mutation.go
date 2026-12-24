@@ -49,6 +49,8 @@ type MemberGameOrderMutation struct {
 	addmember_win_loss    *int64
 	status                *int64
 	addstatus             *int64
+	version               *int64
+	addversion            *int64
 	game_bet_operation_id *uuid.UUID
 	bet_at                *time.Time
 	settled_at            *time.Time
@@ -681,6 +683,62 @@ func (m *MemberGameOrderMutation) ResetStatus() {
 	m.addstatus = nil
 }
 
+// SetVersion sets the "version" field.
+func (m *MemberGameOrderMutation) SetVersion(i int64) {
+	m.version = &i
+	m.addversion = nil
+}
+
+// Version returns the value of the "version" field in the mutation.
+func (m *MemberGameOrderMutation) Version() (r int64, exists bool) {
+	v := m.version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVersion returns the old "version" field's value of the MemberGameOrder entity.
+// If the MemberGameOrder object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MemberGameOrderMutation) OldVersion(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
+// AddVersion adds i to the "version" field.
+func (m *MemberGameOrderMutation) AddVersion(i int64) {
+	if m.addversion != nil {
+		*m.addversion += i
+	} else {
+		m.addversion = &i
+	}
+}
+
+// AddedVersion returns the value that was added to the "version" field in this mutation.
+func (m *MemberGameOrderMutation) AddedVersion() (r int64, exists bool) {
+	v := m.addversion
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetVersion resets all changes to the "version" field.
+func (m *MemberGameOrderMutation) ResetVersion() {
+	m.version = nil
+	m.addversion = nil
+}
+
 // SetGameBetOperationID sets the "game_bet_operation_id" field.
 func (m *MemberGameOrderMutation) SetGameBetOperationID(u uuid.UUID) {
 	m.game_bet_operation_id = &u
@@ -849,7 +907,7 @@ func (m *MemberGameOrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MemberGameOrderMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, membergameorder.FieldCreatedAt)
 	}
@@ -885,6 +943,9 @@ func (m *MemberGameOrderMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, membergameorder.FieldStatus)
+	}
+	if m.version != nil {
+		fields = append(fields, membergameorder.FieldVersion)
 	}
 	if m.game_bet_operation_id != nil {
 		fields = append(fields, membergameorder.FieldGameBetOperationID)
@@ -927,6 +988,8 @@ func (m *MemberGameOrderMutation) Field(name string) (ent.Value, bool) {
 		return m.MemberWinLoss()
 	case membergameorder.FieldStatus:
 		return m.Status()
+	case membergameorder.FieldVersion:
+		return m.Version()
 	case membergameorder.FieldGameBetOperationID:
 		return m.GameBetOperationID()
 	case membergameorder.FieldBetAt:
@@ -966,6 +1029,8 @@ func (m *MemberGameOrderMutation) OldField(ctx context.Context, name string) (en
 		return m.OldMemberWinLoss(ctx)
 	case membergameorder.FieldStatus:
 		return m.OldStatus(ctx)
+	case membergameorder.FieldVersion:
+		return m.OldVersion(ctx)
 	case membergameorder.FieldGameBetOperationID:
 		return m.OldGameBetOperationID(ctx)
 	case membergameorder.FieldBetAt:
@@ -1065,6 +1130,13 @@ func (m *MemberGameOrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetStatus(v)
 		return nil
+	case membergameorder.FieldVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVersion(v)
+		return nil
 	case membergameorder.FieldGameBetOperationID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
@@ -1103,6 +1175,9 @@ func (m *MemberGameOrderMutation) AddedFields() []string {
 	if m.addstatus != nil {
 		fields = append(fields, membergameorder.FieldStatus)
 	}
+	if m.addversion != nil {
+		fields = append(fields, membergameorder.FieldVersion)
+	}
 	return fields
 }
 
@@ -1117,6 +1192,8 @@ func (m *MemberGameOrderMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedMemberWinLoss()
 	case membergameorder.FieldStatus:
 		return m.AddedStatus()
+	case membergameorder.FieldVersion:
+		return m.AddedVersion()
 	}
 	return nil, false
 }
@@ -1146,6 +1223,13 @@ func (m *MemberGameOrderMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddStatus(v)
+		return nil
+	case membergameorder.FieldVersion:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddVersion(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MemberGameOrder numeric field %s", name)
@@ -1236,6 +1320,9 @@ func (m *MemberGameOrderMutation) ResetField(name string) error {
 		return nil
 	case membergameorder.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case membergameorder.FieldVersion:
+		m.ResetVersion()
 		return nil
 	case membergameorder.FieldGameBetOperationID:
 		m.ResetGameBetOperationID()

@@ -89,6 +89,10 @@ func (MemberGameOrder) Fields() []ent.Field {
 			}).
 			Comment("订单状态: 1待结算, 2已结算, 3已取消"),
 
+		field.Int64("version").
+			Positive().
+			Comment("订单状态版本号"),
+
 		// ==================== 钱包关联 ====================
 
 		field.UUID("game_bet_operation_id", uuid.UUID{}).

@@ -115,6 +115,11 @@ func Status(v int64) predicate.MemberGameOrder {
 	return predicate.MemberGameOrder(sql.FieldEQ(FieldStatus, v))
 }
 
+// Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
+func Version(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldEQ(FieldVersion, v))
+}
+
 // GameBetOperationID applies equality check predicate on the "game_bet_operation_id" field. It's identical to GameBetOperationIDEQ.
 func GameBetOperationID(v uuid.UUID) predicate.MemberGameOrder {
 	return predicate.MemberGameOrder(sql.FieldEQ(FieldGameBetOperationID, v))
@@ -778,6 +783,46 @@ func StatusLT(v int64) predicate.MemberGameOrder {
 // StatusLTE applies the LTE predicate on the "status" field.
 func StatusLTE(v int64) predicate.MemberGameOrder {
 	return predicate.MemberGameOrder(sql.FieldLTE(FieldStatus, v))
+}
+
+// VersionEQ applies the EQ predicate on the "version" field.
+func VersionEQ(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldEQ(FieldVersion, v))
+}
+
+// VersionNEQ applies the NEQ predicate on the "version" field.
+func VersionNEQ(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldNEQ(FieldVersion, v))
+}
+
+// VersionIn applies the In predicate on the "version" field.
+func VersionIn(vs ...int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldIn(FieldVersion, vs...))
+}
+
+// VersionNotIn applies the NotIn predicate on the "version" field.
+func VersionNotIn(vs ...int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldNotIn(FieldVersion, vs...))
+}
+
+// VersionGT applies the GT predicate on the "version" field.
+func VersionGT(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldGT(FieldVersion, v))
+}
+
+// VersionGTE applies the GTE predicate on the "version" field.
+func VersionGTE(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldGTE(FieldVersion, v))
+}
+
+// VersionLT applies the LT predicate on the "version" field.
+func VersionLT(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldLT(FieldVersion, v))
+}
+
+// VersionLTE applies the LTE predicate on the "version" field.
+func VersionLTE(v int64) predicate.MemberGameOrder {
+	return predicate.MemberGameOrder(sql.FieldLTE(FieldVersion, v))
 }
 
 // GameBetOperationIDEQ applies the EQ predicate on the "game_bet_operation_id" field.
