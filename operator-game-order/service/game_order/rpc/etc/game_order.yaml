@@ -3,6 +3,11 @@ Name: game-order-rpc            # RPC服务名称
 ListenOn: 0.0.0.0:39010         # RPC监听地址
 Mode:     dev                   # 运行模式
 
+# 服务关闭配置
+Shutdown:
+  WrapUpTime: 1s                # 收到关闭信号后的准备时间
+  WaitTime:   30s               # 服务关闭总等待时间
+
 # Etcd服务注册配置
 Etcd:
   Hosts:                        # Etcd地址

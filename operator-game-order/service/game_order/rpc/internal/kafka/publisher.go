@@ -4,11 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/twmb/franz-go/pkg/kgo"
 
 	"oa.98ent.com/p9/operator-game-order/service/game_order/internal/event"
 )
+
+// publishTimeout 单次发布的上下文时限, 在途消息仍可能继续等待确认
+const publishTimeout = 5 * time.Second
 
 // ErrPublishUnknown 表示无法确认订单事件是否已写入 Kafka
 var ErrPublishUnknown = errors.New("kafka: order event publish result unknown")
@@ -37,17 +41,12 @@ func NewPublisher(producer syncProducer) *Publisher {
 	}
 }
 
-// Publish 同步发布一项订单变更, ctx 由服务管理并独立于 RPC 请求
+// Publish 同步发布一项订单变更, 开始发送后独立等待 Kafka 确认
 func (p *Publisher) Publish(ctx context.Context, e event.OrderEvent) (RecordPosition, error) {
 	// 校验事件并生成 Kafka 消息
 	key, value, err := event.EncodeRecord(e)
 	if err != nil {
 		return RecordPosition{}, fmt.Errorf("kafka: encode order event: %w", err)
-	}
-
-	// 发送前上下文已取消, 可以确定本次事件尚未提交
-	if err := ctx.Err(); err != nil {
-		return RecordPosition{}, err
 	}
 
 	// 沿用共享 Producer 的默认 Topic 和分区器
@@ -56,8 +55,17 @@ func (p *Publisher) Publish(ctx context.Context, e event.OrderEvent) (RecordPosi
 		Value: value, // 成功变更事件
 	}
 
-	// 同步发送并等待 Kafka 确认
-	ack, err := p.producer.ProduceSync(ctx, record).First()
+	// 发送前已取消, 可以确定本次事件尚未提交
+	if err := ctx.Err(); err != nil {
+		return RecordPosition{}, err
+	}
+
+	// 保留链路信息, 单独控制本次发布的等待时间
+	publishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), publishTimeout)
+	defer cancel()
+
+	// 以 Producer 返回的结果为准, 超时后仍可能收到成功确认
+	ack, err := p.producer.ProduceSync(publishCtx, record).First()
 	if err != nil {
 		// 无法排除事件已写入时禁止业务层盲目重发
 		return RecordPosition{}, fmt.Errorf("%w: %w", ErrPublishUnknown, err)
