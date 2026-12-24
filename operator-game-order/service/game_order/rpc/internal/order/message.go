@@ -11,7 +11,8 @@ type stateInfoRequest struct{}
 
 // stateInfoResponse Actor运行时状态信息
 type stateInfoResponse struct {
-	Key         Key   // 订单唯一标识
-	StateLoaded bool  // 是否已加载订单状态
-	Version     int64 // 订单状态版本号
+	Key           Key   // 订单唯一标识
+	StateLoaded   bool  // 是否已加载订单状态
+	Version       int64 // 最后确认的订单版本
+	CommitPending bool  // 是否存在未决提交
 }

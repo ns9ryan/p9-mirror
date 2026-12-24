@@ -17,6 +17,8 @@ type Actor struct {
 
 	state       State // 订单运行时状态
 	stateLoaded bool  // 是否已加载订单状态
+
+	pending *pendingCommit // 等待核实的订单提交
 }
 
 // HandleCall 处理订单Actor同步请求
@@ -50,9 +52,10 @@ func (a *Actor) handleRequest(request any) (any, error) {
 	// 查询当前 Actor 的运行时状态
 	case stateInfoRequest:
 		return stateInfoResponse{
-			Key:         a.state.Key,     // 订单唯一标识
-			StateLoaded: a.stateLoaded,   // 是否已加载订单状态
-			Version:     a.state.Version, // 订单状态版本号
+			Key:           a.state.Key,      // 订单唯一标识
+			StateLoaded:   a.stateLoaded,    // 是否已加载订单状态
+			Version:       a.state.Version,  // 最后确认的订单版本
+			CommitPending: a.pending != nil, // 是否存在未决提交
 		}, nil
 
 	default:
@@ -63,9 +66,10 @@ func (a *Actor) handleRequest(request any) (any, error) {
 // HandleInspect 提供订单Actor运行状态供诊断工具查看
 func (a *Actor) HandleInspect(_ gen.PID, _ ...string) map[string]string {
 	return map[string]string{
-		"operator_code": a.state.Key.OperatorCode,               // 所属厅业务编码
-		"order_no":      a.state.Key.OrderNo,                    // P9内部订单号
-		"state_loaded":  strconv.FormatBool(a.stateLoaded),      // 是否已加载订单状态
-		"version":       strconv.FormatInt(a.state.Version, 10), // 订单状态版本号
+		"operator_code":  a.state.Key.OperatorCode,               // 所属厅业务编码
+		"order_no":       a.state.Key.OrderNo,                    // P9内部订单号
+		"state_loaded":   strconv.FormatBool(a.stateLoaded),      // 是否已加载订单状态
+		"version":        strconv.FormatInt(a.state.Version, 10), // 最后确认的订单版本
+		"commit_pending": strconv.FormatBool(a.pending != nil),   // 是否存在未决提交
 	}
 }
