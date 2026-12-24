@@ -12,6 +12,7 @@ import (
 	"oa.98ent.com/p9/operator-game-order/ent"
 	"oa.98ent.com/p9/operator-game-order/ent/migrate"
 	_ "oa.98ent.com/p9/operator-game-order/ent/runtime"
+	"oa.98ent.com/p9/operator-game-order/service/game_order/internal/kafkaclient"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/config"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/kafka"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/order"
@@ -70,7 +71,7 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 
 	// 启动 Actor 前核对订单事件 Topic 的分区数
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	err = kafka.CheckTopicPartitions(ctx, producer, c.KafkaConf)
+	err = kafkaclient.CheckTopicPartitions(ctx, producer, c.KafkaConf)
 	cancel()
 
 	if err != nil {

@@ -1,4 +1,4 @@
-package kafka
+package kafkaclient
 
 import (
 	"context"
@@ -9,111 +9,107 @@ import (
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
 	"github.com/twmb/franz-go/pkg/kmsg"
+	"github.com/twmb/franz-go/pkg/sasl"
 )
 
 // ==================== 客户端配置测试 ====================
 
-// TestNewClient 验证Kafka客户端配置
+// TestNewClient 验证 Broker 地址和 SASL 配置
 func TestNewClient(t *testing.T) {
 	tests := []struct {
-		name       string     // 测试场景
-		brokers    []string   // Kafka Broker地址列表
-		saslConfig SASLConfig // SASL认证配置
+		name    string     // 测试场景
+		brokers []string   // Broker 地址列表
+		auth    SASLConfig // SASL 认证配置
+		want    string     // 预期错误信息
 	}{
 		{
 			name: "empty brokers",
+			want: "empty brokers",
 		},
 		{
 			name:    "invalid broker address",
 			brokers: []string{""},
+			want:    "invalid broker address",
 		},
 		{
 			name:    "missing sasl credentials",
 			brokers: []string{"localhost:9092"},
-			saslConfig: SASLConfig{
+			auth: SASLConfig{
 				Enabled:   true,
 				Mechanism: "SCRAM-SHA-512",
 			},
+			want: "username and password are required",
 		},
 		{
 			name:    "unsupported sasl mechanism",
 			brokers: []string{"localhost:9092"},
-			saslConfig: SASLConfig{
+			auth: SASLConfig{
 				Enabled:   true,
 				Mechanism: "UNKNOWN",
 				Username:  "test",
 				Password:  "test",
 			},
+			want: "unsupported SASL mechanism",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			client, err := NewClient(tt.brokers, tt.saslConfig)
+			client, err := NewClient(Config{
+				Brokers:            tt.brokers, // Broker 地址列表
+				Topic:              "orders",   // 订单事件 Topic
+				ExpectedPartitions: 2,          // Topic 预期分区数
+				SASL:               tt.auth,    // SASL 认证配置
+			})
+
 			if err == nil {
 				client.Close()
-				t.Fatal("expected kafka configuration error")
+				t.Fatal("expected configuration error")
+			}
+
+			if !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("expected %q, got %v", tt.want, err)
 			}
 		})
 	}
 }
 
-// TestNewProducer 验证Kafka生产者配置
-func TestNewProducer(t *testing.T) {
+// TestNewClientOptions 验证公共配置和调用方选项同时生效
+func TestNewClientOptions(t *testing.T) {
 	c := Config{
-		Brokers:            []string{"localhost:9092"}, // Kafka Broker地址列表
-		Topic:              "p9-game-order-events",     // 游戏订单事件Topic
-		ExpectedPartitions: 2,                          // Topic预期分区数
+		Brokers:            []string{"localhost:9092"}, // Broker 地址列表
+		Topic:              "orders",                   // 订单事件 Topic
+		ExpectedPartitions: 2,                          // Topic 预期分区数
+		SASL: SASLConfig{
+			Enabled:   true,            // 启用 SASL
+			Mechanism: "scram-sha-512", // 认证机制
+			Username:  "test",          // 认证用户名
+			Password:  "test",          // 认证密码
+		},
 	}
 
-	// 创建游戏订单事件生产者
-	producer, err := NewProducer(c)
+	// 创建客户端并传入额外配置
+	client, err := NewClient(c, kgo.ClientID("order-test"))
 	if err != nil {
-		t.Fatalf("create kafka producer: %v", err)
+		t.Fatal(err)
 	}
-	defer producer.Close()
+	defer client.Close()
 
-	// 验证默认Topic
-	if producer.OptValue(kgo.DefaultProduceTopic) != c.Topic {
-		t.Fatal("unexpected kafka producer topic")
-	}
-
-	// 验证消息确认机制
-	if producer.OptValue(kgo.RequiredAcks) != kgo.AllISRAcks() {
-		t.Fatal("unexpected kafka producer acks")
+	// 验证 Broker 地址
+	brokers, ok := client.OptValue(kgo.SeedBrokers).([]string)
+	if !ok || len(brokers) != 1 || brokers[0] != c.Brokers[0] {
+		t.Fatal("unexpected seed brokers")
 	}
 
-	// 验证幂等生产已启用
-	if producer.OptValue(kgo.DisableIdempotentWrite) != false {
-		t.Fatal("kafka idempotent write is disabled")
-	}
-}
-
-// TestNewProducerInvalidConfig 验证非法 Topic 和预期分区数
-func TestNewProducerInvalidConfig(t *testing.T) {
-	tests := []struct {
-		name       string // 测试场景
-		topic      string // 事件主题
-		partitions int    // 预期分区数
-	}{
-		{"empty topic", "", 2},
-		{"invalid topic", "orders ", 2},
-		{"zero partitions", "orders", 0},
-		{"negative partitions", "orders", -1},
+	// 验证调用方传入的客户端标识
+	if client.OptValue(kgo.ClientID) != "order-test" {
+		t.Fatal("unexpected client ID")
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			producer, err := NewProducer(Config{
-				Brokers:            []string{"localhost:9092"}, // Kafka Broker地址列表
-				Topic:              tt.topic,                   // 游戏订单事件Topic
-				ExpectedPartitions: tt.partitions,              // Topic预期分区数
-			})
-			if err == nil {
-				producer.Close()
-				t.Fatal("expected producer configuration error")
-			}
-		})
+	// 验证 SASL 认证机制
+	mechanisms, ok := client.OptValue(kgo.SASL).([]sasl.Mechanism)
+	if !ok || len(mechanisms) != 1 || mechanisms[0].Name() != "SCRAM-SHA-512" {
+		t.Fatal("unexpected SASL mechanism")
 	}
 }
 
@@ -132,11 +128,26 @@ func (c *testMetadataClient) Request(_ context.Context, req kmsg.Request) (kmsg.
 	return c.response, c.err
 }
 
+// TestCheckTopicPartitionsInvalidConfig 验证配置非法时不请求 Kafka
+func TestCheckTopicPartitionsInvalidConfig(t *testing.T) {
+	for _, c := range []Config{
+		{Topic: "orders ", ExpectedPartitions: 2},
+		{Topic: "orders", ExpectedPartitions: 0},
+	} {
+		client := &testMetadataClient{}
+
+		err := CheckTopicPartitions(t.Context(), client, c)
+		if err == nil || client.request != nil {
+			t.Fatalf("expected local rejection for topic %q, partitions %d", c.Topic, c.ExpectedPartitions)
+		}
+	}
+}
+
 // TestCheckTopicPartitions 验证分区数及各层元数据错误
 func TestCheckTopicPartitions(t *testing.T) {
 	c := Config{
-		Topic:              "p9-game-order-events", // 游戏订单事件Topic
-		ExpectedPartitions: 2,                      // Topic预期分区数
+		Topic:              "p9-game-order-events", // 订单事件 Topic
+		ExpectedPartitions: 2,                      // Topic 预期分区数
 	}
 
 	// 每个场景单独构造元数据
