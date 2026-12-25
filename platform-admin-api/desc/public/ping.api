@@ -1,0 +1,13 @@
+syntax = "v1"
+
+// Ping响应
+type PingResponse {}
+
+@server (
+    group: public/ping
+)
+service platform_admin_api {
+    // Ping
+    @handler Ping
+    get /ping returns (PingResponse)
+}

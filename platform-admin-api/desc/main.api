@@ -1,0 +1,14 @@
+
+syntax = "v1"
+
+info (
+    title:   "Platform Admin API"
+    desc:    "总网后台 HTTP 接口"
+    author:  "p9"
+    version: "1.0.0"
+)
+
+// 公共接口
+import (
+    "public/ping.api"
+)
