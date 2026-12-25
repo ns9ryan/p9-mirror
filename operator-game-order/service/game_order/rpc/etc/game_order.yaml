@@ -1,6 +1,6 @@
-# RPC服务配置
-Name: game-order-rpc            # RPC服务名称
-ListenOn: 0.0.0.0:39010         # RPC监听地址
+# RPC 服务配置
+Name: game-order-rpc            # RPC 服务名称
+ListenOn: 0.0.0.0:39010         # RPC 监听地址
 Mode:     dev                   # 运行模式
 
 # 服务关闭配置
@@ -8,11 +8,11 @@ Shutdown:
   WrapUpTime: 1s                # 收到关闭信号后的准备时间
   WaitTime:   30s               # 服务关闭总等待时间
 
-# Etcd服务注册配置
+# Etcd 服务注册配置
 Etcd:
-  Hosts:                        # Etcd地址
+  Hosts:                        # Etcd 地址
   - 192.168.10.220:2379
-  Key: game-order-rpc           # 服务注册Key
+  Key: game-order-rpc           # 服务注册 Key
 
 # 数据库配置
 DatabaseConf:
@@ -21,20 +21,20 @@ DatabaseConf:
   DBName:   p9_operator         # 数据库名称
   Username: root                # 数据库用户名
   Password: root                # 数据库密码
-  SSLMode:  disable             # SSL模式
+  SSLMode:  disable             # SSL 模式
 
-# Kafka配置
+# Kafka 配置
 KafkaConf:
-  Brokers:                      # Kafka Broker地址列表
+  Brokers:                      # Kafka Broker 地址
     - 192.168.10.220:9194
     - 192.168.10.220:9195
     - 192.168.10.220:9196
-  Topic: p9-game-order-events   # 游戏订单事件Topic
-  ExpectedPartitions: 2         # Topic预期分区数
+  Topic: p9-game-order-events   # 游戏订单事件 Topic
+  ExpectedPartitions: 2         # Topic 预期分区数
 
-  # SASL认证配置
+  # SASL 认证配置
   SASL:
-    Enabled: false              # 是否启用SASL
+    Enabled: false              # 是否启用 SASL
     Mechanism: SCRAM-SHA-512    # 认证机制
     Username:  ""               # 认证用户名
     Password:  ""               # 认证密码

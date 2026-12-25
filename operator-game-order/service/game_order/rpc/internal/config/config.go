@@ -8,7 +8,7 @@ import (
 	"oa.98ent.com/p9/operator-game-order/service/game_order/internal/kafkaclient"
 )
 
-// Config 游戏订单RPC服务配置
+// Config 游戏订单 RPC 服务配置
 type Config struct {
 	zrpc.RpcServerConf
 

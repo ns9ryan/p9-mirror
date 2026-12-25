@@ -1,12 +1,17 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"fmt"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
-	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -26,35 +31,58 @@ func main() {
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
 
+	if err := run(c); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// run 启动游戏订单 RPC 并管理服务资源
+func run(c config.Config) (err error) {
+	// 监听初始化期间的关闭信号
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	// 初始化服务上下文
-	svcCtx, err := svc.NewServiceContext(c)
-	logx.Must(err)
+	svcCtx, err := svc.NewServiceContext(ctx, c)
+	if err != nil {
+		return err
+	}
 
-	var s *zrpc.RpcServer
-
-	// 释放服务资源, 最后关闭日志
+	// 先释放业务资源, 最后由 RPC Server 关闭日志
+	var server *zrpc.RpcServer
 	defer func() {
-		if err := svcCtx.Close(); err != nil {
-			logx.Errorf("close game order service context: %v", err)
-		}
+		err = errors.Join(err, svcCtx.Close())
 
-		if s != nil {
-			s.Stop()
+		if server != nil {
+			server.Stop()
 		}
 	}()
 
-	s = zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
+	// 创建 RPC Server 并注册服务
+	server, err = zrpc.NewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		// 健康检查服务
 		gameorderrpc.RegisterPingServer(grpcServer, pingServer.NewPingServer(svcCtx))
 
 		// 游戏订单服务
 		gameorderrpc.RegisterGameOrderServer(grpcServer, gameOrderServer.NewGameOrderServer(svcCtx))
 
-		if c.Mode == service.DevMode || c.Mode == service.TestMode {
+		// 开发和测试环境开启 gRPC 反射
+		if c.IsDebug() {
 			reflection.Register(grpcServer)
 		}
 	})
+	if err != nil {
+		return fmt.Errorf("create game order RPC server: %w", err)
+	}
 
-	fmt.Printf("Starting rpc server at %s...\n", c.ListenOn)
-	s.Start()
+	// 启动完成后由 go-zero 管理 RPC 关闭流程
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	stop()
+
+	logx.Infof("starting game order RPC server at %s", c.ListenOn)
+	server.Start()
+
+	return nil
 }

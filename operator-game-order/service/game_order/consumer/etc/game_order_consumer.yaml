@@ -1,0 +1,34 @@
+# Consumer 服务配置
+Name: game-order-consumer       # 服务名称
+Mode: dev                       # 运行模式
+
+# 日志配置
+Log:
+  Mode: console                 # 输出方式
+  Encoding: plain               # 日志格式
+  Level: info                   # 日志级别
+
+# 数据库配置
+DatabaseConf:
+  Host:     192.168.10.220      # 数据库地址
+  Port:     15441               # 数据库端口
+  DBName:   p9_operator         # 数据库名称
+  Username: root                # 数据库用户名
+  Password: root                # 数据库密码
+  SSLMode:  disable             # SSL 模式
+
+# Kafka 配置
+KafkaConf:
+  Brokers:                      # Kafka Broker 地址
+    - 192.168.10.220:9194
+    - 192.168.10.220:9195
+    - 192.168.10.220:9196
+  Topic: p9-game-order-events   # 游戏订单事件 Topic
+  ExpectedPartitions: 2         # Topic 预期分区数
+
+  # SASL 认证配置
+  SASL:
+    Enabled: false              # 是否启用 SASL
+    Mechanism: SCRAM-SHA-512    # 认证机制
+    Username:  ""               # 认证用户名
+    Password:  ""               # 认证密码

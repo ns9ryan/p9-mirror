@@ -2,6 +2,7 @@ package svc
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -18,100 +19,102 @@ import (
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/order"
 )
 
-// ServiceContext 游戏订单RPC服务上下文
+const topicCheckTimeout = 5 * time.Second // Topic 分区检查超时
+
+// ServiceContext 游戏订单 RPC 服务上下文
 type ServiceContext struct {
-	Config config.Config // RPC服务配置
-	DB     *ent.Client   // Ent数据库客户端
+	Config config.Config // RPC 服务配置
+	DB     *ent.Client   // Ent 数据库客户端
 
 	KafkaProducer *kgo.Client // 游戏订单事件生产者
 
-	OrderNode     gen.Node        // 游戏订单Actor运行时
-	OrderRegistry *order.Registry // 订单Actor管理器
+	OrderNode     gen.Node        // 游戏订单 Actor 运行时
+	OrderRegistry *order.Registry // 订单 Actor 管理器
 }
 
-// NewServiceContext 创建游戏订单RPC服务上下文
-func NewServiceContext(c config.Config) (*ServiceContext, error) {
+// NewServiceContext 创建游戏订单 RPC 服务上下文
+func NewServiceContext(ctx context.Context, c config.Config) (*ServiceContext, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	// 创建数据库驱动
 	driver, err := c.DatabaseConf.NewDriver()
 	if err != nil {
 		return nil, fmt.Errorf("create game order database driver: %w", err)
 	}
 
-	// 创建Ent客户端配置
+	// 创建 Ent 客户端配置
 	entOpts := []ent.Option{
-		ent.Log(logx.Info), // 使用go-zero日志输出SQL
+		ent.Log(logx.Info), // 使用 go-zero 日志输出 SQL
 		ent.Driver(driver), // 设置数据库驱动
 	}
 
-	// 开发和测试环境开启SQL调试
+	// 开发和测试环境开启 SQL 调试
 	if c.IsDebug() {
 		entOpts = append(entOpts, ent.Debug())
 	}
 
-	// 创建Ent数据库客户端
+	// 创建 Ent 数据库客户端
 	db := ent.NewClient(entOpts...)
+	if err := ctx.Err(); err != nil {
+		return nil, errors.Join(err, db.Close())
+	}
 
-	// 启动时同步数据库结构
+	// 仅 RPC 负责建表和结构迁移
 	if err := db.Schema.Create(
-		context.Background(),
+		ctx,                            // 启动上下文
 		migrate.WithDropColumn(false),  // 禁止自动删除字段
 		migrate.WithDropIndex(false),   // 禁止自动删除索引
 		migrate.WithForeignKeys(false), // 不创建数据库外键约束
 	); err != nil {
-		_ = db.Close()
-		return nil, fmt.Errorf("sync game order database schema: %w", err)
+		return nil, errors.Join(fmt.Errorf("sync game order database schema: %w", err), db.Close())
 	}
 
-	// 创建Kafka生产者
+	// 创建 Kafka 生产者
 	producer, err := kafka.NewProducer(c.KafkaConf)
 	if err != nil {
-		_ = db.Close()
-		return nil, fmt.Errorf("create game order kafka producer: %w", err)
+		return nil, errors.Join(fmt.Errorf("create game order Kafka producer: %w", err), db.Close())
 	}
 
-	// 启动 Actor 前核对订单事件 Topic 的分区数
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	err = kafkaclient.CheckTopicPartitions(ctx, producer, c.KafkaConf)
+	// 核对订单事件 Topic 的分区数
+	checkCtx, cancel := context.WithTimeout(ctx, topicCheckTimeout)
+	err = kafkaclient.CheckTopicPartitions(checkCtx, producer, c.KafkaConf)
 	cancel()
 
 	if err != nil {
 		producer.Close()
-		_ = db.Close()
-		return nil, fmt.Errorf("check game order kafka topic: %w", err)
+		return nil, errors.Join(fmt.Errorf("check game order Kafka topic: %w", err), db.Close())
+	}
+
+	// 启动订单 Actor 运行时
+	orderNode, err := order.StartNode()
+	if err != nil {
+		producer.Close()
+		return nil, errors.Join(fmt.Errorf("start game order Actor node: %w", err), db.Close())
 	}
 
 	// 所有订单 Actor 共用同一个发布器
 	publisher := kafka.NewPublisher(producer)
-
-	// 启动游戏订单Actor运行时
-	orderNode, err := order.StartNode()
-	if err != nil {
-		producer.Close()
-		_ = db.Close()
-		return nil, fmt.Errorf("start game order actor node: %w", err)
-	}
-
 	registry := order.NewRegistry(orderNode, publisher)
 
 	return &ServiceContext{
-		Config:        c,         // RPC服务配置
-		DB:            db,        // Ent数据库客户端
+		Config:        c,         // RPC 服务配置
+		DB:            db,        // Ent 数据库客户端
 		KafkaProducer: producer,  // 游戏订单事件生产者
-		OrderNode:     orderNode, // 游戏订单Actor运行时
-		OrderRegistry: registry,  // 订单Actor管理器
+		OrderNode:     orderNode, // 游戏订单 Actor 运行时
+		OrderRegistry: registry,  // 订单 Actor 管理器
 	}, nil
 }
 
-// Close 释放服务资源
+// Close 释放游戏订单 RPC 服务资源
 func (s *ServiceContext) Close() error {
-	// 停止Actor运行时
+	// 等待 Actor 停止后再关闭生产者
 	s.OrderNode.Stop()
 	s.OrderNode.Wait()
-
-	// 关闭Kafka生产者
 	s.KafkaProducer.Close()
 
-	// 关闭数据库连接
+	// 关闭 Ent 数据库客户端
 	if err := s.DB.Close(); err != nil {
 		return fmt.Errorf("close game order database: %w", err)
 	}
