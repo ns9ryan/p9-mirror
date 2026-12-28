@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
 	"github.com/twmb/franz-go/pkg/kmsg"
@@ -113,7 +114,7 @@ func TestNewClientOptions(t *testing.T) {
 	}
 }
 
-// ==================== Topic 启动校验测试 ====================
+// ==================== Topic 元数据测试 ====================
 
 // testMetadataClient 记录元数据请求并模拟 Kafka 响应
 type testMetadataClient struct {
@@ -128,36 +129,41 @@ func (c *testMetadataClient) Request(_ context.Context, req kmsg.Request) (kmsg.
 	return c.response, c.err
 }
 
-// TestCheckTopicPartitionsInvalidConfig 验证配置非法时不请求 Kafka
-func TestCheckTopicPartitionsInvalidConfig(t *testing.T) {
+// TestLoadTopicMetadataInvalidConfig 验证配置非法时不请求 Kafka
+func TestLoadTopicMetadataInvalidConfig(t *testing.T) {
 	for _, c := range []Config{
+		{Topic: "", ExpectedPartitions: 2},
 		{Topic: "orders ", ExpectedPartitions: 2},
 		{Topic: "orders", ExpectedPartitions: 0},
+		{Topic: "orders", ExpectedPartitions: -1},
 	} {
 		client := &testMetadataClient{}
 
-		err := CheckTopicPartitions(t.Context(), client, c)
+		_, err := LoadTopicMetadata(t.Context(), client, c)
 		if err == nil || client.request != nil {
 			t.Fatalf("expected local rejection for topic %q, partitions %d", c.Topic, c.ExpectedPartitions)
 		}
 	}
 }
 
-// TestCheckTopicPartitions 验证分区数及各层元数据错误
-func TestCheckTopicPartitions(t *testing.T) {
+// TestLoadTopicMetadata 验证 Topic 元数据及各层错误处理
+func TestLoadTopicMetadata(t *testing.T) {
 	c := Config{
 		Topic:              "p9-game-order-events", // 订单事件 Topic
 		ExpectedPartitions: 2,                      // Topic 预期分区数
 	}
 
+	topicID := uuid.New()
+
 	// 每个场景单独构造元数据
-	metadata := func(count int) *kmsg.MetadataResponse {
+	metadata := func(partitions ...int32) *kmsg.MetadataResponse {
 		topic := kmsg.NewMetadataResponseTopic()
 		topic.Topic = &c.Topic
+		topic.TopicID = topicID
 
-		for i := range count {
+		for _, id := range partitions {
 			topic.Partitions = append(topic.Partitions, kmsg.MetadataResponseTopicPartition{
-				Partition: int32(i), // 分区编号
+				Partition: id, // 分区编号
 			})
 		}
 
@@ -167,23 +173,31 @@ func TestCheckTopicPartitions(t *testing.T) {
 	}
 
 	// Topic 不存在
-	missing := metadata(0)
+	missing := metadata()
 	missing.Topics[0].ErrorCode = kerr.UnknownTopicOrPartition.Code
 
 	// 返回其他 Topic 的元数据
-	other := metadata(2)
+	other := metadata(0, 1)
 	other.Topics[0].Topic = new("other")
 
+	// 缺少 Topic 名称
+	noName := metadata(0, 1)
+	noName.Topics[0].Topic = nil
+
+	// 缺少 Topic 唯一标识
+	noID := metadata(0, 1)
+	noID.Topics[0].TopicID = uuid.Nil
+
 	// 缺少 Topic 访问权限
-	denied := metadata(0)
+	denied := metadata()
 	denied.Topics[0].ErrorCode = kerr.TopicAuthorizationFailed.Code
 
 	// Kafka 元数据响应异常
-	failed := metadata(2)
+	failed := metadata(0, 1)
 	failed.ErrorCode = kerr.UnknownServerError.Code
 
 	// 分区 Leader 不可用
-	unavailable := metadata(2)
+	unavailable := metadata(0, 1)
 	unavailable.Topics[0].Partitions[1].ErrorCode = kerr.LeaderNotAvailable.Code
 
 	tests := []struct {
@@ -193,14 +207,20 @@ func TestCheckTopicPartitions(t *testing.T) {
 		wantErr    error                  // 预期保留的原始错误
 		wantText   string                 // 预期错误信息片段
 	}{
-		{name: "matching partitions", response: metadata(2)},
-		{name: "too few partitions", response: metadata(1), wantText: "expected 2, got 1"},
-		{name: "too many partitions", response: metadata(3), wantText: "expected 2, got 3"},
+		{name: "matching partitions", response: metadata(0, 1)},
+		{name: "unordered partitions", response: metadata(1, 0)},
+		{name: "too few partitions", response: metadata(0), wantText: "expected 2, got 1"},
+		{name: "too many partitions", response: metadata(0, 1, 2), wantText: "expected 2, got 3"},
+		{name: "negative partition ID", response: metadata(-1, 1), wantText: "invalid partition ID -1"},
+		{name: "out of range partition ID", response: metadata(0, 2), wantText: "invalid partition ID 2"},
+		{name: "duplicate partition ID", response: metadata(0, 0), wantText: "duplicate partition ID 0"},
 		{name: "unknown topic", response: missing, wantErr: kerr.UnknownTopicOrPartition},
 		{name: "request timeout", requestErr: context.DeadlineExceeded, wantErr: context.DeadlineExceeded},
 		{name: "empty response", wantText: "empty metadata response"},
 		{name: "no topics", response: kmsg.NewPtrMetadataResponse(), wantText: "got 0 topics"},
 		{name: "wrong topic", response: other, wantText: "missing metadata"},
+		{name: "missing topic name", response: noName, wantText: "missing metadata"},
+		{name: "missing topic ID", response: noID, wantText: "missing topic ID"},
 		{name: "metadata error", response: failed, wantErr: kerr.UnknownServerError},
 		{name: "topic denied", response: denied, wantErr: kerr.TopicAuthorizationFailed},
 		{name: "partition error", response: unavailable, wantErr: kerr.LeaderNotAvailable},
@@ -213,7 +233,7 @@ func TestCheckTopicPartitions(t *testing.T) {
 				err:      tt.requestErr, // 模拟请求错误
 			}
 
-			err := CheckTopicPartitions(t.Context(), client, c)
+			got, err := LoadTopicMetadata(t.Context(), client, c)
 
 			// 只查询订单事件 Topic 且禁止自动创建
 			req := client.request
@@ -225,12 +245,27 @@ func TestCheckTopicPartitions(t *testing.T) {
 				t.Fatal("unexpected metadata topic")
 			}
 
-			// 校验成功场景
+			// 校验成功时返回完整的 Topic 元数据
 			if tt.wantErr == nil && tt.wantText == "" {
 				if err != nil {
 					t.Fatal(err)
 				}
+
+				want := TopicMetadata{
+					Name:           c.Topic,              // Topic 名称
+					ID:             topicID,              // Topic 唯一标识
+					PartitionCount: c.ExpectedPartitions, // Topic 分区数
+				}
+
+				if got != want {
+					t.Fatalf("expected %+v, got %+v", want, got)
+				}
 				return
+			}
+
+			// 校验失败时不能返回部分有效的元数据
+			if got != (TopicMetadata{}) {
+				t.Fatalf("unexpected metadata on failure: %+v", got)
 			}
 
 			// 校验错误信息中包含目标 Topic
@@ -245,8 +280,25 @@ func TestCheckTopicPartitions(t *testing.T) {
 
 			// 校验具体错误信息
 			if tt.wantText != "" && !strings.Contains(err.Error(), tt.wantText) {
-				t.Fatalf("expected %q in %v", tt.wantText, err)
+				t.Fatalf("expected %q in %v, got %v", tt.wantText, err, err)
 			}
 		})
+	}
+}
+
+// TestCheckTopicPartitions 验证分区校验入口保留元数据查询错误
+func TestCheckTopicPartitions(t *testing.T) {
+	c := Config{
+		Topic:              "p9-game-order-events", // 订单事件 Topic
+		ExpectedPartitions: 2,                      // Topic 预期分区数
+	}
+
+	client := &testMetadataClient{
+		err: context.DeadlineExceeded, // 模拟元数据请求超时
+	}
+
+	err := CheckTopicPartitions(t.Context(), client, c)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("expected deadline exceeded, got %v", err)
 	}
 }

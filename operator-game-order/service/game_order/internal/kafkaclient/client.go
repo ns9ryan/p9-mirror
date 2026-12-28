@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
 	"github.com/twmb/franz-go/pkg/kmsg"
@@ -89,7 +90,7 @@ func NewClient(c Config, options ...kgo.Opt) (*kgo.Client, error) {
 		}
 	}
 
-	// 合并调用方传入的生产或消费选项
+	// 合并调用方传入的扩展配置
 	opts = append(opts, options...)
 
 	// 创建 Kafka 客户端
@@ -101,13 +102,20 @@ func NewClient(c Config, options ...kgo.Opt) (*kgo.Client, error) {
 	return client, nil
 }
 
-// ==================== Topic 启动校验 ====================
+// ==================== Topic 元数据 ====================
 
-// CheckTopicPartitions 核对订单事件 Topic 的实际分区数
-func CheckTopicPartitions(ctx context.Context, client kmsg.Requestor, c Config) error {
+// TopicMetadata 保存校验通过的订单事件 Topic 元数据
+type TopicMetadata struct {
+	Name           string    // Topic 名称
+	ID             uuid.UUID // Topic 唯一标识
+	PartitionCount int       // Topic 分区数
+}
+
+// LoadTopicMetadata 获取并校验订单事件 Topic 元数据
+func LoadTopicMetadata(ctx context.Context, client kmsg.Requestor, c Config) (TopicMetadata, error) {
 	// 配置非法时禁止请求 Kafka
 	if err := c.validateTopic(); err != nil {
-		return err
+		return TopicMetadata{}, err
 	}
 
 	// 只查询目标 Topic, 禁止因配置错误自动建 Topic
@@ -121,39 +129,84 @@ func CheckTopicPartitions(ctx context.Context, client kmsg.Requestor, c Config) 
 	// 检查请求结果和响应级错误
 	resp, err := req.RequestWith(ctx, client)
 	if err != nil {
-		return fmt.Errorf("kafka: request metadata for topic %q: %w", c.Topic, err)
+		return TopicMetadata{}, fmt.Errorf("kafka: request metadata for topic %q: %w", c.Topic, err)
 	}
 	if resp == nil {
-		return fmt.Errorf("kafka: empty metadata response for topic %q", c.Topic)
+		return TopicMetadata{}, fmt.Errorf("kafka: empty metadata response for topic %q", c.Topic)
 	}
 	if err := kerr.ErrorForCode(resp.ErrorCode); err != nil {
-		return fmt.Errorf("kafka: metadata for topic %q: %w", c.Topic, err)
+		return TopicMetadata{}, fmt.Errorf("kafka: metadata for topic %q: %w", c.Topic, err)
 	}
 
 	// 确认返回的是目标 Topic
 	if len(resp.Topics) != 1 {
-		return fmt.Errorf("kafka: expected metadata for topic %q only, got %d topics", c.Topic, len(resp.Topics))
+		return TopicMetadata{}, fmt.Errorf("kafka: expected metadata for topic %q only, got %d topics", c.Topic, len(resp.Topics))
 	}
 
 	topic := resp.Topics[0]
 	if err := kerr.ErrorForCode(topic.ErrorCode); err != nil {
-		return fmt.Errorf("kafka: describe topic %q: %w", c.Topic, err)
+		return TopicMetadata{}, fmt.Errorf("kafka: describe topic %q: %w", c.Topic, err)
 	}
 	if topic.Topic == nil || *topic.Topic != c.Topic {
-		return fmt.Errorf("kafka: missing metadata for topic %q", c.Topic)
+		return TopicMetadata{}, fmt.Errorf("kafka: missing metadata for topic %q", c.Topic)
 	}
 
-	// 分区数变化可能导致同一订单的后续事件进入其他分区
-	if actual := len(topic.Partitions); actual == 0 || actual != c.ExpectedPartitions {
-		return fmt.Errorf("kafka: topic %q partition count mismatch: expected %d, got %d", c.Topic, c.ExpectedPartitions, actual)
+	// 缺少 Topic ID 时无法判断同名 Topic 是否被重建
+	topicID := uuid.UUID(topic.TopicID)
+	if topicID == uuid.Nil {
+		return TopicMetadata{}, fmt.Errorf("kafka: missing topic ID for topic %q", c.Topic)
 	}
 
-	// 分区数一致时仍须检查各分区返回的错误
-	for _, partition := range topic.Partitions {
+	// 校验分区数量及分区编号
+	if err := validatePartitions(c, topic.Partitions); err != nil {
+		return TopicMetadata{}, err
+	}
+
+	return TopicMetadata{
+		Name:           c.Topic,               // Topic 名称
+		ID:             topicID,               // Topic 唯一标识
+		PartitionCount: len(topic.Partitions), // Topic 分区数
+	}, nil
+}
+
+// validatePartitions 校验分区数量及分区编号的完整性
+func validatePartitions(c Config, partitions []kmsg.MetadataResponseTopicPartition) error {
+	partitionCount := len(partitions)
+
+	// 分区数量变化可能导致同一订单的后续事件进入其他分区
+	if partitionCount != c.ExpectedPartitions {
+		return fmt.Errorf("kafka: topic %q partition count mismatch: expected %d, got %d", c.Topic, c.ExpectedPartitions, partitionCount)
+	}
+
+	// 记录各分区编号是否已出现
+	partitionExists := make([]bool, partitionCount)
+
+	for _, partition := range partitions {
+		partitionID := partition.Partition
+
+		// 检查分区级错误
 		if err := kerr.ErrorForCode(partition.ErrorCode); err != nil {
-			return fmt.Errorf("kafka: topic %q partition %d: %w", c.Topic, partition.Partition, err)
+			return fmt.Errorf("kafka: topic %q partition %d: %w", c.Topic, partitionID, err)
 		}
+
+		// 校验分区编号范围
+		if partitionID < 0 || int(partitionID) >= partitionCount {
+			return fmt.Errorf("kafka: topic %q invalid partition ID %d", c.Topic, partitionID)
+		}
+
+		// 分区编号不能重复
+		if partitionExists[partitionID] {
+			return fmt.Errorf("kafka: topic %q duplicate partition ID %d", c.Topic, partitionID)
+		}
+
+		partitionExists[partitionID] = true
 	}
 
 	return nil
+}
+
+// CheckTopicPartitions 核对订单事件 Topic 的实际分区数
+func CheckTopicPartitions(ctx context.Context, client kmsg.Requestor, c Config) error {
+	_, err := LoadTopicMetadata(ctx, client, c)
+	return err
 }
