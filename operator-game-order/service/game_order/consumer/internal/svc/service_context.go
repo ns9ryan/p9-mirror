@@ -12,10 +12,10 @@ import (
 	"oa.98ent.com/p9/operator-game-order/ent"
 	_ "oa.98ent.com/p9/operator-game-order/ent/runtime"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/consumer/internal/config"
-	"oa.98ent.com/p9/operator-game-order/service/game_order/internal/kafkaclient"
+	"oa.98ent.com/p9/operator-game-order/service/game_order/consumer/internal/kafka"
 )
 
-const topicCheckTimeout = 5 * time.Second // Topic 分区检查超时
+const topicCheckTimeout = 5 * time.Second // Kafka Topic 及消费进度检查超时
 
 // ServiceContext 游戏订单 Consumer 服务上下文
 type ServiceContext struct {
@@ -54,23 +54,24 @@ func NewServiceContext(ctx context.Context, c config.Config) (*ServiceContext, e
 		return nil, errors.Join(err, db.Close())
 	}
 
-	// 当前仅查询 Kafka 元数据, 暂不订阅订单事件
-	client, err := kafkaclient.NewClient(
-		c.KafkaConf,          // Kafka 公共配置
-		kgo.ClientID(c.Name), // Consumer 客户端标识
-	)
+	// 读取当前订单数据域的全部消费进度
+	records, err := db.MemberGameOrderCheckpoint.Query().All(ctx)
 	if err != nil {
-		return nil, errors.Join(fmt.Errorf("create game order Kafka client: %w", err), db.Close())
+		return nil, errors.Join(fmt.Errorf("load game order checkpoints: %w", err), db.Close())
 	}
 
-	// 核对订单事件 Topic 的分区数
+	// 创建 Kafka Consumer 并从已保存的消费进度恢复订阅
 	checkCtx, cancel := context.WithTimeout(ctx, topicCheckTimeout)
-	err = kafkaclient.CheckTopicPartitions(checkCtx, client, c.KafkaConf)
+	client, err := kafka.NewConsumer(
+		checkCtx,    // 启动检查上下文
+		c.KafkaConf, // Kafka 公共配置
+		c.Name,      // Consumer 客户端标识
+		records,     // PostgreSQL 消费进度
+	)
 	cancel()
 
 	if err != nil {
-		client.Close()
-		return nil, errors.Join(fmt.Errorf("check game order Kafka topic: %w", err), db.Close())
+		return nil, errors.Join(fmt.Errorf("create game order Kafka consumer: %w", err), db.Close())
 	}
 
 	return &ServiceContext{

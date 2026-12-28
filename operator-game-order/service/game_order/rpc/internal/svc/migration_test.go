@@ -36,43 +36,52 @@ type testOffsetClient struct {
 
 // Request 模拟 Kafka 请求
 func (c *testOffsetClient) Request(_ context.Context, req kmsg.Request) (kmsg.Response, error) {
+	// 记录 Kafka 请求次数
 	c.requests++
 
+	// 模拟 Kafka 请求失败
 	if c.requestErr != nil {
 		return nil, c.requestErr
 	}
 
+	// 根据请求类型构造对应的模拟响应
 	switch request := req.(type) {
 	case *kmsg.ListOffsetsRequest:
+		// 校验请求中的 Topic
 		if len(request.Topics) != 1 || request.Topics[0].Topic != c.topic.Name {
 			return nil, fmt.Errorf("unexpected offset topic")
 		}
 
+		// 校验请求中的分区数量
 		partitions := request.Topics[0].Partitions
 		if len(partitions) != c.topic.PartitionCount {
 			return nil, fmt.Errorf("unexpected partition count")
 		}
 
+		// 根据查询时间戳选择对应的 Offset
 		var offsets []int64
 
 		switch partitions[0].Timestamp {
 		case -2:
-			offsets = c.start
+			offsets = c.start // 最早可读取位置
 		case -1:
-			offsets = c.end
+			offsets = c.end // 分区结束位置
 		default:
 			return nil, fmt.Errorf("unexpected offset timestamp")
 		}
 
+		// 构造 Topic 的 Offset 响应
 		topic := kmsg.NewListOffsetsResponseTopic()
 		topic.Topic = c.topic.Name
 
+		// 构造各分区的 Offset 响应
 		for i, offset := range offsets {
 			partition := kmsg.NewListOffsetsResponseTopicPartition()
-			partition.Partition = int32(i)
-			partition.Offset = offset
-			partition.ErrorCode = c.partitionErr
+			partition.Partition = int32(i)       // 分区编号
+			partition.Offset = offset            // 分区 Offset
+			partition.ErrorCode = c.partitionErr // 分区级错误码
 
+			// 使用自定义分区编号模拟异常响应
 			if c.partitionID != nil {
 				partition.Partition = c.partitionID[i]
 			}
@@ -80,22 +89,26 @@ func (c *testOffsetClient) Request(_ context.Context, req kmsg.Request) (kmsg.Re
 			topic.Partitions = append(topic.Partitions, partition)
 		}
 
+		// 返回 Offset 查询响应
 		resp := kmsg.NewPtrListOffsetsResponse()
 		resp.Topics = []kmsg.ListOffsetsResponseTopic{topic}
 
 		return resp, nil
 
 	case *kmsg.MetadataRequest:
+		// 构造 Topic 元数据响应
 		topic := kmsg.NewMetadataResponseTopic()
-		topic.Topic = &c.topic.Name
-		topic.TopicID = c.topic.ID
+		topic.Topic = &c.topic.Name // Topic 名称
+		topic.TopicID = c.topic.ID  // Topic 唯一标识
 
+		// 构造全部分区的元数据
 		for partitionID := range c.topic.PartitionCount {
 			topic.Partitions = append(topic.Partitions, kmsg.MetadataResponseTopicPartition{
 				Partition: int32(partitionID), // 分区编号
 			})
 		}
 
+		// 返回 Topic 元数据查询响应
 		resp := kmsg.NewPtrMetadataResponse()
 		resp.Topics = []kmsg.MetadataResponseTopic{topic}
 

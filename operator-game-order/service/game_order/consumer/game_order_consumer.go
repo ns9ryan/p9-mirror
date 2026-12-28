@@ -57,9 +57,9 @@ func run(c config.Config) (err error) {
 		err = errors.Join(err, svcCtx.Close())
 	}()
 
-	// 当前只验证数据库连接和 Topic 分区
+	// 已恢复固定分区订阅, 暂未接入消息处理循环
 	k := c.KafkaConf
-	logx.Infof("database connected, topic=%s, partitions=%d, consumption disabled", k.Topic, k.ExpectedPartitions)
+	logx.Infof("game order consumer partitions assigned, topic=%s, partitions=%d, polling disabled", k.Topic, k.ExpectedPartitions)
 
 	// 等待进程关闭信号
 	<-ctx.Done()
