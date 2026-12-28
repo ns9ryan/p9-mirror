@@ -11,7 +11,6 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 
 	"oa.98ent.com/p9/operator-game-order/ent"
-	"oa.98ent.com/p9/operator-game-order/ent/migrate"
 	_ "oa.98ent.com/p9/operator-game-order/ent/runtime"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/internal/kafkaclient"
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/config"
@@ -19,7 +18,7 @@ import (
 	"oa.98ent.com/p9/operator-game-order/service/game_order/rpc/internal/order"
 )
 
-const topicCheckTimeout = 5 * time.Second // Topic 分区检查超时
+const topicCheckTimeout = 5 * time.Second // Kafka Topic 检查超时
 
 // ServiceContext 游戏订单 RPC 服务上下文
 type ServiceContext struct {
@@ -61,30 +60,26 @@ func NewServiceContext(ctx context.Context, c config.Config) (*ServiceContext, e
 		return nil, errors.Join(err, db.Close())
 	}
 
-	// 仅 RPC 负责建表和结构迁移
-	if err := db.Schema.Create(
-		ctx,                            // 启动上下文
-		migrate.WithDropColumn(false),  // 禁止自动删除字段
-		migrate.WithDropIndex(false),   // 禁止自动删除索引
-		migrate.WithForeignKeys(false), // 不创建数据库外键约束
-	); err != nil {
-		return nil, errors.Join(fmt.Errorf("sync game order database schema: %w", err), db.Close())
-	}
-
 	// 创建 Kafka 生产者
 	producer, err := kafka.NewProducer(c.KafkaConf)
 	if err != nil {
 		return nil, errors.Join(fmt.Errorf("create game order Kafka producer: %w", err), db.Close())
 	}
 
-	// 核对订单事件 Topic 的分区数
+	// 获取并校验订单事件 Topic 元数据
 	checkCtx, cancel := context.WithTimeout(ctx, topicCheckTimeout)
-	err = kafkaclient.CheckTopicPartitions(checkCtx, producer, c.KafkaConf)
+	topic, err := kafkaclient.LoadTopicMetadata(checkCtx, producer, c.KafkaConf)
 	cancel()
 
 	if err != nil {
 		producer.Close()
-		return nil, errors.Join(fmt.Errorf("check game order Kafka topic: %w", err), db.Close())
+		return nil, errors.Join(fmt.Errorf("load game order Kafka topic: %w", err), db.Close())
+	}
+
+	// 仅 RPC 负责数据库迁移和首次消费进度初始化
+	if err := migrateOrderSchema(ctx, db, producer, topic); err != nil {
+		producer.Close()
+		return nil, errors.Join(fmt.Errorf("sync game order database schema: %w", err), db.Close())
 	}
 
 	// 启动订单 Actor 运行时

@@ -280,7 +280,7 @@ func TestLoadTopicMetadata(t *testing.T) {
 
 			// 校验具体错误信息
 			if tt.wantText != "" && !strings.Contains(err.Error(), tt.wantText) {
-				t.Fatalf("expected %q in %v, got %v", tt.wantText, err, err)
+				t.Fatalf("expected %q in %v", tt.wantText, err)
 			}
 		})
 	}
