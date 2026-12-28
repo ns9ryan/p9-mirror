@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"oa.98ent.com/p9/operator-game-order/ent/membergameorder"
+	"oa.98ent.com/p9/operator-game-order/ent/membergameordercheckpoint"
 	"oa.98ent.com/p9/operator-game-order/ent/schema"
 )
 
@@ -140,6 +141,47 @@ func init() {
 	membergameorderDescVersion := membergameorderFields[10].Descriptor()
 	// membergameorder.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	membergameorder.VersionValidator = membergameorderDescVersion.Validators[0].(func(int64) error)
+	membergameordercheckpointMixin := schema.MemberGameOrderCheckpoint{}.Mixin()
+	membergameordercheckpointMixinFields1 := membergameordercheckpointMixin[1].Fields()
+	_ = membergameordercheckpointMixinFields1
+	membergameordercheckpointFields := schema.MemberGameOrderCheckpoint{}.Fields()
+	_ = membergameordercheckpointFields
+	// membergameordercheckpointDescCreatedAt is the schema descriptor for created_at field.
+	membergameordercheckpointDescCreatedAt := membergameordercheckpointMixinFields1[0].Descriptor()
+	// membergameordercheckpoint.DefaultCreatedAt holds the default value on creation for the created_at field.
+	membergameordercheckpoint.DefaultCreatedAt = membergameordercheckpointDescCreatedAt.Default.(func() time.Time)
+	// membergameordercheckpointDescUpdatedAt is the schema descriptor for updated_at field.
+	membergameordercheckpointDescUpdatedAt := membergameordercheckpointMixinFields1[1].Descriptor()
+	// membergameordercheckpoint.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	membergameordercheckpoint.DefaultUpdatedAt = membergameordercheckpointDescUpdatedAt.Default.(func() time.Time)
+	// membergameordercheckpoint.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	membergameordercheckpoint.UpdateDefaultUpdatedAt = membergameordercheckpointDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// membergameordercheckpointDescTopic is the schema descriptor for topic field.
+	membergameordercheckpointDescTopic := membergameordercheckpointFields[0].Descriptor()
+	// membergameordercheckpoint.TopicValidator is a validator for the "topic" field. It is called by the builders before save.
+	membergameordercheckpoint.TopicValidator = func() func(string) error {
+		validators := membergameordercheckpointDescTopic.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(topic string) error {
+			for _, fn := range fns {
+				if err := fn(topic); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// membergameordercheckpointDescPartition is the schema descriptor for partition field.
+	membergameordercheckpointDescPartition := membergameordercheckpointFields[2].Descriptor()
+	// membergameordercheckpoint.PartitionValidator is a validator for the "partition" field. It is called by the builders before save.
+	membergameordercheckpoint.PartitionValidator = membergameordercheckpointDescPartition.Validators[0].(func(int32) error)
+	// membergameordercheckpointDescNextOffset is the schema descriptor for next_offset field.
+	membergameordercheckpointDescNextOffset := membergameordercheckpointFields[3].Descriptor()
+	// membergameordercheckpoint.NextOffsetValidator is a validator for the "next_offset" field. It is called by the builders before save.
+	membergameordercheckpoint.NextOffsetValidator = membergameordercheckpointDescNextOffset.Validators[0].(func(int64) error)
 }
 
 const (

@@ -14,6 +14,8 @@ type Tx struct {
 	config
 	// MemberGameOrder is the client for interacting with the MemberGameOrder builders.
 	MemberGameOrder *MemberGameOrderClient
+	// MemberGameOrderCheckpoint is the client for interacting with the MemberGameOrderCheckpoint builders.
+	MemberGameOrderCheckpoint *MemberGameOrderCheckpointClient
 
 	// lazily loaded.
 	client     *Client
@@ -146,6 +148,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.MemberGameOrder = NewMemberGameOrderClient(tx.config)
+	tx.MemberGameOrderCheckpoint = NewMemberGameOrderCheckpointClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

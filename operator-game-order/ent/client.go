@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"oa.98ent.com/p9/operator-game-order/ent/membergameorder"
+	"oa.98ent.com/p9/operator-game-order/ent/membergameordercheckpoint"
 )
 
 // Client is the client that holds all ent builders.
@@ -24,6 +25,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// MemberGameOrder is the client for interacting with the MemberGameOrder builders.
 	MemberGameOrder *MemberGameOrderClient
+	// MemberGameOrderCheckpoint is the client for interacting with the MemberGameOrderCheckpoint builders.
+	MemberGameOrderCheckpoint *MemberGameOrderCheckpointClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -36,6 +39,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.MemberGameOrder = NewMemberGameOrderClient(c.config)
+	c.MemberGameOrderCheckpoint = NewMemberGameOrderCheckpointClient(c.config)
 }
 
 type (
@@ -126,9 +130,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:             ctx,
-		config:          cfg,
-		MemberGameOrder: NewMemberGameOrderClient(cfg),
+		ctx:                       ctx,
+		config:                    cfg,
+		MemberGameOrder:           NewMemberGameOrderClient(cfg),
+		MemberGameOrderCheckpoint: NewMemberGameOrderCheckpointClient(cfg),
 	}, nil
 }
 
@@ -146,9 +151,10 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:             ctx,
-		config:          cfg,
-		MemberGameOrder: NewMemberGameOrderClient(cfg),
+		ctx:                       ctx,
+		config:                    cfg,
+		MemberGameOrder:           NewMemberGameOrderClient(cfg),
+		MemberGameOrderCheckpoint: NewMemberGameOrderCheckpointClient(cfg),
 	}, nil
 }
 
@@ -178,12 +184,14 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	c.MemberGameOrder.Use(hooks...)
+	c.MemberGameOrderCheckpoint.Use(hooks...)
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	c.MemberGameOrder.Intercept(interceptors...)
+	c.MemberGameOrderCheckpoint.Intercept(interceptors...)
 }
 
 // Mutate implements the ent.Mutator interface.
@@ -191,6 +199,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *MemberGameOrderMutation:
 		return c.MemberGameOrder.mutate(ctx, m)
+	case *MemberGameOrderCheckpointMutation:
+		return c.MemberGameOrderCheckpoint.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -331,12 +341,145 @@ func (c *MemberGameOrderClient) mutate(ctx context.Context, m *MemberGameOrderMu
 	}
 }
 
+// MemberGameOrderCheckpointClient is a client for the MemberGameOrderCheckpoint schema.
+type MemberGameOrderCheckpointClient struct {
+	config
+}
+
+// NewMemberGameOrderCheckpointClient returns a client for the MemberGameOrderCheckpoint from the given config.
+func NewMemberGameOrderCheckpointClient(c config) *MemberGameOrderCheckpointClient {
+	return &MemberGameOrderCheckpointClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `membergameordercheckpoint.Hooks(f(g(h())))`.
+func (c *MemberGameOrderCheckpointClient) Use(hooks ...Hook) {
+	c.hooks.MemberGameOrderCheckpoint = append(c.hooks.MemberGameOrderCheckpoint, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `membergameordercheckpoint.Intercept(f(g(h())))`.
+func (c *MemberGameOrderCheckpointClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MemberGameOrderCheckpoint = append(c.inters.MemberGameOrderCheckpoint, interceptors...)
+}
+
+// Create returns a builder for creating a MemberGameOrderCheckpoint entity.
+func (c *MemberGameOrderCheckpointClient) Create() *MemberGameOrderCheckpointCreate {
+	mutation := newMemberGameOrderCheckpointMutation(c.config, OpCreate)
+	return &MemberGameOrderCheckpointCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MemberGameOrderCheckpoint entities.
+func (c *MemberGameOrderCheckpointClient) CreateBulk(builders ...*MemberGameOrderCheckpointCreate) *MemberGameOrderCheckpointCreateBulk {
+	return &MemberGameOrderCheckpointCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MemberGameOrderCheckpointClient) MapCreateBulk(slice any, setFunc func(*MemberGameOrderCheckpointCreate, int)) *MemberGameOrderCheckpointCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MemberGameOrderCheckpointCreateBulk{err: fmt.Errorf("calling to MemberGameOrderCheckpointClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MemberGameOrderCheckpointCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MemberGameOrderCheckpointCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MemberGameOrderCheckpoint.
+func (c *MemberGameOrderCheckpointClient) Update() *MemberGameOrderCheckpointUpdate {
+	mutation := newMemberGameOrderCheckpointMutation(c.config, OpUpdate)
+	return &MemberGameOrderCheckpointUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MemberGameOrderCheckpointClient) UpdateOne(_m *MemberGameOrderCheckpoint) *MemberGameOrderCheckpointUpdateOne {
+	mutation := newMemberGameOrderCheckpointMutation(c.config, OpUpdateOne, withMemberGameOrderCheckpoint(_m))
+	return &MemberGameOrderCheckpointUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MemberGameOrderCheckpointClient) UpdateOneID(id int64) *MemberGameOrderCheckpointUpdateOne {
+	mutation := newMemberGameOrderCheckpointMutation(c.config, OpUpdateOne, withMemberGameOrderCheckpointID(id))
+	return &MemberGameOrderCheckpointUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MemberGameOrderCheckpoint.
+func (c *MemberGameOrderCheckpointClient) Delete() *MemberGameOrderCheckpointDelete {
+	mutation := newMemberGameOrderCheckpointMutation(c.config, OpDelete)
+	return &MemberGameOrderCheckpointDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MemberGameOrderCheckpointClient) DeleteOne(_m *MemberGameOrderCheckpoint) *MemberGameOrderCheckpointDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MemberGameOrderCheckpointClient) DeleteOneID(id int64) *MemberGameOrderCheckpointDeleteOne {
+	builder := c.Delete().Where(membergameordercheckpoint.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MemberGameOrderCheckpointDeleteOne{builder}
+}
+
+// Query returns a query builder for MemberGameOrderCheckpoint.
+func (c *MemberGameOrderCheckpointClient) Query() *MemberGameOrderCheckpointQuery {
+	return &MemberGameOrderCheckpointQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMemberGameOrderCheckpoint},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MemberGameOrderCheckpoint entity by its id.
+func (c *MemberGameOrderCheckpointClient) Get(ctx context.Context, id int64) (*MemberGameOrderCheckpoint, error) {
+	return c.Query().Where(membergameordercheckpoint.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MemberGameOrderCheckpointClient) GetX(ctx context.Context, id int64) *MemberGameOrderCheckpoint {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MemberGameOrderCheckpointClient) Hooks() []Hook {
+	return c.hooks.MemberGameOrderCheckpoint
+}
+
+// Interceptors returns the client interceptors.
+func (c *MemberGameOrderCheckpointClient) Interceptors() []Interceptor {
+	return c.inters.MemberGameOrderCheckpoint
+}
+
+func (c *MemberGameOrderCheckpointClient) mutate(ctx context.Context, m *MemberGameOrderCheckpointMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MemberGameOrderCheckpointCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MemberGameOrderCheckpointUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MemberGameOrderCheckpointUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MemberGameOrderCheckpointDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MemberGameOrderCheckpoint mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		MemberGameOrder []ent.Hook
+		MemberGameOrder, MemberGameOrderCheckpoint []ent.Hook
 	}
 	inters struct {
-		MemberGameOrder []ent.Interceptor
+		MemberGameOrder, MemberGameOrderCheckpoint []ent.Interceptor
 	}
 )

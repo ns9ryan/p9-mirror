@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"oa.98ent.com/p9/operator-game-order/ent"
 	"oa.98ent.com/p9/operator-game-order/ent/membergameorder"
+	"oa.98ent.com/p9/operator-game-order/ent/membergameordercheckpoint"
 	"oa.98ent.com/p9/operator-game-order/ent/predicate"
 )
 
@@ -95,11 +96,40 @@ func (f TraverseMemberGameOrder) Traverse(ctx context.Context, q ent.Query) erro
 	return fmt.Errorf("unexpected query type %T. expect *ent.MemberGameOrderQuery", q)
 }
 
+// The MemberGameOrderCheckpointFunc type is an adapter to allow the use of ordinary function as a Querier.
+type MemberGameOrderCheckpointFunc func(context.Context, *ent.MemberGameOrderCheckpointQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f MemberGameOrderCheckpointFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.MemberGameOrderCheckpointQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.MemberGameOrderCheckpointQuery", q)
+}
+
+// The TraverseMemberGameOrderCheckpoint type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseMemberGameOrderCheckpoint func(context.Context, *ent.MemberGameOrderCheckpointQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseMemberGameOrderCheckpoint) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseMemberGameOrderCheckpoint) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.MemberGameOrderCheckpointQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.MemberGameOrderCheckpointQuery", q)
+}
+
 // NewQuery returns the generic Query interface for the given typed query.
 func NewQuery(q ent.Query) (Query, error) {
 	switch q := q.(type) {
 	case *ent.MemberGameOrderQuery:
 		return &query[*ent.MemberGameOrderQuery, predicate.MemberGameOrder, membergameorder.OrderOption]{typ: ent.TypeMemberGameOrder, tq: q}, nil
+	case *ent.MemberGameOrderCheckpointQuery:
+		return &query[*ent.MemberGameOrderCheckpointQuery, predicate.MemberGameOrderCheckpoint, membergameordercheckpoint.OrderOption]{typ: ent.TypeMemberGameOrderCheckpoint, tq: q}, nil
 	default:
 		return nil, fmt.Errorf("unknown query type %T", q)
 	}

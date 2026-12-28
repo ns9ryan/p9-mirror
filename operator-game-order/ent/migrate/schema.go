@@ -78,14 +78,47 @@ var (
 			},
 		},
 	}
+	// MemberGameOrderCheckpointColumns holds the columns for the "member_game_order_checkpoint" table.
+	MemberGameOrderCheckpointColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true, Comment: "Primary key | 主键ID", SchemaType: map[string]string{"postgres": "bigint"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "Created At | 创建时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "Updated At | 更新时间", SchemaType: map[string]string{"postgres": "timestamptz(3)"}},
+		{Name: "topic", Type: field.TypeString, Size: 249, Comment: "游戏订单事件 Topic 名称"},
+		{Name: "topic_id", Type: field.TypeUUID, Comment: "Kafka Topic 唯一标识"},
+		{Name: "partition", Type: field.TypeInt32, Comment: "Kafka 分区编号"},
+		{Name: "next_offset", Type: field.TypeInt64, Comment: "下次消费的起始 Offset"},
+	}
+	// MemberGameOrderCheckpointTable holds the schema information for the "member_game_order_checkpoint" table.
+	MemberGameOrderCheckpointTable = &schema.Table{
+		Name:       "member_game_order_checkpoint",
+		Comment:    "会员游戏订单 Kafka 消费进度表",
+		Columns:    MemberGameOrderCheckpointColumns,
+		PrimaryKey: []*schema.Column{MemberGameOrderCheckpointColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "uk_member_game_order_checkpoint_topic_partition",
+				Unique:  true,
+				Columns: []*schema.Column{MemberGameOrderCheckpointColumns[3], MemberGameOrderCheckpointColumns[5]},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		MemberGameOrderTable,
+		MemberGameOrderCheckpointTable,
 	}
 )
 
 func init() {
 	MemberGameOrderTable.Annotation = &entsql.Annotation{
 		Table: "member_game_order",
+	}
+	MemberGameOrderCheckpointTable.Annotation = &entsql.Annotation{
+		Table: "member_game_order_checkpoint",
+	}
+	MemberGameOrderCheckpointTable.Annotation.Checks = map[string]string{
+		"ck_member_game_order_checkpoint_next_offset": "next_offset >= 0",
+		"ck_member_game_order_checkpoint_partition":   "partition >= 0",
+		"ck_member_game_order_checkpoint_topic_id":    "topic_id <> '00000000-0000-0000-0000-000000000000'::uuid",
 	}
 }

@@ -8,3 +8,6 @@ import (
 
 // MemberGameOrder is the predicate function for membergameorder builders.
 type MemberGameOrder func(*sql.Selector)
+
+// MemberGameOrderCheckpoint is the predicate function for membergameordercheckpoint builders.
+type MemberGameOrderCheckpoint func(*sql.Selector)
