@@ -1,3 +1,4 @@
 Name: platform_admin_api
 Host: 0.0.0.0
-Port: 8888
+Port: 18010
+Mode: dev
