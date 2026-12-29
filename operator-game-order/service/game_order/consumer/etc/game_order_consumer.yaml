@@ -32,3 +32,16 @@ KafkaConf:
     Mechanism: SCRAM-SHA-512    # 认证机制
     Username:  ""               # 认证用户名
     Password:  ""               # 认证密码
+
+# 订单事件消费配置
+ConsumerConf:
+  # 消息拉取与分区队列
+  MaxPollRecords: 500             # 单次 Poll 最大消息数量
+  QueueCapacity: 2500             # 每个分区的队列容量
+  PausePercent: 80                # 暂停拉取水位百分比
+  ResumePercent: 40               # 恢复拉取水位百分比
+
+  # 批量持久化
+  BatchSize: 500                  # 每批最大消息数量
+  BatchWait: 50ms                 # 最大组批等待时间
+  MaxConcurrentTransactions: 8    # 共享数据库事务并发上限
