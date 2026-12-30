@@ -22,29 +22,7 @@ const dispatcherTestTopic = "p9-game-order-events" // 调度测试使用的订�
 // TestDispatcherBackpressure 验证慢分区隔离及全部分区暂停后的独立恢复
 func TestDispatcherBackpressure(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		// 使用小容量队列验证高低水位边界
-		var c config.Config
-		c.KafkaConf.Topic = dispatcherTestTopic // 订单事件 Topic
-		c.KafkaConf.ExpectedPartitions = 2      // Topic 预期分区数
-		c.ConsumerConf = config.ConsumerConf{
-			// 消息拉取与分区队列
-			MaxPollRecords: 2,  // 单次 Poll 最多拉取 2 条消息
-			QueueCapacity:  4,  // 每个分区的队列容量
-			PausePercent:   50, // 队列达到 2 条时暂停拉取
-			ResumePercent:  25, // 队列降至 1 条时恢复拉取
-
-			// 批量持久化
-			BatchSize:                 1,           // 每批只处理 1 条消息
-			BatchWait:                 time.Second, // 最大组批等待时间
-			MaxConcurrentTransactions: 2,           // 允许两个分区并行持久化
-		}
-
-		// 创建模拟 Kafka 客户端
-		client := &testPollClient{
-			topic:          c.KafkaConf.Topic,             // 订单事件 Topic
-			maxPollRecords: c.ConsumerConf.MaxPollRecords, // 单次 Poll 预期消息上限
-			fetches:        make(chan kgo.Fetches),        // 模拟 Poll 返回结果
-		}
+		c, client := newTestDispatcher()
 
 		// 每个信号允许对应分区提交一批, 初始只放行分区 1 的第一批
 		allowPersist := [2]chan struct{}{
@@ -77,7 +55,7 @@ func TestDispatcherBackpressure(t *testing.T) {
 		done := make(chan error, 1) // 调度器退出结果
 
 		go func() {
-			done <- runDispatcher(ctx, client, c, persist)
+			done <- runDispatcher(ctx, nil, client, c, persist)
 		}()
 
 		// 模拟一轮 Poll, 等待分发和处理任务再次阻塞
@@ -154,11 +132,113 @@ func TestDispatcherBackpressure(t *testing.T) {
 			t.Fatalf("unexpected saved offsets: %v", savedOffsets)
 		}
 
-		// 取消阻塞中的 Poll 并等待调度器退出
+		// 强制取消阻塞中的 Poll 并等待调度器退出
 		cancel()
 
 		if err := <-done; !errors.Is(err, context.Canceled) {
 			t.Fatalf("unexpected dispatcher error: %v", err)
+		}
+	})
+}
+
+// ==================== 调度器关闭测试 ====================
+
+// TestDispatcherShutdown 验证停机时继续分发本轮消息并提交未满批次
+func TestDispatcherShutdown(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		c, client := newTestDispatcher()
+		c.ConsumerConf.BatchSize = 3         // 满 3 条时提交
+		c.ConsumerConf.BatchWait = time.Hour // 排除组批超时的影响
+
+		// 模拟取消 Poll 时仍返回本轮已拉取的消息
+		client.onCancel = kgo.Fetches{newTestFetch(t, 0, 102, 103)}
+
+		var batches [][]int64 // 各批次提交的消息 Offset
+
+		// 模拟批量持久化并记录各批次的消息
+		persist := func(ctx context.Context, _ int32, batch []OrderRecord) error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+
+			// 处理器提交后会复用批次切片, 只保留 Offset
+			offsets := make([]int64, len(batch))
+
+			for i, record := range batch {
+				offsets[i] = record.Offset
+			}
+
+			batches = append(batches, offsets)
+
+			return nil
+		}
+
+		stop := make(chan struct{}) // 正常关闭信号
+		done := make(chan error, 1) // 调度器退出结果
+
+		// 启动分区调度器
+		go func() {
+			done <- runDispatcher(t.Context(), stop, client, c, persist)
+		}()
+
+		// 首轮只有两条消息, 等待处理器组批及下一轮 Poll 阻塞
+		client.fetches <- kgo.Fetches{newTestFetch(t, 0, 100, 101)}
+		synctest.Wait()
+
+		// 发出正常关闭信号
+		close(stop)
+
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+
+		// 102 补满首批, 103 在队列关闭后单独提交
+		if len(batches) != 2 || !slices.Equal(batches[0], []int64{100, 101, 102}) ||
+			!slices.Equal(batches[1], []int64{103}) {
+			t.Fatalf("unexpected batches: %v", batches)
+		}
+	})
+}
+
+// TestDispatcherDrainTimeout 验证正常关闭超时后取消在途持久化
+func TestDispatcherDrainTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		c, client := newTestDispatcher()
+
+		stop := make(chan struct{}) // 正常关闭信号
+		done := make(chan error, 1) // 调度器退出结果
+
+		// 模拟数据库操作阻塞, 直到收到强制取消信号
+		started := make(chan struct{}) // 持久化开始信号
+
+		persist := func(ctx context.Context, _ int32, _ []OrderRecord) error {
+			close(started)
+
+			<-ctx.Done()
+
+			return ctx.Err()
+		}
+
+		// 启动分区调度器
+		go func() {
+			done <- runDispatcher(t.Context(), stop, client, c, persist)
+		}()
+
+		// 发送消息并等待持久化开始
+		client.fetches <- kgo.Fetches{newTestFetch(t, 0, 100)}
+		<-started
+
+		// 从正常关闭开始计时, 到达关闭时限后才允许取消持久化
+		start := time.Now()
+		close(stop)
+
+		if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("unexpected drain error: %v", err)
+		}
+
+		// 核对实际等待时间
+		if elapsed := time.Since(start); elapsed != drainTimeout {
+			t.Fatalf("unexpected drain time: %s", elapsed)
 		}
 	})
 }
@@ -273,6 +353,7 @@ type testPollClient struct {
 	topic          string           // 订单事件 Topic
 	maxPollRecords int              // 单次 Poll 预期消息上限
 	fetches        chan kgo.Fetches // 模拟 Poll 返回结果
+	onCancel       kgo.Fetches      // 取消 Poll 时额外模拟的返回结果
 
 	// 分区控制
 	mu          sync.Mutex // 保护暂停和恢复次数
@@ -290,6 +371,11 @@ func (c *testPollClient) PollRecords(ctx context.Context, limit int) kgo.Fetches
 	// 等待模拟消息或上下文取消
 	select {
 	case <-ctx.Done():
+		// 模拟取消 Poll 时仍有消息返回
+		if c.onCancel != nil {
+			return c.onCancel
+		}
+
 		return kgo.NewErrFetch(ctx.Err())
 
 	case fetches := <-c.fetches:
@@ -332,6 +418,35 @@ func (c *testPollClient) checkCalls(t *testing.T, wantPauses, wantResumes [2]int
 }
 
 // ==================== 测试辅助函数 ====================
+
+// newTestDispatcher 创建两个固定分区的测试配置和模拟客户端
+func newTestDispatcher() (config.Config, *testPollClient) {
+	// 使用小容量队列验证高低水位边界
+	var c config.Config
+	c.KafkaConf.Topic = dispatcherTestTopic // 订单事件 Topic
+	c.KafkaConf.ExpectedPartitions = 2      // Topic 预期分区数
+	c.ConsumerConf = config.ConsumerConf{
+		// 消息拉取与分区队列
+		MaxPollRecords: 2,  // 单次 Poll 最多拉取 2 条消息
+		QueueCapacity:  4,  // 每个分区的队列容量
+		PausePercent:   50, // 队列达到 2 条时暂停拉取
+		ResumePercent:  25, // 队列降至 1 条时恢复拉取
+
+		// 批量持久化
+		BatchSize:                 1,           // 每批只处理 1 条消息
+		BatchWait:                 time.Second, // 最大组批等待时间
+		MaxConcurrentTransactions: 2,           // 允许两个分区并行持久化
+	}
+
+	// 创建模拟 Kafka 客户端
+	client := &testPollClient{
+		topic:          c.KafkaConf.Topic,             // 订单事件 Topic
+		maxPollRecords: c.ConsumerConf.MaxPollRecords, // 单次 Poll 预期消息上限
+		fetches:        make(chan kgo.Fetches),        // 模拟 Poll 返回结果
+	}
+
+	return c, client
+}
 
 // newTestFetch 按指定的分区和 Offset 顺序构造 Kafka 拉取结果
 func newTestFetch(t *testing.T, partition int32, offsets ...int64) kgo.Fetch {

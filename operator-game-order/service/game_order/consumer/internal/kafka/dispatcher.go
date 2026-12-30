@@ -16,7 +16,10 @@ import (
 	"oa.98ent.com/p9/operator-game-order/service/game_order/consumer/internal/config"
 )
 
-const resumeCheckInterval = 20 * time.Millisecond // 低水位检查间隔
+const (
+	resumeCheckInterval = 20 * time.Millisecond // 低水位检查间隔
+	drainTimeout        = 4 * time.Second       // 优雅关闭时等待分区处理剩余消息的时限
+)
 
 // pollClient 定义 Kafka 消息拉取与分区控制接口
 type pollClient interface {
@@ -33,11 +36,14 @@ type pollClient interface {
 // 编译时检查 *kgo.Client 是否实现 pollClient 接口
 var _ pollClient = (*kgo.Client)(nil)
 
+// persistFunc 批量持久化指定分区的订单事件及消费进度
+type persistFunc func(context.Context, int32, []OrderRecord) error
+
 // ==================== 消息拉取与分发 ====================
 
 // runDispatcher 启动 Kafka 消息拉取和各分区的顺序处理任务
-// Context 取消表示强制停止, 持久化回调由调用方提供
-func runDispatcher(ctx context.Context, client pollClient, c config.Config, persist func(context.Context, int32, []OrderRecord) error) error {
+// stop 用于优雅关闭, ctx 用于强制取消
+func runDispatcher(ctx context.Context, stop <-chan struct{}, client pollClient, c config.Config, persist persistFunc) error {
 	// 检查上下文及消费配置
 	if err := ctx.Err(); err != nil {
 		return err
@@ -55,16 +61,116 @@ func runDispatcher(ctx context.Context, client pollClient, c config.Config, pers
 		return errors.New("game order consumer: invalid dispatcher")
 	}
 
+	// 启动前已收到停机信号时直接退出
+	select {
+	case <-stop:
+		return nil
+	default:
+	}
+
 	conf := c.ConsumerConf // 订单事件消费配置
 
 	// 计算分区队列暂停和恢复拉取的消息数量
 	pauseAt, resumeAt := conf.QueueWatermarks()
 
-	dbSlots := make(chan struct{}, conf.MaxConcurrentTransactions) // 所有分区共享的数据库事务并发名额
-	queues := make([]partitionQueue, count)                        // 各分区独立的消息队列
+	// 创建消息拉取和分区处理共用的上下文
+	workCtx, cancelWork := context.WithCancel(ctx)
+	defer cancelWork()
 
 	// 创建任务组, 有任务返回错误时通知其余任务退出
-	group, ctx := errgroup.WithContext(ctx)
+	group, workerCtx := errgroup.WithContext(workCtx)
+
+	// 创建独立的消息拉取上下文, 支持单独停止 Poll
+	pollCtx, stopPoll := context.WithCancel(workerCtx)
+	defer stopPoll()
+
+	// 初始化分区队列并启动各分区的顺序处理任务
+	queues := startPartitionWorkers(workerCtx, group, client, c, persist)
+
+	// 统一拉取 Kafka 消息并按分区分发
+	group.Go(func() error {
+		for pollCtx.Err() == nil {
+			// 拉取 Kafka 消息并限制本轮所有分区的消息总数
+			fetches := client.PollRecords(pollCtx, conf.MaxPollRecords)
+
+			// Poll 可能阻塞, 返回后需再次检查任务组是否已取消
+			if err := workerCtx.Err(); err != nil {
+				return err
+			}
+
+			// 正常停机时仍需继续分发本轮已返回的消息
+			if pollErr := pollCtx.Err(); pollErr != nil && fetches.Empty() {
+				errs := fetches.Errors()
+
+				// 仅忽略取消 Poll 直接产生的错误, 避免掩盖其他拉取错误
+				if len(errs) == 1 && errs[0].Topic == "" && errs[0].Partition == -1 && errs[0].Err == pollErr {
+					break
+				}
+			}
+
+			// 按分区顺序分发消息并检查暂停水位
+			if err := dispatchRecords(fetches, topic, queues, pauseAt); err != nil {
+				return err
+			}
+		}
+
+		// 强制取消时直接返回错误, 仅在正常停机时关闭队列
+		if err := workerCtx.Err(); err != nil {
+			return err
+		}
+
+		// 消息分发结束后由 Poll 任务统一关闭队列, 避免向已关闭的队列发送消息
+		for i := range queues {
+			close(queues[i].records)
+		}
+
+		return nil
+	})
+
+	done := make(chan error, 1) // 任务组退出结果
+
+	// 等待全部任务退出并传递首个错误
+	go func() {
+		done <- group.Wait()
+	}()
+
+	// 全部分区暂停时 Poll 可能一直阻塞, 低水位检查独立运行
+	ticker := time.NewTicker(resumeCheckInterval) // 低水位检查定时器
+	defer ticker.Stop()
+
+	for {
+		select {
+		case err := <-done:
+			return err
+
+		case <-stop:
+			// 停止拉取新消息, 等待各分区处理剩余消息
+			stopPoll()
+
+			return waitForDrain(done, cancelWork)
+
+		case <-ticker.C:
+			// 任务组已取消时停止水位检查, 等待任务退出并返回原始错误
+			if workerCtx.Err() != nil {
+				return <-done
+			}
+
+			// 定期检查各分区队列水位并恢复符合条件的分区拉取
+			for i := range queues {
+				queues[i].resumeIfReady(resumeAt)
+			}
+		}
+	}
+}
+
+// startPartitionWorkers 创建各分区的消息队列并启动顺序处理任务
+func startPartitionWorkers(ctx context.Context, group *errgroup.Group, client pollClient, c config.Config, persist persistFunc) []partitionQueue {
+	topic := c.KafkaConf.Topic              // 订单事件 Topic
+	count := c.KafkaConf.ExpectedPartitions // Topic 预期分区数
+	conf := c.ConsumerConf                  // 订单事件消费配置
+
+	dbSlots := make(chan struct{}, conf.MaxConcurrentTransactions) // 所有分区共享的数据库事务并发名额
+	queues := make([]partitionQueue, count)                        // 各分区独立的消息队列
 
 	// 各分区独立处理消息并共享数据库事务并发名额
 	for i := range queues {
@@ -100,47 +206,25 @@ func runDispatcher(ctx context.Context, client pollClient, c config.Config, pers
 		})
 	}
 
-	// 全部分区暂停时 Poll 可能一直阻塞, 低水位检查独立运行
-	group.Go(func() error {
-		ticker := time.NewTicker(resumeCheckInterval) // 低水位检查定时器
-		defer ticker.Stop()
+	return queues
+}
 
-		for {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
+// waitForDrain 等待各分区处理剩余消息, 超时后取消全部任务
+func waitForDrain(done <-chan error, cancelWork context.CancelFunc) error {
+	timer := time.NewTimer(drainTimeout) // 优雅关闭超时定时器
+	defer timer.Stop()
 
-			case <-ticker.C:
-				// 检查各分区队列水位并恢复符合条件的分区拉取
-				for i := range queues {
-					queues[i].resumeIfReady(resumeAt)
-				}
-			}
-		}
-	})
+	select {
+	case err := <-done:
+		return err
 
-	// 统一拉取 Kafka 消息并按分区分发
-	group.Go(func() error {
-		for ctx.Err() == nil {
-			// 拉取 Kafka 消息并限制本轮所有分区的消息总数
-			fetches := client.PollRecords(ctx, conf.MaxPollRecords)
+	case <-timer.C:
+		// 取消任务后等待全部任务退出, 避免提前释放数据库和 Kafka 客户端
+		cancelWork()
+		err := <-done
 
-			// Poll 等待期间 Context 可能被取消, 分发消息前需要再次检查
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-
-			// 按分区顺序分发消息并检查暂停水位
-			if err := dispatchRecords(fetches, topic, queues, pauseAt); err != nil {
-				return err
-			}
-		}
-
-		return ctx.Err()
-	})
-
-	// 等待全部任务退出并返回首个错误
-	return group.Wait()
+		return errors.Join(fmt.Errorf("game order consumer drain timeout: %w", context.DeadlineExceeded), err)
+	}
 }
 
 // dispatchRecords 检查本轮拉取错误并按原顺序分发消息
